@@ -1,0 +1,65 @@
+# CI on git.rand0m.me (Forgejo Actions). Replaces .gitlab-ci.yml; the reasoning there (thin pipeline, design
+# D13/D15: tests on branches, images from main) still holds.
+#
+#   branches (not main)  go test ./... in backend/ (no TEST_DATABASE_URL: integration tests skip, design D13)
+#   main                 build acmealias + acmesite, push to this instance's registry as
+#                        git.rand0m.me/share/<image>:<8-char sha> and :main
+#   tags vX.Y.Z          (not yet) copy :<sha> of the tagged commit to harbor.rand0m.me/public/<image>:<tag>
+#
+# Registry login: org variable REGISTRY_USER + org secret REGISTRY_TOKEN on "share" (account share-ci-bot).
+name: ci
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+
+jobs:
+  test:
+    if: github.ref_type == 'branch' && github.ref_name != 'main'
+    runs-on: docker
+    container:
+      image: git.rand0m.me/share/ci-go:latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: /go/pkg/mod
+          key: go-mod-${{ hashFiles('backend/go.sum') }}
+      - run: cd backend && go test ./...
+
+  image:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest   # = git.rand0m.me/share/ci-build (docker CLI; the host daemon builds)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: acmealias, dockerfile: Dockerfile }
+          - { name: acmesite, dockerfile: docker/Dockerfile.site }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to git.rand0m.me
+        env:
+          REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: echo "$REGISTRY_TOKEN" | docker login git.rand0m.me -u "$REGISTRY_USER" --password-stdin
+      - name: Build and push
+        run: |
+          set -eu
+          img=git.rand0m.me/share/${{ matrix.name }}
+          sha=${GITHUB_SHA:0:8}
+          docker build --pull -f "${{ matrix.dockerfile }}" \
+            --label org.opencontainers.image.source="${{ github.server_url }}/${{ github.repository }}" \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" \
+            -t "$img:$sha" -t "$img:main" .
+          docker push "$img:$sha"
+          docker push "$img:main"
+
+  # Release to Harbor: not wired up yet. Will copy (no rebuild) the image main built for the tagged commit:
+  #   docker buildx imagetools create -t harbor.rand0m.me/public/<name>:<tag> git.rand0m.me/share/<name>:<sha>
+  # with the Harbor login from org secret CONFIG_JSON (robot config.json).
+  release:
+    if: false && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "not yet"
