@@ -4,7 +4,7 @@
 #   branches (not main)  go test ./... in backend/ (no TEST_DATABASE_URL: integration tests skip, design D13)
 #   main                 build acmealias + acmesite, push to this instance's registry as
 #                        git.rand0m.me/share/<image>:<8-char sha> and :main
-#   tags vX.Y.Z          (not yet) copy :<sha> of the tagged commit to harbor.rand0m.me/public/<image>:<tag>
+#   tags vX.Y.Z          release: copy :<sha> of the tagged commit to harbor.rand0m.me/public/<image>:<tag>, :<sha> and :latest
 #
 # Registry login: org variable REGISTRY_USER + org secret REGISTRY_TOKEN on "share" (account share-ci-bot).
 name: ci
@@ -55,11 +55,34 @@ jobs:
           docker push "$img:$sha"
           docker push "$img:main"
 
-  # Release to Harbor: not wired up yet. Will copy (no rebuild) the image main built for the tagged commit:
-  #   docker buildx imagetools create -t harbor.rand0m.me/public/<name>:<tag> git.rand0m.me/share/<name>:<sha>
-  # with the Harbor login from org secret CONFIG_JSON (robot config.json).
+  # Release (tags vX.Y.Z): copy, without rebuilding, the images main pushed for the tagged commit from
+  # git.rand0m.me/share/<image>:<8-char sha> to harbor.rand0m.me/public/<image>:<tag>, :<sha> and :latest.
+  # Tag only commits whose main run pushed images. Harbor login: org secrets HARBOR_USER + HARBOR_PASSWORD.
   release:
-    if: false && github.ref_type == 'tag'
-    runs-on: ubuntu-latest
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest   # ci-build: docker + buildx
     steps:
-      - run: echo "not yet"
+      - uses: actions/checkout@v4
+      - name: Log in to git.rand0m.me and harbor.rand0m.me
+        env:
+          REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+          HARBOR_USER: ${{ secrets.HARBOR_USER }}
+          HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
+        run: |
+          set -eu
+          echo "$REGISTRY_TOKEN" | docker login git.rand0m.me -u "$REGISTRY_USER" --password-stdin
+          echo "$HARBOR_PASSWORD" | docker login harbor.rand0m.me -u "$HARBOR_USER" --password-stdin
+      - name: Copy the images to Harbor
+        run: |
+          set -eu
+          sha=${GITHUB_SHA:0:8}; tag=${{ github.ref_name }}
+          for name in acmealias acmesite; do
+            docker buildx imagetools inspect "git.rand0m.me/share/$name:$sha" >/dev/null || {
+              echo "no git.rand0m.me/share/$name:$sha - tag a commit whose main run pushed its images"; exit 1; }
+          done
+          for name in acmealias acmesite; do
+            dst=harbor.rand0m.me/public/$name
+            docker buildx imagetools create -t "$dst:$tag" -t "$dst:$sha" -t "$dst:latest" "git.rand0m.me/share/$name:$sha"
+            echo "$dst:{$tag,$sha,latest} <- git.rand0m.me/share/$name:$sha"
+          done
