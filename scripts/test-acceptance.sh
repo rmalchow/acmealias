@@ -3,8 +3,8 @@
 # internet, against this service — and assertions on all of it.
 # See openspec/changes/add-acceptance-environment (D14, design A10).
 #
-# THIS SCRIPT IS RUN BY HAND, NOT BY THE PIPELINE. .gitlab-ci.yml declares no
-# acceptance stage on purpose; the comment where the job used to be says why.
+# THIS SCRIPT IS RUN BY HAND, NOT BY THE PIPELINE. .forgejo/workflows/ci.yml declares no
+# acceptance stage on purpose; the comment at its top says why.
 #
 # The stack lifecycle belongs to TestMain in backend/acceptance: it runs
 # ./scripts/dev.sh reset --yes, then up --acme, then down. Expect minutes.

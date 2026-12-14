@@ -6,6 +6,12 @@
 #                        git.rand0m.me/share/<image>:<8-char sha> and :main
 #   tags vX.Y.Z          release: copy :<sha> of the tagged commit to harbor.rand0m.me/public/<image>:<tag>, :<sha> and :latest
 #
+# NO ACCEPTANCE STAGE, AND THAT IS A DECISION (design A10 of openspec/changes/add-acceptance-environment, carried
+# over from .gitlab-ci.yml.obsolete). ./scripts/test-acceptance.sh drives the development stack through a real DNS-01
+# issuance and is a LOCAL gate on purpose: it needs a Docker daemon, image builds, a Keycloak boot and several real
+# ACME exchanges, minutes on every run, for a signal no merge currently waits on. Re-adding it is not a fix; if merges
+# should one day block on end-to-end issuance, that is a decision to make in that design first.
+#
 # Registry login: org variable REGISTRY_USER + org secret REGISTRY_TOKEN on "share" (account share-ci-bot).
 name: ci
 on:

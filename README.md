@@ -224,7 +224,7 @@ ACME exchanges. While iterating, `ACCEPTANCE_KEEP_STACK=1 ./scripts/test-accepta
 whatever is already running and skips both the reset and the teardown.
 
 **CI does not run it** — the pipeline is lint, unit-test, build, publish, and declares no
-acceptance stage on purpose (the reason is written where the job used to be, in `.gitlab-ci.yml`).
+acceptance stage on purpose (the reason is written in `.forgejo/workflows/ci.yml`).
 So this paragraph is the only thing standing between the suite and being forgotten: run it before
 anything that touches the challenge API, the DNS server, the seed or the CoreDNS zones.
 
