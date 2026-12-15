@@ -25,7 +25,10 @@ COPY backend/go.mod backend/go.sum ./
 RUN go mod download
 COPY backend/ ./
 COPY --from=frontend /src/backend/internal/webui/dist ./internal/webui/dist
-RUN CGO_ENABLED=0 go build -o /out/acmeservice ./cmd/acmeservice
+# VERSION (e.g. 0.1.0+<sha8>) is stamped into internal/version; without it the binary reports the default
+# in that package. CI passes it for every main build (.forgejo/workflows/ci.yml).
+ARG VERSION
+RUN CGO_ENABLED=0 go build -ldflags="${VERSION:+-X gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/version.Version=$VERSION}" -o /out/acmeservice ./cmd/acmeservice
 # CAP_NET_BIND_SERVICE lets the unprivileged process bind port 53 (DNS)
 # without running as root or `--privileged` (design D9/D15). setcap here
 # survives the COPY --from into the final stage below.

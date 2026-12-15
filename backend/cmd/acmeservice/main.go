@@ -37,13 +37,10 @@ import (
 	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/resolvercheck"
 	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
 	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/sweeper"
+	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/version"
 	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/webui"
 	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/zoneview"
 )
-
-// version is set at build time via -ldflags; "dev" is the fallback for a
-// plain `go build`.
-var version = "dev"
 
 func main() {
 	os.Exit(run(os.Args[1:]))
@@ -67,7 +64,7 @@ func serve() int {
 	slog.SetDefault(log)
 	// cfg renders through config.LogValue, which redacts the database
 	// password and the OIDC client secret.
-	log.Info("starting acmeservice", "version", version, "config", cfg)
+	log.Info("starting acmeservice", "version", version.Version, "config", cfg)
 	// Not an error: a deployment may run the staff surface for its sign-in alone
 	// while it decides who is staff. But a staff console that refuses everybody
 	// looks broken, so say why once (staff-activity D1).

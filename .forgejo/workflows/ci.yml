@@ -1,10 +1,13 @@
 # CI on git.rand0m.me (Forgejo Actions). Replaces .gitlab-ci.yml; the reasoning there (thin pipeline, design
 # D13/D15: tests on branches, images from main) still holds.
 #
-#   branches (not main)  go test ./... in backend/ (no TEST_DATABASE_URL: integration tests skip, design D13)
-#   main                 build acmealias + acmesite, push to this instance's registry as
-#                        git.rand0m.me/share/<image>:<8-char sha> and :main
-#   tags vX.Y.Z          release: copy :<sha> of the tagged commit to harbor.rand0m.me/public/<image>:<tag>, :<sha> and :latest
+#   every push           go test ./... in backend/ (no TEST_DATABASE_URL: integration tests skip, design D13)
+#   main                 after test passes: build acmealias + acmesite, push to this instance's registry as
+#                        git.rand0m.me/share/<image>:<8-char sha> and :main. acmealias is stamped with
+#                        VERSION=<default in backend/internal/version>+<sha8> and its image must report that
+#                        (`acmeservice version`) before the push.
+#   tags vX.Y.Z          release: copy :<sha> of the tagged commit to harbor.rand0m.me/public/<image>:<tag>, :<sha> and :latest.
+#                        acmealias's image must report X.Y.Z+<sha8>: tag a commit whose version default is X.Y.Z (picogit's pattern).
 #
 # NO ACCEPTANCE STAGE, AND THAT IS A DECISION (design A10 of openspec/changes/add-acceptance-environment, carried
 # over from .gitlab-ci.yml.obsolete). ./scripts/test-acceptance.sh drives the development stack through a real DNS-01
@@ -20,8 +23,9 @@ on:
     tags: ["v*"]
 
 jobs:
+  # Runs on every push: branches, main and release tags. The image job and the release job need it,
+  # so an image is never pushed from a commit whose tests failed, and a tag re-runs the tests on its commit.
   test:
-    if: github.ref_type == 'branch' && github.ref_name != 'main'
     runs-on: docker
     container:
       image: git.rand0m.me/share/ci-go:latest
@@ -35,6 +39,7 @@ jobs:
 
   image:
     if: github.ref == 'refs/heads/main'
+    needs: test
     runs-on: ubuntu-latest   # = git.rand0m.me/share/ci-build (docker CLI; the host daemon builds)
     strategy:
       fail-fast: false
@@ -54,10 +59,21 @@ jobs:
           set -eu
           img=git.rand0m.me/share/${{ matrix.name }}
           sha=${GITHUB_SHA:0:8}
-          docker build --pull -f "${{ matrix.dockerfile }}" \
+          version=""; build_args=""
+          if [ "${{ matrix.name }}" = acmealias ]; then
+            base=$(tr -d '[:space:]' < VERSION)
+            [ -n "$base" ] || { echo "VERSION at the repository root is empty"; exit 1; }
+            version=$base+$sha
+            build_args="--build-arg VERSION=$version"
+          fi
+          docker build --pull -f "${{ matrix.dockerfile }}" $build_args \
             --label org.opencontainers.image.source="${{ github.server_url }}/${{ github.repository }}" \
             --label org.opencontainers.image.revision="$GITHUB_SHA" \
             -t "$img:$sha" -t "$img:main" .
+          if [ -n "$version" ]; then
+            got=$(docker run --rm "$img:$sha" version)
+            [ "$got" = "acmeservice $version" ] || { echo "image reports '$got', want 'acmeservice $version'"; exit 1; }
+          fi
           docker push "$img:$sha"
           docker push "$img:main"
 
@@ -66,6 +82,7 @@ jobs:
   # Tag only commits whose main run pushed images. Harbor login: org secrets HARBOR_USER + HARBOR_PASSWORD.
   release:
     if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    needs: test
     runs-on: ubuntu-latest   # ci-build: docker + buildx
     steps:
       - uses: actions/checkout@v4
@@ -82,11 +99,20 @@ jobs:
       - name: Copy the images to Harbor
         run: |
           set -eu
-          sha=${GITHUB_SHA:0:8}; tag=${{ github.ref_name }}
+          sha=${GITHUB_SHA:0:8}; tag=${{ github.ref_name }}; version=${tag#v}
+          echo "$version" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+' || { echo "tag $tag is not vX.Y.Z"; exit 1; }
+          # The tag must name the release the commit's VERSION file declares.
+          file=$(tr -d '[:space:]' < VERSION)
+          [ "$file" = "$version" ] || { echo "tag $tag but VERSION says '$file' - set VERSION before tagging"; exit 1; }
           for name in acmealias acmesite; do
             docker buildx imagetools inspect "git.rand0m.me/share/$name:$sha" >/dev/null || {
               echo "no git.rand0m.me/share/$name:$sha - tag a commit whose main run pushed its images"; exit 1; }
           done
+          # acmealias reports its version: the tag must be the version this commit was built with.
+          docker pull "git.rand0m.me/share/acmealias:$sha" >/dev/null
+          got=$(docker run --rm "git.rand0m.me/share/acmealias:$sha" version)
+          [ "$got" = "acmeservice $version+$sha" ] || {
+            echo "image reports '$got', want 'acmeservice $version+$sha' - set the default in backend/internal/version before tagging"; exit 1; }
           for name in acmealias acmesite; do
             dst=harbor.rand0m.me/public/$name
             docker buildx imagetools create -t "$dst:$tag" -t "$dst:$sha" -t "$dst:latest" "git.rand0m.me/share/$name:$sha"
