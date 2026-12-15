@@ -12,6 +12,7 @@ import (
 	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/config"
 	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
 	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/version"
 	"gorm.io/gorm"
 )
 
@@ -26,6 +27,9 @@ func run(args []string) int {
 	switch args[0] {
 	case "serve":
 		return cmdServe()
+	case "version":
+		fmt.Println("acmeservice", version.Version)
+		return 0
 	case "migrate":
 		return cmdMigrate(args[1:])
 	case "adminctl":
@@ -43,6 +47,7 @@ func run(args []string) int {
 func usage() {
 	fmt.Fprintln(os.Stderr, `usage:
   acmeservice [serve]
+  acmeservice version
   acmeservice migrate up|down|version
   acmeservice adminctl account create --slug S --name N --owner SUBJECT
   acmeservice adminctl --account SLUG <noun> <verb> ...
