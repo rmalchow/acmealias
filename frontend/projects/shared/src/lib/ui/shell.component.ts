@@ -7,6 +7,7 @@ import { BrandMark } from '../../kit/brand-mark';
 import { Icon } from '../../kit/icon';
 import type { IconName } from '../../kit/icons';
 import { Toasts } from '../../kit/notices';
+import { TranslatePipe } from '../../kit/i18n';
 
 /** One destination in the navigation: a router link, what the person reads, and its icon. */
 export interface NavItem {
@@ -33,7 +34,7 @@ export interface NavItem {
  * that is suspended) there is no sidebar and no ☰.
  *
  * The two consoles differ in what they put in the slots, in `badge`, and in their accent, which the
- * staff console sets in its own styles.scss: the shell knows nothing of colours.
+ * staff console sets in its own styles.css: the shell knows nothing of colours.
  *
  *   [shellIdentity]  the bar's right-hand group: account switcher and user menu
  *   [shellBanner]    a strip under the bar for what must be seen on every screen
@@ -42,18 +43,18 @@ export interface NavItem {
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, BrandMark, Icon, Toasts],
+  imports: [RouterLink, RouterLinkActive, BrandMark, Icon, Toasts, TranslatePipe],
   host: { '(document:keydown.escape)': 'escape()', '[class.has-nav]': 'nav().length > 0' },
   template: `
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">{{ 'shared.shell.skip' | t }}</a>
     <header class="bar" [class.staff]="tone() === 'staff'">
       @if (nav().length) {
-        <button type="button" class="icon-btn menu-btn" aria-label="Navigation" aria-controls="app-nav"
+        <button type="button" class="kit-btn icon menu-btn" [attr.aria-label]="'shared.shell.navigation' | t" aria-controls="app-nav"
           [attr.aria-expanded]="drawer()" (click)="toggle()">
           <app-icon name="menu" />
         </button>
       }
-      <a class="brand" [routerLink]="home()" [attr.aria-label]="product() + ', home'">
+      <a class="brand" [routerLink]="home()" [attr.aria-label]="'shared.shell.home' | t: { product: product() }">
         <app-brand-mark size="1.25rem" />
         <span class="brand-word">@if (wordLight(); as l) {<b>{{ l }}</b>}{{ wordRest() }}</span>
       </a>
@@ -69,7 +70,7 @@ export interface NavItem {
 
     <div class="body">
       @if (nav().length) {
-        <nav id="app-nav" class="side" [class.open]="drawer()" aria-label="Main">
+        <nav id="app-nav" class="side" [class.open]="drawer()" [attr.aria-label]="'shared.shell.main' | t">
           @for (item of nav(); track item.path) {
             <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
               @if (item.icon) { <app-icon [name]="item.icon" /> }
@@ -89,70 +90,7 @@ export interface NavItem {
     </div>
     <app-toasts />
   `,
-  styles: `
-    :host { display: flex; flex-direction: column; min-height: 100vh; }
-
-    .skip {
-      position: absolute; left: var(--space-3); top: -3rem; z-index: 70;
-      padding: var(--space-2) var(--space-3); background: var(--color-surface-raised); border-radius: var(--radius-m);
-      &:focus-visible { top: var(--space-2); }
-    }
-
-    .bar {
-      position: sticky; top: 0; z-index: 30;
-      display: flex; align-items: center; gap: var(--space-3);
-      height: var(--topbar-height); padding: 0 var(--space-4);
-      color: var(--color-topbar-text, var(--color-text));
-      background: var(--color-topbar-bg);
-      border-bottom: 1px solid var(--color-border);
-    }
-    .menu-btn { display: none; margin-left: calc(-1 * var(--space-2)); }
-    .brand { display: inline-flex; align-items: center; gap: var(--space-2); color: inherit; text-decoration: none; }
-    .brand-word { font-size: 1.25rem; font-weight: 600; letter-spacing: 0.005em; line-height: 1; }
-    .brand-word b { font-weight: 400; }
-    /* The staff console's sign: the badge in its accent (design D7). */
-    .badge {
-      padding: 0.05rem 0.5rem; border-radius: var(--radius-pill);
-      font-size: var(--font-size-xs); font-weight: 600; letter-spacing: 0.04em;
-      color: var(--color-primary-text); background: var(--color-primary-subtle);
-    }
-    .identity { display: flex; align-items: center; gap: var(--space-2); min-width: 0; margin-left: auto; }
-
-    .body { flex: 1; display: flex; min-height: 0; }
-    .side {
-      flex: none; width: var(--sidebar-width);
-      display: flex; flex-direction: column; gap: 2px;
-      padding: var(--space-4) var(--space-2);
-      border-right: 1px solid var(--color-border);
-      background: var(--color-bg);
-    }
-    .side a {
-      display: flex; align-items: center; gap: var(--space-3);
-      padding: var(--space-2) var(--space-3); border-radius: var(--radius-m);
-      color: var(--color-text); font-weight: 500; text-decoration: none;
-      app-icon { color: var(--color-text-muted); }
-      &:hover { background: var(--color-surface-hover); }
-      &.active { color: var(--color-primary-text); background: var(--color-primary-subtle); }
-      &.active app-icon { color: var(--color-primary-text); }
-    }
-    main { flex: 1; min-width: 0; outline: none; }
-    .page { max-width: var(--page-max); margin: 0 auto; padding: var(--space-5) var(--space-6) var(--space-8); }
-
-    @media (max-width: 48rem) {
-      .menu-btn { display: inline-flex; }
-      .bar { padding: 0 var(--space-3); }
-      .brand-word { display: none; }
-      .identity { flex: 1; justify-content: flex-end; }
-      .side {
-        position: fixed; top: var(--topbar-height); bottom: 0; left: 0; z-index: 25;
-        transform: translateX(-100%); transition: transform var(--transition-fast);
-        background: var(--color-surface-raised);
-        &.open { transform: none; box-shadow: var(--shadow-pop); }
-      }
-      .scrim { position: fixed; inset: var(--topbar-height) 0 0 0; z-index: 24; background: rgb(14 17 22 / 0.4); }
-      .page { padding: var(--space-4) var(--space-3) var(--space-6); }
-    }
-  `,
+  styleUrl: './shell.component.css',
 })
 export class ShellComponent {
   /** Where the mark leads. */

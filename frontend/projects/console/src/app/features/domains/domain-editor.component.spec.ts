@@ -3,6 +3,10 @@ import { ApiService, DIALOG_DATA, DialogRef } from '@acme/shared';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { DomainEditorComponent } from './domain-editor.component';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { CONSOLE_MESSAGES } from '../../messages.generated';
+
+provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 
 describe('DomainEditorComponent', () => {
   let http: HttpTestingController;

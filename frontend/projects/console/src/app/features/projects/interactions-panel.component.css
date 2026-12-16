@@ -1,0 +1,24 @@
+/* The table's min width as a class, not an inline style: an inline --table-min would beat the kit's
+ * narrow-screen reset (kit-table-stack sets it to 0), and the stacked rows would stay wide. A bare
+ * class, so the kit's table.kit-table.kit-table-stack outranks it. Stacked cells hold one child, which
+ * may shrink below its content (min-width: 0) so it wraps. */
+.interactions {
+  --table-min: 44rem;
+}
+
+table.interactions td > div {
+  min-width: 0;
+}
+
+.kit-card-head h2 {
+  display: flex;
+  align-items: center;
+}
+
+.kit-notice {
+  margin: var(--space-3) var(--space-4) 0;
+}
+
+/* Column widths: one class per value, set on the element. */
+.acme-interactions-col-13rem { width: 13rem; }
+.acme-interactions-col-11rem { width: 11rem; }

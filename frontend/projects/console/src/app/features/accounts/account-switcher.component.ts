@@ -3,7 +3,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Icon, Menu, SessionService, accountLabel, apiErrorMessage } from '@acme/shared';
+import { Icon, Menu, SessionService, accountLabel, apiErrorMessage, t, TranslatePipe } from '@acme/shared';
 import { AccountsService } from './accounts.service';
 import { accountIconName, filterAccounts } from './account-view';
 
@@ -32,12 +32,12 @@ import { accountIconName, filterAccounts } from './account-view';
 @Component({
   selector: 'app-account-switcher',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon, Menu],
+  imports: [FormsModule, RouterLink, Icon, Menu, TranslatePipe],
   template: `
     <app-menu
       #menu
-      align="start"
-      triggerClass="ghost switch-trigger"
+      align="end"
+      triggerClass="ghost"
       [label]="menuLabel()"
       [disabled]="switching()"
       (opened)="opened()"
@@ -48,13 +48,13 @@ import { accountIconName, filterAccounts } from './account-view';
           <span class="name" [attr.title]="label(a)">{{ label(a) }}</span>
         } @else {
           <!-- No selection: the picker is the only screen reachable in that state. -->
-          <span class="name">Choose an account</span>
+          <span class="name">{{ 'console.accounts.picker_title' | t }}</span>
         }
         <app-icon name="chevron-down" class="chev" />
       </span>
 
       @if (error(); as e) {
-        <p class="kit-msg bad" role="alert">{{ e }}</p>
+        <p class="kit-notice bad" role="alert">{{ e }}</p>
       }
 
       <!-- A filter rather than a scroll, once there are enough accounts to scroll. -->
@@ -65,8 +65,8 @@ import { accountIconName, filterAccounts } from './account-view';
             #filter
             type="search"
             name="q"
-            aria-label="Filter accounts"
-            placeholder="Filter accounts"
+            [attr.aria-label]="'console.accounts.filter' | t"
+            [placeholder]="'console.accounts.filter' | t"
             autocomplete="off"
             [ngModel]="query()"
             (ngModelChange)="query.set($event)"
@@ -85,93 +85,27 @@ import { accountIconName, filterAccounts } from './account-view';
           <app-icon [name]="icon(a)" />
           <span class="item-name">{{ label(a) }}</span>
           @if (a.suspended) {
-            <span class="kit-pill warn">Suspended</span>
+            <span class="kit-pill warn">{{ 'console.accounts.suspended' | t }}</span>
           }
           @if (a.id === current()?.id) {
             <app-icon name="check" class="tick" />
           }
         </button>
       } @empty {
-        <p class="menu-head">No account matches “{{ query() }}”.</p>
+        <p class="menu-head">{{ 'console.accounts.no_match' | t: { query: query() } }}</p>
       }
 
       <div role="separator"></div>
-      <a role="menuitem" routerLink="/accounts"><app-icon name="layout" />All accounts</a>
-      <a role="menuitem" routerLink="/accounts/new"><app-icon name="plus" />Add a team account</a>
+      <a role="menuitem" routerLink="/accounts"><app-icon name="layout" />{{ 'console.accounts.all' | t }}</a>
+      <a role="menuitem" routerLink="/accounts/new"><app-icon name="plus" />{{ 'console.accounts.add_team' | t }}</a>
       <!-- Staff only, absent for everybody else (staff-activity D5); a new tab, as the staff console signs in on its own. -->
       @if (staffConsoleUrl(); as url) {
         <div role="separator"></div>
-        <a role="menuitem" class="staff" [href]="url" target="_blank" rel="noopener"><app-icon name="shield" />Staff console<app-icon class="ext" name="external-link" /></a>
+        <a role="menuitem" class="staff" [href]="url" target="_blank" rel="noopener"><app-icon name="shield" />{{ 'console.user.staff_console' | t }}<app-icon class="ext" name="external-link" /></a>
       }
     </app-menu>
   `,
-  styles: [
-    `
-      :host {
-        display: flex;
-        min-width: 0;
-      }
-      app-menu {
-        min-width: 0;
-        max-width: 100%;
-      }
-      /* Compact: the trigger is as wide as the name, up to a measure, then ellipsis. Below 48rem
-       * it gives way first, so the ☰ and the mark keep their place at 360px. */
-      :host ::ng-deep .switch-trigger {
-        min-width: 0;
-        max-width: 16rem;
-        padding-inline: var(--space-2);
-      }
-      .current {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-2);
-        min-width: 0;
-      }
-      .current app-icon:first-child {
-        color: var(--color-text-muted);
-      }
-      .name {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-weight: 500;
-      }
-      .chev {
-        color: var(--color-text-muted);
-      }
-      .filter {
-        display: block;
-        margin: var(--space-1) var(--space-1) var(--space-2);
-      }
-      .filter input {
-        width: 100%;
-      }
-      .item-name {
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .tick {
-        margin-left: auto;
-      }
-      .kit-msg {
-        margin: var(--space-1);
-        white-space: normal;
-      }
-      @media (max-width: 48rem) {
-        :host ::ng-deep .switch-trigger {
-          max-width: 11rem;
-        }
-        /* The trigger sits at the right of a narrow bar: a menu opening rightwards from it would
-         * run off the screen, so it lines up with the trigger's right edge instead. */
-        :host ::ng-deep .kit-menu.start {
-          right: 0;
-          left: auto;
-        }
-      }
-    `,
-  ],
+  styleUrl: './account-switcher.component.css',
 })
 export class AccountSwitcherComponent {
   protected readonly accounts = inject(AccountsService);
@@ -190,7 +124,7 @@ export class AccountSwitcherComponent {
   protected readonly staffConsoleUrl = computed(() => this.session.me()?.staffConsoleUrl ?? null);
   protected readonly menuLabel = computed(() => {
     const a = this.current();
-    return a ? `Account: ${accountLabel(a)}` : 'Choose an account';
+    return a ? t('console.accounts.switcher_label', { account: accountLabel(a) }) : t('console.accounts.picker_title');
   });
 
   /**

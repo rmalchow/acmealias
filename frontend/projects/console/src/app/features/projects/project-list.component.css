@@ -1,0 +1,16 @@
+.pills {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+@media (max-width: 37.5rem) {
+  td.created {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-s);
+  }
+}
+
+/* Table minimum and column widths: one class per value, set on the element. */
+.acme-project-list-min-30rem { --table-min: 30rem; }
+.acme-project-list-col-16rem { width: 16rem; }

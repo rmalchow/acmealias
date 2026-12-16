@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiKeyCreated, ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, HelpHintComponent, Icon, LBNode, Toggle, apiErrorMessage, roleLabel } from '@acme/shared';
+import { ApiKeyCreated, ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, HelpHintComponent, Icon, LBNode, Toggle, TranslatePipe, apiErrorMessage, roleLabel, t } from '@acme/shared';
 import { Role } from '../roles/roles.models';
 
 export interface ApiKeyCreateData {
@@ -38,18 +38,18 @@ export interface ApiKeyCreateData {
  */
 @Component({
   selector: 'app-apikey-create-modal',
-  imports: [FormsModule, Field, HelpHintComponent, Icon, Toggle],
+  imports: [FormsModule, Field, HelpHintComponent, Icon, Toggle, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form class="kit-form" (ngSubmit)="save()">
-      <app-field label="Note">
-        <input name="note" [(ngModel)]="note" placeholder="e.g. gateway renewals" autocomplete="off" />
+      <app-field [label]="'console.keys.field_note' | t">
+        <input name="note" [(ngModel)]="note" [placeholder]="'console.keys.note_placeholder' | t" autocomplete="off" />
       </app-field>
 
       @if (system) {
-        <app-field label="Role">
+        <app-field [label]="'console.keys.field_role' | t">
           <select name="roleId" [(ngModel)]="roleId" required>
-            <option [ngValue]="null" disabled>Choose a role</option>
+            <option [ngValue]="null" disabled>{{ 'console.keys.choose_role' | t }}</option>
             @for (r of data.roles ?? []; track r.id) {
               <option [ngValue]="r.id">{{ roleLabel(r.name) }}</option>
             }
@@ -59,10 +59,10 @@ export interface ApiKeyCreateData {
 
       <!-- A short list instead of a typed duration: the service still takes Go durations, and these
            are the ones people pick. -->
-      <app-field label="Expires">
+      <app-field [label]="'console.keys.field_expires' | t">
         <select name="expiresIn" [(ngModel)]="expiresIn">
           @for (o of expiryOptions; track o.value) {
-            <option [ngValue]="o.value">{{ o.label }}</option>
+            <option [ngValue]="o.value">{{ o.labelKey | t }}</option>
           }
         </select>
       </app-field>
@@ -71,13 +71,13 @@ export interface ApiKeyCreateData {
       <div>
         @if (nodeAddresses().length) {
           <div class="pin">
-            <app-toggle name="restrictToNodes" [(ngModel)]="restrictToNodes">Only from this project's nodes</app-toggle>
+            <app-toggle name="restrictToNodes" [(ngModel)]="restrictToNodes">{{ 'console.keys.only_from_nodes' | t }}</app-toggle>
             <app-help-hint
-              heading="Only from this project's nodes"
+              [heading]="'console.keys.only_from_nodes' | t"
               [paragraphs]="[
-                'Now: ' + nodeAddresses().join(', '),
-                'It follows the project: add a node and the new node works, with no change here. A leaked secret is useless from anywhere else.',
-                'The address compared is the one the request arrives from. Behind NAT, a CDN or an egress gateway that is not the address on the node, and every request is refused; the key’s row then shows the address actually seen.'
+                'console.keys.now_addresses' | t: { addresses: nodeAddresses().join(', ') },
+                'console.keys.nodes_follow' | t,
+                'console.keys.nodes_nat' | t
               ]"
             />
           </div>
@@ -88,18 +88,18 @@ export interface ApiKeyCreateData {
             only correct — somebody's first act on a new project may well be to make a key before
             adding a node, and they would meet a refusal that reads as a broken key.
           -->
-          <p class="kit-hint pin-hint">Add a node to limit the key to node addresses.</p>
+          <p class="kit-hint pin-hint">{{ 'console.keys.add_node_hint' | t }}</p>
         }
       </div>
       }
 
-      <app-field label="Allowed networks" [optional]="true">
+      <app-field [label]="'console.keys.allowed_networks' | t" [optional]="true">
         @if (networks().length) {
           <div class="chips">
             @for (n of networks(); track n; let i = $index) {
               <span class="kit-pill kit-mono">
                 {{ n }}
-                <button type="button" class="chip-x" [attr.aria-label]="'Remove ' + n" (click)="removeNetwork(i)"><app-icon name="x" /></button>
+                <button type="button" class="chip-x" [attr.aria-label]="'console.keys.remove_network' | t: { network: n }" (click)="removeNetwork(i)"><app-icon name="x" /></button>
               </span>
             }
           </div>
@@ -113,31 +113,22 @@ export interface ApiKeyCreateData {
             autocomplete="off"
             (keydown.enter)="$event.preventDefault(); addNetworkFromInput()"
           />
-          <button type="button" (click)="addNetworkFromInput()">Add</button>
-          <app-help-hint heading="Allowed networks" [paragraphs]="['CIDR ranges, for a NAT gateway or an egress range. None: any address.']" />
+          <button type="button" (click)="addNetworkFromInput()">{{ 'console.keys.add' | t }}</button>
+          <app-help-hint [heading]="'console.keys.allowed_networks' | t" [paragraphs]="[('console.keys.cidr_help' | t)]" />
         </div>
       </app-field>
 
       @if (error(); as msg) {
-        <p class="kit-msg bad">{{ msg }}</p>
+        <p class="kit-notice bad">{{ msg }}</p>
       }
 
       <footer class="kit-dialog-foot">
-        <button type="button" (click)="ref.close()">Cancel</button>
-        <button class="primary" type="submit" [disabled]="saving() || (system && !roleId)">Create key</button>
+        <button type="button" (click)="ref.close()">{{ 'console.common.cancel' | t }}</button>
+        <button class="kit-btn primary" type="submit" [disabled]="saving() || (system && !roleId)">{{ 'console.keys.create' | t }}</button>
       </footer>
     </form>
   `,
-  styles: `
-    .kit-form { max-width: none; }
-    select { width: 100%; }
-    .kit-dialog-foot { margin-top: var(--space-2); }
-    .pin { display: flex; align-items: center; }
-    .pin-hint { margin: var(--space-1) 0 0; }
-    .chips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-2); }
-    .chip-x { min-height: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-    .cidr-row { display: flex; align-items: center; gap: var(--space-2); }
-  `,
+  styleUrl: './apikey-create.modal.css',
 })
 export class ApiKeyCreateModalComponent {
   private readonly api = inject(ApiService);
@@ -157,10 +148,10 @@ export class ApiKeyCreateModalComponent {
   /** A Go duration as the service takes it; '' is never. */
   expiresIn = '';
   protected readonly expiryOptions = [
-    { value: '', label: 'Never' },
-    { value: '720h', label: '30 days' },
-    { value: '2160h', label: '90 days' },
-    { value: '8760h', label: '1 year' },
+    { value: '', labelKey: 'console.keys.expiry_never' },
+    { value: '720h', labelKey: 'console.keys.expiry_30' },
+    { value: '2160h', labelKey: 'console.keys.expiry_90' },
+    { value: '8760h', labelKey: 'console.keys.expiry_year' },
   ];
   cidrInput = '';
   /**
@@ -228,8 +219,8 @@ export class ApiKeyCreateModalComponent {
 
 export function openApiKeyCreateModal(dialogs: Dialogs, data: ApiKeyCreateData) {
   return dialogs.open<ApiKeyCreateModalComponent, ApiKeyCreateData, ApiKeyCreated>(ApiKeyCreateModalComponent, {
-    title: data.projectId ? 'New project key' : 'New system key',
+    title: data.projectId ? t('console.keys.new_project') : t('console.keys.new_system'),
     data,
-    width: '32rem',
+    width: 'var(--dialog-width-sm)',
   });
 }

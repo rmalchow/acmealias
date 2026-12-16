@@ -5,8 +5,8 @@ import { RouterLink } from '@angular/router';
 import { tap } from 'rxjs';
 import {
   API_ROOT, Icon, OffsetPaging, PageHeaderComponent, Pager, type SortChoice, SortButton, SortState, type StaffPeriod, StaffPeriodSeg,
-  type StaffUser, StaffSortSelect, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, count, countOf, dots, exactTime, listFields,
-  staffListWithHeaders, unfilteredCount,
+  type StaffUser, StaffSortSelect, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, listFields,
+  staffListWithHeaders, t, TranslatePipe, unfilteredCount,
 } from '@acme/shared';
 
 /**
@@ -19,36 +19,36 @@ import {
 @Component({
   selector: 'app-staff-people',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, Pager, SortButton, StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip],
+  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, Pager, SortButton, StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip, TranslatePipe],
   template: `
-    <app-page-header title="People" [subtitle]="subtitle()" />
+    <app-page-header [title]="'admin.nav.people' | t" [subtitle]="subtitle()" />
     <section class="kit-card flush">
       <div class="kit-toolbar">
         <label class="kit-search grow">
           <app-icon name="search" />
-          <input type="search" name="q" aria-label="Filter people" placeholder="Filter" autocomplete="off"
+          <input type="search" name="q" [attr.aria-label]="'admin.people.filter_label' | t" [placeholder]="'admin.list.filter' | t" autocomplete="off"
             [ngModel]="q()" (ngModelChange)="typed($event)" />
         </label>
         <app-staff-sort-select [sort]="sort" [choices]="sortChoices" />
         <app-staff-period class="end" [days]="days()" (daysChange)="setDays($event)" />
       </div>
-      @if (error(); as e) { <p class="kit-msg bad in-card" role="alert">{{ e }}</p> }
+      @if (error(); as e) { <p class="kit-notice bad in-card" role="alert">{{ e }}</p> }
       <div class="kit-table-scroll" [attr.aria-busy]="paging.loading()">
-        <table class="kit-table kit-table-stack" style="--table-min: 52rem">
+        <table class="kit-table kit-table-stack acme-people-min-52rem">
           <colgroup>
             <col />
-            <col style="width: 7rem" />
-            <col style="width: 7.5rem" />
-            <col style="width: 11.5rem" />
-            <col style="width: 8.5rem" />
+            <col class="acme-people-col-7rem" />
+            <col class="acme-people-col-7-5rem" />
+            <col class="acme-people-col-11-5rem" />
+            <col class="acme-people-col-8-5rem" />
           </colgroup>
           <thead>
             <tr>
-              <th scope="col" [attr.aria-sort]="sort.aria('name')"><app-sort [sort]="sort" key="name">Person</app-sort></th>
-              <th scope="col" class="num">Accounts</th>
-              <th scope="col" class="num" [attr.aria-sort]="sort.aria('domains')"><app-sort [sort]="sort" key="domains">Domains</app-sort></th>
-              <th scope="col" class="num" [attr.aria-sort]="sort.aria('changes')"><app-sort [sort]="sort" key="changes">Changes</app-sort></th>
-              <th scope="col" [attr.aria-sort]="sort.aria('active')"><app-sort [sort]="sort" key="active">Last active</app-sort></th>
+              <th scope="col" [attr.aria-sort]="sort.aria('name')"><app-sort [sort]="sort" key="name">{{ 'admin.col.person' | t }}</app-sort></th>
+              <th scope="col" class="num">{{ 'admin.col.accounts' | t }}</th>
+              <th scope="col" class="num" [attr.aria-sort]="sort.aria('domains')"><app-sort [sort]="sort" key="domains">{{ 'admin.col.domains' | t }}</app-sort></th>
+              <th scope="col" class="num" [attr.aria-sort]="sort.aria('changes')"><app-sort [sort]="sort" key="changes">{{ 'admin.col.changes' | t }}</app-sort></th>
+              <th scope="col" [attr.aria-sort]="sort.aria('active')"><app-sort [sort]="sort" key="active">{{ 'admin.col.last_active' | t }}</app-sort></th>
             </tr>
           </thead>
           <tbody>
@@ -63,16 +63,16 @@ import {
                 </td>
                 <td class="num wide-only"><div class="cell">
                   <span class="line">{{ u.accounts }}</span>
-                  <span class="kit-hint sub">owns {{ u.owns }}</span></div>
+                  <span class="kit-hint sub">{{ 'admin.people.owns' | t: { n: u.owns } }}</span></div>
                 </td>
                 <td class="num wide-only" [class.kit-hint]="!u.domainsAdded">{{ u.domainsAdded || '—' }}</td>
                 <td class="num wide-only">
-                  <app-staff-use-cell [daily]="u.activity?.daily ?? []" [n]="u.activity?.changes ?? 0" [previous]="u.activity?.previous ?? 0" [days]="days()" unit="changes" />
+                  <app-staff-use-cell [daily]="u.activity?.daily ?? []" [n]="u.activity?.changes ?? 0" [previous]="u.activity?.previous ?? 0" [days]="days()" unit="change" />
                 </td>
                 <td class="wide-only"><span [class.kit-hint]="!u.lastActiveAt" [appTooltip]="activeHint(u)" [appTooltipTruncated]="false">{{ ago(u.lastActiveAt) }}</span></td>
               </tr>
             } @empty {
-              <tr><td colspan="5" class="kit-empty">{{ paging.loading() ? '\u00a0' : (q().trim() ? 'No person matches.' : 'Nobody yet.') }}</td></tr>
+              <tr><td colspan="5" class="kit-empty">{{ paging.loading() ? '\u00a0' : ((q().trim() ? 'admin.people.none_match' : 'admin.people.none') | t) }}</td></tr>
             }
           </tbody>
         </table>
@@ -80,13 +80,7 @@ import {
       <div class="kit-table-foot"><app-pager [paging]="paging" /></div>
     </section>
   `,
-  styles: `
-    .in-card { margin: var(--space-3) var(--space-4) 0; }
-    td { vertical-align: top; line-height: 1.5rem; }
-    .cell > .line, .cell > .sub { display: block; }
-    .cell > .line { line-height: 1.5rem; }
-    .cell > .sub { line-height: 1.25rem; }
-  `,
+  styleUrl: './people.component.css',
 })
 export class PeopleComponent implements OnDestroy {
   private readonly http = inject(HttpClient);
@@ -96,10 +90,10 @@ export class PeopleComponent implements OnDestroy {
   readonly days = signal<StaffPeriod>(30);
   readonly unfiltered = signal<number | null>(null);
   protected readonly sortChoices: SortChoice[] = [
-    { key: 'active', dir: 'desc', label: 'Active lately' },
-    { key: 'changes', dir: 'desc', label: 'Most changes' },
-    { key: 'domains', dir: 'desc', label: 'Most domains' },
-    { key: 'name', dir: 'asc', label: 'Name A–Z' },
+    { key: 'active', dir: 'desc', label: t('admin.sort.active_lately') },
+    { key: 'changes', dir: 'desc', label: t('admin.sort.most_changes') },
+    { key: 'domains', dir: 'desc', label: t('admin.sort.most_domains') },
+    { key: 'name', dir: 'asc', label: t('admin.sort.name_az') },
   ];
   readonly sort = new SortState({ active: 'desc', changes: 'desc', name: 'asc', domains: 'desc' }, 'active', () => void this.paging.reset());
 
@@ -113,9 +107,13 @@ export class PeopleComponent implements OnDestroy {
     }).pipe(tap((page) => this.unfiltered.set(unfilteredCount(page.headers)))),
   );
 
-  protected readonly subtitle = computed(
-    () => `${countOf(this.paging.total(), this.unfiltered(), !!this.q().trim(), 'person', 'people')} · last ${this.days()} days`,
-  );
+  protected readonly subtitle = computed(() => {
+    const total = this.paging.total();
+    const unfiltered = this.unfiltered();
+    const narrowed = !!this.q().trim() && unfiltered !== null && unfiltered !== total;
+    const counted = narrowed ? t('admin.people.count_of', { total, n: unfiltered }) : t('admin.people.count', { n: total });
+    return `${counted} · ${t('admin.period.last_days', { days: this.days() })}`;
+  });
   protected readonly error = computed(() => {
     const e = this.paging.error();
     return e ? apiErrorMessage(e) : null;
@@ -149,12 +147,19 @@ export class PeopleComponent implements OnDestroy {
 
   /** "Signed in 9 Dec 2026, 08:10 · changed 8 Dec 2026, 14:02". */
   protected activeHint(u: StaffUser): string {
-    return dots(u.lastSignedInAt ? `Signed in ${exactTime(u.lastSignedInAt)}` : 'Never signed in', u.lastChangeAt ? `changed ${exactTime(u.lastChangeAt)}` : null);
+    return dots(
+      u.lastSignedInAt ? t('admin.people.signed_in', { when: exactTime(u.lastSignedInAt) }) : t('admin.people.never_signed_in'),
+      u.lastChangeAt ? t('admin.people.changed', { when: exactTime(u.lastChangeAt) }) : null,
+    );
   }
 
   /** The third line of a stacked card: "3 accounts · 1 domain · active 2 min ago". */
   protected compact(u: StaffUser): string {
-    return dots(count(u.accounts, 'account'), count(u.domainsAdded, 'domain'), u.lastActiveAt ? `active ${ago(u.lastActiveAt)}` : 'never active');
+    return dots(
+      t('admin.count.account', { n: u.accounts }),
+      t('admin.count.domain', { n: u.domainsAdded }),
+      u.lastActiveAt ? t('admin.people.active', { when: ago(u.lastActiveAt) }) : t('admin.people.never_active'),
+    );
   }
 
   protected readonly ago = (iso: string | null) => ago(iso);

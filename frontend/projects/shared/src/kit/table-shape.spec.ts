@@ -17,13 +17,13 @@ import { ago } from './when';
   template: `
     <div class="kit-table-scroll" [attr.aria-busy]="paging.loading()">
       <table class="kit-table">
-        <colgroup><col /><col style="width: 9rem" /></colgroup>
-        <thead><tr><th scope="col">Name</th><th scope="col">State</th></tr></thead>
+        <colgroup><col /><col /></colgroup>
+        <thead><tr><th scope="col">{{ cols[0] }}</th><th scope="col">{{ cols[1] }}</th></tr></thead>
         <tbody>
           @for (r of paging.items(); track r) {
-            <tr><td class="kit-clip">{{ r }}</td><td>ok</td></tr>
+            <tr><td class="kit-clip">{{ r }}</td><td>{{ ok }}</td></tr>
           } @empty {
-            <tr><td colspan="2" class="kit-empty">{{ paging.loading() ? '\u00a0' : 'Nothing.' }}</td></tr>
+            <tr><td colspan="2" class="kit-empty">{{ paging.loading() ? '\u00a0' : nothing }}</td></tr>
           }
         </tbody>
       </table>
@@ -32,6 +32,9 @@ import { ago } from './when';
   `,
 })
 class Host {
+  readonly cols = ['Name', 'State'];
+  readonly ok = 'ok';
+  readonly nothing = 'Nothing.';
   readonly answers: Subject<OffsetPage<string>>[] = [];
   readonly paging = new OffsetPaging<string>(() => {
     const s = new Subject<OffsetPage<string>>();
@@ -111,8 +114,8 @@ describe('ago', () => {
   const now = Date.parse('2026-12-09T12:00:00Z');
   it('says how long ago, and an absent time as absent', () => {
     expect(ago(null, now)).toBe('—');
-    expect(ago('2026-12-09T11:59:30Z', now)).toBe('just now');
-    expect(ago('2026-12-09T10:00:00Z', now)).toBe('2 h ago');
-    expect(ago('2026-12-06T12:00:00Z', now)).toBe('3 d ago');
+    expect(ago('2026-12-09T11:59:30Z', now)).toBe('now');
+    expect(ago('2026-12-09T10:00:00Z', now)).toBe('2h ago');
+    expect(ago('2026-12-06T12:00:00Z', now)).toBe('3d ago');
   });
 });

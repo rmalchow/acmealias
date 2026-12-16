@@ -1,0 +1,161 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.in-card {
+  margin: var(--space-3) var(--space-4) 0;
+}
+
+/* Name over address. The cell stays a table cell: a flex <td> leaves its row's grid. */
+.person > .kit-hint {
+  display: block;
+}
+
+/* The name clips; a pill beside it keeps its own width. */
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.who > .kit-pill {
+  flex: none;
+}
+
+/* The role and its pencil, or the picker with Save and Cancel: one fixed box either way, so opening
+ * the editor moves nothing in the row or the column. */
+.assign {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+}
+
+/* The picker has the fixed width; the role as text only its own, so the pencil or the lock follows
+ * the name rather than standing off at the end of an empty box. */
+.assign select {
+  width: 11rem;
+  flex: none;
+  min-width: 0;
+}
+
+.assign .current {
+  flex: 0 1 auto;
+  max-width: 11rem;
+  min-width: 0;
+}
+
+.assign .current > .kit-clip {
+  display: block;
+}
+
+.lock {
+  display: inline-flex;
+  color: var(--color-text-muted);
+}
+
+/* One delete icon at most in a member row: less room kept for it when stacked. */
+.members {
+  --stack-actions-w: 2.75rem;
+}
+
+.row-error {
+  margin: var(--space-1) 0 0;
+}
+
+/* The subject form is the card's last band, like a footer that opens. */
+details.band {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  background: var(--color-surface-sunken);
+}
+
+details.band > summary {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-s);
+  color: var(--color-text-muted);
+}
+
+details.band > .add-subject {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-3);
+}
+
+.invite-label {
+  margin: 0;
+  font-size: var(--font-size-s);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.add-subject .subject {
+  flex: 1 1 14rem;
+  width: auto;
+  max-width: 22rem;
+}
+
+.add-subject select {
+  flex: 0 1 12rem;
+}
+
+/* The unrestricted role's one pill spans every area column, so it reads as all of them. */
+.matrix .kit-pill.span {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.matrix td.cell {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.matrix .levels > .kit-pill + .kit-pill {
+  margin-left: var(--space-1);
+}
+
+.kit-pill.scoped {
+  background: transparent;
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+}
+
+.kit-card-foot .email {
+  flex: 1 1 16rem;
+  width: auto;
+  max-width: 22rem;
+}
+
+/* Stacked on a narrow screen the role has a third of the width: the picker takes its line and Save
+ * and Cancel wrap under it. */
+@media (max-width: 37.5rem) {
+  .assign {
+    flex-wrap: wrap;
+  }
+
+  .assign select {
+    width: auto;
+    flex: 1 1 8rem;
+  }
+
+  /* Stacked on a phone a role's description wraps rather than clipping at a third of its words. */
+  .matrix td.role-name > .kit-hint {
+    white-space: normal;
+  }
+
+  table.kit-table.kit-table-stack.matrix > tbody > tr > td.cell.none {
+    display: none;
+  }
+}
+
+/* Column widths: one class per value, set on the element. */
+.acme-roles-col-9-5rem { width: 9.5rem; }
+.acme-roles-col-6rem { width: 6rem; }
+.acme-roles-col-24rem { width: 24rem; }

@@ -30,7 +30,7 @@ interface Bar {
   host: { '[class.fluid]': 'fluid()', '[style.height.px]': 'height()', '[style.width.px]': 'fluid() ? null : width()' },
   template: `
     <svg [attr.viewBox]="'0 0 ' + vw() + ' ' + height()" preserveAspectRatio="none" role="img" [attr.aria-label]="label()" focusable="false">
-      <line class="base" x1="0" [attr.x2]="vw()" [attr.y1]="height() - 0.5" [attr.y2]="height() - 0.5" />
+      <line class="kit-sparkline-base" x1="0" [attr.x2]="vw()" [attr.y1]="height() - 0.5" [attr.y2]="height() - 0.5" />
       @for (b of bars(); track $index) {
         <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" [attr.rx]="b.w > 4 ? 1.5 : 0">
           @if (b.title) { <title>{{ b.title }}</title> }
@@ -38,14 +38,7 @@ interface Bar {
       }
     </svg>
   `,
-  styles: `
-    :host { display: inline-block; flex: none; vertical-align: middle; line-height: 0; }
-    :host(.fluid) { display: block; width: 100%; }
-    svg { display: block; width: 100%; height: 100%; overflow: visible; }
-    .base { stroke: var(--color-border); stroke-width: 1; vector-effect: non-scaling-stroke; }
-    rect { fill: var(--color-primary); }
-    rect:hover { fill: var(--color-primary-text); }
-  `,
+  styleUrl: './sparkline.css',
 })
 export class Sparkline {
   readonly values = input.required<readonly number[]>();

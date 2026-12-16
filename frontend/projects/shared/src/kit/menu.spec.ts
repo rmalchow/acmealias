@@ -1,40 +1,50 @@
-import { Component } from '@angular/core';
+import { Component, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Menu } from './menu';
 
 @Component({
   imports: [Menu],
   template: `
-    <app-menu label="Account menu">
-      <span trigger>Ada</span>
-      <button role="menuitem">Profile</button>
-      <button role="menuitem">Theme</button>
-      <button role="menuitem">Sign out</button>
+    <app-menu [label]="menu">
+      <span trigger>{{ name }}</span>
+      <button role="menuitem">{{ items[0] }}</button>
+      <button role="menuitem">{{ items[1] }}</button>
+      <button role="menuitem">{{ items[2] }}</button>
     </app-menu>
-    <p class="outside">elsewhere</p>
+    <p class="outside">{{ outside }}</p>
   `,
 })
-class Host {}
+class Host {
+  readonly menu = 'Account menu';
+  readonly name = 'Ada';
+  readonly items = ['Profile', 'Theme', 'Sign out'];
+  readonly outside = 'elsewhere';
+}
 
 @Component({
   imports: [Menu],
   template: `
-    <app-menu label="User menu">
-      <span trigger>Ada</span>
-      <button role="menuitem">Profile</button>
-      <div class="kit-seg"><button role="menuitemradio" aria-checked="true">System</button><button role="menuitemradio" aria-checked="false">Dark</button></div>
+    <app-menu [label]="menu">
+      <span trigger>{{ name }}</span>
+      <button role="menuitem">{{ items[0] }}</button>
+      <div class="kit-seg"><button role="menuitemradio" aria-checked="true">{{ themes[0] }}</button><button role="menuitemradio" aria-checked="false">{{ themes[1] }}</button></div>
     </app-menu>
   `,
 })
-class RadioHost {}
+class RadioHost {
+  readonly menu = 'User menu';
+  readonly name = 'Ada';
+  readonly items = ['Profile'];
+  readonly themes = ['System', 'Dark'];
+}
 
 describe('Menu', () => {
-  async function setup(host: typeof Host | typeof RadioHost = Host) {
+  async function setup(host: Type<object> = Host) {
     const f = TestBed.createComponent(host);
     document.body.append(f.nativeElement);
     f.detectChanges();
     await f.whenStable();
-    const trigger: HTMLButtonElement = f.nativeElement.querySelector('.menu-trigger');
+    const trigger: HTMLButtonElement = f.nativeElement.querySelector('.kit-menu-trigger');
     const key = (el: Element, k: string) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
     const items = () => [...f.nativeElement.querySelectorAll('[role=menuitem]')] as HTMLElement[];
     const settle = async () => {

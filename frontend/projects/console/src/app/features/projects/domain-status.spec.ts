@@ -1,5 +1,8 @@
 import { caaChip, certificateChip, delegationChip, domainCheckFor } from './domain-status';
-import { CAAStatus, CertificateBand, DelegationStatus, DomainCheck, VerificationResult } from '@acme/shared';
+import { CAAStatus, CertificateBand, DelegationStatus, DomainCheck, KIT_MESSAGES, SHARED_MESSAGES, VerificationResult, provideLocale } from '@acme/shared';
+import { CONSOLE_MESSAGES } from '../../messages.generated';
+
+provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 
 const apex = { id: 'd-apex', challengeName: '_acme-challenge.example.com' };
 const wildcard = { id: 'd-star', challengeName: '_acme-challenge.example.com' };

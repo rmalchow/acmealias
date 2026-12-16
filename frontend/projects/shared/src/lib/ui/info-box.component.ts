@@ -42,14 +42,14 @@ const ICONS_BY_TYPE: Record<'info' | 'warning' | 'error' | 'success', IconName> 
  *
  * The body arrives as a TemplateRef rather than through <ng-content>, so it is only instantiated
  * while the box is open. Callers that only have a sentence pass `text` instead. Drawn as the kit's
- * `.kit-msg` in the tone of its type (redesign-ui-idp-kit, task 5.3).
+ * `.kit-notice` in the tone of its type (redesign-ui-idp-kit, task 5.3).
  */
 @Component({
   selector: 'app-info-box',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet, Icon],
   template: `
-    <div class="kit-msg box" [class]="tone()" [class.collapsed]="!open()">
+    <div class="kit-notice box" [class]="tone()" [class.collapsed]="!open()">
       <!--
         The heading IS the control: a separate chevron button beside it would be a second target for
         one action. aria-expanded makes that legible to a screen reader; the chevron is decoration.
@@ -70,73 +70,7 @@ const ICONS_BY_TYPE: Record<'info' | 'warning' | 'error' | 'success', IconName> 
       }
     </div>
   `,
-  styles: [
-    `
-      /* A block, so the margins call sites ask for are not ignored (a component element is inline). */
-      :host {
-        display: block;
-      }
-      .box {
-        margin: 0;
-      }
-      /* Help is quiet: no tint, a thin rule at the left, muted small text. It is there for the first
-         visit and must not compete with the screen's content on the fiftieth. Warnings and errors
-         keep their tinted band: those are messages, not help. */
-      .box.info {
-        padding: var(--space-1) 0 var(--space-1) var(--space-3);
-        background: transparent;
-        border-left: 2px solid var(--color-border-strong);
-        border-radius: 0;
-        color: var(--color-text-muted);
-        max-width: 72ch;
-      }
-      .box.info .heading {
-        font-weight: 500;
-      }
-      .box.info .text {
-        color: var(--color-text-muted);
-        max-width: 72ch;
-      }
-      .toggle {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        width: 100%;
-        min-height: 0;
-        padding: 0;
-        border: 0;
-        background: none;
-        font: inherit;
-        color: inherit;
-        text-align: left;
-        cursor: pointer;
-      }
-      .toggle:hover {
-        background: none;
-      }
-      .heading {
-        font-weight: 600;
-      }
-      .chevron {
-        margin-inline-start: auto;
-        opacity: 0.7;
-        transition: transform var(--transition-fast);
-      }
-      .toggle[aria-expanded='true'] .chevron {
-        transform: rotate(180deg);
-      }
-      .text {
-        margin: var(--space-2) 0 0 calc(1.1em + var(--space-2));
-        color: var(--color-text);
-      }
-      .text ::ng-deep p {
-        margin: 0 0 var(--space-2);
-      }
-      .text ::ng-deep p:last-child {
-        margin-bottom: 0;
-      }
-    `,
-  ],
+  styleUrl: './info-box.component.css',
 })
 export class InfoBoxComponent {
   /** Distinguishes this box's remembered state from every other box's. Stable across releases. */

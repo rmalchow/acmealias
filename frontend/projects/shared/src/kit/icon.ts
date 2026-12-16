@@ -15,10 +15,7 @@ import { ICONS, type IconName } from './icons';
     '[attr.role]': 'label() ? "img" : null',
     '[attr.aria-label]': 'label() || null',
   },
-  styles: `
-    :host { display: inline-flex; flex: none; width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
-    :host ::ng-deep svg { width: 100%; height: 100%; stroke: currentColor; }
-  `,
+  styleUrl: './icon.css',
 })
 export class Icon {
   readonly name = input.required<IconName>();

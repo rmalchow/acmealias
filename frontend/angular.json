@@ -36,15 +36,9 @@
               }
             ],
             "styles": [
-              "projects/console/src/styles.scss"
+              "projects/console/src/styles.css"
             ],
-            "scripts": [],
-            "inlineStyleLanguage": "scss",
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "projects/shared/src/kit/styles"
-              ]
-            }
+            "scripts": []
           },
           "configurations": {
             "production": {
@@ -81,9 +75,6 @@
             }
           },
           "defaultConfiguration": "development"
-        },
-        "extract-i18n": {
-          "builder": "@angular/build:extract-i18n"
         },
         "test": {
           "builder": "@angular/build:unit-test",
@@ -130,15 +121,9 @@
               }
             ],
             "styles": [
-              "projects/admin/src/styles.scss"
+              "projects/admin/src/styles.css"
             ],
-            "scripts": [],
-            "inlineStyleLanguage": "scss",
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "projects/shared/src/kit/styles"
-              ]
-            }
+            "scripts": []
           },
           "configurations": {
             "production": {
@@ -175,9 +160,6 @@
             }
           },
           "defaultConfiguration": "development"
-        },
-        "extract-i18n": {
-          "builder": "@angular/build:extract-i18n"
         },
         "test": {
           "builder": "@angular/build:unit-test",

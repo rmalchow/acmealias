@@ -5,8 +5,8 @@ import { RouterLink } from '@angular/router';
 import { tap } from 'rxjs';
 import {
   API_ROOT, Icon, OffsetPaging, PageHeaderComponent, Pager, type SortChoice, SortButton, SortState, type StaffAccount, type StaffPeriod,
-  StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, count, countOf, day, dots, exactTime,
-  listFields, staffListWithHeaders, unfilteredCount,
+  StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, day, dots, exactTime,
+  listFields, staffListWithHeaders, t, TranslatePipe, unfilteredCount,
 } from '@acme/shared';
 
 /**
@@ -24,38 +24,38 @@ import {
 @Component({
   selector: 'app-staff-accounts',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, Pager, SortButton, StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip],
+  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, Pager, SortButton, StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip, TranslatePipe],
   template: `
-    <app-page-header title="Accounts" [subtitle]="subtitle()" />
+    <app-page-header [title]="'admin.nav.accounts' | t" [subtitle]="subtitle()" />
     <section class="kit-card flush">
       <div class="kit-toolbar">
         <label class="kit-search grow">
           <app-icon name="search" />
-          <input type="search" name="q" aria-label="Filter accounts" placeholder="Filter" autocomplete="off"
+          <input type="search" name="q" [attr.aria-label]="'admin.accounts.filter_label' | t" [placeholder]="'admin.list.filter' | t" autocomplete="off"
             [ngModel]="q()" (ngModelChange)="typed($event)" />
         </label>
         <app-staff-sort-select [sort]="sort" [choices]="sortChoices" />
         <app-staff-period class="end" [days]="days()" (daysChange)="setDays($event)" />
       </div>
-      @if (error(); as e) { <p class="kit-msg bad in-card" role="alert">{{ e }}</p> }
+      @if (error(); as e) { <p class="kit-notice bad in-card" role="alert">{{ e }}</p> }
       <div class="kit-table-scroll" [attr.aria-busy]="paging.loading()">
-        <table class="kit-table kit-table-stack" style="--table-min: 56rem">
+        <table class="kit-table kit-table-stack acme-accounts-min-56rem">
           <colgroup>
             <col />
-            <col style="width: 7rem" />
-            <col style="width: 7.5rem" />
-            <col style="width: 11.5rem" />
-            <col style="width: 7.5rem" />
-            <col style="width: 7.5rem" />
+            <col class="acme-accounts-col-7rem" />
+            <col class="acme-accounts-col-7-5rem" />
+            <col class="acme-accounts-col-11-5rem" />
+            <col class="acme-accounts-col-7-5rem" />
+            <col class="acme-accounts-col-7-5rem" />
           </colgroup>
           <thead>
             <tr>
-              <th scope="col" [attr.aria-sort]="sort.aria('name')"><app-sort [sort]="sort" key="name">Account</app-sort></th>
-              <th scope="col" class="num" [attr.aria-sort]="sort.aria('members')"><app-sort [sort]="sort" key="members">People</app-sort></th>
-              <th scope="col" class="num" [attr.aria-sort]="sort.aria('domains')"><app-sort [sort]="sort" key="domains">Domains</app-sort></th>
-              <th scope="col" class="num" [attr.aria-sort]="sort.aria('use')"><app-sort [sort]="sort" key="use">Challenges</app-sort></th>
-              <th scope="col" [attr.aria-sort]="sort.aria('last')"><app-sort [sort]="sort" key="last">Last use</app-sort></th>
-              <th scope="col" [attr.aria-sort]="sort.aria('created')"><app-sort [sort]="sort" key="created">Since</app-sort></th>
+              <th scope="col" [attr.aria-sort]="sort.aria('name')"><app-sort [sort]="sort" key="name">{{ 'admin.col.account' | t }}</app-sort></th>
+              <th scope="col" class="num" [attr.aria-sort]="sort.aria('members')"><app-sort [sort]="sort" key="members">{{ 'admin.col.people' | t }}</app-sort></th>
+              <th scope="col" class="num" [attr.aria-sort]="sort.aria('domains')"><app-sort [sort]="sort" key="domains">{{ 'admin.col.domains' | t }}</app-sort></th>
+              <th scope="col" class="num" [attr.aria-sort]="sort.aria('use')"><app-sort [sort]="sort" key="use">{{ 'admin.col.challenges' | t }}</app-sort></th>
+              <th scope="col" [attr.aria-sort]="sort.aria('last')"><app-sort [sort]="sort" key="last">{{ 'admin.col.last_use' | t }}</app-sort></th>
+              <th scope="col" [attr.aria-sort]="sort.aria('created')"><app-sort [sort]="sort" key="created">{{ 'admin.col.since' | t }}</app-sort></th>
             </tr>
           </thead>
           <tbody>
@@ -66,7 +66,7 @@ import {
                     <span class="line">
                       <a class="kit-row-link kit-clip strong" [routerLink]="['/accounts', a.id]" [appTooltip]="a.kind === 'team' ? a.name + ' · ' + a.slug : a.name">{{ a.name }}</a>
                       <span class="kit-pill">{{ a.kind }}</span>
-                      @if (a.suspended) { <span class="kit-pill bad">suspended</span> }
+                      @if (a.suspended) { <span class="kit-pill bad">{{ 'admin.status.suspended' | t }}</span> }
                       @if (flag(a); as f) { <span class="end m-only"><span class="kit-pill warn">{{ f }}</span></span> }
                     </span>
                     <span class="sub"><a class="clip owner" [routerLink]="['/people', a.owner.id]" [appTooltip]="ownerLine(a)">{{ ownerLine(a) }}</a></span>
@@ -77,15 +77,15 @@ import {
                 <td class="num wide-only" [class.kit-hint]="!a.domains">{{ a.domains || '—' }}</td>
                 <td class="num wide-only">
                   <app-staff-use-cell [daily]="a.use.daily ?? []" [n]="a.use.challenges" [previous]="a.use.previous ?? 0" [days]="a.use.days">
-                    @if (a.domainStates?.notResolving; as n) { <span class="kit-pill warn" appTooltip="Domains whose last check failed" [appTooltipTruncated]="false">{{ n }} not resolving</span> }
-                    @if (a.domainStates?.unqueried; as n) { <span class="kit-pill warn" appTooltip="Domains with a challenge the certificate authority never asked for" [appTooltipTruncated]="false">{{ n }} unqueried</span> }
+                    @if (a.domainStates?.notResolving; as n) { <span class="kit-pill warn" [appTooltip]="'admin.account.not_resolving_tip' | t" [appTooltipTruncated]="false">{{ 'admin.account.not_resolving' | t: { n: n } }}</span> }
+                    @if (a.domainStates?.unqueried; as n) { <span class="kit-pill warn" [appTooltip]="'admin.account.unqueried_tip' | t" [appTooltipTruncated]="false">{{ 'admin.account.unqueried' | t: { n: n } }}</span> }
                   </app-staff-use-cell>
                 </td>
                 <td class="wide-only"><span [class.kit-hint]="!a.use.lastPublishedAt" [appTooltip]="exact(a.use.lastPublishedAt)" [appTooltipTruncated]="false">{{ ago(a.use.lastPublishedAt) }}</span></td>
                 <td class="wide-only"><span [appTooltip]="exact(a.createdAt)" [appTooltipTruncated]="false">{{ day(a.createdAt) }}</span></td>
               </tr>
             } @empty {
-              <tr><td colspan="6" class="kit-empty">{{ paging.loading() ? '\u00a0' : (q().trim() ? 'No account matches.' : 'No accounts yet.') }}</td></tr>
+              <tr><td colspan="6" class="kit-empty">{{ paging.loading() ? '\u00a0' : ((q().trim() ? 'admin.accounts.none_match' : 'admin.accounts.none') | t) }}</td></tr>
             }
           </tbody>
         </table>
@@ -93,23 +93,18 @@ import {
       <div class="kit-table-foot"><app-pager [paging]="paging" /></div>
     </section>
   `,
-  styles: `
-    .in-card { margin: var(--space-3) var(--space-4) 0; }
-    td { vertical-align: top; line-height: 1.5rem; }
-    a.owner { color: var(--color-text-muted); text-decoration: none; position: relative; z-index: 1; }
-    a.owner:hover { color: var(--color-primary-text); text-decoration: underline; }
-  `,
+  styleUrl: './accounts.component.css',
 })
 export class AccountsComponent implements OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly root = inject(API_ROOT);
   protected readonly sortChoices: SortChoice[] = [
-    { key: 'use', dir: 'desc', label: 'Most used' },
-    { key: 'last', dir: 'desc', label: 'Recently used' },
-    { key: 'domains', dir: 'desc', label: 'Most domains' },
-    { key: 'members', dir: 'desc', label: 'Most people' },
-    { key: 'name', dir: 'asc', label: 'Name A–Z' },
-    { key: 'created', dir: 'desc', label: 'Newest' },
+    { key: 'use', dir: 'desc', label: t('admin.sort.most_used') },
+    { key: 'last', dir: 'desc', label: t('admin.sort.recently_used') },
+    { key: 'domains', dir: 'desc', label: t('admin.sort.most_domains') },
+    { key: 'members', dir: 'desc', label: t('admin.sort.most_people') },
+    { key: 'name', dir: 'asc', label: t('admin.sort.name_az') },
+    { key: 'created', dir: 'desc', label: t('admin.sort.newest') },
   ];
 
   readonly q = signal('');
@@ -127,9 +122,13 @@ export class AccountsComponent implements OnDestroy {
     }).pipe(tap((page) => this.unfiltered.set(unfilteredCount(page.headers)))),
   );
 
-  protected readonly subtitle = computed(
-    () => `${countOf(this.paging.total(), this.unfiltered(), !!this.q().trim(), 'account')} · last ${this.days()} days`,
-  );
+  protected readonly subtitle = computed(() => {
+    const total = this.paging.total();
+    const unfiltered = this.unfiltered();
+    const narrowed = !!this.q().trim() && unfiltered !== null && unfiltered !== total;
+    const counted = narrowed ? t('admin.accounts.count_of', { total, n: unfiltered }) : t('admin.accounts.count', { n: total });
+    return `${counted} · ${t('admin.period.last_days', { days: this.days() })}`;
+  });
   protected readonly error = computed(() => {
     const e = this.paging.error();
     return e ? apiErrorMessage(e) : null;
@@ -172,14 +171,18 @@ export class AccountsComponent implements OnDestroy {
   /** Stacked, the one warn pill a card has room for: what most needs a look. */
   protected flag(a: StaffAccount): string | null {
     const s = a.domainStates;
-    if (s?.notResolving) return `${s.notResolving} not resolving`;
-    if (s?.unqueried) return `${s.unqueried} unqueried`;
+    if (s?.notResolving) return t('admin.account.not_resolving', { n: s.notResolving });
+    if (s?.unqueried) return t('admin.account.unqueried', { n: s.unqueried });
     return null;
   }
 
   /** The third line of a stacked card: "12 domains · 3 challenges · 1 h ago". */
   protected compact(a: StaffAccount): string {
-    return dots(count(a.domains, 'domain'), a.use.challenges ? count(a.use.challenges, 'challenge') : null, a.use.lastPublishedAt ? ago(a.use.lastPublishedAt) : 'never used');
+    return dots(
+      t('admin.count.domain', { n: a.domains }),
+      a.use.challenges ? t('admin.count.challenge', { n: a.use.challenges }) : null,
+      a.use.lastPublishedAt ? ago(a.use.lastPublishedAt) : t('admin.account.never_used'),
+    );
   }
 
   protected readonly ago = (iso: string | null) => ago(iso);

@@ -5,9 +5,10 @@ import { Toggle } from './toggle';
 
 @Component({
   imports: [Toggle, FormsModule],
-  template: `<app-toggle name="on" [(ngModel)]="on">Observe</app-toggle>`,
+  template: `<app-toggle name="on" [(ngModel)]="on">{{ label }}</app-toggle>`,
 })
 class Host {
+  readonly label = 'Observe';
   readonly on = signal(true);
 }
 

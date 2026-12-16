@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, viewChild } from '@angular/core';
-import { CAAStatus, DelegationStatus, Domain, DomainCheck, HelpHintComponent, Tooltip } from '@acme/shared';
+import { CAAStatus, DelegationStatus, Domain, DomainCheck, HelpHintComponent, Tooltip, t, TranslatePipe } from '@acme/shared';
 import { CopyButton } from '@acme/shared';
 import { toneOf } from '@acme/shared';
 import { StatusChip, activationChip, caaChip, delegationChip, dotTitle } from './domain-status';
@@ -67,26 +67,23 @@ interface RecordRow {
 @Component({
   selector: 'app-dns-records-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HelpHintComponent, Tooltip, CopyButton],
+  imports: [HelpHintComponent, Tooltip, CopyButton, TranslatePipe],
   template: `
     <section class="kit-card flush">
-      <header class="kit-section-head">
+      <header class="kit-card-head">
         <div>
           <h2>
-            DNS records
+            {{ 'console.dns.heading' | t }}
             <app-help-hint
-              heading="DNS records"
-              [paragraphs]="[
-                'What each name needs published and, once you press Check DNS, what a lookup finds there.',
-                'Most providers ask for the name and the target in separate boxes: copy each on its own. A zone file takes whole lines.'
-              ]"
+              [heading]="'console.dns.heading' | t"
+              [paragraphs]="helpParagraphs"
             />
           </h2>
         </div>
       </header>
 
       @if (!rowCount()) {
-        <p class="kit-empty">Add a domain to see the records it needs.</p>
+        <p class="kit-empty">{{ 'console.dns.add_domain' | t }}</p>
       }
 
       <!--
@@ -104,48 +101,41 @@ interface RecordRow {
             {{ t.title }}
             @if (t.kind === 'delegation') {
               <app-help-hint
-                heading="Delegation"
-                [paragraphs]="[
-                  'One CNAME per challenge name, in your own DNS, pointing at our alias. Publish it once; renewals need nothing more.',
-                  'A wildcard and its base share one challenge name, so one row can cover both.',
-                  'Keep the trailing dot on the target: without it many providers append your zone.'
-                ]"
+                [heading]="'console.dns.delegation' | t"
+                [paragraphs]="delegationHelpParagraphs"
               />
             } @else {
               <app-help-hint
                 #caaHelp
-                heading="CAA"
-                [paragraphs]="[
-                  'Optional hardening: which certificate authority may issue for these names, and with accounturi, which ACME account there.',
-                  'Both tags: a present issuewild governs wildcards instead of issue.'
-                ]"
+                [heading]="'console.dns.caa' | t"
+                [paragraphs]="caaHelpParagraphs"
               >
-                <p class="title">Your ACME account URL</p>
+                <p class="title">{{ 'console.dns.account_url_title' | t }}</p>
               <!-- It names us as the party the record defends against: the delegation is exactly what
                    would make such issuance possible, and saying so plainly is the point. -->
-              <p>With your account URL in the record, nobody else — us included — can get a certificate for these names.</p>
-              <p>With Traefik, read it from <code>acme.json</code> and put it where the record says <code>YOUR-ACME-ACCOUNT-URL</code>:</p>
-              <div class="kit-code cmd"><span>jq -r '.[].Account.Registration.uri' acme.json</span><app-copy-button value="jq -r '.[].Account.Registration.uri' acme.json" label="Copy command" /></div>
-              <p>lego: <code>accounts/&hellip;/account.json</code> · certbot: <code>/etc/letsencrypt/accounts/</code> · cert-manager: the Issuer's <code>status.acme.uri</code>.</p>
+              <p>{{ 'console.dns.account_url_body' | t }}</p>
+              <p>{{ 'console.dns.traefik' | t: { file: 'acme.json', placeholder: 'YOUR-ACME-ACCOUNT-URL' } }}</p>
+              <div class="kit-code cmd"><span>{{ accountUriCommand }}</span><app-copy-button [value]="accountUriCommand" [label]="'console.dns.copy_command' | t" /></div>
+              <p>{{ 'console.dns.other_clients' | t: { lego: 'accounts/…/account.json', certbot: '/etc/letsencrypt/accounts/', certmanager: 'status.acme.uri' } }}</p>
                           </app-help-hint>
-              <span class="kit-pill optional">optional</span>
+              <span class="kit-pill optional">{{ 'console.dns.optional' | t }}</span>
             }
           </h3>
           <span class="end zone kit-hint">
-            Zone file
-            <app-copy-button [value]="zoneFile(t.rows)" [label]="'Copy ' + t.title + ' as zone file lines'" />
+            {{ 'console.dns.zone_file' | t }}
+            <app-copy-button [value]="zoneFile(t.rows)" [label]="'console.dns.copy_zone' | t: { table: t.title }" />
           </span>
         </div>
         <div class="kit-table-scroll">
           <!-- The same colgroup on both tables, so Delegation and CAA line up under each other, and
                fixed widths so a check that fills the Found column moves nothing. -->
           <table class="kit-table kit-table-stack records" [class.delegation]="t.kind === 'delegation'" [class.caa]="t.kind === 'caa'">
-            <colgroup><col style="width: 42%" /><col /><col style="width: 10.5rem" /></colgroup>
+            <colgroup><col class="acme-dns-col-42pct" /><col /><col class="acme-dns-col-10-5rem" /></colgroup>
             <thead>
               <tr>
-                <th scope="col">Name</th>
+                <th scope="col">{{ 'console.dns.col_name' | t }}</th>
                 <th scope="col">{{ t.valueHead }}</th>
-                <th scope="col">Found</th>
+                <th scope="col">{{ 'console.dns.col_found' | t }}</th>
               </tr>
             </thead>
             <tbody>
@@ -154,9 +144,9 @@ interface RecordRow {
                   <td class="name">
                     <div class="copyable">
                       <span class="kit-mono wrap">@for (s of segments(r.name); track $index) {@if (s.trim()) {<span class="seg">{{ s }}</span><wbr />} @else {{{ s }}}}</span>
-                      <app-copy-button [value]="r.name" [label]="'Copy name ' + r.name" />
+                      <app-copy-button [value]="r.name" [label]="'console.dns.copy_name' | t: { name: r.name }" />
                     </div>
-                    <div class="kit-hint kit-clip covers" [appTooltip]="'For ' + r.covers.join(', ')">{{ r.covers.join(', ') }}</div>
+                    <div class="kit-hint kit-clip covers" [appTooltip]="'console.dns.covers_tip' | t: { list: r.covers.join(', ') }">{{ r.covers.join(', ') }}</div>
                   </td>
                   <td [attr.data-label]="t.valueHead">
                     <div class="values">
@@ -166,22 +156,22 @@ interface RecordRow {
                       @for (v of r.values; track v) {
                         <div class="copyable">
                           <span class="kit-mono wrap">@for (s of pieces(v); track $index) {@if (s.parts) {<span class="seg">@for (x of s.parts; track $index) {@if (x.ph) {<mark class="ph">{{ x.t }}</mark>} @else {{{ x.t }}}}</span><wbr />} @else {{{ s.t }}}}</span>
-                          <app-copy-button [value]="v" [label]="'Copy ' + t.valueHead.toLowerCase() + ' for ' + r.name" />
+                          <app-copy-button [value]="v" [label]="'console.dns.copy_value' | t: { what: t.valueHead, name: r.name }" />
                         </div>
                       }
                       @if (hasPlaceholder(r)) {
-                        <button type="button" class="kit-pill warn replace" appTooltip="Put your ACME account URL where it is marked" (click)="openCaaHelp($event)">replace</button>
+                        <button type="button" class="kit-pill warn replace" [appTooltip]="'console.dns.replace_tip' | t" (click)="openCaaHelp($event)">{{ 'console.dns.replace' | t }}</button>
                       }
                     </div>
                   </td>
-                  <td data-label="Found">
+                  <td [attr.data-label]="'console.dns.col_found' | t">
                     <div>
                       @if (r.chip; as chip) {
                         <span class="kit-pill" [class]="tone(chip)" [appTooltip]="foundTitle(r, chip)" tabindex="0">{{ chip.label }}</span>
                       } @else {
                         <!-- Before anybody has pressed the button: a neutral pill of the same shape as
                              the verdict that replaces it, so the check changes a colour, not a layout. -->
-                        <span class="kit-pill">not checked</span>
+                        <span class="kit-pill">{{ 'console.dns.not_checked' | t }}</span>
                       }
                     </div>
                   </td>
@@ -202,51 +192,7 @@ interface RecordRow {
       }
     </section>
   `,
-  styles: `
-    /* The table's min width as a class, not an inline style: an inline --table-min would beat the
-       kit's narrow-screen reset (kit-table-stack sets it to 0), and the stacked rows would stay wide.
-       (A bare class, so the kit's table.kit-table.kit-table-stack outranks it.) Stacked cells hold one child, which may shrink below its content (min-width: 0) so it wraps. */
-    .records { --table-min: 36rem; }
-    table.records td > div { min-width: 0; }
-    h2, h3 { display: flex; align-items: center; margin: 0; }
-    h3 { font-size: var(--font-size-m); font-weight: 600; }
-    .kit-empty { margin: 0; padding: var(--space-4); }
-    .kit-table-scroll + .kit-toolbar { border-top: 1px solid var(--color-border); }
-    .zone { display: inline-flex; align-items: center; gap: var(--space-1); }
-    .records td { vertical-align: top; }
-    /* A value and its copy button on one line; the value wraps, the button stays at the end. */
-    .copyable { display: flex; align-items: flex-start; gap: var(--space-2); }
-    .copyable app-copy-button { margin-top: -0.3rem; }
-    .values { display: flex; flex-direction: column; gap: var(--space-1); }
-    /* Names and values wrap ONLY where segments() put a <wbr> (after a dot) or at a space — never
-       inside a label or at a hyphen, because a name broken mid-word is a name copied wrong. */
-    .wrap { flex: 1; min-width: 0; overflow-wrap: normal; word-break: normal; padding-top: 0.15rem; }
-    /* A piece is kept whole (inline-block) unless it alone is wider than the cell — then, and only
-       then, it breaks inside (accounturi=YOUR-ACME-ACCOUNT-URL on a phone). */
-    .seg { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
-    .covers { margin-top: var(--space-1); }
-    /* The row a "waiting" domain pointed at: a tint that fades, no change of size. */
-    .records tr.flash > td { background: var(--tone-warn-bg); }
-    .records tr > td { transition: background-color 600ms ease; }
-    /* The focused row (sent here by a waiting pill): an inset ring that outlasts the tint and takes no space. */
-    .records tr:focus { outline: 2px solid color-mix(in srgb, var(--color-primary) 45%, transparent); outline-offset: -2px; }
-    /* The placeholder token: the warn tint on the value itself, so it is seen before it is copied. */
-    mark.ph { color: var(--tone-warn); background: var(--tone-warn-bg); border-radius: 3px; padding: 0 0.15em; }
-    .values > .replace { align-self: flex-start; }
-    .kit-help-pop .kit-code { margin: 0 0 var(--space-2); max-width: 100%; }
-    h3 .optional { margin-left: var(--space-2); vertical-align: middle; font-weight: 500; }
-    .cmd > span { white-space: nowrap; overflow-x: auto; min-width: 0; }
-    /* Stacked on a phone the value column is narrow. A target wraps as a name does — whole pieces,
-       broken after a dot only where the line ends, and inside a piece only when that piece alone is
-       wider than the cell — rather than clipping: a record half on screen is one copied by eye wrong
-       (review round 5). A CAA value runs on as text, breaking where the line ends. The labels take
-       less room either way. */
-    @media (max-width: 37.5rem) {
-      table.kit-table.kit-table-stack.records > tbody > tr > td[data-label] { grid-template-columns: 4.5rem minmax(0, 1fr); }
-      .caa .values .seg { display: inline; }
-      .caa .values .wrap { overflow-wrap: anywhere; }
-    }
-  `,
+  styleUrl: './dns-records-panel.component.css',
 })
 export class DnsRecordsPanelComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -257,6 +203,23 @@ export class DnsRecordsPanelComponent {
     // Next to the pill that was pressed, not up by the table's "?".
     this.caaHelp()?.show(e.currentTarget as HTMLElement);
   }
+
+  /** A shell command, not prose: the same text in every language, so it is code here and not a message. */
+  protected readonly accountUriCommand = "jq -r '.[].Account.Registration.uri' acme.json";
+
+  readonly helpParagraphs = [
+    t('console.dns.help_1'),
+    t('console.dns.help_2'),
+  ];
+  readonly delegationHelpParagraphs = [
+    t('console.dns.delegation_help_1'),
+    t('console.dns.delegation_help_2'),
+    t('console.dns.delegation_help_3'),
+  ];
+  readonly caaHelpParagraphs = [
+    t('console.dns.caa_help_1'),
+    t('console.dns.caa_help_2'),
+  ];
 
   /** The project's domains. Everything in the Name and Value columns comes from here. */
   readonly domains = input<Domain[]>([]);
@@ -302,7 +265,7 @@ export class DnsRecordsPanelComponent {
   }
   /** The pill's tooltip: the verdict and its sentence, then what was found — the value is not on the row. */
   protected foundTitle(r: RecordRow, chip: StatusChip): string {
-    return r.found ? `${dotTitle(chip)}\nFound: ${r.found}` : dotTitle(chip);
+    return r.found ? `${dotTitle(chip)}\n${t('console.dns.found_line', { found: r.found })}` : dotTitle(chip);
   }
   /** Every line of one table, as a zone file takes them. */
   protected zoneFile(rows: RecordRow[]): string {
@@ -319,9 +282,9 @@ export class DnsRecordsPanelComponent {
    */
   protected readonly tables = computed(() =>
     [
-      { kind: 'delegation', title: 'Delegation', valueHead: 'Target', rows: byUrgency(this.delegations()) },
-      { kind: 'caa', title: 'CAA', valueHead: 'Value', rows: byUrgency(this.caa()) },
-    ].filter((t) => t.rows.length),
+      { kind: 'delegation', title: t('console.dns.delegation'), valueHead: t('console.dns.col_target'), rows: byUrgency(this.delegations()) },
+      { kind: 'caa', title: t('console.dns.caa'), valueHead: t('console.dns.col_value'), rows: byUrgency(this.caa()) },
+    ].filter((x) => x.rows.length),
   );
 
   constructor() {

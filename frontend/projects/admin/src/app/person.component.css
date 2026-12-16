@@ -1,0 +1,30 @@
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.kit-tabs .kit-pill {
+  font-weight: 500;
+}
+
+/* The page header's tab row is authored here, so its tabs are styled here. */
+nav.kit-tabs {
+  margin-bottom: 0;
+}
+
+@media (max-width: 37.5rem) {
+  nav.kit-tabs > a {
+    padding-inline: var(--space-2);
+    gap: var(--space-1);
+  }
+
+  nav.kit-tabs > a > app-icon {
+    display: none;
+  }
+}
+
+/* Column widths and table minimums: one class per value, set on the element. */
+.acme-person-min-36rem { --table-min: 36rem; }
+.acme-person-col-12rem { width: 12rem; }
+.acme-person-col-8-5rem { width: 8.5rem; }

@@ -1,0 +1,28 @@
+.in-card {
+  margin: var(--space-3) var(--space-4) 0;
+}
+
+td {
+  vertical-align: top;
+  line-height: 1.5rem;
+}
+
+.cell > .line,
+.cell > .sub {
+  display: block;
+}
+
+.cell > .line {
+  line-height: 1.5rem;
+}
+
+.cell > .sub {
+  line-height: 1.25rem;
+}
+
+/* Column widths and table minimums: one class per value, set on the element. */
+.acme-people-min-52rem { --table-min: 52rem; }
+.acme-people-col-7rem { width: 7rem; }
+.acme-people-col-7-5rem { width: 7.5rem; }
+.acme-people-col-11-5rem { width: 11.5rem; }
+.acme-people-col-8-5rem { width: 8.5rem; }

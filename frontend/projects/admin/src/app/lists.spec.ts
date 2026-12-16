@@ -2,11 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
-import { API_ROOT, SessionService, type Me } from '@acme/shared';
+import { API_ROOT, KIT_MESSAGES, SHARED_MESSAGES, SessionService, type Me, provideLocale } from '@acme/shared';
 import { AccountsComponent } from './accounts.component';
 import { PeopleComponent } from './people.component';
 import { StaffLogComponent } from './staff-log.component';
 import { DomainsComponent } from './domains.component';
+import { ADMIN_MESSAGES } from './messages.generated';
+
+// The texts the app shows (app.config.ts loads the same sets): the specs assert the English.
+provideLocale(KIT_MESSAGES, SHARED_MESSAGES, ADMIN_MESSAGES);
 
 const account = {
   id: 'acct-1', name: 'Acme Web', slug: 'acme-web', kind: 'team', suspended: false, createdAt: '2026-03-03T00:00:00Z',
@@ -123,7 +127,7 @@ describe('Staff lists', () => {
     const options = [...el.querySelectorAll('select[name=actor] option')].map((o) => o.textContent?.trim());
     expect(options).toEqual(['Everyone', 'Me Myself', 'Other Staff']);
 
-    el.querySelector<HTMLButtonElement>('td .link-btn')!.click();
+    el.querySelector<HTMLButtonElement>('td .kit-btn.link')!.click();
     req = http.expectOne(at('/reads'));
     expect([req.request.params.get('actor'), req.request.params.get('offset')]).toEqual(['idp|other', '0']);
     req.flush([]);

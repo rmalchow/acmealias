@@ -1,0 +1,15 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  box-sizing: content-box;
+  padding: var(--space-1) calc(var(--space-1) * 1.5);
+  border-radius: var(--radius-m);
+  background: var(--accent, var(--color-primary-fill));
+}
+
+svg {
+  height: 100%;
+  width: auto;
+  fill: var(--accent-on, var(--color-on-primary));
+}

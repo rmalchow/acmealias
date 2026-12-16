@@ -6,7 +6,7 @@ import {
   signal,
 } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
-import { apiErrorMessage, Icon } from "@acme/shared";
+import { apiErrorMessage, day, Icon, t, TranslatePipe } from "@acme/shared";
 import { AccountsService } from "../accounts/accounts.service";
 import { InvitationsService } from "./invitations.service";
 import { InvitationOffer } from "./invitations.models";
@@ -37,30 +37,30 @@ import { InvitationOffer } from "./invitations.models";
 @Component({
   selector: "app-accept-invitation",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon],
+  imports: [Icon, TranslatePipe],
   template: `
     <div class="invite">
       @if (loading()) {
-        <p class="kit-hint">Looking up this invitation…</p>
+        <p class="kit-hint">{{ 'console.invitations.looking_up' | t }}</p>
       } @else {
         @if (offer(); as o) {
           <section class="kit-card">
             <app-icon name="mail" class="mark" />
-            <h1>Join {{ o.account }}?</h1>
-            <p>Invited as <strong>{{ o.email }}</strong>.</p>
+            <h1>{{ 'console.invitations.join_question' | t: { account: o.account } }}</h1>
+            <p>{{ 'console.invitations.invited_as' | t }} <strong>{{ o.email }}</strong>.</p>
             <!--
               Said before they click, not after they are confused. Joining and being given a role
               are two steps, and somebody who accepts and then finds an account they cannot do
               anything in has met a bug as far as they are concerned.
             -->
-            <p class="kit-hint">An administrator there gives you a role; until then you see nothing inside.</p>
+            <p class="kit-hint">{{ 'console.invitations.no_role_yet' | t }}</p>
             <div class="kit-actions">
-              <button type="button" class="primary" [disabled]="busy()" (click)="accept()">
-                <app-icon name="check" />{{ busy() ? "Joining…" : "Join " + o.account }}
+              <button type="button" class="kit-btn primary" [disabled]="busy()" (click)="accept()">
+                <app-icon name="check" />{{ busy() ? ('console.invitations.joining' | t) : ('console.invitations.join_account' | t: { account: o.account }) }}
               </button>
-              <button type="button" [disabled]="busy()" (click)="decline()">Decline</button>
+              <button type="button" [disabled]="busy()" (click)="decline()">{{ 'console.invitations.decline' | t }}</button>
             </div>
-            <p class="kit-hint expiry">Lapses on {{ expiry(o) }}.</p>
+            <p class="kit-hint expiry">{{ 'console.invitations.lapses_on' | t: { date: expiry(o) } }}</p>
           </section>
         } @else {
           @if (error(); as e) {
@@ -70,10 +70,10 @@ import { InvitationOffer } from "./invitations.models";
               cannot distinguish them and must not pretend to.
             -->
             <section class="kit-card">
-              <h1>This invitation cannot be used</h1>
-              <p class="kit-msg warn">{{ e }}</p>
+              <h1>{{ 'console.invitations.cannot_use' | t }}</h1>
+              <p class="kit-notice warn">{{ e }}</p>
               <div class="kit-actions">
-                <button type="button" (click)="goToAccounts()">Go to your accounts</button>
+                <button type="button" (click)="goToAccounts()">{{ 'console.invitations.go_to_accounts' | t }}</button>
               </div>
             </section>
           }
@@ -81,28 +81,7 @@ import { InvitationOffer } from "./invitations.models";
       }
     </div>
   `,
-  styles: [
-    `
-      .invite {
-        max-width: 32rem;
-        margin: var(--space-7) auto;
-      }
-      .mark {
-        font-size: 1.5rem;
-        color: var(--tone-info);
-      }
-      h1 {
-        margin: var(--space-2) 0;
-        font-size: 1.5rem;
-      }
-      .kit-actions {
-        margin-top: var(--space-4);
-      }
-      .expiry {
-        margin: var(--space-3) 0 0;
-      }
-    `,
-  ],
+  styleUrl: './accept-invitation.component.css',
 })
 export class AcceptInvitationComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -130,9 +109,7 @@ export class AcceptInvitationComponent implements OnInit {
   private async load(): Promise<void> {
     if (!this.token) {
       this.loading.set(false);
-      this.error.set(
-        "This link carries no invitation. Open the link from your message, or look on your accounts page.",
-      );
+      this.error.set(t("console.invitations.no_token"));
       return;
     }
     try {
@@ -145,7 +122,7 @@ export class AcceptInvitationComponent implements OnInit {
   }
 
   protected expiry(o: InvitationOffer): string {
-    return new Date(o.expiresAt).toLocaleDateString();
+    return day(o.expiresAt);
   }
 
   protected async accept(): Promise<void> {

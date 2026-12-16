@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@acme/shared';
 import { AccountsService } from './accounts.service';
 
 /**
@@ -18,29 +19,18 @@ import { AccountsService } from './accounts.service';
 @Component({
   selector: 'app-suspended',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   template: `
     @if (account(); as a) {
       <section class="kit-card susp">
-        <span class="kit-pill warn">Suspended</span>
+        <span class="kit-pill warn">{{ 'console.accounts.suspended' | t }}</span>
         <h1>{{ a.name }}</h1>
-        <p class="kit-hint">Suspended by the operator of this service.</p>
-        <a routerLink="/accounts">Other accounts</a>
+        <p class="kit-hint">{{ 'console.accounts.suspended_by_operator' | t }}</p>
+        <a routerLink="/accounts">{{ 'console.accounts.other' | t }}</a>
       </section>
     }
   `,
-  styles: [
-    `
-      .susp {
-        max-width: 30rem;
-        margin: var(--space-7) auto;
-        text-align: center;
-      }
-      h1 {
-        margin: var(--space-3) 0 var(--space-1);
-      }
-    `,
-  ],
+  styleUrl: './suspended.component.css',
 })
 export class SuspendedComponent {
   private readonly accounts = inject(AccountsService);

@@ -5,6 +5,10 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Account, type Me, SessionService, accountLabel } from '@acme/shared';
 import { AccountSwitcherComponent } from './account-switcher.component';
 import { AccountsService } from './accounts.service';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { CONSOLE_MESSAGES } from '../../messages.generated';
+
+provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 
 function account(over: Partial<Account>): Account {
   return {

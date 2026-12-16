@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { Icon } from '../../kit/icon';
 import { hasPopover, place } from '../../kit/place';
+import { t } from '../../kit/i18n';
 
 let seq = 0;
 
@@ -23,7 +24,7 @@ let seq = 0;
       #trigger
       type="button"
       class="hint"
-      [attr.aria-label]="'What is this? ' + heading()"
+      [attr.aria-label]="whatIsThis()"
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="id"
       (click)="toggle()"
@@ -39,28 +40,7 @@ let seq = 0;
       <ng-content />
     </div>
   `,
-  styles: `
-    :host { display: inline; }
-    .hint {
-      display: inline-flex; min-height: 0; padding: 0 0 0 0.375rem; border: 0; background: none;
-      color: var(--color-text-muted); font-size: 0.8em; font-weight: 400; line-height: 1; cursor: help;
-      vertical-align: middle;
-    }
-    .hint:hover, .hint:focus-visible { background: none; color: var(--color-text); }
-    .kit-help-pop {
-      inset: auto; margin: 0; max-width: min(26rem, calc(100vw - 1rem)); padding: var(--space-3) var(--space-4);
-      font-size: var(--font-size-s); font-weight: 400; color: var(--color-text);
-      background: var(--color-surface-raised); border: 1px solid var(--color-border);
-      border-radius: var(--radius-l); box-shadow: var(--shadow-pop);
-    }
-    .kit-help-pop:not(:popover-open) { display: none; }
-    .kit-help-pop p, .kit-help-pop ::ng-deep p { margin: 0 0 var(--space-2); }
-    .kit-help-pop p:last-child, .kit-help-pop ::ng-deep p:last-child { margin-bottom: 0; }
-    /* The box's title, and a projected <p class="title"> as a subheading inside it (ng-deep: projected
-       content carries the call site's styles, not these). */
-    .kit-help-pop .title, .kit-help-pop ::ng-deep .title { font-weight: 600; }
-    .kit-help-pop ::ng-deep * + .title { margin-top: var(--space-3); }
-  `,
+  styleUrl: './help-hint.component.css',
 })
 export class HelpHintComponent {
   /** The box's title: normally the headline the icon sits beside. */
@@ -71,6 +51,7 @@ export class HelpHintComponent {
   // <p class="title"> in it reads as a subheading.
 
   protected readonly id = `app-help-${++seq}`;
+  protected readonly whatIsThis = () => t('shared.help.what_is_this', { heading: this.heading() });
   protected readonly open = signal(false);
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
   private readonly pop = viewChild.required<ElementRef<HTMLElement>>('pop');

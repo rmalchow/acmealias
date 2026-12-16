@@ -5,7 +5,7 @@ import { filter, map, startWith } from 'rxjs';
 import { AccountSwitcherComponent } from './features/accounts/account-switcher.component';
 import { AccountsService } from './features/accounts/accounts.service';
 import {
-  DialogRef, Dialogs, Icon, Menu, NavItem, SessionService, ShellComponent, SignedOutComponent, Theme,
+  DialogRef, Dialogs, Icon, Menu, NavItem, SessionService, ShellComponent, SignedOutComponent, Theme, t, TranslatePipe,
 } from '@acme/shared';
 import { Avatar } from '@acme/shared';
 
@@ -19,16 +19,20 @@ import { Avatar } from '@acme/shared';
  *
  * `Live challenges` is in neither list and its route still exists: deferred, not dropped (6.2d).
  */
-export const PERSONAL_NAV: NavItem[] = [
-  { path: '/projects', label: 'Projects', icon: 'projects' },
-  { path: '/audit', label: 'Audit', icon: 'history' },
-  { path: '/settings', label: 'Settings', icon: 'settings' },
+// The labels are keys, turned into text when the navigation is computed: a module constant is read before
+// provideLocale has chosen the language.
+type NavEntry = Omit<NavItem, 'label'> & { labelKey: string };
+
+export const PERSONAL_NAV: NavEntry[] = [
+  { path: '/projects', labelKey: 'console.nav.projects', icon: 'projects' },
+  { path: '/audit', labelKey: 'console.nav.audit', icon: 'history' },
+  { path: '/settings', labelKey: 'console.nav.settings', icon: 'settings' },
 ];
 
-export const TEAM_NAV: NavItem[] = [
-  { path: '/projects', label: 'Projects', icon: 'projects' },
-  { path: '/audit', label: 'Audit', icon: 'history' },
-  { path: '/settings', label: 'Settings', icon: 'settings' },
+export const TEAM_NAV: NavEntry[] = [
+  { path: '/projects', labelKey: 'console.nav.projects', icon: 'projects' },
+  { path: '/audit', labelKey: 'console.nav.audit', icon: 'history' },
+  { path: '/settings', labelKey: 'console.nav.settings', icon: 'settings' },
 ];
 
 /**
@@ -40,10 +44,11 @@ export const TEAM_NAV: NavItem[] = [
 @Component({
   selector: 'app-session-expired',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslatePipe],
   template: `
-    <p>The last request was not carried out. Sign in to continue where you were.</p>
+    <p>{{ 'console.session.expired_body' | t }}</p>
     <footer class="kit-dialog-foot">
-      <button type="button" class="primary" (click)="session.signIn()">Sign in again</button>
+      <button type="button" class="kit-btn primary" (click)="session.signIn()">{{ 'console.session.sign_in_again' | t }}</button>
     </footer>
   `,
 })
@@ -64,6 +69,7 @@ const isPicker = (url: string) => /^\/accounts(?:[?#]|$)/.test(url);
     Icon,
     Menu,
     AccountSwitcherComponent,
+    TranslatePipe,
   ],
   templateUrl: './app.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -83,9 +89,9 @@ export class AppComponent {
     effect(() => {
       if (this.session.expired()) {
         this.expiredRef ??= this.dialogs.open(SessionExpiredComponent, {
-          title: 'Your session has expired',
+          title: t('console.session.expired_title'),
           dismissible: false,
-          width: '26rem',
+          width: 'var(--dialog-width-sm)',
         });
       } else if (this.expiredRef) {
         this.expiredRef.close();
@@ -128,7 +134,8 @@ export class AppComponent {
     if (this.onPicker()) return [];
     const account = this.accounts.current();
     if (!account || account.suspended) return [];
-    return account.kind === 'personal' ? PERSONAL_NAV : TEAM_NAV;
+    const items = account.kind === 'personal' ? PERSONAL_NAV : TEAM_NAV;
+    return items.map((e) => ({ path: e.path, icon: e.icon, label: t(e.labelKey) }));
   });
 
   /**

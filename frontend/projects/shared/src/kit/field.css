@@ -1,0 +1,3 @@
+:host { display: block; }
+.kit-field-optional { font-weight: 400; margin-left: var(--space-1); }
+.kit-field-hint { margin: var(--space-1) 0 0; }

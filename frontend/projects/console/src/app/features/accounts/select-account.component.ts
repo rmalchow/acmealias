@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Account, accountLabel, apiErrorMessage, Icon, PageHeaderComponent } from '@acme/shared';
+import { Account, accountLabel, apiErrorMessage, day, Icon, PageHeaderComponent, t, TranslatePipe } from '@acme/shared';
 import { AccountsService } from './accounts.service';
 import { accountIconName, filterAccounts } from './account-view';
 import { InvitationsService } from '../invitations/invitations.service';
@@ -29,10 +29,10 @@ import { InvitationOffer } from '../invitations/invitations.models';
 @Component({
   selector: 'app-select-account',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent],
+  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, TranslatePipe],
   template: `
     <div class="picker">
-      <app-page-header title="Choose an account" />
+      <app-page-header [title]="'console.accounts.picker_title' | t" />
 
       <!--
         Invitations, above the accounts, because somebody who has one is here BECAUSE of it.
@@ -49,12 +49,12 @@ import { InvitationOffer } from '../invitations/invitations.models';
         <section class="kit-card invite">
           <app-icon name="mail" class="invite-icon" />
           <div class="invite-text">
-            <strong>Invitation to {{ i.account }}</strong>
-            <span class="kit-hint">As {{ i.email }} · until {{ expiry(i) }}</span>
+            <strong>{{ 'console.invitations.invited_to' | t: { account: i.account } }}</strong>
+            <span class="kit-hint">{{ 'console.invitations.as_until' | t: { email: i.email, expires: expiry(i) } }}</span>
           </div>
           <div class="kit-actions">
-            <button type="button" class="primary" [disabled]="busy()" (click)="join(i)">Join</button>
-            <button type="button" [disabled]="busy()" (click)="refuse(i)">Decline</button>
+            <button type="button" class="kit-btn primary" [disabled]="busy()" (click)="join(i)">{{ 'console.invitations.join' | t }}</button>
+            <button type="button" [disabled]="busy()" (click)="refuse(i)">{{ 'console.invitations.decline' | t }}</button>
           </div>
         </section>
       }
@@ -67,8 +67,8 @@ import { InvitationOffer } from '../invitations/invitations.models';
             <input
               type="search"
               name="q"
-              aria-label="Filter accounts"
-              placeholder="Filter accounts"
+              [attr.aria-label]="'console.accounts.filter' | t"
+              [placeholder]="'console.accounts.filter' | t"
               autocomplete="off"
               [ngModel]="query()"
               (ngModelChange)="query.set($event)"
@@ -87,11 +87,11 @@ import { InvitationOffer } from '../invitations/invitations.models';
               <span class="acct-icon"><app-icon [name]="icon(a)" /></span>
               <span class="acct-body">
                 <span class="acct-name">
-                  @if (a.kind === 'team') { <span class="visually-hidden">Team account </span> }{{ label(a) }}
+                  @if (a.kind === 'team') { <span class="visually-hidden">{{ 'console.accounts.team_account' | t }} </span> }{{ label(a) }}
                 </span>
                 <span class="acct-meta">
                   @if (a.suspended) {
-                    <span class="kit-pill warn">Suspended</span>
+                    <span class="kit-pill warn">{{ 'console.accounts.suspended' | t }}</span>
                   }
                   <!--
                     What is in the account, so the cards tell accounts apart rather than just name
@@ -106,7 +106,7 @@ import { InvitationOffer } from '../invitations/invitations.models';
               <app-icon name="chevron-right" class="acct-go" />
             </button>
           } @empty {
-            <p class="kit-empty">No account matches “{{ query() }}”.</p>
+            <p class="kit-empty">{{ 'console.accounts.no_match' | t: { query: query() } }}</p>
           }
         </div>
       } @else {
@@ -116,113 +116,17 @@ import { InvitationOffer } from '../invitations/invitations.models';
           over with an invitation to create something — the account the user is missing is one
           they cannot ask for.
         -->
-        <p class="kit-msg bad">No account was found for you. Sign out and in again; if it is still missing, report it.</p>
+        <p class="kit-notice bad">{{ 'console.accounts.none_found' | t }}</p>
       }
 
       @if (error(); as e) {
-        <p class="kit-msg bad" role="alert">{{ e }}</p>
+        <p class="kit-notice bad" role="alert">{{ e }}</p>
       }
 
-      <a class="button" routerLink="/accounts/new"><app-icon name="plus" />Add a team account</a>
+      <a class="kit-btn primary" routerLink="/accounts/new"><app-icon name="plus" />{{ 'console.accounts.add_team' | t }}</a>
     </div>
   `,
-  styles: [
-    `
-      .picker {
-        max-width: 44rem;
-        margin: 0 auto;
-      }
-      .filter {
-        display: block;
-        max-width: 20rem;
-        margin-bottom: var(--space-3);
-      }
-      .filter input {
-        width: 100%;
-      }
-      .cards {
-        display: grid;
-        gap: var(--space-3);
-        grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-        margin-bottom: var(--space-5);
-      }
-      /* A card that is a button: the card's look, a button's behaviour. */
-      .acct {
-        display: flex;
-        align-items: center;
-        gap: var(--space-3);
-        width: 100%;
-        min-height: 0;
-        padding: var(--space-4);
-        color: var(--color-text);
-        font: inherit;
-        font-weight: 400;
-        text-align: left;
-        cursor: pointer;
-        transition: border-color var(--transition-fast);
-      }
-      .acct:hover {
-        border-color: var(--color-primary);
-        background: var(--color-surface-raised);
-      }
-      .acct:hover .acct-go {
-        color: var(--color-primary-text);
-      }
-      .acct-icon {
-        display: inline-flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        width: 2.25rem;
-        height: 2.25rem;
-        border-radius: var(--radius-m);
-        color: var(--color-primary-text);
-        background: var(--color-primary-subtle);
-      }
-      .acct-body {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-1);
-        min-width: 0;
-        flex: 1;
-      }
-      .acct-name {
-        font-size: var(--font-size-l);
-        font-weight: 600;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .acct-meta {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--space-2);
-        font-variant-numeric: tabular-nums;
-      }
-      .acct-go {
-        flex: none;
-        color: var(--color-text-muted);
-      }
-      .invite {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--space-3);
-        margin-bottom: var(--space-4);
-        border-left: 3px solid var(--tone-info);
-      }
-      .invite-icon {
-        color: var(--tone-info);
-      }
-      .invite-text {
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        min-width: 12rem;
-      }
-    `,
-  ],
+  styleUrl: './select-account.component.css',
 })
 export class SelectAccountComponent implements OnInit {
   protected readonly accounts = inject(AccountsService);
@@ -241,7 +145,7 @@ export class SelectAccountComponent implements OnInit {
   }
 
   protected expiry(i: InvitationOffer): string {
-    return new Date(i.expiresAt).toLocaleDateString();
+    return day(i.expiresAt);
   }
 
   /**
@@ -302,9 +206,12 @@ export class SelectAccountComponent implements OnInit {
     const p = a.projectCount;
     const n = a.nodeCount ?? 0;
     const d = a.domainCount ?? 0;
-    if (p === 0 && n === 0 && d === 0) return 'No projects';
-    const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
-    return [plural(p, 'project'), plural(n, 'node'), plural(d, 'domain')].join(' · ');
+    if (p === 0 && n === 0 && d === 0) return t('console.accounts.summary.none');
+    return t('console.accounts.summary.all', {
+      projects: t('console.accounts.count.project', { n: p }),
+      nodes: t('console.accounts.count.node', { n: n }),
+      domains: t('console.accounts.count.domain', { n: d }),
+    });
   }
 
   /** Personal first, filtered by the rule the switcher uses too. */

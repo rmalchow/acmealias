@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, inject } from '@angular/core';
 import { DIALOG_DATA, DialogRef, Dialogs } from './dialog';
+import { TranslatePipe } from './i18n';
 
 export interface ConfirmOptions {
   title: string;
@@ -16,19 +17,20 @@ export interface ConfirmOptions {
 @Component({
   selector: 'app-confirm',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslatePipe],
   template: `
-    <p class="message">{{ o.message }}</p>
+    <p class="kit-confirm-message">{{ o.message }}</p>
     @if (o.detail) {
-      <p class="kit-mono kit-hint detail">{{ o.detail }}</p>
+      <p class="kit-mono kit-hint kit-confirm-detail">{{ o.detail }}</p>
     }
     <footer class="kit-dialog-foot">
-      <button type="button" class="cancel" (click)="ref.close(false)">Cancel</button>
-      <button type="button" class="ok primary" [class.danger-fill]="o.danger" (click)="ref.close(true)">
-        {{ o.okText ?? 'Confirm' }}
+      <button type="button" class="cancel" (click)="ref.close(false)">{{ 'common.cancel' | t }}</button>
+      <button type="button" class="kit-btn primary ok" [class.danger]="o.danger" (click)="ref.close(true)">
+        {{ o.okText ?? ('common.confirm' | t) }}
       </button>
     </footer>
   `,
-  styles: `.message { margin: 0; } .detail { margin: var(--space-2) 0 0; }`,
+  styleUrl: './confirm.css',
 })
 export class ConfirmDialog {
   protected readonly o = inject(DIALOG_DATA) as ConfirmOptions;

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '../../kit/i18n';
 
 /** One crumb in the trail. A null `link` is the current page: text, never a link. */
 export interface Crumb {
@@ -22,11 +23,11 @@ export interface Crumb {
  */
 @Component({
   selector: 'app-page-header',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="page-head">
-      <nav class="crumbs" aria-label="Breadcrumb">
+      <nav class="crumbs" [attr.aria-label]="'shared.page.breadcrumb' | t">
         <ol>
           <!-- A trail of one would repeat the headline under it: the row stays, empty. -->
           @for (c of crumbs().length > 1 ? crumbs() : []; track $index; let last = $last) {
@@ -51,30 +52,7 @@ export interface Crumb {
       }
     </header>
   `,
-  styles: `
-    .page-head { margin-bottom: var(--space-5); }
-    .crumbs { height: 1.5rem; font-size: var(--font-size-s); color: var(--color-text-muted); }
-    .crumbs ol { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: 0; list-style: none; height: 100%; }
-    .crumbs li { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
-    .crumbs li + li::before { content: '›'; color: var(--color-text-muted); }
-    .crumbs a { color: inherit; text-decoration: none; }
-    .crumbs a:hover { color: var(--color-text); text-decoration: underline; }
-    .head-row { display: flex; align-items: center; gap: var(--space-3); height: 2.5rem; min-width: 0; }
-    h1 { margin: 0; font-size: 1.625rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .badges { display: inline-flex; flex: none; gap: var(--space-1); }
-    .badges:empty { display: none; }
-    .actions { display: flex; gap: var(--space-2); margin-left: auto; flex: none; }
-    .actions:empty { display: none; }
-    .subtitle { height: 1.5rem; margin: 0; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tabs { height: 2.5rem; margin-top: var(--space-3); }
-    .tabs ::ng-deep .kit-tabs { margin-bottom: 0; }
-    .subtitle ::ng-deep a { color: inherit; text-decoration: none; }
-    .subtitle ::ng-deep a:hover { color: var(--color-text); text-decoration: underline; }
-    @media (max-width: 37.5rem) {
-      .tabs ::ng-deep .kit-tabs > a { padding-inline: var(--space-2); gap: var(--space-1); }
-      .tabs ::ng-deep .kit-tabs > a > app-icon { display: none; }
-    }
-  `,
+  styleUrl: './page-header.component.css',
 })
 export class PageHeaderComponent {
   readonly crumbs = input<Crumb[]>([]);

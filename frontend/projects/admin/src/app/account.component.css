@@ -1,0 +1,44 @@
+td {
+  vertical-align: top;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.kit-tabs .kit-pill {
+  font-weight: 500;
+}
+
+/* The page header's projected parts are styled here, by the screen that authors them. */
+span[pageSubtitle] a {
+  color: inherit;
+  text-decoration: none;
+}
+
+span[pageSubtitle] a:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+nav.kit-tabs {
+  margin-bottom: 0;
+}
+
+@media (max-width: 37.5rem) {
+  nav.kit-tabs > a {
+    padding-inline: var(--space-2);
+    gap: var(--space-1);
+  }
+
+  nav.kit-tabs > a > app-icon {
+    display: none;
+  }
+}
+
+/* Column widths and table minimums: one class per value, set on the element. */
+.acme-account-min-40rem { --table-min: 40rem; }
+.acme-account-col-12rem { width: 12rem; }
+.acme-account-col-8-5rem { width: 8.5rem; }

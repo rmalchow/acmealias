@@ -4,6 +4,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ApiService, SessionService } from '@acme/shared';
 import { RolesComponent } from './roles.component';
 import { Member, Role } from './roles.models';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { CONSOLE_MESSAGES } from '../../messages.generated';
+
+provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 
 const BASE = '/api/v1/accounts/00000000-0000-7000-8000-0000000000a1';
 const ROLES: Role[] = [

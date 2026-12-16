@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  line-height: 1.5rem;
+}
+
+.count {
+  font-weight: 500;
+  min-width: 2.5ch;
+  text-align: right;
+}
+
+.delta {
+  min-width: 3ch;
+  text-align: left;
+  font-size: var(--font-size-xs);
+}
+
+.sub {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2);
+  line-height: 1.25rem;
+  min-height: 1.25rem;
+}

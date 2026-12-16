@@ -2,6 +2,7 @@ import {
   ApplicationRef, ComponentRef, EnvironmentInjector, Injectable, InjectionToken, Injector, Type, createComponent, inject,
 } from '@angular/core';
 import { Icon } from './icon';
+import { t } from './i18n';
 
 /** What the opener hands the dialog's component: `inject(DIALOG_DATA)`. */
 export const DIALOG_DATA = new InjectionToken<unknown>('DIALOG_DATA');
@@ -106,8 +107,8 @@ export class Dialogs {
     if (dismissible) {
       const close = document.createElement('button');
       close.type = 'button';
-      close.className = 'icon-btn kit-dialog-x';
-      close.setAttribute('aria-label', 'Close');
+      close.className = 'kit-btn icon kit-dialog-x';
+      close.setAttribute('aria-label', t('common.close'));
       x = createComponent(Icon, { environmentInjector: this.env });
       x.setInput('name', 'x');
       this.app.attachView(x.hostView);

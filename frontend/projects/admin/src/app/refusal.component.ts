@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { Icon, SessionService } from '@acme/shared';
+import { Icon, SessionService, TranslatePipe } from '@acme/shared';
 
 /**
  * Signed in through the staff application, and not staff (staff-activity D11): who this is, the
@@ -9,32 +9,25 @@ import { Icon, SessionService } from '@acme/shared';
 @Component({
   selector: 'app-refusal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon],
+  imports: [Icon, TranslatePipe],
   template: `
     <section class="refusal" aria-labelledby="refusal-title">
       <app-icon name="shield" class="mark" />
-      <h1 id="refusal-title">Not a staff account</h1>
+      <h1 id="refusal-title">{{ 'admin.refusal.title' | t }}</h1>
       <dl>
         <dt>{{ name() }}</dt>
         <dd>
-          @for (g of groups(); track g) { <span class="kit-pill">{{ g }}</span> } @empty { <span class="kit-hint">no groups</span> }
+          @for (g of groups(); track g) { <span class="kit-pill">{{ g }}</span> } @empty { <span class="kit-hint">{{ 'admin.refusal.no_groups' | t }}</span> }
         </dd>
-        <dt>Needs</dt>
+        <dt>{{ 'admin.refusal.needs' | t }}</dt>
         <dd>
-          @for (g of needed(); track g) { <span class="kit-pill info">{{ g }}</span> } @empty { <span class="kit-hint">no admin group configured</span> }
+          @for (g of needed(); track g) { <span class="kit-pill info">{{ g }}</span> } @empty { <span class="kit-hint">{{ 'admin.refusal.no_admin_group' | t }}</span> }
         </dd>
       </dl>
-      <button type="button" class="primary" (click)="session.signOut()"><app-icon name="logout" />Sign out</button>
+      <button type="button" class="kit-btn primary" (click)="session.signOut()"><app-icon name="logout" />{{ 'admin.sign_out' | t }}</button>
     </section>
   `,
-  styles: `
-    .refusal { max-width: 34rem; margin: max(6vh, 2rem) auto; display: grid; justify-items: center; gap: var(--space-4); text-align: center; }
-    .mark { font-size: 2.5rem; color: var(--color-primary-text); }
-    h1 { margin: 0; font-size: 1.5rem; }
-    dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-3); margin: 0; align-items: center; text-align: left; }
-    dt { color: var(--color-text-muted); font-size: var(--font-size-s); text-align: right; }
-    dd { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); }
-  `,
+  styleUrl: './refusal.component.css',
 })
 export class RefusalComponent {
   protected readonly session = inject(SessionService);

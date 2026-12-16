@@ -3,6 +3,10 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { ApiService } from '@acme/shared';
 import { isoDate, ProjectUsagePanelComponent } from './project-usage-panel.component';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { CONSOLE_MESSAGES } from '../../messages.generated';
+
+provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 
 /**
  * The range control's words, which once arrived in Chinese on a deployed console: ng-zorro's range

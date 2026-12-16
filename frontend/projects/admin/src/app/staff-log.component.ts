@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
   ApiService, Icon, OffsetPaging, PageHeaderComponent, Pager, SessionService, type StaffRead, Toggle, Tooltip, ago, apiErrorMessage,
-  bindListToUrl, dots, exactTime, listFields,
+  bindListToUrl, dots, exactTime, listFields, t, TranslatePipe,
 } from '@acme/shared';
 
 /**
@@ -11,17 +11,17 @@ import {
  * person is named as its tab ("people"), because the About column already names whose.
  */
 const VIEWS: Record<string, string> = {
-  domains: 'domains',
-  domain: 'domain',
-  'domain-publications': 'publications',
-  accounts: 'accounts',
-  account: 'account',
-  'account-members': 'people',
-  users: 'people',
-  user: 'person',
-  'user-accounts': 'accounts',
-  changes: 'changes',
-  reads: 'staff log',
+  domains: 'admin.view.domains',
+  domain: 'admin.view.domain',
+  'domain-publications': 'admin.view.publications',
+  accounts: 'admin.view.accounts',
+  account: 'admin.view.account',
+  'account-members': 'admin.view.people',
+  users: 'admin.view.people',
+  user: 'admin.view.person',
+  'user-accounts': 'admin.view.accounts',
+  changes: 'admin.view.changes',
+  reads: 'admin.view.staff_log',
 };
 
 /**
@@ -50,40 +50,40 @@ const SHOWN = ['q', 'state', 'actor'];
 @Component({
   selector: 'app-staff-log',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, Pager, Toggle, Tooltip],
+  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, Pager, Toggle, Tooltip, TranslatePipe],
   template: `
-    <app-page-header title="Staff log" [subtitle]="subtitle()" />
+    <app-page-header [title]="'admin.nav.staff_log' | t" [subtitle]="subtitle()" />
     <section class="kit-card flush">
       <div class="kit-toolbar">
-        <select name="actor" aria-label="Staff member" [ngModel]="actor()" (ngModelChange)="pick($event)">
-          <option [ngValue]="null">Everyone</option>
+        <select name="actor" [attr.aria-label]="'admin.col.staff_member' | t" [ngModel]="actor()" (ngModelChange)="pick($event)">
+          <option [ngValue]="null">{{ 'admin.log.everyone' | t }}</option>
           @for (s of staff(); track s.subject) { <option [ngValue]="s.subject">{{ s.name }}</option> }
         </select>
-        <app-toggle [checked]="targeted()" (changed)="setTargeted($event)">Targeted only</app-toggle>
+        <app-toggle [checked]="targeted()" (changed)="setTargeted($event)">{{ 'admin.log.targeted' | t }}</app-toggle>
         @if (account() || user()) {
           <span class="kit-pill info about">
             {{ aboutName() }}
-            <button type="button" class="clear" aria-label="Reads about anything" appTooltip="Reads about anything" (click)="clearAbout()"><app-icon name="x" /></button>
+            <button type="button" class="clear" [attr.aria-label]="'admin.log.clear_about' | t" [appTooltip]="'admin.log.clear_about' | t" (click)="clearAbout()"><app-icon name="x" /></button>
           </span>
         }
       </div>
-      @if (error(); as e) { <p class="kit-msg bad in-card" role="alert">{{ e }}</p> }
+      @if (error(); as e) { <p class="kit-notice bad in-card" role="alert">{{ e }}</p> }
       <div class="kit-table-scroll" [attr.aria-busy]="paging.loading()">
-        <table class="kit-table kit-table-stack" style="--table-min: 50rem">
+        <table class="kit-table kit-table-stack acme-staff-log-min-50rem">
           <colgroup>
-            <col style="width: 8rem" />
-            <col style="width: 12rem" />
-            <col style="width: 17rem" />
+            <col class="acme-staff-log-col-8rem" />
+            <col class="acme-staff-log-col-12rem" />
+            <col class="acme-staff-log-col-17rem" />
             <col />
-            <col style="width: 5rem" />
+            <col class="acme-staff-log-col-5rem" />
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">When</th>
-              <th scope="col">Staff member</th>
-              <th scope="col">View</th>
-              <th scope="col">About</th>
-              <th scope="col" class="num">Rows</th>
+              <th scope="col">{{ 'admin.col.when' | t }}</th>
+              <th scope="col">{{ 'admin.col.staff_member' | t }}</th>
+              <th scope="col">{{ 'admin.col.view' | t }}</th>
+              <th scope="col">{{ 'admin.col.about' | t }}</th>
+              <th scope="col" class="num">{{ 'admin.col.rows' | t }}</th>
             </tr>
           </thead>
           <tbody>
@@ -94,7 +94,7 @@ const SHOWN = ['q', 'state', 'actor'];
                   <div class="m-only stack-card">
                     <span class="line">
                       <span class="kit-hint when" [appTooltip]="when(r)" [appTooltipTruncated]="false">{{ ago(r.occurredAt) }}</span>
-                      <button type="button" class="link-btn" (click)="pick(r.actor.subject)">{{ r.actor.displayName }}</button>
+                      <button type="button" class="kit-btn link" (click)="pick(r.actor.subject)">{{ r.actor.displayName }}</button>
                     </span>
                     <span class="sub">
                       <!-- One view pill; a look through several names the first and "+3" (all in the tooltip). -->
@@ -103,12 +103,12 @@ const SHOWN = ['q', 'state', 'actor'];
                       @if (extra(r); as x) { <span class="times">×{{ x }}</span> }
                       @if (about(r); as a) { <span>→</span><a class="clip" [routerLink]="a.link">{{ a.name }}</a> }
                       @else if (filters(r); as f) { <span class="clip kit-mono">{{ f }}</span> }
-                      @if (rows(r) !== null) { <span class="rows">{{ rows(r) }} rows</span> }
+                      @if (rows(r) !== null) { <span class="rows">{{ 'admin.log.rows' | t: { n: rows(r)! } }}</span> }
                     </span>
                   </div>
                 </td>
                 <td class="kit-clip wide-only">
-                  <button type="button" class="link-btn" [appTooltip]="'Only ' + r.actor.displayName" [appTooltipTruncated]="false" (click)="pick(r.actor.subject)">{{ r.actor.displayName }}</button>
+                  <button type="button" class="kit-btn link" [appTooltip]="'admin.log.only' | t: { name: r.actor.displayName }" [appTooltipTruncated]="false" (click)="pick(r.actor.subject)">{{ r.actor.displayName }}</button>
                 </td>
                 <td class="wide-only">
                   <span class="pills" [appTooltip]="viewsHint(r)" [appTooltipTruncated]="false">
@@ -136,24 +136,7 @@ const SHOWN = ['q', 'state', 'actor'];
       <div class="kit-table-foot"><app-pager [paging]="paging" /></div>
     </section>
   `,
-  styles: `
-    .in-card { margin: var(--space-3) var(--space-4) 0; }
-    .kit-toolbar select { width: auto; min-width: 12rem; }
-    .link-btn { justify-self: start; text-align: left; text-decoration: none; color: var(--color-text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .link-btn:hover { text-decoration: underline; }
-    .pills { display: flex; align-items: center; gap: var(--space-1); overflow: hidden; white-space: nowrap; }
-    .pills > .kit-pill { flex: none; }
-    .stack-card .link-btn { font-weight: 500; }
-    .stack-card .rows { margin-left: auto; flex: none; }
-    .stack-card .times, .stack-card .sub > span:not(.clip) { flex: none; }
-    .stack-card .when { flex: none; }
-    .times { font-variant-numeric: tabular-nums; font-size: var(--font-size-s); }
-    .about { gap: var(--space-1); padding-right: 0.2rem; }
-    .clear { display: inline-flex; align-items: center; justify-content: center; min-height: 0; width: 1.1rem; height: 1.1rem; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
-    .clear:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
-    a { color: var(--color-text); text-decoration: none; }
-    a:hover { color: var(--color-primary-text); text-decoration: underline; }
-  `,
+  styleUrl: './staff-log.component.css',
 })
 export class StaffLogComponent {
   private readonly api = inject(ApiService);
@@ -192,16 +175,16 @@ export class StaffLogComponent {
   /** The account's or person's name, from the rows about it. */
   protected readonly aboutName = computed(() => {
     const r = this.paging.items()[0];
-    if (this.account()) return r?.targetAccount?.name ?? 'this account';
-    return r?.targetUser?.displayName ?? 'this person';
+    if (this.account()) return r?.targetAccount?.name ?? t('admin.log.this_account');
+    return r?.targetUser?.displayName ?? t('admin.log.this_person');
   });
 
   protected readonly subtitle = computed(() => {
     const n = this.paging.total();
-    return n === 1 ? '1 entry' : `${n.toLocaleString()} entries`;
+    return t('admin.log.entries', { n });
   });
   protected readonly emptyText = computed(() =>
-    this.actor() || this.targeted() || this.account() || this.user() ? 'No read matches.' : 'Nothing recorded.',
+    this.actor() || this.targeted() || this.account() || this.user() ? t('admin.log.no_match') : t('admin.log.nothing'),
   );
   protected readonly error = computed(() => {
     const e = this.paging.error();
@@ -244,7 +227,7 @@ export class StaffLogComponent {
   }
 
   protected view(v: string): string {
-    return VIEWS[v] ?? v;
+    return VIEWS[v] ? t(VIEWS[v]) : v;
   }
 
   /** The views an entry took in, oldest first (one, for a run of one list). */
@@ -258,7 +241,7 @@ export class StaffLogComponent {
   }
 
   protected viewsHint(r: StaffRead): string {
-    return dots(this.viewsOf(r).map((v) => this.view(v)).join(', '), r.times > 1 ? `${r.times} reads` : null);
+    return dots(this.viewsOf(r).map((v) => this.view(v)).join(', '), r.times > 1 ? t('admin.log.reads', { n: r.times }) : null);
   }
 
   /** What one look was about: its domain, account or person, linked. */

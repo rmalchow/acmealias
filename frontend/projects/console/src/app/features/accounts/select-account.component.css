@@ -1,0 +1,107 @@
+.picker {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.filter {
+  display: block;
+  max-width: 20rem;
+  margin-bottom: var(--space-3);
+}
+
+.filter input {
+  width: 100%;
+}
+
+.cards {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  margin-bottom: var(--space-5);
+}
+
+/* A card that is a button: the card's look, a button's behaviour. */
+.acct {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 0;
+  padding: var(--space-4);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.acct:hover {
+  border-color: var(--color-primary);
+  background: var(--color-surface-raised);
+}
+
+.acct:hover .acct-go {
+  color: var(--color-primary-text);
+}
+
+.acct-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-m);
+  color: var(--color-primary-text);
+  background: var(--color-primary-subtle);
+}
+
+.acct-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  flex: 1;
+}
+
+.acct-name {
+  font-size: var(--font-size-l);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acct-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.acct-go {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  border-left: 1px solid var(--tone-info);
+}
+
+.invite-icon {
+  color: var(--tone-info);
+}
+
+.invite-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 12rem;
+}

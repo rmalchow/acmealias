@@ -1,0 +1,20 @@
+p {
+  margin: 0 0 var(--space-3);
+}
+
+.label {
+  margin-bottom: var(--space-1);
+}
+
+.kit-code {
+  margin-bottom: var(--space-2);
+}
+
+.found {
+  color: var(--tone-bad);
+}
+
+.notes {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-5);
+}

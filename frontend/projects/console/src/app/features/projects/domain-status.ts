@@ -1,4 +1,4 @@
-import { CAAStatus, CertificateBand, DelegationStatus, Domain, DomainCheck, VerificationResult } from '@acme/shared';
+import { CAAStatus, CertificateBand, DelegationStatus, Domain, DomainCheck, VerificationResult, t } from '@acme/shared';
 
 /**
  * What a domain's row says about its records.
@@ -68,33 +68,33 @@ export function delegationChip(status: DelegationStatus, hasAlias = true): Statu
   switch (status) {
     case 'correct':
       return {
-        label: 'configured correctly',
+        label: t('console.status.cname_correct'),
         colour: 'green',
-        tooltip: 'The CNAME is published and points at this domain’s alias. Nothing to do.',
+        tooltip: t('console.status.cname_correct_tip'),
       };
     case 'missing':
       return {
-        label: 'not configured',
+        label: t('console.status.cname_missing'),
         colour: 'orange',
-        tooltip: 'Nothing resolves at the challenge name. The CNAME has not been published yet.',
+        tooltip: t('console.status.cname_missing_tip'),
       };
     case 'incorrect':
       return {
-        label: 'configured incorrectly',
+        label: t('console.status.cname_incorrect'),
         colour: 'red',
         tooltip:
-          'A record is published at the challenge name, but it points somewhere other than this domain’s alias. It will never validate.',
+          t('console.status.cname_incorrect_tip'),
       };
     case 'undetermined':
       return {
-        label: 'could not check',
+        label: t('console.status.could_not_check'),
         colour: 'default',
         // Never "you", never a fault: the lookup is ours (design D4).
-        tooltip: 'The lookup failed on our side or the resolver’s. This says nothing about your DNS.',
+        tooltip: t('console.status.cname_undetermined_tip'),
       };
     default:
       return {
-        label: 'not checked',
+        label: t('console.status.not_checked'),
         colour: 'default',
         // A domain whose alias has gone missing has no target, so nothing is ever asked about it
         // and this chip would otherwise sit at "not checked" forever — the one state that can
@@ -102,8 +102,8 @@ export function delegationChip(status: DelegationStatus, hasAlias = true): Statu
         // break the five (design D2); a different sentence, because "we have not got round to it"
         // and "there is nothing to ask you for" are not the same claim, and the second one is ours.
         tooltip: hasAlias
-          ? 'We have not looked yet. This is not a statement about your DNS.'
-          : 'This domain has no alias yet, so there is nothing to ask DNS about. The alias is issued on our side, so this is ours to fix rather than yours.',
+          ? t('console.status.not_looked_tip')
+          : t('console.status.no_alias_tip'),
       };
   }
 }
@@ -142,46 +142,46 @@ export function caaChip(status: CAAStatus): StatusChip {
   switch (status) {
     case 'correct':
       return {
-        label: 'bound to one account',
+        label: t('console.status.caa_correct'),
         colour: 'green',
         // Not "allowed" or "permitted": those are the words the console uses for what a CALLER
         // may do (NOT_PERMITTED renders in the same row), and a customer reading both in one
         // table should never have to work out which of the two a chip is about.
         tooltip:
-          'The CAA set names your authority and pins issuance to one ACME account, so no one else holding this delegation — including us — can obtain a certificate for this name.',
+          t('console.status.caa_correct_tip'),
       };
     case 'unconstrained':
       return {
-        label: 'no account limit',
+        label: t('console.status.caa_unconstrained'),
         colour: 'default',
         tooltip:
-          'The CAA set names your authority but no account, so any ACME account at that authority may issue for this name — including ours, using the delegation you published. Add accounturi to the record to bound it.',
+          t('console.status.caa_unconstrained_tip'),
       };
     case 'not-published':
       return {
-        label: 'no CAA published',
+        label: t('console.status.caa_not_published'),
         colour: 'default',
         tooltip:
-          'No CAA record exists for this name, so any authority and any account may issue for it — including us, using the delegation you published. Publishing the record below bounds that.',
+          t('console.status.caa_not_published_tip'),
       };
     case 'blocking':
       return {
-        label: 'blocks us',
+        label: t('console.status.caa_blocking'),
         colour: 'red',
         tooltip:
-          'A CAA record set exists and does not name our issuer, so issuance is refused however the delegation is set up.',
+          t('console.status.caa_blocking_tip'),
       };
     case 'undetermined':
       return {
-        label: 'could not check',
+        label: t('console.status.could_not_check'),
         colour: 'default',
-        tooltip: 'The CAA lookup failed on our side or the resolver’s. This says nothing about your DNS.',
+        tooltip: t('console.status.caa_undetermined_tip'),
       };
     default:
       return {
-        label: 'not checked',
+        label: t('console.status.not_checked'),
         colour: 'default',
-        tooltip: 'We have not looked yet. This is not a statement about your DNS.',
+        tooltip: t('console.status.not_looked_tip'),
       };
   }
 }
@@ -210,52 +210,52 @@ export function certificateChip(band: CertificateBand): StatusChip {
   switch (band) {
     case 'healthy':
       return {
-        label: 'valid',
+        label: t('console.status.cert_valid'),
         colour: 'green',
-        tooltip: 'Every address we reached served a certificate covering this name with more than 28 days left.',
+        tooltip: t('console.status.cert_valid_tip'),
       };
     // The upper edge is 28 days and not 30 because every ACME client renews at 30 by default: a
     // certificate with 29 days left has just been told to renew and has not yet, which is exactly
     // when this band starts being informative.
     case 'approaching':
       return {
-        label: 'renewing soon',
+        label: t('console.status.cert_approaching'),
         colour: 'orange',
-        tooltip: 'A certificate has between 7 and 28 days left. Renewal is due and has not happened yet.',
+        tooltip: t('console.status.cert_approaching_tip'),
       };
     case 'urgent':
       return {
-        label: 'expires very soon',
+        label: t('console.status.cert_urgent'),
         colour: 'red',
-        tooltip: 'A certificate has less than 7 days left. Renewal should have happened by now.',
+        tooltip: t('console.status.cert_urgent_tip'),
       };
     case 'expired':
       return {
-        label: 'expired',
+        label: t('console.status.cert_expired'),
         colour: 'red',
-        tooltip: 'A certificate we read has already expired. Visitors are seeing a browser warning.',
+        tooltip: t('console.status.cert_expired_tip'),
       };
     case 'uncovered':
       return {
-        label: 'does not cover this name',
+        label: t('console.status.cert_uncovered'),
         colour: 'red',
         tooltip:
-          'A certificate was served and does not include the name we asked for, so it is refused by every client whatever its remaining life.',
+          t('console.status.cert_uncovered_tip'),
       };
     case 'unexamined':
       return {
-        label: 'could not look',
+        label: t('console.status.cert_unexamined'),
         colour: 'default',
         // Never a verdict on their machine: we cannot tell a node that is down from our own
         // transit or a firewall that drops us (G9).
         tooltip:
-          'We could not complete a handshake with at least one address. This says nothing about whether your node is working — open the dot for which address and how it failed.',
+          t('console.status.cert_unexamined_tip'),
       };
     default:
       return {
-        label: 'not observed yet',
+        label: t('console.status.cert_unobserved'),
         colour: 'default',
-        tooltip: 'Nothing has been observed for this domain yet. The first pass runs within the observation interval.',
+        tooltip: t('console.status.cert_unobserved_tip'),
       };
   }
 }
@@ -284,11 +284,10 @@ export function certificateChip(band: CertificateBand): StatusChip {
 export function activationChip(d: Domain): StatusChip {
   if (!d.lastSuccessAt) {
     return {
-      label: 'waiting for delegation',
+      label: t('console.status.act_waiting'),
       colour: 'orange',
       tooltip:
-        'We have not seen this domain’s CNAME yet, so certificates for it cannot be issued. ' +
-        'Publish the record and we will pick it up on our own — we keep looking and never give up.',
+        t('console.status.act_waiting_tip'),
     };
   }
   // Parsed rather than compared as strings: the service sends RFC 3339, which admits a numeric
@@ -297,19 +296,18 @@ export function activationChip(d: Domain): StatusChip {
   // representations. Two Date parses per row is not a cost worth being clever about.
   if (d.lastCheckedAt && Date.parse(d.lastCheckedAt) > Date.parse(d.lastSuccessAt)) {
     return {
-      label: 'not resolving',
+      label: t('console.status.act_not_resolving'),
       // Orange, not red: this domain still works in every sense we control. Something in DNS
       // changed and its next renewal will fail, which is worth saying loudly and is not a failure
       // of the domain's setup here.
       colour: 'orange',
       tooltip:
-        'This domain is active and stays active — we never switch one off. But the last time we ' +
-        'looked, its CNAME did not resolve, so renewals will fail until it does again.',
+        t('console.status.act_not_resolving_tip'),
     };
   }
   return {
-    label: 'active',
+    label: t('console.status.act_active'),
     colour: 'green',
-    tooltip: 'We have seen this domain’s delegation, so challenges for it are published.',
+    tooltip: t('console.status.act_active_tip'),
   };
 }

@@ -26,7 +26,7 @@ const ITEMS = '[role=menuitem]:not([disabled]), [role=menuitemradio]:not([disabl
     <button
       #button
       type="button"
-      class="menu-trigger"
+      class="kit-menu-trigger"
       [class]="triggerClass()"
       aria-haspopup="menu"
       [attr.aria-expanded]="open()"
@@ -44,10 +44,7 @@ const ITEMS = '[role=menuitem]:not([disabled]), [role=menuitemradio]:not([disabl
       </div>
     }
   `,
-  styles: `
-    :host { position: relative; display: inline-flex; }
-    .menu-trigger { gap: var(--space-2); }
-  `,
+  styleUrl: './menu.css',
 })
 export class Menu {
   /** The menu's accessible name, also the trigger's when its content is not text. */

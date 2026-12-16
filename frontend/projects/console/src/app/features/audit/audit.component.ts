@@ -3,7 +3,7 @@ import { DatePipe, NgTemplateOutlet, formatDate } from '@angular/common';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { ApiService, AuditEntry, Project, Icon, OffsetPaging, PageHeaderComponent, Pager, Tooltip, apiErrorMessage, roleLabel } from '@acme/shared';
+import { ApiService, AuditEntry, Project, Icon, OffsetPaging, PageHeaderComponent, Pager, Tooltip, TranslatePipe, apiErrorMessage, roleLabel, t } from '@acme/shared';
 import { Member, Role } from '../roles/roles.models';
 import { ACTION_GROUPS, OBJECT_TYPES, eventLabel, fieldLabel, isInternalField, objectIcon, objectTypeLabel } from './audit-vocab';
 
@@ -48,14 +48,14 @@ type FilterKey = keyof typeof QUERY;
 /** 19.6 — the audit trail: a date range, the field filters, and a page at a time. */
 @Component({
   selector: 'app-audit',
-  imports: [FormsModule, RouterLink, DatePipe, NgTemplateOutlet, PageHeaderComponent, Icon, Pager, Tooltip],
+  imports: [FormsModule, RouterLink, DatePipe, NgTemplateOutlet, PageHeaderComponent, Icon, Pager, Tooltip, TranslatePipe],
   template: `
-    <app-page-header title="Audit log" [subtitle]="subtitle()" />
+    <app-page-header [title]="'console.audit.title' | t" [subtitle]="subtitle()" />
 
     <section class="kit-card flush">
       <!-- On a narrow screen the filters fold behind one button, so the first screen shows entries. -->
-      <button type="button" class="ghost filters-toggle" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
-        <app-icon name="filter" /> Filters{{ activeCount() ? ' (' + activeCount() + ')' : '' }}
+      <button type="button" class="kit-btn ghost filters-toggle" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
+        <app-icon name="filter" /> {{ 'console.audit.filters' | t }}{{ activeCount() ? ' (' + activeCount() + ')' : '' }}
         <app-icon [name]="filtersOpen() ? 'chevron-up' : 'chevron-down'" />
       </button>
 
@@ -64,11 +64,11 @@ type FilterKey = keyof typeof QUERY;
              the START of that day for from and at the END of it for to, which is what an operator
              naming a day means — and it keeps the browser's timezone out of a filter expressed in
              local days. Each bound works alone. -->
-        <label>From<input type="date" name="from" [(ngModel)]="from" (change)="reload()" /></label>
-        <label>To<input type="date" name="to" [(ngModel)]="to" (change)="reload()" /></label>
-        <label>Project
+        <label>{{ 'console.audit.from' | t }}<input type="date" name="from" [(ngModel)]="from" (change)="reload()" /></label>
+        <label>{{ 'console.audit.to' | t }}<input type="date" name="to" [(ngModel)]="to" (change)="reload()" /></label>
+        <label>{{ 'console.audit.project' | t }}
           <select name="projectId" [(ngModel)]="projectId" (ngModelChange)="reload()">
-            <option value="">Any</option>
+            <option value="">{{ 'console.audit.any' | t }}</option>
             @for (p of projects(); track p.id) {
               <option [value]="p.id">{{ p.slug }}</option>
             }
@@ -76,46 +76,46 @@ type FilterKey = keyof typeof QUERY;
         </label>
         <!-- Chosen from the vocabulary rather than typed: a typo'd action returns an empty page that
              reads as "nothing happened" — the one answer an audit screen must never give by accident. -->
-        <label>Event
+        <label>{{ 'console.audit.event' | t }}
           <select name="action" [(ngModel)]="action" (ngModelChange)="reload()">
-            <option value="">Any</option>
-            @for (g of actionGroups; track g.label) {
-              <optgroup [label]="g.label">
+            <option value="">{{ 'console.audit.any' | t }}</option>
+            @for (g of actionGroups; track g.labelKey) {
+              <optgroup [label]="g.labelKey | t">
                 @for (a of g.actions; track a.value) {
-                  <option [value]="a.value">{{ a.label }}</option>
+                  <option [value]="a.value">{{ a.labelKey | t }}</option>
                 }
               </optgroup>
             }
           </select>
         </label>
-        <label>Actor<input name="actor" [(ngModel)]="actor" placeholder="e.g. kim" autocomplete="off" (change)="reload()" /></label>
+        <label>{{ 'console.audit.actor' | t }}<input name="actor" [(ngModel)]="actor" [placeholder]="'console.audit.actor_placeholder' | t" autocomplete="off" (change)="reload()" /></label>
 
         <div class="kit-actions end">
-          <button type="button" class="ghost" [attr.aria-expanded]="more()" (click)="more.set(!more())">
+          <button type="button" class="kit-btn ghost" [attr.aria-expanded]="more()" (click)="more.set(!more())">
             <app-icon [name]="more() ? 'chevron-up' : 'chevron-down'" />
-            More{{ !more() && extraCount() ? ' (' + extraCount() + ')' : '' }}
+            {{ 'console.audit.more' | t }}{{ !more() && extraCount() ? ' (' + extraCount() + ')' : '' }}
           </button>
           <!-- Hidden, not removed, while nothing is set: its space stays, so nothing beside it moves. -->
-          <button type="button" class="ghost" [class.unset]="!activeCount()" [attr.aria-hidden]="!activeCount()" [tabindex]="activeCount() ? 0 : -1" (click)="clear()">Clear</button>
+          <button type="button" class="kit-btn ghost" [class.unset]="!activeCount()" [attr.aria-hidden]="!activeCount()" [tabindex]="activeCount() ? 0 : -1" (click)="clear()">{{ 'console.audit.clear' | t }}</button>
         </div>
 
         @if (more()) {
           <div class="extra">
           <!-- Both are chosen from a fixed list rather than typed: the API rejects an unknown
                action class with a 400, and a typo'd object type returns an empty page. -->
-          <label>Object
+          <label>{{ 'console.audit.object' | t }}
             <select name="objectType" [(ngModel)]="objectType" (ngModelChange)="reload()">
-              <option [ngValue]="null">Any</option>
-              @for (t of objectTypes; track t.value) {
-                <option [ngValue]="t.value">{{ t.label }}</option>
+              <option [ngValue]="null">{{ 'console.audit.any' | t }}</option>
+              @for (o of objectTypes; track o.value) {
+                <option [ngValue]="o.value">{{ o.labelKey | t }}</option>
               }
             </select>
           </label>
-          <label>Class
+          <label>{{ 'console.audit.class' | t }}
             <select name="actionClass" [(ngModel)]="actionClass" (ngModelChange)="reload()">
-              <option [ngValue]="null">Any</option>
-              <option ngValue="config">Setup</option>
-              <option ngValue="credential">Credentials and people</option>
+              <option [ngValue]="null">{{ 'console.audit.any' | t }}</option>
+              <option ngValue="config">{{ 'console.audit.class_setup' | t }}</option>
+              <option ngValue="credential">{{ 'console.audit.class_credentials' | t }}</option>
             </select>
           </label>
           </div>
@@ -123,7 +123,7 @@ type FilterKey = keyof typeof QUERY;
       </form>
 
       @if (error(); as msg) {
-        <p class="kit-msg bad in-card" role="alert">{{ msg }}</p>
+        <p class="kit-notice bad in-card" role="alert">{{ msg }}</p>
       }
 
       <!-- While the result spans pages, the table area keeps the height of a full page, so the pager
@@ -132,17 +132,17 @@ type FilterKey = keyof typeof QUERY;
         [style.min-height.px]="paging.total() > paging.size() ? fullPage() : null">
         <table #table class="kit-table kit-table-stack log">
           <colgroup>
-            <col style="width: 8.5rem" />
-            <col style="width: 14rem" />
+            <col class="acme-audit-col-8-5rem" />
+            <col class="acme-audit-col-14rem" />
             <col />
             <col class="actions-1" />
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">When</th>
-              <th scope="col">Actor</th>
-              <th scope="col">Event</th>
-              <th scope="col"><span class="visually-hidden">Details</span></th>
+              <th scope="col">{{ 'console.audit.when' | t }}</th>
+              <th scope="col">{{ 'console.audit.actor' | t }}</th>
+              <th scope="col">{{ 'console.audit.event' | t }}</th>
+              <th scope="col"><span class="visually-hidden">{{ 'console.audit.details' | t }}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -180,14 +180,14 @@ type FilterKey = keyof typeof QUERY;
                           <span class="kit-mono kit-hint suffix">{{ s.suffix }}</span>
                         }
                         @if (s.system) {
-                          <span class="kit-pill" appTooltip="System key: belongs to the account, not a project">system</span>
+                          <span class="kit-pill" [appTooltip]="'console.audit.system_key_tip' | t">{{ 'console.audit.system' | t }}</span>
                         }
                       } @else {
                         <span class="kit-mono kit-hint name" [appTooltip]="e.objectLabel">{{ shortId(e.objectLabel) }}</span>
                       }
                       <!-- The project, unless the Project filter already says it. -->
                       @if (whereShown(e); as pid) {
-                        <span class="kit-hint where">in <ng-container *ngTemplateOutlet="whereTpl; context: { $implicit: e, pid: pid }" /></span>
+                        <span class="kit-hint where">{{ 'console.audit.in' | t }} <ng-container *ngTemplateOutlet="whereTpl; context: { $implicit: e, pid: pid }" /></span>
                       }
                     </span>
                   </div>
@@ -195,8 +195,8 @@ type FilterKey = keyof typeof QUERY;
                   <span class="kit-hint sub">{{ e.occurredAt | date: 'MMM d, HH:mm' }} · {{ actorLabel(e) }}@if (whereShown(e); as pid) { · <ng-container *ngTemplateOutlet="whereTpl; context: { $implicit: e, pid: pid }" />}</span>
                 </td>
                 <td class="detail">
-                  <button type="button" class="icon-btn" [attr.aria-expanded]="opened() === e.id"
-                    [attr.aria-label]="'Details of ' + eventLabel(e.action)" appTooltip="Details"
+                  <button type="button" class="kit-btn icon" [attr.aria-expanded]="opened() === e.id"
+                    [attr.aria-label]="'console.audit.details_of' | t: { event: eventLabel(e.action) }" [appTooltip]="'console.audit.details' | t"
                     (click)="toggle(e.id)">
                     <app-icon [name]="opened() === e.id ? 'chevron-up' : 'chevron-down'" />
                   </button>
@@ -229,20 +229,20 @@ type FilterKey = keyof typeof QUERY;
                               }
                             }
                             @if (allFields() && e.requestId) {
-                              <dt>Request</dt>
+                              <dt>{{ 'console.audit.request' | t }}</dt>
                               <dd class="kit-mono">{{ e.requestId }}</dd>
                             }
                           </dl>
                         } @else {
-                          <span class="kit-hint">No recorded fields.</span>
+                          <span class="kit-hint">{{ 'console.audit.no_fields' | t }}</span>
                         }
                         <p class="kit-hint meta">
                           @if (e.clientIp) {
-                            <span>From <span class="kit-mono">{{ e.clientIp }}</span></span>
+                            <span>{{ 'console.audit.from' | t }} <span class="kit-mono">{{ e.clientIp }}</span></span>
                           }
                           @if (hasHidden(e, rows)) {
-                            <button type="button" class="ghost small" [attr.aria-pressed]="allFields()" (click)="allFields.set(!allFields())">
-                              All fields <app-icon [name]="allFields() ? 'chevron-up' : 'chevron-down'" />
+                            <button type="button" class="kit-btn ghost small" [attr.aria-pressed]="allFields()" (click)="allFields.set(!allFields())">
+                              {{ 'console.audit.all_fields' | t }} <app-icon [name]="allFields() ? 'chevron-up' : 'chevron-down'" />
                             </button>
                           }
                         </p>
@@ -253,7 +253,7 @@ type FilterKey = keyof typeof QUERY;
               }
             } @empty {
               <tr>
-                <td colspan="4" class="kit-empty">{{ paging.loading() ? '\u00a0' : 'No entry matches these filters.' }}</td>
+                <td colspan="4" class="kit-empty">{{ paging.loading() ? '\u00a0' : ('console.audit.no_match' | t) }}</td>
               </tr>
             }
           </tbody>
@@ -272,254 +272,14 @@ type FilterKey = keyof typeof QUERY;
          recorded for it when there is one. -->
     <ng-template #whereTpl let-e let-pid="pid">
       @if (projectSlug(pid); as slug) {
-        <button type="button" class="link-btn" [appTooltip]="'Only ' + slug" (click)="filterProject(pid)">{{ slug }}</button>
+        <button type="button" class="kit-btn link" [appTooltip]="'console.audit.only_project' | t: { project: slug }" (click)="filterProject(pid)">{{ slug }}</button>
       } @else {
-        <span class="gone" [class.kit-mono]="!projectsKnown()" [appTooltip]="pid">{{ projectsKnown() ? (goneName(pid) ?? 'deleted project') : pid.slice(0, 8) }}</span>
+        <span class="gone" [class.kit-mono]="!projectsKnown()" [appTooltip]="pid">{{ projectsKnown() ? (goneName(pid) ?? ('console.audit.deleted_project' | t)) : pid.slice(0, 8) }}</span>
       }
     </ng-template>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [
-    `
-      .filters {
-        align-items: flex-end;
-      }
-      /* Every filter is the same stack — label text, then a control of one height — whether the
-         control is an input or a select, so all labels sit on one line. */
-      .filters label {
-        flex: 1 1 8.5rem;
-        max-width: 13rem;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-1);
-      }
-      .filters label > :is(input, select) {
-        width: 100%;
-        height: 2.25rem;
-        margin: 0;
-      }
-      .filters .end {
-        flex: 1 0 auto;
-        justify-content: flex-end;
-      }
-      .filters .unset {
-        visibility: hidden;
-      }
-      /* The extra filters open as their own row under the first, so nothing in the first row moves. */
-      .filters .extra {
-        flex: 1 0 100%;
-        display: flex;
-        flex-wrap: wrap;
-        gap: inherit;
-      }
-      .filters-toggle {
-        display: none;
-      }
-      @media (max-width: 48rem) {
-        .filters-toggle {
-          display: flex;
-          width: 100%;
-          justify-content: flex-start;
-          border-radius: 0;
-          border-bottom: 1px solid var(--color-border);
-        }
-        .filters-toggle > app-icon:last-child {
-          margin-left: auto;
-        }
-        .filters:not(.open) {
-          display: none;
-        }
-        .filters label {
-          max-width: none;
-        }
-      }
-      .in-card {
-        margin: var(--space-3) var(--space-4) 0;
-      }
-      /* One line per cell: whatever does not fit clips, so every row has the same height. */
-      .log tbody > tr:not(.diff) > td {
-        white-space: nowrap;
-        overflow: hidden;
-        height: 3rem;
-        box-sizing: border-box;
-      }
-      .actor .line {
-        display: flex;
-        align-items: baseline;
-        gap: var(--space-1);
-        min-width: 0;
-      }
-      .actor .name {
-        flex: 0 1 auto;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .actor .roles {
-        flex: 0 1000 auto;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      /* The event cell has its own two columns: the event in a fixed slot, so every object name
-         starts at the same x and the eye can run down them; the project sits beside the name. */
-      .event {
-        display: grid;
-        grid-template-columns: 12rem minmax(0, 1fr);
-        column-gap: var(--space-3);
-        align-items: center;
-      }
-      .event .what {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-2);
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .event .what app-icon {
-        color: var(--color-text-muted);
-        flex: none;
-      }
-      .event .object {
-        display: flex;
-        align-items: baseline;
-        gap: var(--space-2);
-        min-width: 0;
-      }
-      .event .object > .name {
-        font-weight: 500;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .event .object > .kit-pill {
-        align-self: center;
-      }
-      .event .object > :not(.name) {
-        flex: none;
-      }
-      /* One line on a wide screen: Chromium breaks at a <wbr> even under nowrap, so they are taken
-         out here and put back when stacked. */
-      .event .object > .name > wbr {
-        display: none;
-      }
-      .event-cell .sub {
-        display: none;
-      }
-      .gone {
-        font-style: italic;
-      }
-      @media (max-width: 37.5rem) {
-        /* Stacked: the event is the card's title, when and who one muted line under it — no labels. */
-        .log tbody > tr:not(.diff) {
-          position: relative;
-          padding-right: var(--space-8);
-        }
-        .log tbody > tr:not(.diff) > td {
-          height: auto;
-        }
-        .log td.when,
-        .log td.actor {
-          display: none;
-        }
-        td.detail {
-          position: absolute;
-          top: 50%;
-          right: var(--space-3);
-          transform: translateY(-50%);
-        }
-        .event {
-          display: flex;
-          align-items: center;
-          gap: var(--space-2);
-          min-width: 0;
-          height: 1.5rem;
-        }
-        .event .object {
-          align-items: center;
-        }
-        .event .what {
-          flex: none;
-        }
-        .event .where {
-          display: none;
-        }
-        .sub .link-btn {
-          font-size: inherit;
-        }
-        .event .object {
-          flex: 1 1 auto;
-        }
-        /* The subject wraps rather than clipping at a third of its name: whole onto the next line when
-           it does not fit beside the event, then at its dots and slashes (breaks()). */
-        .log tbody > tr:not(.diff) > td.event-cell {
-          white-space: normal;
-        }
-        .event {
-          flex-wrap: wrap;
-          height: auto;
-          min-height: 1.5rem;
-          row-gap: 0;
-        }
-        .event .object > .name {
-          overflow: visible;
-          overflow-wrap: anywhere;
-        }
-        .event .object > .name > wbr {
-          display: inline;
-        }
-        .event-cell .sub {
-          display: block;
-          white-space: nowrap;
-          height: 1.25rem;
-          line-height: 1.25rem;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-      }
-      .detail {
-        text-align: right;
-      }
-      tr.open td {
-        border-bottom-color: transparent;
-      }
-      tr.diff td,
-      tr.diff:hover td {
-        background: var(--color-surface-sunken);
-      }
-      .panel .heading {
-        display: block;
-        margin-bottom: var(--space-2);
-      }
-      .panel .kit-dl {
-        font-size: var(--font-size-s);
-      }
-      .panel .changed {
-        color: var(--tone-info);
-        font-weight: 600;
-      }
-      .panel .old {
-        color: var(--color-text-muted);
-        font-weight: 400;
-        text-decoration: line-through;
-      }
-      .panel .meta {
-        display: flex;
-        align-items: center;
-        gap: var(--space-3);
-        margin: var(--space-3) 0 0;
-        font-size: var(--font-size-xs);
-      }
-      .panel .meta button {
-        margin-left: auto;
-        min-height: 0;
-        padding: var(--space-1) var(--space-2);
-        font-size: var(--font-size-xs);
-      }
-    `,
-  ],
+  styleUrl: './audit.component.css',
 })
 export class AuditComponent implements OnInit {
   private readonly api = inject(ApiService);
@@ -560,8 +320,7 @@ export class AuditComponent implements OnInit {
 
   readonly subtitle = computed(() => {
     const n = this.paging.total();
-    const rows = n === 1 ? '1 entry' : `${n.toLocaleString()} entries`;
-    return this.applied() ? `${rows} matching` : rows;
+    return this.applied() ? t('console.audit.entries_matching', { n }) : t('console.audit.entries', { n });
   });
 
   /** The account's projects, so the Project column and filter speak slugs rather than ids. */
@@ -730,9 +489,9 @@ export class AuditComponent implements OnInit {
     // adminctl records itself as "unknown@<host id>": a machine label, not a person.
     const synthetic = !e.actorName || e.actorName.startsWith('unknown@');
     if (!synthetic) return e.actorName!;
-    if (e.actorSource === 'cli') return 'Command line';
-    if (e.actorSource === 'system') return 'System';
-    return e.actorSubject || 'unknown';
+    if (e.actorSource === 'cli') return t('console.audit.actor_cli');
+    if (e.actorSource === 'system') return t('console.audit.actor_system');
+    return e.actorSubject || t('console.audit.actor_unknown');
   }
 
   /** The roles the actor held, in words ("Config admin"); empty when none were recorded. */
@@ -792,9 +551,9 @@ export class AuditComponent implements OnInit {
   protected panelHeading(e: AuditEntry): string {
     const hasBefore = e.before !== undefined && e.before !== null;
     const hasAfter = e.after !== undefined && e.after !== null;
-    if (hasBefore && hasAfter) return 'Changed';
-    if (hasBefore) return 'Deleted';
-    return e.action.endsWith('.create') ? 'Created with' : 'Details';
+    if (hasBefore && hasAfter) return t('console.audit.changed');
+    if (hasBefore) return t('console.audit.deleted');
+    return e.action.endsWith('.create') ? t('console.audit.created_with') : t('console.audit.details');
   }
 
   /** Whether "All fields" would show anything more. */
@@ -835,20 +594,20 @@ export class AuditComponent implements OnInit {
   private show(key: string, v: unknown): string {
     if (v === null || v === undefined || v === '') return '—';
     if (key === 'projectId' && typeof v === 'string') {
-      return this.projectSlug(v) ?? this.goneName(v) ?? (this.projectsKnown() ? 'deleted project' : v);
+      return this.projectSlug(v) ?? this.goneName(v) ?? (this.projectsKnown() ? t('console.audit.deleted_project') : v);
     }
     if (key === 'roleId' && typeof v === 'string') {
       const r = this.roles().find((x) => x.id === v);
       return r ? roleLabel(r.name) : v;
     }
     if (key === 'roleName' && typeof v === 'string') return roleLabel(v);
-    if (typeof v === 'boolean') return v ? 'yes' : 'no';
+    if (typeof v === 'boolean') return v ? t('console.audit.yes') : t('console.audit.no');
     if (typeof v === 'string' && ISO_TIME.test(v)) {
       const t = new Date(v);
       return Number.isNaN(t.getTime()) ? v : formatDate(t, 'MMM d, HH:mm', this.locale);
     }
     if (Array.isArray(v)) {
-      if (!v.length) return 'none';
+      if (!v.length) return t('console.audit.none');
       if (v.every((x) => typeof x === 'string' || typeof x === 'number')) return v.join(', ');
       // Grants carry a summary in words; anything else is shown as it was recorded.
       const summaries = v.map((x) => asRecord(x)?.['summary']);

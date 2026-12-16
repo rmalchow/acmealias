@@ -1,0 +1,292 @@
+.filters {
+  align-items: flex-end;
+}
+
+/* Every filter is the same stack (label text, then a control of one height), whether the control is
+ * an input or a select, so all labels sit on one line. */
+.filters label {
+  flex: 1 1 8.5rem;
+  max-width: 13rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.filters label > :is(input, select) {
+  width: 100%;
+  height: 2.25rem;
+  margin: 0;
+}
+
+.filters .end {
+  flex: 1 0 auto;
+  justify-content: flex-end;
+}
+
+/* The Clear control is absent, not drawn invisible, while there is nothing to clear (a hidden
+ * control must not stay in the tab order: 6.1.5). */
+.filters .unset {
+  display: none;
+}
+
+/* The extra filters open as their own row under the first, so nothing in the first row moves. */
+.filters .extra {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: inherit;
+}
+
+.filters-toggle {
+  display: none;
+}
+
+.in-card {
+  margin: var(--space-3) var(--space-4) 0;
+}
+
+/* One line per cell: whatever does not fit clips, so every row has the same height. */
+.log tbody > tr:not(.diff) > td {
+  white-space: nowrap;
+  overflow: hidden;
+  height: 3rem;
+  box-sizing: border-box;
+}
+
+.actor .line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.actor .name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actor .roles {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The event cell has its own two columns: the event in a fixed slot, so every object name starts at
+ * the same x and the eye can run down them; the project sits beside the name. */
+.event {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: center;
+}
+
+.event .what {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.event .what app-icon {
+  color: var(--color-text-muted);
+  flex: none;
+}
+
+.event .object {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.event .object > .name {
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.event .object > .kit-pill {
+  align-self: center;
+}
+
+.event .object > :not(.name) {
+  flex: none;
+}
+
+/* One line on a wide screen: Chromium breaks at a <wbr> even under nowrap, so they are taken out here
+ * and put back when stacked. */
+.event .object > .name > wbr {
+  display: none;
+}
+
+.event-cell .sub {
+  display: none;
+}
+
+.gone {
+  font-style: italic;
+}
+
+.detail {
+  text-align: right;
+}
+
+tr.open td {
+  border-bottom-color: transparent;
+}
+
+tr.diff td,
+tr.diff:hover td {
+  background: var(--color-surface-sunken);
+}
+
+.panel .heading {
+  display: block;
+  margin-bottom: var(--space-2);
+}
+
+.panel .kit-dl {
+  font-size: var(--font-size-s);
+}
+
+.panel .changed {
+  color: var(--tone-info);
+  font-weight: 600;
+}
+
+.panel .old {
+  color: var(--color-text-muted);
+  font-weight: 400;
+  text-decoration: line-through;
+}
+
+.panel .meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-size-xs);
+}
+
+.panel .meta button {
+  margin-left: auto;
+  min-height: 0;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+}
+
+@media (max-width: 48rem) {
+  .filters-toggle {
+    display: flex;
+    width: 100%;
+    justify-content: flex-start;
+    border-radius: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .filters-toggle > app-icon:last-child {
+    margin-left: auto;
+  }
+
+  .filters:not(.open) {
+    display: none;
+  }
+
+  .filters label {
+    max-width: none;
+  }
+}
+
+@media (max-width: 37.5rem) {
+  /* Stacked: the event is the card's title, when and who one muted line under it, no labels. */
+  .log tbody > tr:not(.diff) {
+    position: relative;
+    padding-right: var(--space-7);
+  }
+
+  .log tbody > tr:not(.diff) > td {
+    height: auto;
+  }
+
+  .log td.when,
+  .log td.actor {
+    display: none;
+  }
+
+  td.detail {
+    position: absolute;
+    top: 50%;
+    right: var(--space-3);
+    transform: translateY(-50%);
+  }
+
+  .event {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    height: 1.5rem;
+  }
+
+  .event .object {
+    align-items: center;
+  }
+
+  .event .what {
+    flex: none;
+  }
+
+  .event .where {
+    display: none;
+  }
+
+  .sub .kit-btn.link {
+    font-size: inherit;
+  }
+
+  .event .object {
+    flex: 1 1 auto;
+  }
+
+  /* The subject wraps rather than clipping at a third of its name: whole onto the next line when it
+   * does not fit beside the event, then at its dots and slashes (breaks()). */
+  .log tbody > tr:not(.diff) > td.event-cell {
+    white-space: normal;
+  }
+
+  .event {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 1.5rem;
+    row-gap: 0;
+  }
+
+  .event .object > .name {
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+
+  .event .object > .name > wbr {
+    display: inline;
+  }
+
+  .event-cell .sub {
+    display: block;
+    white-space: nowrap;
+    height: 1.25rem;
+    line-height: 1.25rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Column widths: one class per value, set on the element. */
+.acme-audit-col-8-5rem { width: 8.5rem; }
+.acme-audit-col-14rem { width: 14rem; }

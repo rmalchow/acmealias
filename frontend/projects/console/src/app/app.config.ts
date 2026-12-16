@@ -9,13 +9,17 @@ import { provideRouter, withComponentInputBinding, withRouterConfig } from '@ang
 import { registerLocaleData } from '@angular/common';
 import en from '@angular/common/locales/en';
 import { routes } from './app.routes';
-import { SessionService, authInterceptor } from '@acme/shared';
+import { KIT_MESSAGES, SHARED_MESSAGES, SessionService, authInterceptor, provideLocale } from '@acme/shared';
 import { AccountsService } from './features/accounts/accounts.service';
+import { CONSOLE_MESSAGES } from './messages.generated';
 
+// The language: provideLocale picks it (ci-ux 5.6) and sets LOCALE_ID and <html lang>. The English
+// locale data is the only one registered; a second offered language registers its own here.
 registerLocaleData(en);
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    ...provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withComponentInputBinding(), withRouterConfig({ paramsInheritanceStrategy: 'always' })),
     provideHttpClient(

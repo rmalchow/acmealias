@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnChanges, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { apiErrorMessage, ApiService, HelpHintComponent, Icon, Interaction, OffsetPaging, Pager, Toggle, Tooltip } from '@acme/shared';
+import { apiErrorMessage, ApiService, HelpHintComponent, Icon, Interaction, OffsetPaging, Pager, t, Toggle, Tooltip, TranslatePipe } from '@acme/shared';
 import type { Tone } from '@acme/shared';
 /**
  * Recent interactions: every challenge this project published, who published it and from where, and
@@ -16,27 +16,22 @@ import type { Tone } from '@acme/shared';
  */
 @Component({
   selector: 'app-interactions-panel',
-  imports: [DatePipe, FormsModule, HelpHintComponent, Icon, Pager, Toggle, Tooltip],
+  imports: [DatePipe, FormsModule, HelpHintComponent, Icon, Pager, Toggle, Tooltip, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="kit-card flush">
-      <header class="kit-section-head">
+      <header class="kit-card-head">
         <div>
           <h2>
-            Recent interactions
+            {{ 'console.interactions.heading' | t }}
             <app-help-hint
-              heading="Recent interactions"
-              [paragraphs]="[
-                'One row per publication: an ACME client asked us to answer a challenge. Look here first when a certificate did not renew — it says whether the client reached us at all, with which key and from where.',
-                'Outcome: pending is published and not yet asked for; live is being served; validated means the certificate authority queried it; unqueried means nobody did, which usually means the CNAME is missing.',
-                'Under the address, how the client named us: our alias name, your _acme-challenge name, or acme-dns (no withdrawal, so those expire instead).',
-                'Never queried only: the publications nobody came to look at — the list of CNAMEs to go and fix.'
-              ]"
+              [heading]="'console.interactions.heading' | t"
+              [paragraphs]="helpParagraphs"
             />
           </h2>
         </div>
         <div class="kit-actions">
-          <button type="button" [disabled]="paging.loading()" (click)="load()"><app-icon name="reload" /> Refresh</button>
+          <button type="button" [disabled]="paging.loading()" (click)="load()"><app-icon name="reload" /> {{ 'console.common.refresh' | t }}</button>
         </div>
       </header>
 
@@ -46,29 +41,29 @@ import type { Tone } from '@acme/shared';
           <input
             type="search"
             name="q"
-            aria-label="Filter interactions"
+            [attr.aria-label]="'console.interactions.filter' | t"
             [(ngModel)]="query"
             (ngModelChange)="onQueryChange()"
-            placeholder="Domain, alias, key or address"
+            [placeholder]="'console.interactions.filter_placeholder' | t"
             autocomplete="off"
           />
         </label>
-        <app-toggle name="unqueried" [(ngModel)]="onlyUnqueried" (ngModelChange)="reload()">Never queried only</app-toggle>
+        <app-toggle name="unqueried" [(ngModel)]="onlyUnqueried" (ngModelChange)="reload()">{{ 'console.interactions.never_queried_only' | t }}</app-toggle>
       </div>
 
       @if (error(); as msg) {
-        <p class="kit-msg bad">{{ msg }}</p>
+        <p class="kit-notice bad">{{ msg }}</p>
       }
 
       <div class="kit-table-scroll">
         <table class="kit-table kit-table-stack interactions" [attr.aria-busy]="paging.loading()">
-          <colgroup><col class="datetime" /><col /><col style="width: 13rem" /><col style="width: 11rem" /></colgroup>
+          <colgroup><col class="datetime" /><col /><col class="acme-interactions-col-13rem" /><col class="acme-interactions-col-11rem" /></colgroup>
           <thead>
             <tr>
-              <th scope="col">When</th>
-              <th scope="col">Domains</th>
-              <th scope="col">Source</th>
-              <th scope="col">Outcome</th>
+              <th scope="col">{{ 'console.interactions.col_when' | t }}</th>
+              <th scope="col">{{ 'console.interactions.col_domains' | t }}</th>
+              <th scope="col">{{ 'console.interactions.col_source' | t }}</th>
+              <th scope="col">{{ 'console.interactions.col_outcome' | t }}</th>
             </tr>
           </thead>
           <tbody>
@@ -76,7 +71,7 @@ import type { Tone } from '@acme/shared';
               <tr>
                 <!-- Labelled cells hold ONE child: stacked on a phone (kit-table-stack) each becomes a
                      label/value grid, and a second child would fall into the label column. -->
-                <td data-label="When">
+                <td [attr.data-label]="'console.interactions.col_when' | t">
                   <div class="kit-clip-lines">
                     <span [title]="i.publishedAt | date: 'medium'">{{ i.publishedAt | date: 'short' }}</span>
                     <span class="kit-hint">{{ lifetime(i) }}</span>
@@ -86,29 +81,29 @@ import type { Tone } from '@acme/shared';
                   @for (d of i.domainNames; track d) {
                     <div>{{ d }}</div>
                   } @empty {
-                    <span class="kit-hint">no domains recorded</span>
+                    <span class="kit-hint">{{ 'console.interactions.no_domains' | t }}</span>
                   }
                   <div class="kit-hint kit-mono">{{ i.aliasLabel }}</div>
                 </td>
                 <!-- Who published, from where, and how they named us: one source, one cell. -->
-                <td data-label="Source">
+                <td [attr.data-label]="'console.interactions.col_source' | t">
                   <div class="kit-clip-lines">
                     <span class="kit-mono" [appTooltip]="i.clientIp">{{ i.clientIp ?? '—' }}</span>
                     <span class="kit-hint">
-                      <span class="kit-mono" [appTooltip]="'Key ' + (i.keyId ?? 'unknown')">{{ i.keyId ?? 'no key' }}</span>
+                      <span class="kit-mono" [appTooltip]="'console.interactions.key_tip' | t: { id: i.keyId ?? ('console.interactions.unknown' | t) }">{{ i.keyId ?? ('console.interactions.no_key' | t) }}</span>
                       · <span [appTooltip]="formHint(i)" tabindex="0">{{ i.fqdnForm }}</span>
                     </span>
                   </div>
                 </td>
                 <!-- The verdict, and the queries it rests on. -->
-                <td data-label="Outcome">
+                <td [attr.data-label]="'console.interactions.col_outcome' | t">
                   <div class="kit-clip-lines">
                     <span><span class="kit-pill" [class]="outcomeTone(i.outcome)" [appTooltip]="outcomeHint(i.outcome)" tabindex="0">{{ i.outcome }}</span></span>
                     <span class="kit-hint">
                       @if (i.queryCount) {
-                        {{ i.queryCount }}× · first {{ i.firstQueriedAt | date: 'shortTime' }}
+                        {{ 'console.interactions.queries' | t: { n: i.queryCount, time: (i.firstQueriedAt | date: 'shortTime') ?? '' } }}
                       } @else {
-                        never queried
+                        {{ 'console.interactions.never_queried' | t }}
                       }
                     </span>
                   </div>
@@ -123,13 +118,13 @@ import type { Tone } from '@acme/shared';
       @if (!paging.items().length) {
         <p class="kit-empty">
           @if (!loaded()) {
-            Loading…
+            {{ 'console.common.loading' | t }}
           } @else if (onlyUnqueried) {
-            Every publication was queried — no missing CNAME.
+            {{ 'console.interactions.all_queried' | t }}
           } @else if (query.trim()) {
-            No publication matches this filter.
+            {{ 'console.interactions.no_match' | t }}
           } @else {
-            No challenges yet.
+            {{ 'console.interactions.none_yet' | t }}
           }
         </p>
       }
@@ -139,20 +134,19 @@ import type { Tone } from '@acme/shared';
       }
     </section>
   `,
-  styles: `
-    /* The table's min width as a class, not an inline style: an inline --table-min would beat the
-       kit's narrow-screen reset (kit-table-stack sets it to 0), and the stacked rows would stay wide.
-       (A bare class, so the kit's table.kit-table.kit-table-stack outranks it.) Stacked cells hold one child, which may shrink below its content (min-width: 0) so it wraps. */
-    .interactions { --table-min: 44rem; }
-    table.interactions td > div { min-width: 0; }
-    .kit-section-head h2 { display: flex; align-items: center; }
-    .kit-msg { margin: var(--space-3) var(--space-4) 0; }
-  `,
+  styleUrl: './interactions-panel.component.css',
 })
 export class InteractionsPanelComponent implements OnChanges {
   private readonly api = inject(ApiService);
 
   readonly projectId = input.required<string>();
+
+  readonly helpParagraphs = [
+    t('console.interactions.help_1'),
+    t('console.interactions.help_2'),
+    t('console.interactions.help_3'),
+    t('console.interactions.help_4'),
+  ];
 
   query = '';
   onlyUnqueried = false;
@@ -195,23 +189,25 @@ export class InteractionsPanelComponent implements OnChanges {
 
   /** How long the value stayed published — the shape of a healthy validation is seconds. */
   lifetime(i: Interaction): string {
-    if (!i.withdrawnAt) return 'still published';
+    if (!i.withdrawnAt) return t('console.interactions.still_published');
     const ms = new Date(i.withdrawnAt).getTime() - new Date(i.publishedAt).getTime();
-    if (ms < 1000) return 'withdrawn immediately';
+    if (ms < 1000) return t('console.interactions.withdrawn_immediately');
     const s = Math.round(ms / 1000);
-    return s < 90 ? `withdrawn after ${s}s` : `withdrawn after ${Math.round(s / 60)}m`;
+    return s < 90
+      ? t('console.interactions.withdrawn_seconds', { n: s })
+      : t('console.interactions.withdrawn_minutes', { n: Math.round(s / 60) });
   }
 
   formHint(i: Interaction): string {
     switch (i.fqdnForm) {
       case 'alias':
-        return 'The client followed your CNAME and sent our alias name.';
+        return t('console.interactions.form_alias');
       case 'acme-dns':
         // Worth spelling out, because the row will end differently from the others and somebody
         // reading the column should know why before they go looking for a bug.
-        return 'acme-dns protocol: no withdrawal, so this value expires on its own.';
+        return t('console.interactions.form_acme_dns');
       default:
-        return 'The client sent your own _acme-challenge name.';
+        return t('console.interactions.form_own');
     }
   }
 
@@ -233,13 +229,13 @@ export class InteractionsPanelComponent implements OnChanges {
       case 'validated':
         // An acme-dns client withdraws nothing, so for those it means the value expired after
         // being queried, which is the same good ending.
-        return 'Queried by the CA, then withdrawn or expired: a normal validation.';
+        return t('console.interactions.outcome_validated');
       case 'unqueried':
-        return 'Never queried. Check the _acme-challenge CNAME first.';
+        return t('console.interactions.outcome_unqueried');
       case 'live':
-        return 'Published and queried: a validation in progress.';
+        return t('console.interactions.outcome_live');
       default:
-        return 'Published, not queried yet.';
+        return t('console.interactions.outcome_pending');
     }
   }
 }

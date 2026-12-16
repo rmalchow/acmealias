@@ -2,8 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { HttpClient, HttpParams, type HttpHeaders } from '@angular/common/http';
 import { map, type Observable } from 'rxjs';
 import type { OffsetPage } from '../../kit/paging';
+import { TranslatePipe, t } from '../../kit/i18n';
 import type { SortDir, SortState } from '../../kit/sort';
 import type { StaffDomainStateCounts, StaffPeriod } from './staff.models';
+import { type CountUnit, count } from './staff-card';
 
 /**
  * `ApiService.rootList` with the response's headers kept: the domains list sends its state counts in
@@ -35,10 +37,12 @@ export function unfilteredCount(headers: HttpHeaders): number | null {
  * A list's subtitle count: "13 domains", or "0 of 13 domains" while a filter narrows it — so an empty
  * filtered list says how much there is to find, and the count follows the filter.
  */
-export function countOf(total: number, unfiltered: number | null, filtered: boolean, one: string, many = one + 's'): string {
-  const noun = (n: number) => (n === 1 ? one : many);
-  if (filtered && unfiltered !== null && unfiltered !== total) return `${total.toLocaleString()} of ${unfiltered.toLocaleString()} ${noun(unfiltered)}`;
-  return `${total.toLocaleString()} ${noun(total)}`;
+export function countOf(total: number, unfiltered: number | null, filtered: boolean, unit: 'domain'): string {
+  if (filtered && unfiltered !== null && unfiltered !== total) {
+    // "0 of 13 domains": the noun follows the unfiltered count, as the count line always did.
+    return t('shared.count.domain_of', { shown: total, n: unfiltered });
+  }
+  return count(total, unit);
 }
 
 /** `active=5,waiting=5,not-resolving=0,unqueried=1` → counts; null when the header is absent. */
@@ -60,10 +64,11 @@ export function parseStateCounts(header: string | null): StaffDomainStateCounts 
 @Component({
   selector: 'app-staff-period',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'kit-seg', role: 'radiogroup', 'aria-label': 'Period' },
+  host: { class: 'kit-seg', role: 'radiogroup', '[attr.aria-label]': 'periodLabel' },
+  imports: [TranslatePipe],
   template: `
     @for (p of periods; track p) {
-      <label><input type="radio" [attr.name]="name" [value]="p" [checked]="days() === p" (change)="daysChange.emit(p)" />{{ p }}d</label>
+      <label><input type="radio" [attr.name]="name" [value]="p" [checked]="days() === p" (change)="daysChange.emit(p)" />{{ 'shared.staff.period_days' | t: { n: p } }}</label>
     }
   `,
 })
@@ -71,6 +76,7 @@ export class StaffPeriodSeg {
   readonly days = input.required<StaffPeriod>();
   readonly daysChange = output<StaffPeriod>();
   protected readonly periods: StaffPeriod[] = [7, 30, 90];
+  readonly periodLabel = t('shared.staff.period');
   protected readonly name = 'days-' + Math.random().toString(36).slice(2, 8);
 }
 
@@ -78,6 +84,7 @@ export class StaffPeriodSeg {
 export interface SortChoice {
   key: string;
   dir: SortDir;
+  /** A message key, or a text shown as it is when no message has that key. */
   label: string;
 }
 
@@ -90,21 +97,19 @@ export interface SortChoice {
 @Component({
   selector: 'app-staff-sort-select',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslatePipe],
   template: `
-    <select aria-label="Sort" [value]="current()" (change)="pick($event)">
-      @for (c of choices(); track c.key + c.dir) { <option [value]="c.key + ':' + c.dir" [selected]="current() === c.key + ':' + c.dir">{{ c.label }}</option> }
+    <select [attr.aria-label]="sortLabel" [value]="current()" (change)="pick($event)">
+      @for (c of choices(); track c.key + c.dir) { <option [value]="c.key + ':' + c.dir" [selected]="current() === c.key + ':' + c.dir">{{ c.label | t }}</option> }
     </select>
   `,
-  styles: `
-    :host { display: none; }
-    select { width: auto; }
-    @media (max-width: 37.5rem) { :host { display: block; } }
-  `,
+  styleUrl: './staff-controls.css',
 })
 export class StaffSortSelect {
   readonly sort = input.required<SortState>();
   readonly choices = input.required<SortChoice[]>();
   protected readonly current = computed(() => `${this.sort().key()}:${this.sort().dir()}`);
+  protected readonly sortLabel = t('common.sort');
 
   protected pick(e: Event): void {
     const [key, dir] = (e.target as HTMLSelectElement).value.split(':') as [string, SortDir];

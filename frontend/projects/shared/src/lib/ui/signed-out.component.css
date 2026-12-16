@@ -1,0 +1,41 @@
+.out {
+  max-width: 26rem;
+  margin: max(8vh, var(--space-7)) auto;
+  padding-inline: var(--space-4);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+/* NO BOX. The mark draws its own rectangle: it is a stroked outline around the letterforms, and that
+ * outline IS the box. A second one around it would give the corner a box inside a box. */
+
+h1 {
+  margin: var(--space-2) 0 0;
+  font-weight: 600;
+  font-size: var(--font-size-2xl);
+  line-height: 1;
+  color: var(--color-text);
+}
+
+p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Named, and named quietly. Somebody about to be sent to another hostname should be able to read
+ * which one BEFORE they press, not discover it in the address bar afterwards: that is the whole
+ * difference between a hand-off and a redirect. It is small because it is reassurance, not an
+ * instruction. */
+button.large {
+  min-height: 2.75rem;
+  padding-inline: var(--space-5);
+  font-size: var(--font-size-l);
+}
+
+/* F3: the sign-out line is muted text at full opacity. Opacity below 1 dropped it to 3.62:1 (6.1.4). */
+.where {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

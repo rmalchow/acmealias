@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
   ApiService, type Crumb, Icon, OffsetPaging, PageHeaderComponent, Pager, StaffDomainsTable, type StaffUser, type StaffUserAccount,
-  Tooltip, ago, apiErrorMessage, bindListToUrl, day, exactTime, listFields, roleLabel,
+  Tooltip, ago, apiErrorMessage, bindListToUrl, day, exactTime, listFields, roleLabel, t, TranslatePipe,
 } from '@acme/shared';
 import { StaffChangesComponent } from './changes-table.component';
 
@@ -18,11 +18,11 @@ type Tab = 'accounts' | 'domains' | 'changes';
 @Component({
   selector: 'app-staff-person',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeaderComponent, Pager, StaffDomainsTable, StaffChangesComponent, Tooltip],
+  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeaderComponent, Pager, StaffDomainsTable, StaffChangesComponent, Tooltip, TranslatePipe],
   template: `
     <app-page-header [crumbs]="crumbs()" [title]="user()?.displayName ?? '\u00a0'" [subtitle]="subtitle()" [tabs]="true">
-      <a pageActions class="icon-btn" [routerLink]="['/log']" [queryParams]="{ user: id() }" aria-label="Staff reads about this person" appTooltip="Staff reads about this person"><app-icon name="eye" /></a>
-      <nav pageTabs class="kit-tabs" aria-label="Person">
+      <a pageActions class="kit-btn icon" [routerLink]="['/log']" [queryParams]="{ user: id() }" [attr.aria-label]="'admin.person.reads' | t" [appTooltip]="'admin.person.reads' | t"><app-icon name="eye" /></a>
+      <nav pageTabs class="kit-tabs" [attr.aria-label]="'admin.person.nav_label' | t">
         @for (t of tabs; track t.id) {
           <a [routerLink]="[]" [queryParams]="{ tab: t.id === 'accounts' ? null : t.id }" [attr.aria-current]="current() === t.id ? 'page' : null">
             <app-icon [name]="t.icon" />{{ t.label }}
@@ -33,7 +33,7 @@ type Tab = 'accounts' | 'domains' | 'changes';
     </app-page-header>
 
     @if (error(); as e) {
-      <p class="kit-msg bad" role="alert">{{ e }}</p>
+      <p class="kit-notice bad" role="alert">{{ e }}</p>
     } @else {
       @switch (current()) {
         @case ('domains') {
@@ -45,17 +45,17 @@ type Tab = 'accounts' | 'domains' | 'changes';
         @default {
           <section class="kit-card flush">
             <div class="kit-table-scroll" [attr.aria-busy]="accounts.loading()">
-              <table class="kit-table kit-table-stack" style="--table-min: 36rem">
+              <table class="kit-table kit-table-stack acme-person-min-36rem">
                 <colgroup>
                   <col />
-                  <col style="width: 12rem" />
-                  <col style="width: 8.5rem" />
+                  <col class="acme-person-col-12rem" />
+                  <col class="acme-person-col-8-5rem" />
                 </colgroup>
                 <thead>
                   <tr>
-                    <th scope="col">Account</th>
-                    <th scope="col">Role</th>
-                    <th scope="col">Joined</th>
+                    <th scope="col">{{ 'admin.col.account' | t }}</th>
+                    <th scope="col">{{ 'admin.col.role' | t }}</th>
+                    <th scope="col">{{ 'admin.col.joined' | t }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -66,16 +66,16 @@ type Tab = 'accounts' | 'domains' | 'changes';
                           <span class="line">
                             <a class="kit-row-link kit-clip strong" [routerLink]="['/accounts', m.account.id]" [appTooltip]="m.account.name">{{ m.account.name }}</a>
                             <span class="kit-pill">{{ m.account.kind }}</span>
-                            @if (m.account.suspended) { <span class="kit-pill bad">suspended</span> }
+                            @if (m.account.suspended) { <span class="kit-pill bad">{{ 'admin.status.suspended' | t }}</span> }
                           </span>
-                          <span class="sub m-only"><ng-container *ngTemplateOutlet="rolePills; context: { $implicit: m }" /><span>joined {{ day(m.joinedAt) }}</span></span>
+                          <span class="sub m-only"><ng-container *ngTemplateOutlet="rolePills; context: { $implicit: m }" /><span>{{ 'admin.joined' | t: { when: day(m.joinedAt) } }}</span></span>
                         </div>
                       </td>
                       <td class="wide-only"><ng-container *ngTemplateOutlet="rolePills; context: { $implicit: m }" /></td>
                       <td class="wide-only"><span [appTooltip]="exact(m.joinedAt)" [appTooltipTruncated]="false">{{ day(m.joinedAt) }}</span></td>
                     </tr>
                   } @empty {
-                    <tr><td colspan="3" class="kit-empty">{{ accounts.loading() ? '\u00a0' : 'In no account.' }}</td></tr>
+                    <tr><td colspan="3" class="kit-empty">{{ accounts.loading() ? '\u00a0' : ('admin.person.no_accounts' | t) }}</td></tr>
                   }
                 </tbody>
               </table>
@@ -88,16 +88,13 @@ type Tab = 'accounts' | 'domains' | 'changes';
 
     <ng-template #rolePills let-m>
       <span class="pills">
-        @if (m.owner) { <span class="kit-pill info">owner</span> }
+        @if (m.owner) { <span class="kit-pill info">{{ 'admin.role.owner' | t }}</span> }
         @if (m.role && !(m.owner && m.role.toLowerCase() === 'owner')) { <span class="kit-pill" [appTooltip]="m.role" [appTooltipTruncated]="false">{{ role(m.role) }}</span> }
         @if (!m.owner && !m.role) { <span class="kit-hint">—</span> }
       </span>
     </ng-template>
   `,
-  styles: `
-    .pills { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-    .kit-tabs .kit-pill { font-weight: 500; }
-  `,
+  styleUrl: './person.component.css',
 })
 export class PersonComponent {
   private readonly api = inject(ApiService);
@@ -106,9 +103,9 @@ export class PersonComponent {
   readonly tab = input<string | undefined>();
 
   protected readonly tabs: { id: Tab; label: string; icon: 'building' | 'globe' | 'history' }[] = [
-    { id: 'accounts', label: 'Accounts', icon: 'building' },
-    { id: 'domains', label: 'Domains', icon: 'globe' },
-    { id: 'changes', label: 'Changes', icon: 'history' },
+    { id: 'accounts', label: t('admin.tab.accounts'), icon: 'building' },
+    { id: 'domains', label: t('admin.tab.domains'), icon: 'globe' },
+    { id: 'changes', label: t('admin.tab.changes'), icon: 'history' },
   ];
   protected readonly current = computed<Tab>(() => (this.tab() === 'domains' || this.tab() === 'changes' ? this.tab() as Tab : 'accounts'));
 
@@ -120,14 +117,14 @@ export class PersonComponent {
   );
 
   protected readonly crumbs = computed<Crumb[]>(() => [
-    { label: 'People', link: '/people' },
+    { label: t('admin.nav.people'), link: '/people' },
     { label: this.user()?.displayName ?? '…' },
   ]);
 
   protected readonly subtitle = computed(() => {
     const u = this.user();
     if (!u) return '';
-    return [u.email, `last sign-in ${ago(u.lastSignedInAt)}`].filter(Boolean).join(' · ');
+    return [u.email, t('admin.person.last_sign_in', { when: ago(u.lastSignedInAt) })].filter(Boolean).join(' · ');
   });
 
   /** Every tab with a count shows it, zero included; Changes has none to show. Boxed so 0 renders. */

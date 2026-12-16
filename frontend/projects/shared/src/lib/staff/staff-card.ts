@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Sparkline } from '../../kit/sparkline';
 import { Tooltip } from '../../kit/tooltip';
+import { t } from '../../kit/i18n';
 
 /*
  * Narrow screens (staff-activity, "Narrow screens"): a staff table stacked below 37.5rem would be a
@@ -17,14 +18,37 @@ import { Tooltip } from '../../kit/tooltip';
  *     </td>
  *     <td class="wide-only">…</td>            every other cell
  *
- * The classes are global (lib/staff/_staff-cards.scss, loaded by the staff console's styles), so each
+ * The classes are global (lib/staff/staff-cards.css, loaded by the staff console's styles.css), so each
  * screen writes its lines and none restyles them. Each layout shows only its own, so a screen reader
  * meets only the visible one. The words below make the lines.
  */
 
-/** "12 domains", "1 domain". */
-export function count(n: number, one: string, many = one + 's'): string {
-  return `${n.toLocaleString()} ${n === 1 ? one : many}`;
+/** The counted nouns a staff list says: "12 domains", "1 domain" (shared.count.* in i18n/en/app/shared.json). */
+export type CountUnit = 'account' | 'challenge' | 'change' | 'domain';
+
+const COUNTED: Record<CountUnit, string> = {
+  account: 'shared.count.account',
+  challenge: 'shared.count.challenge',
+  change: 'shared.count.change',
+  domain: 'shared.count.domain',
+};
+
+/** The plural noun of a unit, for a sentence that has no number of its own ("No challenges in 30 days"). */
+const NOUNS: Record<CountUnit, string> = {
+  account: 'shared.noun.accounts',
+  challenge: 'shared.noun.challenges',
+  change: 'shared.noun.changes',
+  domain: 'shared.noun.domains',
+};
+
+/** "12 domains", "1 domain": the number is formatted in the app's language by the message runtime. */
+export function count(n: number, unit: CountUnit): string {
+  return t(COUNTED[unit], { n });
+}
+
+/** The plural noun alone, for a sentence that already has its number. */
+export function nounOf(unit: CountUnit): string {
+  return t(NOUNS[unit]);
 }
 
 /** The parts that are there, joined by " · ". */
@@ -41,7 +65,7 @@ export function trendOf(n: number, previous: number | null | undefined): string 
 
 /**
  * <app-staff-use-cell [daily]="d.use.daily" [n]="d.use.challenges" [previous]="d.use.previous"
- * [days]="30" unit="challenges">second line</app-staff-use-cell>: the "how often" cell every staff list
+ * [days]="30" unit="challenge">second line</app-staff-use-cell>: the "how often" cell every staff list
  * has — a bar per day of the period, the count, the change against the period before — with a second
  * line the list fills (queries, a warn pill). Zero is not data: a row with none in the period shows a
  * muted "—", so the rows that were used are the only ones with figures. Fixed size, so the column
@@ -60,17 +84,11 @@ export function trendOf(n: number, previous: number | null | undefined): string 
         <span class="kit-hint delta">{{ delta() }}</span>
       </span>
     } @else {
-      <span class="line kit-hint" [appTooltip]="'No ' + unit() + ' in ' + days() + ' days'" [appTooltipTruncated]="false">—</span>
+      <span class="line kit-hint" [appTooltip]="none()" [appTooltipTruncated]="false">—</span>
     }
     <span class="sub"><ng-content /></span>
   `,
-  styles: `
-    :host { display: block; }
-    .line { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); line-height: 1.5rem; }
-    .count { font-weight: 500; min-width: 2.5ch; text-align: right; }
-    .delta { min-width: 3ch; text-align: left; font-size: var(--font-size-xs); }
-    .sub { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); line-height: 1.25rem; min-height: 1.25rem; }
-  `,
+  styleUrl: './staff-card.css',
 })
 export class StaffUseCell {
   readonly daily = input.required<readonly number[]>();
@@ -78,12 +96,19 @@ export class StaffUseCell {
   readonly previous = input<number>(0);
   readonly days = input.required<number>();
   /** The plural noun of what is counted: "challenges", "changes". */
-  readonly unit = input('challenges');
+  readonly unit = input<CountUnit>('challenge');
 
   protected readonly delta = computed(() => trendOf(this.n(), this.previous()));
   /** The tooltip and what a screen reader hears for the cell. */
   protected readonly hint = computed(() => {
     const busiest = Math.max(0, ...(this.daily() ?? []));
-    return `${this.n()} ${this.unit()} in ${this.days()} days, at most ${busiest} a day · ${this.previous() ?? 0} the ${this.days()} days before`;
+    return t('shared.use.hint', {
+      used: count(this.n(), this.unit()),
+      days: this.days(),
+      busiest,
+      before: this.previous() ?? 0,
+    });
   });
+  /** The tooltip of a row with no use in the period. */
+  protected readonly none = computed(() => t('shared.use.none', { unit: nounOf(this.unit()), days: this.days() }));
 }
