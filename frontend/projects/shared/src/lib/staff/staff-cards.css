@@ -1,0 +1,85 @@
+/*
+ * A staff row as a compact card on a narrow screen (lib/staff/staff-card.ts explains the pattern).
+ * Global, because every staff list's first cell carries both layouts and none should restyle them.
+ */
+
+/* The stacked-only lines are not drawn on a wide screen. */
+table.kit-table .m-only {
+  display: none;
+}
+
+@media (max-width: 37.5rem) {
+  table.kit-table.kit-table-stack .m-only {
+    display: block;
+  }
+
+  /*
+   * Wide-only cells and lines are not drawn stacked. No !important: this sheet is unlayered and the
+   * kit's rules sit in the kit layer (guideline 2.3.1), so this rule wins without it.
+   */
+  table.kit-table.kit-table-stack .wide-only {
+    display: none;
+  }
+}
+
+/* The card's lines: the first in ink with its pills (a state pill pushed to the end), the rest muted. */
+.stack-card {
+  min-width: 0;
+}
+
+.stack-card > .line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  line-height: 1.5rem;
+}
+
+.stack-card > .line > .kit-clip,
+.stack-card > .line > a,
+.stack-card > .line > span:not(.kit-pill, .end) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stack-card > .line > .kit-pill,
+.stack-card > .line > .end,
+.stack-card > .line > app-sparkline {
+  flex: none;
+}
+
+.stack-card > .line > .end {
+  margin-left: auto;
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.stack-card > .sub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  line-height: 1.25rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-s);
+}
+
+.stack-card > .sub > * {
+  min-width: 0;
+}
+
+.stack-card > .sub > .kit-pill {
+  flex: none;
+}
+
+.stack-card > .sub > .clip {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stack-card .strong {
+  font-weight: 500;
+}

@@ -1,0 +1,13 @@
+:host {
+  display: none;
+}
+
+select {
+  width: auto;
+}
+
+@media (max-width: 37.5rem) {
+  :host {
+    display: block;
+  }
+}

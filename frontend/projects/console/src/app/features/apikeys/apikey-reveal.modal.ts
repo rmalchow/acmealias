@@ -1,5 +1,5 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { ApiKeyCreated, DIALOG_DATA, DialogRef, Dialogs } from '@acme/shared';
+import { ApiKeyCreated, DIALOG_DATA, DialogRef, Dialogs, t, TranslatePipe } from '@acme/shared';
 import { CopyButton } from '@acme/shared';
 
 /**
@@ -17,10 +17,10 @@ import { CopyButton } from '@acme/shared';
  */
 @Component({
   selector: 'app-apikey-reveal-modal',
-  imports: [CopyButton],
+  imports: [CopyButton, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <p class="kit-msg warn">Shown once. The secret cannot be recovered later.</p>
+    <p class="kit-notice warn">{{ 'console.keys.reveal_once' | t }}</p>
 
     <!--
       TWO VALUES, NOT ONE, and the identifier is here because a client needs both AT THE SAME
@@ -32,37 +32,32 @@ import { CopyButton } from '@acme/shared';
       gets pasted.
     -->
     <div class="value">
-      <span class="kit-hint">Identifier · username</span>
+      <span class="kit-hint">{{ 'console.keys.identifier_username' | t }}</span>
       <div class="kit-code">
         <span class="text">{{ data.key.identifier }}</span>
-        <app-copy-button [value]="data.key.identifier" label="Copy identifier" />
+        <app-copy-button [value]="data.key.identifier" [label]="'console.keys.copy_identifier' | t" />
       </div>
     </div>
     <div class="value">
-      <span class="kit-hint">Secret · password</span>
+      <span class="kit-hint">{{ 'console.keys.secret_password' | t }}</span>
       <div class="kit-code">
         <!-- Wrapped, never clipped: a value somebody must copy by hand when the clipboard is
              denied has to be entirely on screen. -->
         <span class="text">{{ data.secret }}</span>
-        <app-copy-button [value]="data.secret" label="Copy secret" />
+        <app-copy-button [value]="data.secret" [label]="'console.keys.copy_secret' | t" />
       </div>
     </div>
 
     <label class="kit-check ack">
       <input type="checkbox" name="ack" [checked]="acknowledged()" (change)="acknowledged.set($any($event.target).checked)" />
-      I have stored both
+      {{ 'console.keys.stored_both' | t }}
     </label>
 
     <footer class="kit-dialog-foot">
-      <button type="button" class="primary" [disabled]="!acknowledged()" (click)="ref.close()">Done</button>
+      <button type="button" class="kit-btn primary" [disabled]="!acknowledged()" (click)="ref.close()">{{ 'console.keys.done' | t }}</button>
     </footer>
   `,
-  styles: `
-    .kit-msg { margin: 0 0 var(--space-4); }
-    .value { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-3); }
-    .text { flex: 1; min-width: 0; word-break: break-all; }
-    .ack { margin-top: var(--space-2); }
-  `,
+  styleUrl: './apikey-reveal.modal.css',
 })
 export class ApiKeyRevealModalComponent {
   readonly ref = inject(DialogRef<void>);
@@ -73,9 +68,9 @@ export class ApiKeyRevealModalComponent {
 /** Opens the reveal. Every escape route is closed but the acknowledged Done button. */
 export function openApiKeyRevealModal(dialogs: Dialogs, created: ApiKeyCreated) {
   return dialogs.open<ApiKeyRevealModalComponent, ApiKeyCreated, void>(ApiKeyRevealModalComponent, {
-    title: 'Your new key',
+    title: t('console.keys.reveal_title'),
     data: created,
-    width: '32rem',
+    width: 'var(--dialog-width-sm)',
     dismissible: false,
   });
 }

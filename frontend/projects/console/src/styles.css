@@ -1,0 +1,12 @@
+/*
+ * The customer console's global styles: the kit (projects/shared/src/kit/styles), nothing else.
+ * The accent is the kit default (blue) for now: see the open item on the accent in the change report.
+ */
+@import '../../shared/src/kit/styles/fonts.css';
+@import '../../shared/src/kit/styles/tokens.css';
+@import '../../shared/src/kit/styles/base.css';
+@import '../../shared/src/kit/styles/forms.css';
+@import '../../shared/src/kit/styles/tabs.css';
+@import '../../shared/src/kit/styles/table.css';
+@import '../../shared/src/kit/styles/components.css';
+@import '../../shared/src/kit/styles/overlays.css';

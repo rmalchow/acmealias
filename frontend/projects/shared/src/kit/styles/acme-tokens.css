@@ -1,0 +1,23 @@
+/*
+ * acmealias's app-only tokens (CI/UX guideline 2.1.3, 3.4). Loaded AFTER tokens.css; defines only the
+ * accent contract (3.4.1) and the staff violet (3.4.3, D14). Not part of the kit's copied token file.
+ *
+ * Accent (3.4.2): #b5672e, from brand/accents.json. The text shade and the hover shades are derived
+ * from it here, with the contrast of each noted in the report of the kit audit:
+ *   --accent-text on the page #f6f7f9: 4.90:1 (light, 12% black mixed in); --accent-text-dark on
+ *   #0e1116: 8.47:1 (40% white mixed in). White text on the --accent fill is 4.25:1, under 4.5:1: open.
+ */
+
+:root {
+  --accent: #b5672e;
+  --accent-hover: color-mix(in srgb, var(--accent), black 12%);
+  --accent-on: #ffffff;
+  --accent-text: color-mix(in srgb, var(--accent), black 12%);
+  --accent-text-dark: color-mix(in srgb, var(--accent), white 40%);
+  --accent-subtle: color-mix(in srgb, var(--accent) 10%, white);
+  --accent-subtle-dark: color-mix(in srgb, var(--accent) 22%, var(--color-surface));
+
+  /* The staff console's violet (D14): the staff chrome and the way across to it. Not a shared token. */
+  --acme-staff: light-dark(#6b3fc4, #b9a0ff);
+  --acme-staff-subtle: light-dark(#f3effc, #251d3d);
+}

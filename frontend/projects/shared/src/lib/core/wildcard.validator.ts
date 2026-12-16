@@ -1,4 +1,5 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { t } from '../../kit/i18n';
 
 /**
  * The two facts about wildcards that surprise people (D4). The domain editor states both next
@@ -79,28 +80,28 @@ export function coveredByWildcard(pattern: string, host: string): boolean {
 export function domainNameProblem(raw: string): string | null {
   const name = normalizeDomain(raw);
   if (!name) return null;
-  if (name.length > 253) return 'A domain name may not be longer than 253 characters.';
+  if (name.length > 253) return t('shared.domain.too_long');
 
   const labels = name.split('.');
   const wildcards = labels.filter((l) => l === '*').length;
   if (wildcards > 1)
-    return 'Only one wildcard label is permitted, and it must be the leftmost one.';
-  if (wildcards === 1 && labels[0] !== '*') return 'A wildcard must be the leftmost label.';
+    return t('shared.domain.wildcard_once');
+  if (wildcards === 1 && labels[0] !== '*') return t('shared.domain.wildcard_leftmost');
   if (labels.some((l) => l !== '*' && l.includes('*'))) {
-    return 'A wildcard label is exactly "*"; it cannot be combined with other characters.';
+    return t('shared.domain.wildcard_exact');
   }
 
   const base = labels[0] === '*' ? labels.slice(1) : labels;
   if (labels[0] === '*' && base.length < 2) {
-    return 'A wildcard must sit below a registrable domain, so *.com or *. alone is not allowed.';
+    return t('shared.domain.wildcard_base');
   }
-  if (base.length < 2) return 'Enter a fully qualified domain name, for example example.com.';
+  if (base.length < 2) return t('shared.domain.fqdn');
 
   for (const label of base) {
-    if (!label) return 'A domain name may not contain an empty label.';
-    if (label.length > 63) return `The label "${label}" is longer than 63 characters.`;
+    if (!label) return t('shared.domain.empty_label');
+    if (label.length > 63) return t('shared.domain.label_long', { label });
     if (!LABEL.test(label)) {
-      return `The label "${label}" is not valid: use a-z, 0-9 and hyphens, not starting or ending with a hyphen.`;
+      return t('shared.domain.label_invalid', { label });
     }
   }
   return null;

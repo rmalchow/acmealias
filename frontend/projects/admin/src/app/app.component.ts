@@ -1,17 +1,20 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Title } from '@angular/platform-browser';
 import {
-  Avatar, Icon, Menu, type NavItem, SessionService, ShellComponent, SignedOutComponent, Theme,
+  Avatar, Icon, Menu, type NavItem, SessionService, ShellComponent, SignedOutComponent, Theme, TranslatePipe, t,
 } from '@acme/shared';
 import { RefusalComponent } from './refusal.component';
 
 /** Where a member of staff can go (staff-activity D11): the four lists. */
-export const STAFF_NAV: NavItem[] = [
-  { path: '/domains', label: 'Domains', icon: 'globe' },
-  { path: '/accounts', label: 'Accounts', icon: 'building' },
-  { path: '/people', label: 'People', icon: 'team' },
-  { path: '/log', label: 'Staff log', icon: 'eye' },
-];
+export function staffNav(): NavItem[] {
+  return [
+    { path: '/domains', label: t('admin.nav.domains'), icon: 'globe' },
+    { path: '/accounts', label: t('admin.nav.accounts'), icon: 'building' },
+    { path: '/people', label: t('admin.nav.people'), icon: 'team' },
+    { path: '/log', label: t('admin.nav.staff_log'), icon: 'eye' },
+  ];
+}
 
 /**
  * The staff console's frame: the customer console's shell, told apart by its violet accent and the
@@ -28,29 +31,29 @@ export const STAFF_NAV: NavItem[] = [
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, ShellComponent, SignedOutComponent, Avatar, Icon, Menu, RefusalComponent],
+  imports: [RouterOutlet, ShellComponent, SignedOutComponent, Avatar, Icon, Menu, RefusalComponent, TranslatePipe],
   template: `
     @if (session.signedOut()) {
-      <app-signed-out blurb="Staff console" action="Sign in" idpLabel="auth.localhost" />
+      <app-signed-out [blurb]="'admin.signed_out.blurb' | t" [action]="'admin.signed_out.action' | t" idpLabel="auth.localhost" />
     } @else if (session.me(); as me) {
-      <app-shell home="/" badge="Staff" tone="staff" [nav]="me.staff ? nav : []">
+      <app-shell home="/" [badge]="'admin.staff_badge' | t" tone="staff" [nav]="me.staff ? nav : []">
         <div shellIdentity class="identity">
-          <app-menu class="user-menu" triggerClass="ghost user-trigger" [label]="me.displayName + ', user menu'">
+          <app-menu class="user-menu" triggerClass="ghost" [label]="'admin.user_menu' | t: { name: me.displayName }">
             <span trigger class="who">
               <app-avatar [name]="me.displayName" />
               <span class="who-name">{{ me.displayName }}</span>
             </span>
             <div class="menu-me">
               <strong>{{ me.displayName }}</strong>
-              <span class="kit-pill" [class.info]="me.staff">{{ me.staff ? 'staff' : 'not staff' }}</span>
+              <span class="kit-pill" [class.info]="me.staff">{{ me.staff ? ('admin.status.staff' | t) : ('admin.status.not_staff' | t) }}</span>
             </div>
             <div role="separator"></div>
             <!-- One item that offers the other mode; the effective mode includes the system's. -->
             <button type="button" role="menuitem" (click)="theme.toggle()">
-              <app-icon [name]="theme.mode() === 'dark' ? 'sun' : 'moon'" />{{ theme.mode() === 'dark' ? 'Light mode' : 'Dark mode' }}
+              <app-icon [name]="theme.mode() === 'dark' ? 'sun' : 'moon'" />{{ theme.mode() === 'dark' ? ('admin.theme.light' | t) : ('admin.theme.dark' | t) }}
             </button>
             <div role="separator"></div>
-            <button type="button" role="menuitem" (click)="session.signOut()"><app-icon name="logout" />Sign out</button>
+            <button type="button" role="menuitem" (click)="session.signOut()"><app-icon name="logout" />{{ 'admin.sign_out' | t }}</button>
           </app-menu>
         </div>
         @if (me.staff) {
@@ -61,50 +64,15 @@ export const STAFF_NAV: NavItem[] = [
       </app-shell>
     }
   `,
-  styles: [
-    `
-      .identity {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        min-width: 0;
-      }
-      .who {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-2);
-        min-width: 0;
-      }
-      .who-name {
-        max-width: 12rem;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      :host ::ng-deep .user-trigger {
-        padding-inline: var(--space-1) var(--space-2);
-      }
-      .menu-me {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--space-1);
-        padding: var(--space-2) var(--space-3);
-        white-space: normal;
-      }
-      @media (max-width: 48rem) {
-        .who-name {
-          display: none;
-        }
-        :host ::ng-deep .user-trigger {
-          padding-inline: var(--space-1);
-        }
-      }
-    `,
-  ],
+  styleUrl: './app.component.css',
 })
 export class AppComponent {
   protected readonly session = inject(SessionService);
   protected readonly theme = inject(Theme);
-  protected readonly nav = STAFF_NAV;
+  protected readonly nav = staffNav();
+
+  constructor() {
+    // The browser's tab title is a text too (ci-ux 5.1): it is set here, not in index.html.
+    inject(Title).setTitle(t('admin.page_title'));
+  }
 }

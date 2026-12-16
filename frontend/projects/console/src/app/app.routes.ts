@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { MessageComponent, accountGuard } from '@acme/shared';
+import { MessageComponent, accountGuard, t } from '@acme/shared';
 import { usableAccountGuard } from './features/accounts/account-kind.guard';
 
 /**
@@ -116,9 +116,11 @@ export const routes: Routes = [
       // refusal — a screen this KIND of account does not have — is answered by the team-account route
       // above, never here (design C11). It no longer mentions group membership, which granted
       // nothing after the identity-provider mapping was removed (C10).
-      heading: 'Not available with your permissions',
-      detail:
-        'You are not granted this in the account you are working in. An unrestricted member of it can give you the grant.',
+    },
+    // Resolved at navigation, not here: t() needs the locale, which is not set when routes load.
+    resolve: {
+      heading: () => t('console.forbidden.heading'),
+      detail: () => t('console.forbidden.detail'),
     },
   },
   { path: '**', component: MessageComponent },

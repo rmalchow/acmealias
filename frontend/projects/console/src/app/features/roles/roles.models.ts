@@ -67,32 +67,37 @@ export interface Member {
 /** The wildcard, spelled once. */
 export const ANY = '*';
 
+/*
+ * The words of this file are keys (ci-ux 5.2): each entry names its text key, and the screen turns it into
+ * text with t() when it shows it. A constant cannot call t() at load time, before the language is chosen.
+ */
+
 /** The object types a grant can name. */
 export const OBJECT_TYPES = [
-  { value: ANY, label: 'Anything in this account' },
-  { value: 'project', label: 'Project' },
-  { value: 'lb_node', label: 'Node' },
-  { value: 'domain', label: 'Domain' },
-  { value: 'alias', label: 'Alias' },
-  { value: 'api_key', label: 'API key' },
+  { value: ANY, labelKey: 'console.roles.object.any' },
+  { value: 'project', labelKey: 'console.roles.object.project' },
+  { value: 'lb_node', labelKey: 'console.roles.object.node' },
+  { value: 'domain', labelKey: 'console.roles.object.domain' },
+  { value: 'alias', labelKey: 'console.roles.object.alias' },
+  { value: 'api_key', labelKey: 'console.roles.object.api_key' },
 ];
 
 /** The actions a grant can confer, in the vocabulary the service authorizes against. */
 export const ACTIONS = [
-  { value: ANY, label: 'Everything' },
-  { value: 'inventory.view', label: 'Read inventory' },
-  { value: 'inventory.write', label: 'Write inventory' },
-  { value: 'dns.plan', label: 'Read DNS plans and verification' },
-  { value: 'key.write', label: 'Create and revoke API keys' },
-  { value: 'key.secret.view', label: 'See a key secret once, at creation' },
-  { value: 'challenge.publish', label: 'Publish challenge values' },
-  { value: 'challenge.withdraw', label: 'Withdraw challenge values' },
+  { value: ANY, labelKey: 'console.roles.action.any' },
+  { value: 'inventory.view', labelKey: 'console.roles.action.inventory_view' },
+  { value: 'inventory.write', labelKey: 'console.roles.action.inventory_write' },
+  { value: 'dns.plan', labelKey: 'console.roles.action.dns_plan' },
+  { value: 'key.write', labelKey: 'console.roles.action.key_write' },
+  { value: 'key.secret.view', labelKey: 'console.roles.action.key_secret_view' },
+  { value: 'challenge.publish', labelKey: 'console.roles.action.challenge_publish' },
+  { value: 'challenge.withdraw', labelKey: 'console.roles.action.challenge_withdraw' },
 ];
 
 /** One column of the role matrix: an area of the product, and the levels a grant can give in it. */
 export interface GrantArea {
-  label: string;
-  levels: { action: string; label: string; tone: '' | 'info' | 'warn'; title: string }[];
+  labelKey: string;
+  levels: { action: string; labelKey: string; tone: '' | 'info' | 'warn'; titleKey: string }[];
 }
 
 /**
@@ -103,27 +108,33 @@ export interface GrantArea {
  * ever repeat Inventory's.
  */
 export const GRANT_AREAS: GrantArea[] = [
-  { label: 'Projects', levels: [{ action: 'project.admin', label: 'admin', tone: 'warn', title: 'Create and delete projects' }] },
   {
-    label: 'Inventory',
-    levels: [
-      { action: 'inventory.view', label: 'view', tone: '', title: 'View projects, nodes, domains and the audit log' },
-      { action: 'inventory.write', label: 'edit', tone: 'info', title: 'Create, change and delete nodes and domains' },
-    ],
+    labelKey: 'console.roles.area.projects',
+    levels: [{ action: 'project.admin', labelKey: 'console.roles.level.project_admin', tone: 'warn', titleKey: 'console.roles.level_title.project_admin' }],
   },
-  { label: 'DNS checks', levels: [{ action: 'dns.plan', label: 'run', tone: 'info', title: 'Run DNS verification and read its results' }] },
   {
-    label: 'Keys',
+    labelKey: 'console.roles.area.inventory',
     levels: [
-      { action: 'key.write', label: 'edit', tone: 'info', title: 'Create, rotate and revoke API keys' },
-      { action: 'key.secret.view', label: 'secret', tone: 'warn', title: 'See a key secret once, at creation' },
+      { action: 'inventory.view', labelKey: 'console.roles.level.inventory_view', tone: '', titleKey: 'console.roles.level_title.inventory_view' },
+      { action: 'inventory.write', labelKey: 'console.roles.level.inventory_write', tone: 'info', titleKey: 'console.roles.level_title.inventory_write' },
     ],
   },
   {
-    label: 'Challenges',
+    labelKey: 'console.roles.area.dns_checks',
+    levels: [{ action: 'dns.plan', labelKey: 'console.roles.level.dns_plan', tone: 'info', titleKey: 'console.roles.level_title.dns_plan' }],
+  },
+  {
+    labelKey: 'console.roles.area.keys',
     levels: [
-      { action: 'challenge.publish', label: 'publish', tone: 'info', title: 'Publish challenge values' },
-      { action: 'challenge.withdraw', label: 'withdraw', tone: 'info', title: 'Withdraw challenge values' },
+      { action: 'key.write', labelKey: 'console.roles.level.key_write', tone: 'info', titleKey: 'console.roles.level_title.key_write' },
+      { action: 'key.secret.view', labelKey: 'console.roles.level.key_secret', tone: 'warn', titleKey: 'console.roles.level_title.key_secret' },
+    ],
+  },
+  {
+    labelKey: 'console.roles.area.challenges',
+    levels: [
+      { action: 'challenge.publish', labelKey: 'console.roles.level.challenge_publish', tone: 'info', titleKey: 'console.roles.level_title.challenge_publish' },
+      { action: 'challenge.withdraw', labelKey: 'console.roles.level.challenge_withdraw', tone: 'info', titleKey: 'console.roles.level_title.challenge_withdraw' },
     ],
   },
 ];

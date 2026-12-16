@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { DIALOG_DATA, DelegationStatus, DialogRef, Dialogs, Domain, RecordCheck } from '@acme/shared';
+import { DIALOG_DATA, DelegationStatus, DialogRef, Dialogs, Domain, RecordCheck, t, TranslatePipe } from '@acme/shared';
 import { CopyButton } from '@acme/shared';
 
 /** What the CNAME dot describes, handed to the modal so it needs no fetch of its own. */
@@ -28,44 +28,38 @@ export interface DelegationHelpData {
  */
 @Component({
   selector: 'app-delegation-help-modal',
-  imports: [CopyButton],
+  imports: [CopyButton, TranslatePipe],
   template: `
     <p>{{ meaning() }}</p>
 
     @if (data.delegation.status === 'incorrect') {
-      <p class="kit-hint label">Published now</p>
-      <code class="kit-code found">{{ data.delegation.found || 'something other than the record below' }}</code>
+      <p class="kit-hint label">{{ 'console.caa.published_now' | t }}</p>
+      <code class="kit-code found">{{ data.delegation.found || ('console.delegation.other_than_below' | t) }}</code>
     }
 
     @if (record(); as r) {
-      <p class="kit-hint label">{{ data.delegation.status === 'correct' ? 'The record' : 'Publish this' }}</p>
+      <p class="kit-hint label">{{ data.delegation.status === 'correct' ? ('console.delegation.the_record' | t) : ('console.delegation.publish_this' | t) }}</p>
       <!-- The record is the point of the dialog: a block of its own to select and paste. -->
-      <div class="kit-code"><span>{{ r }}</span><app-copy-button [value]="r" label="Copy record" /></div>
+      <div class="kit-code"><span>{{ r }}</span><app-copy-button [value]="r" [label]="'console.delegation.copy_record' | t" /></div>
     } @else {
-      <p class="kit-hint">No alias yet, so there is nothing to publish. The alias is issued on our side.</p>
+      <p class="kit-hint">{{ 'console.delegation.no_alias' | t }}</p>
     }
 
     @if (data.delegation.status === 'incorrect') {
       <!-- The cause a customer will not guess, and the only one this product creates on its own:
            an alias is never re-labelled, but deleting a domain and adding it again issues a NEW
            one (design D2). -->
-      <p class="kit-msg info">
-        Usually a domain that was deleted and added again: that issues a new alias, and the old CNAME
-        will never validate. Point it at the value above.
+      <p class="kit-notice info">
+        {{ 'console.delegation.usually_deleted' | t }}
       </p>
     }
 
     <footer class="kit-dialog-foot">
-      <button type="button" class="primary" (click)="ref.close()">Close</button>
+      <button type="button" class="kit-btn primary" (click)="ref.close()">{{ 'console.common.close' | t }}</button>
     </footer>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    p { margin: 0 0 var(--space-3); }
-    .label { margin-bottom: var(--space-1); }
-    .kit-code { margin-bottom: var(--space-3); }
-    .found { color: var(--tone-bad); }
-  `,
+  styleUrl: './delegation-help.modal.css',
 })
 export class DelegationHelpModalComponent {
   readonly ref = inject(DialogRef<void>);
@@ -78,22 +72,22 @@ export class DelegationHelpModalComponent {
    * sentence whether or not a lookup ever ran (design G2, task 11.2).
    */
   record(): string | null {
-    const t = this.data.domain.cnameTarget;
-    return t ? `${this.data.domain.challengeName}. IN CNAME ${t}.` : null;
+    const target = this.data.domain.cnameTarget;
+    return target ? `${this.data.domain.challengeName}. IN CNAME ${target}.` : null;
   }
 
   meaning(): string {
     switch (this.data.delegation.status) {
       case 'correct':
-        return 'Published and pointing at this domain’s alias. Renewals can be answered.';
+        return t('console.delegation.meaning_correct');
       case 'missing':
-        return 'Nothing resolves at the challenge name yet. Until the record below is published, no certificate can be issued.';
+        return t('console.delegation.meaning_missing');
       case 'incorrect':
-        return 'A record is published, but it points somewhere else. It looks done and will never validate.';
+        return t('console.delegation.meaning_incorrect');
       case 'undetermined':
-        return 'The lookup failed on our side or the resolver’s. Not a finding about your DNS; nothing to change.';
+        return t('console.delegation.meaning_undetermined');
       default:
-        return 'Not checked yet. We are not claiming anything about your DNS.';
+        return t('console.delegation.meaning_unchecked');
     }
   }
 }
@@ -101,10 +95,10 @@ export class DelegationHelpModalComponent {
 /** Opens the explanation. It returns nothing: every fix it describes happens elsewhere. */
 export function openDelegationHelpModal(dialogs: Dialogs, data: DelegationHelpData): DialogRef<void> {
   return dialogs.open<DelegationHelpModalComponent, DelegationHelpData, void>(DelegationHelpModalComponent, {
-    title: `Delegation for “${data.domain.name}”`,
+    title: t('console.delegation.title', { name: data.domain.name }),
     data,
     // Wide enough that a challenge name and an alias target sit on one line: a record split
     // across two lines is a record somebody mis-copies.
-    width: '40rem',
+    width: 'var(--dialog-width-md)',
   });
 }

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import { Account, Dialogs, Icon, InfoBoxComponent, NOT_IN_PERSONAL_ACCOUNT, PageHeaderComponent, openNameSlugModal } from '@acme/shared';
+import { Account, Dialogs, Icon, InfoBoxComponent, NOT_IN_PERSONAL_ACCOUNT, PageHeaderComponent, TranslatePipe, openNameSlugModal, t } from '@acme/shared';
 import { AccountsService } from './accounts.service';
 
 /**
@@ -20,9 +20,9 @@ import { AccountsService } from './accounts.service';
 @Component({
   selector: 'app-new-team-account',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon, PageHeaderComponent, InfoBoxComponent],
+  imports: [Icon, PageHeaderComponent, InfoBoxComponent, TranslatePipe],
   template: `
-    <app-page-header title="Add a team account" subtitle="Work on shared projects with other people." />
+    <app-page-header [title]="'console.team.title' | t" [subtitle]="'console.team.subtitle' | t" />
 
     <div class="up">
       @if (from()) {
@@ -34,47 +34,21 @@ import { AccountsService } from './accounts.service';
         -->
         <app-info-box key="team-only" [heading]="NOT_IN_PERSONAL_ACCOUNT" [body]="asked" />
         <ng-template #asked>
-          <code>{{ from() }}</code> belongs to a team account.
+          <code>{{ from() }}</code> {{ 'console.team.belongs' | t }}
         </ng-template>
       }
 
       <ul class="kit-card rows">
-        <li><app-icon name="team" /><strong>People</strong><span class="kit-hint">Members you invite</span></li>
-        <li><app-icon name="safety-certificate" /><strong>Roles</strong><span class="kit-hint">What each may do</span></li>
-        <li><app-icon name="projects" /><strong>Projects</strong><span class="kit-hint">Owned by the team</span></li>
+        <li><app-icon name="team" /><strong>{{ 'console.team.people' | t }}</strong><span class="kit-hint">{{ 'console.team.people_hint' | t }}</span></li>
+        <li><app-icon name="safety-certificate" /><strong>{{ 'console.team.roles' | t }}</strong><span class="kit-hint">{{ 'console.team.roles_hint' | t }}</span></li>
+        <li><app-icon name="projects" /><strong>{{ 'console.team.projects' | t }}</strong><span class="kit-hint">{{ 'console.team.projects_hint' | t }}</span></li>
       </ul>
 
       <!-- The shared name-and-slug dialog asks for the rest (design D6). -->
-      <button type="button" class="primary" (click)="create()">Create team account</button>
+      <button type="button" class="kit-btn primary" (click)="create()">{{ 'console.team.create' | t }}</button>
     </div>
   `,
-  styles: [
-    `
-      .up {
-        max-width: 36rem;
-      }
-      app-info-box {
-        margin-block-end: var(--space-4);
-      }
-      .rows {
-        display: grid;
-        grid-template-columns: auto auto 1fr;
-        align-items: center;
-        gap: var(--space-3) var(--space-3);
-        margin: 0 0 var(--space-5);
-        list-style: none;
-      }
-      .rows li {
-        display: contents;
-      }
-      .rows app-icon {
-        color: var(--color-primary-text);
-      }
-      .rows strong {
-        font-weight: 500;
-      }
-    `,
-  ],
+  styleUrl: './new-team-account.component.css',
 })
 export class NewTeamAccountComponent {
   private readonly dialogs = inject(Dialogs);
@@ -91,7 +65,7 @@ export class NewTeamAccountComponent {
   protected readonly NOT_IN_PERSONAL_ACCOUNT = NOT_IN_PERSONAL_ACCOUNT;
 
   protected create(): void {
-    void openNameSlugModal<Account>(this.dialogs, 'Create a team account', {
+    void openNameSlugModal<Account>(this.dialogs, t('console.team.create_title'), {
       create: (slug, name) => this.accounts.create(slug, name),
     }).closed.then((created) => {
       // The service selects a freshly created account for its owner, so the honest next screen is

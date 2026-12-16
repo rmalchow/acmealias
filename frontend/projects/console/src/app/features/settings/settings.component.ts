@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
-import { ApiService, Icon, PageHeaderComponent } from '@acme/shared';
+import { ApiService, Icon, PageHeaderComponent, TranslatePipe } from '@acme/shared';
 import { Member } from '../roles/roles.models';
 import { AccountsService } from '../accounts/accounts.service';
 import { RolesComponent } from '../roles/roles.component';
@@ -22,16 +22,16 @@ import { SystemKeysPanelComponent } from '../apikeys/system-keys-panel.component
 @Component({
   selector: 'app-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, RouterLink, Icon, PageHeaderComponent, RolesComponent, SystemKeysPanelComponent],
+  imports: [DatePipe, RouterLink, Icon, PageHeaderComponent, RolesComponent, SystemKeysPanelComponent, TranslatePipe],
   template: `
     @if (account(); as a) {
-      <app-page-header title="Settings" [subtitle]="a.name" [tabs]="tabs().length > 1">
+      <app-page-header [title]="'console.settings.title' | t" [subtitle]="a.name" [tabs]="tabs().length > 1">
         <!-- Four tabs instead of one long page: each is one subject, and the tab row says where
              you are. The choice is in the query string, so a tab can be linked and survives reload. -->
-        <nav pageTabs class="kit-tabs" aria-label="Settings">
+        <nav pageTabs class="kit-tabs" [attr.aria-label]="'console.settings.title' | t">
           @for (t of tabs(); track t.id) {
             <a [routerLink]="[]" [queryParams]="{ tab: t.id === 'account' ? null : t.id }"
-              [class.active]="current() === t.id" [attr.aria-current]="current() === t.id ? 'page' : null">{{ t.label }}</a>
+              [class.active]="current() === t.id" [attr.aria-current]="current() === t.id ? 'page' : null">{{ t.labelKey | t }}</a>
           }
         </nav>
       </app-page-header>
@@ -40,17 +40,17 @@ import { SystemKeysPanelComponent } from '../apikeys/system-keys-panel.component
       @case ('account') {
       <section class="cols">
         <div class="kit-card">
-          <h2>Account</h2>
+          <h2>{{ 'console.settings.account' | t }}</h2>
           <dl class="kit-dl">
-            <dt>Name</dt>
+            <dt>{{ 'console.settings.name' | t }}</dt>
             <dd>{{ a.name }}</dd>
-            <dt>Slug</dt>
+            <dt>{{ 'console.settings.slug' | t }}</dt>
             <dd><code>{{ a.slug }}</code></dd>
-            <dt>Created</dt>
+            <dt>{{ 'console.settings.created' | t }}</dt>
             <dd>{{ a.createdAt | date: 'MMM d, y, HH:mm' }}</dd>
-            <dt>Owner</dt>
+            <dt>{{ 'console.settings.owner' | t }}</dt>
             <!-- The owner's name, from the roster (any member may read it); "You" when it is the reader. -->
-            <dd>{{ a.owner ? 'You' : (ownerName() ?? '—') }}</dd>
+            <dd>{{ a.owner ? ('console.settings.you' | t) : (ownerName() ?? '—') }}</dd>
           </dl>
         </div>
 
@@ -58,9 +58,9 @@ import { SystemKeysPanelComponent } from '../apikeys/system-keys-panel.component
           <!-- What a team account adds, said once, here (redesign-ui-idp-kit: "A personal account's
                settings say what a team account adds"). Collaboration, not a step up. -->
           <div class="kit-card team">
-            <h2>Working with others</h2>
-            <p class="kit-hint">A team account holds people, each in a role you define. It is separate; this one stays as it is.</p>
-            <a class="button" routerLink="/accounts/new"><app-icon name="team" /> Add a team account</a>
+            <h2>{{ 'console.settings.working_with_others' | t }}</h2>
+            <p class="kit-hint">{{ 'console.settings.team_explainer' | t }}</p>
+            <a class="kit-btn primary" routerLink="/accounts/new"><app-icon name="team" /> {{ 'console.accounts.add_team' | t }}</a>
           </div>
         }
       </section>
@@ -83,23 +83,7 @@ import { SystemKeysPanelComponent } from '../apikeys/system-keys-panel.component
       }
     }
   `,
-  styles: [
-    `
-      .cols {
-        display: grid;
-        gap: var(--space-5);
-        grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-        align-items: start;
-      }
-      h2 {
-        font-size: var(--font-size-l);
-        margin: 0 0 var(--space-3);
-      }
-      .team p {
-        margin: 0 0 var(--space-4);
-      }
-    `,
-  ],
+  styleUrl: './settings.component.css',
 })
 export class SettingsComponent {
   private readonly accounts = inject(AccountsService);
@@ -128,10 +112,10 @@ export class SettingsComponent {
   /** The tab, from `?tab=` (router component-input binding); absent is the Account tab. */
   readonly tab = input<string | undefined>();
   protected readonly TABS = [
-    { id: 'account', label: 'Account' },
-    { id: 'members', label: 'Members' },
-    { id: 'roles', label: 'Roles' },
-    { id: 'keys', label: 'System keys' },
+    { id: 'account', labelKey: 'console.settings.account' },
+    { id: 'members', labelKey: 'console.settings.tab_members' },
+    { id: 'roles', labelKey: 'console.settings.tab_roles' },
+    { id: 'keys', labelKey: 'console.settings.tab_keys' },
   ] as const;
   /** A personal account has only the Account tab: members, roles and system keys are a team's. */
   protected readonly tabs = computed(() => (this.account()?.kind === 'team' ? this.TABS : this.TABS.slice(0, 1)));

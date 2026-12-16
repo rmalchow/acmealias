@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, LBNode, apiErrorMessage } from '@acme/shared';
+import { ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, LBNode, apiErrorMessage, t, TranslatePipe } from '@acme/shared';
 /**
  * Editing a node's addresses.
  *
@@ -15,7 +15,7 @@ import { ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, LBNode, apiErrorMes
  */
 @Component({
   selector: 'app-node-edit-modal',
-  imports: [FormsModule, Field],
+  imports: [FormsModule, Field, TranslatePipe],
   template: `
     <form class="kit-form" (ngSubmit)="save()">
       <app-field label="IPv4">
@@ -23,23 +23,20 @@ import { ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, LBNode, apiErrorMes
       </app-field>
       <!-- The old second paragraph ("records already published keep pointing at the old address")
            is the hint: one line, under the field it is about. -->
-      <app-field label="IPv6" hint="At least one address. Published records keep the old one until republished." [error]="error()">
-        <input name="ipv6" class="kit-mono" [(ngModel)]="ipv6" placeholder="2001:db8::10" autocomplete="off" />
+      <app-field label="IPv6" [hint]="'console.nodes.address_hint_keep' | t" [error]="error()">
+        <input name="ipv6" class="kit-mono" [(ngModel)]="ipv6" [placeholder]="'console.nodes.ipv6_placeholder' | t" autocomplete="off" />
       </app-field>
 
       <footer class="kit-dialog-foot">
-        <button type="button" (click)="ref.close()">Cancel</button>
-        <button class="primary" type="submit" [disabled]="!valid() || saving()" [attr.aria-busy]="saving()">
-          Save
+        <button type="button" (click)="ref.close()">{{ 'console.common.cancel' | t }}</button>
+        <button class="kit-btn primary" type="submit" [disabled]="!valid() || saving()" [attr.aria-busy]="saving()">
+          {{ 'console.common.save' | t }}
         </button>
       </footer>
     </form>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    .kit-form { max-width: none; }
-    .kit-dialog-foot { margin-top: var(--space-2); }
-  `,
+  styleUrl: './node-edit.modal.css',
 })
 export class NodeEditModalComponent {
   private readonly api = inject(ApiService);
@@ -74,8 +71,8 @@ export class NodeEditModalComponent {
 
 export function openNodeEditModal(dialogs: Dialogs, node: LBNode): DialogRef<LBNode> {
   return dialogs.open<NodeEditModalComponent, LBNode, LBNode>(NodeEditModalComponent, {
-    title: `Node “${node.label}”`,
+    title: t('console.nodes.edit_title', { label: node.label }),
     data: node,
-    width: '26rem',
+    width: 'var(--dialog-width-sm)',
   });
 }

@@ -1,0 +1,59 @@
+:host {
+  display: inline;
+}
+
+/* Target size 24px (F12); the glyph sits in the middle of it. */
+.hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0;
+  margin-left: var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.8em;
+  font-weight: 400;
+  line-height: 1;
+  cursor: help;
+  vertical-align: middle;
+}
+
+.hint:hover,
+.hint:focus-visible {
+  background: none;
+  color: var(--color-text);
+}
+
+.kit-help-pop {
+  inset: auto;
+  margin: 0;
+  max-width: min(26rem, calc(100vw - 1rem));
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-s);
+  font-weight: 400;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-pop);
+}
+
+.kit-help-pop:not(:popover-open) {
+  display: none;
+}
+
+.kit-help-pop p {
+  margin: 0 0 var(--space-2);
+}
+
+.kit-help-pop p:last-child {
+  margin-bottom: 0;
+}
+
+/* The box's title. */
+.kit-help-pop .title {
+  font-weight: 600;
+}

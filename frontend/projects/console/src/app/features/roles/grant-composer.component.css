@@ -1,0 +1,25 @@
+.add {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(9rem, 1fr) minmax(11rem, 1.4fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+}
+
+.add select {
+  width: 100%;
+}
+
+@media (max-width: 48rem) {
+  .add {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Column widths and table minimums: one class per value, set on the element. */
+.acme-grant-min-28rem { --table-min: 28rem; }
+.acme-grant-col-14rem { width: 14rem; }

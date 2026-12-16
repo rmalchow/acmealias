@@ -1,4 +1,5 @@
 import { AfterContentInit, ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, signal } from '@angular/core';
+import { TranslatePipe } from './i18n';
 
 let seq = 0;
 
@@ -11,20 +12,17 @@ let seq = 0;
 @Component({
   selector: 'app-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslatePipe],
   template: `
-    <label [attr.for]="controlId()">{{ label() }}@if (optional()) { <span class="optional">(optional)</span> }</label>
+    <label [attr.for]="controlId()">{{ label() }}@if (optional()) { <span class="kit-field-optional">{{ 'common.optional' | t }}</span> }</label>
     <ng-content />
     @if (error()) {
       <p class="kit-field-error" [id]="errorId">{{ error() }}</p>
     } @else if (hint()) {
-      <p class="kit-hint field-hint" [id]="hintId">{{ hint() }}</p>
+      <p class="kit-hint kit-field-hint" [id]="hintId">{{ hint() }}</p>
     }
   `,
-  styles: `
-    :host { display: block; }
-    .optional { font-weight: 400; margin-left: var(--space-1); }
-    .field-hint { margin: var(--space-1) 0 0; }
-  `,
+  styleUrl: './field.css',
 })
 export class Field implements AfterContentInit {
   readonly label = input.required<string>();

@@ -16,24 +16,21 @@ import {
   Pager,
   Project,
   SessionService,
+  t,
   Tooltip,
+  TranslatePipe,
 } from '@acme/shared';
 /** 19.1 — the project list: filter, page, and create through a modal (creation is ADMIN-only, D10). */
 @Component({
   selector: 'app-project-list',
-  imports: [RouterLink, FormsModule, DatePipe, PageHeaderComponent, Icon, Pager, Tooltip, EmptyState],
+  imports: [RouterLink, FormsModule, DatePipe, PageHeaderComponent, Icon, Pager, Tooltip, EmptyState, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    .pills { display: inline-flex; align-items: center; gap: var(--space-1); }
-    @media (max-width: 37.5rem) {
-      td.created { color: var(--color-text-muted); font-size: var(--font-size-s); }
-    }
-  `,
+  styleUrl: './project-list.component.css',
   template: `
-    <app-page-header [crumbs]="[{ label: 'Projects' }]" title="Projects" [subtitle]="subtitle()" />
+    <app-page-header [crumbs]="[{ label: projectsTitle }]" [title]="projectsTitle" [subtitle]="subtitle()" />
 
     @if (error(); as msg) {
-      <p class="kit-msg bad">{{ msg }}</p>
+      <p class="kit-notice bad">{{ msg }}</p>
     }
 
     <section class="kit-card flush">
@@ -43,10 +40,10 @@ import {
           <input
             type="search"
             name="q"
-            aria-label="Filter projects"
+            [attr.aria-label]="'console.projects.filter' | t"
             [(ngModel)]="query"
             (ngModelChange)="onQueryChange()"
-            placeholder="Filter by slug or name"
+            [placeholder]="'console.projects.filter_placeholder' | t"
             autocomplete="off"
           />
         </label>
@@ -55,21 +52,21 @@ import {
         <!-- One primary action per area: on an empty account it is in the empty state below. -->
         @if (!showIntro()) {
           <span class="end" [appTooltip]="canCreateProjects() ? null : NOT_PERMITTED_PROJECT">
-            <button type="button" class="primary" [disabled]="!canCreateProjects()" (click)="create()">
-              <app-icon name="plus" /> New project
+            <button type="button" class="kit-btn primary" [disabled]="!canCreateProjects()" (click)="create()">
+              <app-icon name="plus" /> {{ 'console.projects.new' | t }}
             </button>
           </span>
         }
       </div>
 
       <div class="kit-table-scroll">
-        <table class="kit-table kit-table-stack" style="--table-min: 30rem" [attr.aria-busy]="paging.loading()">
-          <colgroup><col /><col style="width: 16rem" /><col class="date" /></colgroup>
+        <table class="kit-table kit-table-stack acme-project-list-min-30rem" [attr.aria-busy]="paging.loading()">
+          <colgroup><col /><col class="acme-project-list-col-16rem" /><col class="date" /></colgroup>
           <thead>
             <tr>
-              <th scope="col">Project</th>
-              <th scope="col">Contents</th>
-              <th scope="col">Created</th>
+              <th scope="col">{{ 'console.projects.col_project' | t }}</th>
+              <th scope="col">{{ 'console.projects.col_contents' | t }}</th>
+              <th scope="col">{{ 'console.projects.col_created' | t }}</th>
             </tr>
           </thead>
           <tbody>
@@ -89,7 +86,7 @@ import {
                       <span class="kit-pill">@if (!p.domainCount) {<span class="kit-dot warn"></span>}{{ plural(p.domainCount, 'domain') }}</span>
                       @if (p.domainsWaiting) {
                         <a class="kit-pill warn" [routerLink]="['/projects', p.id]" [queryParams]="{ tab: 'domains' }"
-                          appTooltip="Domains without a working CNAME">{{ p.domainsWaiting }} waiting</a>
+                          [appTooltip]="'console.projects.waiting_tip' | t">{{ 'console.projects.waiting' | t: { n: p.domainsWaiting } }}</a>
                       }
                     </span>
                   }
@@ -110,18 +107,18 @@ import {
                 -->
                 @if (showIntro()) {
                   <td colspan="3">
-                    <app-empty-state icon="projects" title="No projects yet">
-                      One deployment: its nodes, domains and keys. Keys only work for their own project’s domains.
+                    <app-empty-state icon="projects" [title]="'console.projects.none_yet' | t">
+                      {{ 'console.projects.intro' | t }}
                       <span actions [appTooltip]="canCreateProjects() ? null : NOT_PERMITTED_PROJECT">
-                        <button type="button" class="primary" [disabled]="!canCreateProjects()" (click)="create()">
-                          <app-icon name="plus" /> New project
+                        <button type="button" class="kit-btn primary" [disabled]="!canCreateProjects()" (click)="create()">
+                          <app-icon name="plus" /> {{ 'console.projects.new' | t }}
                         </button>
                       </span>
                     </app-empty-state>
                   </td>
                 } @else {
                   <td class="kit-empty" colspan="3">
-                    {{ loaded() ? 'No project matches “' + query.trim() + '”.' : 'Loading…' }}
+                    {{ loaded() ? ('console.projects.no_match' | t: { query: query.trim() }) : ('console.common.loading' | t) }}
                   </td>
                 }
               </tr>
@@ -141,6 +138,8 @@ export class ProjectListComponent implements OnInit {
   private readonly dialogs = inject(Dialogs);
   private readonly router = inject(Router);
   readonly session = inject(SessionService);
+
+  readonly projectsTitle = t('console.projects.title');
 
   query = '';
   private debounce?: ReturnType<typeof setTimeout>;
@@ -184,8 +183,9 @@ export class ProjectListComponent implements OnInit {
    * (design P14), which no grant can confer. Telling someone their permissions are short would
    * send them asking for a grant that cannot exist.
    */
-  protected readonly NOT_PERMITTED_PROJECT =
-    'Only an unrestricted member of this account can create projects.';
+  protected get NOT_PERMITTED_PROJECT(): string {
+    return t('console.projects.not_permitted_create');
+  }
 
   readonly error = computed(() => {
     const err = this.paging.error();
@@ -194,8 +194,9 @@ export class ProjectListComponent implements OnInit {
 
   readonly subtitle = () => {
     const n = this.paging.total();
-    const of = n === 1 ? '1 project' : `${n} projects`;
-    return this.query ? `${of} matching “${this.query}”` : of;
+    return this.query
+      ? t('console.projects.count_matching', { n, query: this.query })
+      : t('console.projects.count', { n });
   };
 
   /** False until the first answer: only then may the empty row say "Loading…" (later loads keep the rows). */
@@ -222,8 +223,10 @@ export class ProjectListComponent implements OnInit {
    * counts are NOT zero — the single-project read omits them because it carries the nodes and
    * domains themselves — so a row without them shows no pills rather than two zeroes.
    */
-  plural(n: number, word: string): string {
-    return `${n} ${n === 1 ? word : word + 's'}`;
+  plural(n: number, word: 'node' | 'domain'): string {
+    return word === 'node'
+      ? t('console.projects.count_node', { n })
+      : t('console.projects.count_domain', { n });
   }
 
   /**
@@ -237,9 +240,9 @@ export class ProjectListComponent implements OnInit {
   }
 
   create(): void {
-    openNameSlugModal<Project>(this.dialogs, 'New project', {
+    openNameSlugModal<Project>(this.dialogs, t('console.projects.new'), {
       path: '/projects',
-      slugHint: 'Lower case, digits and hyphens. Appears in URLs and CLI arguments.',
+      slugHint: t('console.projects.slug_hint'),
     }).closed.then((created) => {
       if (!created) return;
       // Straight into the new project: an empty project's next step (add a node, a domain) is on

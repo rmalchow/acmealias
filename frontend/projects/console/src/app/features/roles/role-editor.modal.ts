@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, HelpHintComponent, apiErrorMessage, roleLabel } from '@acme/shared';
+import { ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, HelpHintComponent, TranslatePipe, apiErrorMessage, roleLabel, t } from '@acme/shared';
 import { GrantComposerComponent } from './grant-composer.component';
 import { Grant, Role } from './roles.models';
 
@@ -27,26 +27,26 @@ interface RoleEditorData {
 @Component({
   selector: 'app-role-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Field, HelpHintComponent, GrantComposerComponent],
+  imports: [FormsModule, Field, HelpHintComponent, GrantComposerComponent, TranslatePipe],
   template: `
     <!-- Its own form, not wrapping the composer: the composer is a form too (Enter adds a grant),
          and forms do not nest. The save button reaches this one through its form attribute. -->
     <form id="role-editor-form" class="fields" (ngSubmit)="save()">
-      <app-field label="Name" hint="Unique in this account; shown in the audit log.">
-        <input name="name" [(ngModel)]="name" placeholder="operators" required autocomplete="off" />
+      <app-field [label]="'console.roles.field_name' | t" [hint]="'console.roles.field_name_hint' | t">
+        <input name="name" [(ngModel)]="name" [placeholder]="'console.roles.name_placeholder' | t" required autocomplete="off" />
       </app-field>
-      <app-field label="Description" [optional]="true">
-        <input name="description" [(ngModel)]="description" placeholder="Manage inventory in staging" autocomplete="off" />
+      <app-field [label]="'console.roles.field_description' | t" [optional]="true">
+        <input name="description" [(ngModel)]="description" [placeholder]="'console.roles.description_placeholder' | t" autocomplete="off" />
       </app-field>
     </form>
 
     <h3>
-      Grants
+      {{ 'console.roles.grants' | t }}
       <app-help-hint
-        heading="Grants"
+        [heading]="'console.roles.grants' | t"
         [paragraphs]="[
-          'Each row is one permission: what it applies to, which object, and what may be done. A grant that reaches contained objects covers everything beneath the one it names: a project grant reaches that project’s nodes, domains and aliases.',
-          'You can only grant what you hold yourself, and only from a single grant of your own: holding grants on each of a project’s nodes does not let you grant the project, because tomorrow it may have another node.'
+          'console.roles.grants_help_1' | t,
+          'console.roles.grants_help_2' | t
         ]"
       />
     </h3>
@@ -54,32 +54,17 @@ interface RoleEditorData {
     <app-grant-composer [(grants)]="grants" [held]="data.held" />
 
     @if (error(); as e) {
-      <p class="kit-msg bad" role="alert">{{ e }}</p>
+      <p class="kit-notice bad" role="alert">{{ e }}</p>
     }
 
     <footer class="kit-dialog-foot">
-      <button type="button" (click)="close()">Cancel</button>
-      <button type="submit" form="role-editor-form" class="primary" [disabled]="!name() || saving()">
-        {{ saving() ? 'Saving…' : data.role ? 'Save role' : 'Create role' }}
+      <button type="button" (click)="close()">{{ 'console.common.cancel' | t }}</button>
+      <button type="submit" form="role-editor-form" class="kit-btn primary" [disabled]="!name() || saving()">
+        {{ saving() ? ('console.roles.saving' | t) : data.role ? ('console.roles.save_role' | t) : ('console.roles.create_role' | t) }}
       </button>
     </footer>
   `,
-  styles: [
-    `
-      .fields {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-        gap: var(--space-4);
-      }
-      h3 {
-        font-size: var(--font-size-m);
-        margin: var(--space-5) 0 var(--space-2);
-      }
-      .kit-msg {
-        margin-top: var(--space-3);
-      }
-    `,
-  ],
+  styleUrl: './role-editor.modal.css',
 })
 export class RoleEditorModalComponent {
   protected readonly data = inject(DIALOG_DATA) as RoleEditorData;
@@ -123,10 +108,10 @@ export class RoleEditorModalComponent {
 /** Opens the editor. `closed` resolves true when a role was written. */
 export function openRoleEditor(dialogs: Dialogs, data: RoleEditorData): DialogRef<boolean> {
   return dialogs.open<RoleEditorModalComponent, RoleEditorData, boolean>(RoleEditorModalComponent, {
-    title: data.role ? `Edit ${roleLabel(data.role.name)}` : 'New role',
+    title: data.role ? t('console.roles.edit_title', { name: roleLabel(data.role.name) }) : t('console.roles.new_role'),
     data,
     // Wide, because a grant is five fields across and reading a list of them
     // wrapped over two lines each is how a permission gets misread.
-    width: '56rem',
+    width: 'var(--dialog-width-lg)',
   });
 }

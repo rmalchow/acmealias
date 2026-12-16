@@ -1,0 +1,180 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.skip {
+  position: absolute;
+  left: var(--space-3);
+  top: calc(-1 * var(--space-7));
+  z-index: var(--z-skip);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-m);
+}
+
+.skip:focus-visible {
+  top: var(--space-2);
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-bar);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--topbar-height);
+  padding: 0 var(--space-4);
+  color: var(--color-topbar-text, var(--color-text));
+  background: var(--color-topbar-bg);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-topbar);
+}
+
+.menu-btn {
+  display: none;
+  margin-left: calc(-1 * var(--space-2));
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand-word {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1;
+}
+
+.brand-word b {
+  font-weight: 400;
+}
+
+/* The staff console's sign: the badge in its accent (design D7). */
+.badge {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-primary-text);
+  background: var(--color-primary-subtle);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-left: auto;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.side {
+  flex: none;
+  width: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-2);
+  border-right: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.side a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-m);
+  color: var(--color-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.side a app-icon {
+  color: var(--color-text-muted);
+}
+
+.side a:hover {
+  background: var(--color-surface-hover);
+}
+
+.side a.active {
+  color: var(--color-primary-text);
+  background: var(--color-primary-subtle);
+}
+
+.side a.active app-icon {
+  color: var(--color-primary-text);
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-6) var(--space-7);
+}
+
+@media (max-width: 48rem) {
+  .menu-btn {
+    display: inline-flex;
+  }
+
+  .bar {
+    padding: 0 var(--space-3);
+  }
+
+  .brand-word {
+    display: none;
+  }
+
+  .identity {
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .side {
+    position: fixed;
+    top: var(--topbar-height);
+    bottom: 0;
+    left: 0;
+    z-index: var(--z-drawer);
+    transform: translateX(-100%);
+    transition: transform var(--transition-fast);
+    background: var(--color-surface-raised);
+  }
+
+  .side.open {
+    transform: none;
+    box-shadow: var(--shadow-pop);
+  }
+
+  .scrim {
+    position: fixed;
+    inset: var(--topbar-height) 0 0 0;
+    z-index: var(--z-scrim);
+    background: var(--color-scrim);
+  }
+
+  .page {
+    padding: var(--space-4) var(--space-3) var(--space-6);
+  }
+}

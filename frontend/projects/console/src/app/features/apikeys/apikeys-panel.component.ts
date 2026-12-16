@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnChanges, signal, ChangeDetectionStrategy } from '@angular/core';
-import { apiErrorMessage, ApiKey, ApiKeyCreated, ApiKeyRowLike, ApiKeyTable, ApiService, CAN_WRITE_KEYS, Dialogs, HelpHintComponent, Icon, LBNode, may, NOT_PERMITTED, Project, Tooltip } from '@acme/shared';
+import { apiErrorMessage, ApiKey, ApiKeyCreated, ApiService, CAN_WRITE_KEYS, Dialogs, HelpHintComponent, Icon, LBNode, may, NOT_PERMITTED, Project, Tooltip, TranslatePipe } from '@acme/shared';
+import { ApiKeyRowLike, ApiKeyTable } from './api-key-table';
 import { openApiKeyCreateModal } from './apikey-create.modal';
 import { openApiKeyRevealModal } from './apikey-reveal.modal';
 import { revokeKey, rotateKey } from './key-actions';
@@ -19,46 +20,44 @@ import { revokeKey, rotateKey } from './key-actions';
  */
 @Component({
   selector: 'app-apikeys-panel',
-  imports: [ApiKeyTable, HelpHintComponent, Icon, Tooltip],
+  imports: [ApiKeyTable, HelpHintComponent, Icon, Tooltip, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="kit-card flush">
-      <header class="kit-section-head">
+      <header class="kit-card-head">
         <div>
           <h2>
-            Project keys
+            {{ 'console.keys.project_keys_title' | t }}
             <!-- The reference text, out of the way of somebody who came for the rows. The rotation
                  sentence is the load-bearing one: rotating does NOT revoke, and somebody who
                  assumes otherwise leaves a live key they think is dead. -->
             <app-help-hint
-              heading="Project keys"
+              [heading]="'console.keys.project_keys_title' | t"
               [paragraphs]="[
-                'A project key goes in your own ACME client (Traefik, cert-manager, acme.sh) as the credentials of its DNS-01 resolver. It lets that client hand us a challenge value for a name in this project.',
-                'It reaches this project and nothing else, and it is deleted with the project.',
-                'The secret is shown once. Rotating mints a successor without revoking the current key: deploy the new secret, confirm it works, then revoke the old one.'
+                'console.keys.help_resolver' | t,
+                'console.keys.help_scope' | t,
+                'console.keys.help_rotate' | t
               ]"
             />
           </h2>
-          <p class="kit-hint">Credentials for your ACME client's DNS-01 resolver.</p>
+          <p class="kit-hint">{{ 'console.keys.project_keys_hint' | t }}</p>
         </div>
         <div class="kit-actions">
-          <button type="button" class="primary" [disabled]="!canWrite()" [appTooltip]="canWrite() ? null : NOT_PERMITTED" (click)="create()">
-            <app-icon name="plus" /> New key
+          <button type="button" class="kit-btn primary" [disabled]="!canWrite()" [appTooltip]="canWrite() ? null : NOT_PERMITTED" (click)="create()">
+            <app-icon name="plus" /> {{ 'console.keys.new_key' | t }}
           </button>
         </div>
       </header>
 
       @if (error(); as msg) {
-        <p class="kit-msg bad">{{ msg }}</p>
+        <p class="kit-notice bad">{{ msg }}</p>
       }
 
       <app-api-key-table [keys]="keys()" [canWrite]="canWrite()" [disabledReason]="NOT_PERMITTED"
         (rotate)="rotate($event)" (revoke)="revoke($event)" />
     </section>
   `,
-  styles: `
-    .kit-msg { margin: var(--space-3) var(--space-4) 0; }
-  `,
+  styleUrl: './apikeys-panel.component.css',
 })
 export class ApiKeysPanelComponent implements OnChanges {
   private readonly api = inject(ApiService);

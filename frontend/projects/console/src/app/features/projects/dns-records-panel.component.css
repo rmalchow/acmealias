@@ -1,0 +1,147 @@
+/* The table's min width as a class, not an inline style: an inline --table-min would beat the kit's
+ * narrow-screen reset (kit-table-stack sets it to 0), and the stacked rows would stay wide. A bare
+ * class, so the kit's table.kit-table.kit-table-stack outranks it. Stacked cells hold one child, which
+ * may shrink below its content (min-width: 0) so it wraps. */
+.records {
+  --table-min: 36rem;
+}
+
+table.records td > div {
+  min-width: 0;
+}
+
+h2,
+h3 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+h3 {
+  font-size: var(--font-size-m);
+  font-weight: 600;
+}
+
+.kit-empty {
+  margin: 0;
+  padding: var(--space-4);
+}
+
+.kit-table-scroll + .kit-toolbar {
+  border-top: 1px solid var(--color-border);
+}
+
+.zone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.records td {
+  vertical-align: top;
+}
+
+/* A value and its copy button on one line; the value wraps, the button stays at the end. */
+.copyable {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.copyable app-copy-button {
+  margin-top: calc(-1 * var(--space-1));
+}
+
+.values {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Names and values wrap ONLY where segments() put a <wbr> (after a dot) or at a space: never inside a
+ * label or at a hyphen, because a name broken mid-word is a name copied wrong. */
+.wrap {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+  padding-top: var(--space-1);
+}
+
+/* A piece is kept whole (inline-block) unless it alone is wider than the cell: then, and only then,
+ * it breaks inside. */
+.seg {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.covers {
+  margin-top: var(--space-1);
+}
+
+/* The row a "waiting" domain pointed at: a tint that fades, no change of size. */
+.records tr.flash > td {
+  background: var(--tone-warn-bg);
+}
+
+.records tr > td {
+  transition: background-color 600ms ease;
+}
+
+/* The focused row (sent here by a waiting pill): an inset ring that outlasts the tint and takes no
+ * space. */
+.records tr:focus {
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  outline-offset: -2px;
+}
+
+/* The placeholder token: the warn tint on the value itself, so it is seen before it is copied. */
+mark.ph {
+  color: var(--tone-warn);
+  background: var(--tone-warn-bg);
+  border-radius: var(--radius-s);
+  padding: 0 0.15em;
+}
+
+.values > .replace {
+  align-self: flex-start;
+}
+
+.kit-help-pop .kit-code {
+  margin: 0 0 var(--space-2);
+  max-width: 100%;
+}
+
+h3 .optional {
+  margin-left: var(--space-2);
+  vertical-align: middle;
+  font-weight: 500;
+}
+
+.cmd > span {
+  white-space: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+/* Stacked on a phone the value column is narrow. A target wraps as a name does: whole pieces, broken
+ * after a dot only where the line ends, and inside a piece only when that piece alone is wider than
+ * the cell. A CAA value runs on as text, breaking where the line ends. */
+@media (max-width: 37.5rem) {
+  table.kit-table.kit-table-stack.records > tbody > tr > td[data-label] {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+  }
+
+  .caa .values .seg {
+    display: inline;
+  }
+
+  .caa .values .wrap {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Column widths: one class per value, set on the element. */
+.acme-dns-col-42pct { width: 42%; }
+.acme-dns-col-10-5rem { width: 10.5rem; }

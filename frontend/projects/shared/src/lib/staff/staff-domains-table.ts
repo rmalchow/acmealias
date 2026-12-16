@@ -10,6 +10,7 @@ import { SortButton, SortState } from '../../kit/sort';
 import { Tooltip } from '../../kit/tooltip';
 import type { Tone } from '../../kit/tone';
 import { ago, day, exactTime } from '../../kit/when';
+import { TranslatePipe, t } from '../../kit/i18n';
 import { apiErrorMessage } from '../core/api.service';
 import { API_ROOT } from '../core/api-root';
 import { StaffUseCell, count, dots, trendOf } from './staff-card';
@@ -19,26 +20,26 @@ import type { StaffDomain, StaffDomainFilterState, StaffDomainState, StaffDomain
 
 /** The activation states, in the customer console's tones (D7). */
 export const STAFF_DOMAIN_STATES: { value: StaffDomainState; label: string; tone: Tone }[] = [
-  { value: 'active', label: 'active', tone: 'ok' },
-  { value: 'waiting', label: 'waiting', tone: 'info' },
-  { value: 'not-resolving', label: 'not resolving', tone: 'warn' },
+  { value: 'active', label: 'shared.state.active', tone: 'ok' },
+  { value: 'waiting', label: 'shared.state.waiting', tone: 'info' },
+  { value: 'not-resolving', label: 'shared.state.not_resolving', tone: 'warn' },
 ];
 
 /** The state pills above the list, which are its state filter: the three states, then unqueried. */
 const STATE_FILTERS: { value: StaffDomainFilterState; label: string; tone: Tone; hint: string }[] = [
   ...STAFF_DOMAIN_STATES.map((s) => ({ ...s, hint: '' })),
-  { value: 'unqueried', label: 'unqueried', tone: 'warn', hint: 'A challenge in the period the certificate authority never asked for' },
+  { value: 'unqueried', label: 'shared.state.unqueried', tone: 'warn', hint: 'shared.domains.unqueried_hint' },
 ];
 
 /** Who created a row's domain: a person (linked), the command line, the service, or nobody known. */
 export function addedByLabel(d: StaffDomain): string {
   switch (d.addedBy.source) {
     case 'console':
-      return d.addedBy.displayName ?? 'a person';
+      return d.addedBy.displayName ?? t('shared.domains.added_person');
     case 'cli':
-      return 'Command line';
+      return t('shared.domains.added_cli');
     case 'system':
-      return 'Service';
+      return t('shared.domains.added_service');
     default:
       return '—';
   }
@@ -68,48 +69,48 @@ export function trend(d: StaffDomain): string {
  */
 @Component({
   selector: 'app-staff-domains-table',
-  imports: [FormsModule, RouterLink, Icon, Pager, SortButton, StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip],
+  imports: [FormsModule, RouterLink, Icon, Pager, SortButton, StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="kit-card flush">
       <div class="kit-toolbar">
         <label class="kit-search grow">
           <app-icon name="search" />
-          <input type="search" name="q" aria-label="Filter domains" placeholder="Filter" autocomplete="off"
+          <input type="search" name="q" [attr.aria-label]="'shared.domains.filter_label' | t" [attr.placeholder]="'shared.domains.filter' | t" autocomplete="off"
             [ngModel]="q()" (ngModelChange)="typed($event)" />
         </label>
         <app-staff-sort-select [sort]="sort" [choices]="sortChoices" />
         <app-staff-period class="end" [days]="days()" (daysChange)="setDays($event)" />
-        <div class="states" role="group" aria-label="State">
+        <div class="states" role="group" [attr.aria-label]="'common.state' | t">
           @for (s of stateFilters; track s.value) {
             <button type="button" class="kit-pill state" [class]="'kit-pill state ' + s.tone" [class.zero]="!countOf(s.value)"
-              [attr.aria-pressed]="state() === s.value" [appTooltip]="s.hint" [appTooltipTruncated]="false" (click)="pickState(s.value)">
-              <span class="n">{{ counts() ? countOf(s.value) : '\u00a0' }}</span>&ngsp;{{ s.label }}
+              [attr.aria-pressed]="state() === s.value" [appTooltip]="s.hint | t" [appTooltipTruncated]="false" (click)="pickState(s.value)">
+              <span class="n">{{ counts() ? countOf(s.value) : '\u00a0' }}</span>&ngsp;{{ s.label | t }}
             </button>
           }
         </div>
       </div>
 
-      @if (error(); as e) { <p class="kit-msg bad in-card" role="alert">{{ e }}</p> }
+      @if (error(); as e) { <p class="kit-notice bad in-card" role="alert">{{ e }}</p> }
 
       <div class="kit-table-scroll" [attr.aria-busy]="paging.loading()">
         <table class="kit-table kit-table-stack" [style.--table-min]="tableMin()">
           <colgroup>
             <col />
-            @if (!account()) { <col style="width: 15rem" /> }
-            @if (!addedBy()) { <col style="width: 10rem" /> }
-            <col style="width: 11.5rem" />
-            <col style="width: 7.5rem" />
-            <col style="width: 8.5rem" />
+            @if (!account()) { <col class="acme-col-account" /> }
+            @if (!addedBy()) { <col class="acme-col-added-by" /> }
+            <col class="acme-col-use" />
+            <col class="acme-col-last" />
+            <col class="acme-col-state" />
           </colgroup>
           <thead>
             <tr>
-              <th scope="col" [attr.aria-sort]="sort.aria('name')"><app-sort [sort]="sort" key="name">Domain</app-sort></th>
-              @if (!account()) { <th scope="col">Account</th> }
-              @if (!addedBy()) { <th scope="col" [attr.aria-sort]="sort.aria('added')"><app-sort [sort]="sort" key="added">Added by</app-sort></th> }
-              <th scope="col" class="num" [attr.aria-sort]="sort.aria('use')"><app-sort [sort]="sort" key="use">Challenges</app-sort></th>
-              <th scope="col" [attr.aria-sort]="sort.aria('last')"><app-sort [sort]="sort" key="last">Last use</app-sort></th>
-              <th scope="col">State</th>
+              <th scope="col" [attr.aria-sort]="sort.aria('name')"><app-sort [sort]="sort" key="name">{{ 'shared.domains.col_domain' | t }}</app-sort></th>
+              @if (!account()) { <th scope="col">{{ 'shared.domains.col_account' | t }}</th> }
+              @if (!addedBy()) { <th scope="col" [attr.aria-sort]="sort.aria('added')"><app-sort [sort]="sort" key="added">{{ 'shared.domains.col_added_by' | t }}</app-sort></th> }
+              <th scope="col" class="num" [attr.aria-sort]="sort.aria('use')"><app-sort [sort]="sort" key="use">{{ 'shared.domains.col_challenges' | t }}</app-sort></th>
+              <th scope="col" [attr.aria-sort]="sort.aria('last')"><app-sort [sort]="sort" key="last">{{ 'shared.domains.col_last_use' | t }}</app-sort></th>
+              <th scope="col">{{ 'common.state' | t }}</th>
             </tr>
           </thead>
           <tbody>
@@ -135,7 +136,7 @@ export function trend(d: StaffDomain): string {
                     <span class="line">
                       <a class="kit-clip" [routerLink]="['/accounts', d.account.id]" [appTooltip]="d.account.name">{{ d.account.name }}</a>
                       <span class="kit-pill">{{ d.account.kind }}</span>
-                      @if (d.account.suspended) { <span class="kit-pill bad">suspended</span> }
+                      @if (d.account.suspended) { <span class="kit-pill bad">{{ 'shared.state.suspended' | t }}</span> }
                     </span>
                     <a class="kit-clip kit-hint sub muted-link" [routerLink]="['/people', d.owner.id]" [appTooltip]="d.owner.displayName">{{ d.owner.email ?? d.owner.displayName }}</a></div>
                   </td>
@@ -152,8 +153,8 @@ export function trend(d: StaffDomain): string {
                 }
                 <td class="num wide-only">
                   <app-staff-use-cell [daily]="d.use.daily" [n]="d.use.challenges" [previous]="d.use.previous" [days]="d.use.days">
-                    @if (d.use.unqueried) { <span class="kit-pill warn">{{ d.use.unqueried }} unqueried</span> }
-                    @if (d.use.challenges) { <span class="kit-hint">{{ d.use.queries }} queries</span> }
+                    @if (d.use.unqueried) { <span class="kit-pill warn">{{ 'shared.domains.unqueried' | t: { n: d.use.unqueried } }}</span> }
+                    @if (d.use.challenges) { <span class="kit-hint">{{ 'shared.domains.queries' | t: { n: d.use.queries } }}</span> }
                   </app-staff-use-cell>
                 </td>
                 <td class="wide-only">
@@ -173,30 +174,7 @@ export function trend(d: StaffDomain): string {
       <div class="kit-table-foot"><app-pager [paging]="paging" /></div>
     </section>
   `,
-  styles: `
-    .in-card { margin: var(--space-3) var(--space-4) 0; }
-    td { vertical-align: top; }
-    .line { display: flex; align-items: center; gap: var(--space-2); min-width: 0; line-height: 1.5rem; }
-    .line > .kit-clip { display: block; min-width: 0; flex: 0 1 auto; }
-    .line > .kit-pill { flex: none; }
-    a.line, span.line.kit-clip { display: block; }
-    .sub { display: block; line-height: 1.25rem; }
-    .strong { font-weight: 500; }
-    a { color: var(--color-text); text-decoration: none; }
-    a:hover { color: var(--color-primary-text); text-decoration: underline; }
-    a.muted-link { color: var(--color-text-muted); }
-
-    /* The state pills: a count and a state, pressed when they are the filter. */
-    .states { display: flex; flex-wrap: wrap; gap: var(--space-2); flex-basis: 100%; }
-    .state { gap: var(--space-1); }
-    .state .n { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 1ch; text-align: right; }
-    .state.zero { opacity: 0.55; }
-    .state[aria-pressed='true'] { box-shadow: 0 0 0 2px currentColor; opacity: 1; }
-
-    @media (max-width: 37.5rem) {
-      .kit-toolbar app-staff-period.end { margin-left: 0; }
-    }
-  `,
+  styleUrl: './staff-domains-table.css',
 })
 export class StaffDomainsTable implements OnDestroy {
   private readonly http = inject(HttpClient);
@@ -209,10 +187,10 @@ export class StaffDomainsTable implements OnDestroy {
 
   protected readonly stateFilters = STATE_FILTERS;
   protected readonly sortChoices: SortChoice[] = [
-    { key: 'use', dir: 'desc', label: 'Most used' },
-    { key: 'last', dir: 'desc', label: 'Recently used' },
-    { key: 'name', dir: 'asc', label: 'Name A–Z' },
-    { key: 'added', dir: 'desc', label: 'Newest' },
+    { key: 'use', dir: 'desc', label: 'shared.sort.most_used' },
+    { key: 'last', dir: 'desc', label: 'shared.sort.recent' },
+    { key: 'name', dir: 'asc', label: 'shared.sort.name' },
+    { key: 'added', dir: 'desc', label: 'shared.sort.newest' },
   ];
 
   readonly q = signal('');
@@ -247,6 +225,7 @@ export class StaffDomainsTable implements OnDestroy {
   readonly countLine = computed(() => countOf(this.paging.total(), this.unfiltered(), !!(this.q().trim() || this.state()), 'domain'));
 
   protected readonly columns = computed(() => 6 - (this.account() ? 1 : 0) - (this.addedBy() ? 1 : 0));
+  /** Data-driven: the table minimum follows the columns shown. OPEN: inline (guideline 2.6); the spec reads it. */
   protected readonly tableMin = computed(() => `${62 - (this.account() ? 15 : 0) - (this.addedBy() ? 10 : 0)}rem`);
 
   protected readonly error = computed(() => {
@@ -256,10 +235,10 @@ export class StaffDomainsTable implements OnDestroy {
 
   /** What an empty list says: that the filter matched nothing, or that there is nothing at all. */
   protected readonly emptyText = computed(() => {
-    if (this.q().trim() || this.state()) return 'No domain matches.';
-    if (this.addedBy()) return 'Added no domains.';
-    if (this.account()) return 'No domains.';
-    return 'No domains yet.';
+    if (this.q().trim() || this.state()) return t('shared.domains.empty_match');
+    if (this.addedBy()) return t('shared.domains.empty_added');
+    if (this.account()) return t('shared.domains.empty_account');
+    return t('shared.domains.empty_none');
   });
 
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -313,9 +292,9 @@ export class StaffDomainsTable implements OnDestroy {
 
   /** The third line of a stacked card: "2 challenges · 40 min ago". */
   protected compactUse(d: StaffDomain): string {
-    if (d.use.challenges) return dots(count(d.use.challenges, 'challenge'), d.use.unqueried ? `${d.use.unqueried} unqueried` : null, ago(d.use.lastPublishedAt));
-    if (d.use.lastPublishedAt) return dots(`none in ${d.use.days} days`, ago(d.use.lastPublishedAt));
-    return 'never used';
+    if (d.use.challenges) return dots(count(d.use.challenges, 'challenge'), d.use.unqueried ? t('shared.domains.unqueried', { n: d.use.unqueried }) : null, ago(d.use.lastPublishedAt));
+    if (d.use.lastPublishedAt) return dots(t('shared.use.none_short', { days: d.use.days }), ago(d.use.lastPublishedAt));
+    return t('shared.use.never');
   }
 
   protected readonly ago = (iso: string | null) => ago(iso);
@@ -326,6 +305,7 @@ export class StaffDomainsTable implements OnDestroy {
     return STAFF_DOMAIN_STATES.find((x) => x.value === s)?.tone ?? '';
   }
   protected label(s: StaffDomainState): string {
-    return STAFF_DOMAIN_STATES.find((x) => x.value === s)?.label ?? s;
+    const key = STAFF_DOMAIN_STATES.find((x) => x.value === s)?.label;
+    return key ? t(key) : s;
   }
 }

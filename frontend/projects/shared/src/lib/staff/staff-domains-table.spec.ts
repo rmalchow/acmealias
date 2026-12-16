@@ -3,6 +3,9 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { API_ROOT } from '../core/api-root';
+import { provideLocale } from '../../kit/i18n';
+import { KIT_MESSAGES } from '../../kit/messages.generated';
+import { SHARED_MESSAGES } from '../messages.generated';
 import { StaffDomainsTable } from './staff-domains-table';
 import type { StaffDomain } from './staff.models';
 
@@ -28,6 +31,8 @@ const DOMAINS = (r: { url: string }) => r.url === '/api/admin/domains';
 const settle = () => new Promise((r) => setTimeout(r));
 
 describe('StaffDomainsTable', () => {
+  beforeAll(() => void provideLocale(KIT_MESSAGES, SHARED_MESSAGES));
+
   let http: HttpTestingController;
 
   beforeEach(() => {
@@ -208,7 +213,7 @@ describe('StaffDomainsTable', () => {
     expect(heads).toEqual(['Domain', 'Account', 'Challenges', 'Last use', 'State']);
     expect(el.querySelectorAll('col').length).toBe(5);
     expect(el.querySelector('.kit-empty')!.textContent?.trim()).toBe('Added no domains.');
-    expect(el.querySelector('app-pager')!.classList).toContain('empty');
+    expect(el.querySelector('app-pager')!.classList).toContain('kit-pager-empty');
   });
 
   it('links a row to the domain drill-down', async () => {

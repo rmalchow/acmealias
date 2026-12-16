@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { CAAStatus, DIALOG_DATA, DialogRef, Dialogs, Domain, RecordCheck } from '@acme/shared';
+import { CAAStatus, DIALOG_DATA, DialogRef, Dialogs, Domain, RecordCheck, t, TranslatePipe } from '@acme/shared';
 import { CopyButton } from '@acme/shared';
 
 /** What the CAA dot describes. `caa` is null until a check has answered for this domain. */
@@ -24,7 +24,7 @@ export interface CaaHelpData {
  */
 @Component({
   selector: 'app-caa-help-modal',
-  imports: [CopyButton],
+  imports: [CopyButton, TranslatePipe],
   template: `
     <p>{{ meaning() }}</p>
 
@@ -32,14 +32,14 @@ export interface CaaHelpData {
       <!-- Which tag is the offender is not something we can work out for somebody — a set can
            authorise us for plain issuance and not for wildcards — so show what is published and
            let them read it against the lines below. -->
-      <p class="kit-hint label">Published now</p>
+      <p class="kit-hint label">{{ 'console.caa.published_now' | t }}</p>
       <code class="kit-code found">{{ data.caa?.found }}</code>
     }
 
     @if (lines(); as ls) {
-      <p class="kit-hint label">{{ data.caa?.status === 'blocking' ? 'Add to the CAA set' : 'Entries we look for' }}{{ at() }}</p>
+      <p class="kit-hint label">{{ data.caa?.status === 'blocking' ? ('console.caa.add_to_set' | t) : ('console.caa.entries_we_look_for' | t) }}{{ at() }}</p>
       @for (line of ls; track line) {
-        <div class="kit-code"><span>{{ line }}</span><app-copy-button [value]="line" label="Copy entry" /></div>
+        <div class="kit-code"><span>{{ line }}</span><app-copy-button [value]="line" [label]="'console.caa.copy_entry' | t" /></div>
       }
       <!-- issue alone is not the fix. A present issuewild governs WILDCARD issuance instead of
            issue, so a set naming us for issue and somebody else for issuewild blocks us for
@@ -48,27 +48,21 @@ export interface CaaHelpData {
            note, the "leave the others alone" note and this one are one list now. -->
       <ul class="kit-hint notes">
         @if (!name()) {
-          <li>They belong at the registrable name (<code>example.com</code> for <code>shop.example.com</code>).</li>
+          <li>{{ 'console.caa.belongs_at' | t: { root: 'example.com', host: 'shop.example.com' } }}</li>
         }
-        <li>Keep the existing entries: adding an issuer withdraws none.</li>
-        <li>Both tags: a published <code>issuewild</code> governs wildcards <em>instead of</em>&ngsp;<code>issue</code>.</li>
+        <li>{{ 'console.caa.keep_existing' | t }}</li>
+        <li>{{ 'console.caa.both_tags' | t: { wild: 'issuewild', issue: 'issue' } }}</li>
       </ul>
     } @else {
-      <p class="kit-hint">No issuer is configured on this deployment, so we cannot name one here.</p>
+      <p class="kit-hint">{{ 'console.caa.no_issuer' | t }}</p>
     }
 
     <footer class="kit-dialog-foot">
-      <button type="button" class="primary" (click)="ref.close()">Close</button>
+      <button type="button" class="kit-btn primary" (click)="ref.close()">{{ 'console.common.close' | t }}</button>
     </footer>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    p { margin: 0 0 var(--space-3); }
-    .label { margin-bottom: var(--space-1); }
-    .kit-code { margin-bottom: var(--space-2); }
-    .found { color: var(--tone-bad); }
-    .notes { margin: var(--space-3) 0 0; padding-left: var(--space-5); }
-  `,
+  styleUrl: './caa-help.modal.css',
 })
 export class CaaHelpModalComponent {
   readonly ref = inject(DialogRef<void>);
@@ -88,7 +82,7 @@ export class CaaHelpModalComponent {
 
   at(): string {
     const n = this.name();
-    return n ? ` at ${n}` : '';
+    return n ? ' ' + t('console.caa.at_name', { name: n }) : '';
   }
 
   /**
@@ -110,15 +104,15 @@ export class CaaHelpModalComponent {
   meaning(): string {
     switch (this.data.caa?.status) {
       case 'correct':
-        return 'The CAA set names our issuer. Nothing to do.';
+        return t('console.caa.meaning_correct');
       case 'not-published':
-        return 'No CAA record, so any authority may issue. Nothing to do; you need not add one.';
+        return t('console.caa.meaning_not_published');
       case 'blocking':
-        return 'The CAA set does not name our issuer, so issuance is refused whatever the delegation. Fix it in CAA, not in the CNAME.';
+        return t('console.caa.meaning_blocking');
       case 'undetermined':
-        return 'The lookup failed on our side or the resolver’s. Not a finding about your DNS.';
+        return t('console.caa.meaning_undetermined');
       default:
-        return 'Not checked yet.';
+        return t('console.caa.meaning_unchecked');
     }
   }
 }
@@ -126,8 +120,8 @@ export class CaaHelpModalComponent {
 /** Opens the explanation. It returns nothing: every fix it describes happens elsewhere. */
 export function openCaaHelpModal(dialogs: Dialogs, data: CaaHelpData): DialogRef<void> {
   return dialogs.open<CaaHelpModalComponent, CaaHelpData, void>(CaaHelpModalComponent, {
-    title: `CAA for “${data.domain.name}”`,
+    title: t('console.caa.title', { name: data.domain.name }),
     data,
-    width: '40rem',
+    width: 'var(--dialog-width-md)',
   });
 }

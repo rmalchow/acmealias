@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
   ApiService, type Crumb, Icon, OffsetPaging, PageHeaderComponent, Pager, type StaffAccount, StaffDomainsTable, type StaffMember,
-  Tooltip, ago, apiErrorMessage, bindListToUrl, day, dots, exactTime, listFields, roleLabel,
+  Tooltip, ago, apiErrorMessage, bindListToUrl, day, dots, exactTime, listFields, roleLabel, t, TranslatePipe,
 } from '@acme/shared';
 import { StaffChangesComponent } from './changes-table.component';
 
@@ -19,21 +19,21 @@ type Tab = 'domains' | 'people' | 'changes';
 @Component({
   selector: 'app-staff-account',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeaderComponent, Pager, StaffDomainsTable, StaffChangesComponent, Tooltip],
+  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeaderComponent, Pager, StaffDomainsTable, StaffChangesComponent, Tooltip, TranslatePipe],
   template: `
     <app-page-header [crumbs]="crumbs()" [title]="account()?.name ?? '\u00a0'" [tabs]="true">
       @if (account(); as a) {
         <ng-container pageBadges>
           <span class="kit-pill">{{ a.kind }}</span>
-          @if (a.suspended) { <span class="kit-pill bad">suspended</span> }
+          @if (a.suspended) { <span class="kit-pill bad">{{ 'admin.status.suspended' | t }}</span> }
         </ng-container>
       }
       @if (account(); as a) {
         <!-- The count first and the owner last: on a narrow screen the line clips at its end. -->
-        <span pageSubtitle>{{ projects(a) }} · owner <a [routerLink]="['/people', a.owner.id]">{{ a.owner.displayName }}</a></span>
+        <span pageSubtitle>{{ projects(a) }} · {{ 'admin.role.owner' | t }} <a [routerLink]="['/people', a.owner.id]">{{ a.owner.displayName }}</a></span>
       }
-      <a pageActions class="icon-btn" [routerLink]="['/log']" [queryParams]="{ account: id() }" aria-label="Staff reads about this account" appTooltip="Staff reads about this account"><app-icon name="eye" /></a>
-      <nav pageTabs class="kit-tabs" aria-label="Account">
+      <a pageActions class="kit-btn icon" [routerLink]="['/log']" [queryParams]="{ account: id() }" [attr.aria-label]="'admin.account.reads' | t" [appTooltip]="'admin.account.reads' | t"><app-icon name="eye" /></a>
+      <nav pageTabs class="kit-tabs" [attr.aria-label]="'admin.account.nav_label' | t">
         @for (t of tabs; track t.id) {
           <a [routerLink]="[]" [queryParams]="{ tab: t.id === 'domains' ? null : t.id }" [attr.aria-current]="current() === t.id ? 'page' : null">
             <app-icon [name]="t.icon" />{{ t.label }}
@@ -44,25 +44,25 @@ type Tab = 'domains' | 'people' | 'changes';
     </app-page-header>
 
     @if (error(); as e) {
-      <p class="kit-msg bad" role="alert">{{ e }}</p>
+      <p class="kit-notice bad" role="alert">{{ e }}</p>
     } @else {
       @switch (current()) {
         @case ('people') {
           <section class="kit-card flush">
             <div class="kit-table-scroll" [attr.aria-busy]="members.loading()">
-              <table class="kit-table kit-table-stack" style="--table-min: 40rem">
+              <table class="kit-table kit-table-stack acme-account-min-40rem">
                 <colgroup>
                   <col />
-                  <col style="width: 12rem" />
-                  <col style="width: 8.5rem" />
-                  <col style="width: 8.5rem" />
+                  <col class="acme-account-col-12rem" />
+                  <col class="acme-account-col-8-5rem" />
+                  <col class="acme-account-col-8-5rem" />
                 </colgroup>
                 <thead>
                   <tr>
-                    <th scope="col">Person</th>
-                    <th scope="col">Role</th>
-                    <th scope="col">Joined</th>
-                    <th scope="col">Last sign-in</th>
+                    <th scope="col">{{ 'admin.col.person' | t }}</th>
+                    <th scope="col">{{ 'admin.col.role' | t }}</th>
+                    <th scope="col">{{ 'admin.col.joined' | t }}</th>
+                    <th scope="col">{{ 'admin.col.last_sign_in' | t }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -75,7 +75,7 @@ type Tab = 'domains' | 'people' | 'changes';
                             <span class="end m-only"><ng-container *ngTemplateOutlet="rolePills; context: { $implicit: m }" /></span>
                           </span>
                           <span class="sub"><span class="clip">{{ m.user.email ?? '—' }}</span></span>
-                          <span class="sub m-only">{{ dots('joined ' + day(m.joinedAt), m.lastSignedInAt ? 'signed in ' + ago(m.lastSignedInAt) : 'never signed in') }}</span>
+                          <span class="sub m-only">{{ dots(tr('admin.joined', { when: day(m.joinedAt) }), m.lastSignedInAt ? tr('admin.account.signed_in', { when: ago(m.lastSignedInAt) }) : tr('admin.account.never_signed_in')) }}</span>
                         </div>
                       </td>
                       <td class="wide-only"><ng-container *ngTemplateOutlet="rolePills; context: { $implicit: m }" /></td>
@@ -83,7 +83,7 @@ type Tab = 'domains' | 'people' | 'changes';
                       <td class="wide-only"><span [appTooltip]="exact(m.lastSignedInAt)" [appTooltipTruncated]="false">{{ ago(m.lastSignedInAt) }}</span></td>
                     </tr>
                   } @empty {
-                    <tr><td colspan="4" class="kit-empty">{{ members.loading() ? '\u00a0' : 'No members.' }}</td></tr>
+                    <tr><td colspan="4" class="kit-empty">{{ members.loading() ? '\u00a0' : ('admin.account.no_members' | t) }}</td></tr>
                   }
                 </tbody>
               </table>
@@ -102,17 +102,13 @@ type Tab = 'domains' | 'people' | 'changes';
 
     <ng-template #rolePills let-m>
       <span class="pills">
-        @if (m.owner) { <span class="kit-pill info">owner</span> }
+        @if (m.owner) { <span class="kit-pill info">{{ 'admin.role.owner' | t }}</span> }
         @if (m.role && !(m.owner && m.role.toLowerCase() === 'owner')) { <span class="kit-pill" [appTooltip]="m.role" [appTooltipTruncated]="false">{{ role(m.role) }}</span> }
         @if (!m.owner && !m.role) { <span class="kit-hint">—</span> }
       </span>
     </ng-template>
   `,
-  styles: `
-    td { vertical-align: top; }
-    .pills { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-    .kit-tabs .kit-pill { font-weight: 500; }
-  `,
+  styleUrl: './account.component.css',
 })
 export class AccountComponent {
   private readonly api = inject(ApiService);
@@ -122,9 +118,9 @@ export class AccountComponent {
   readonly tab = input<string | undefined>();
 
   protected readonly tabs: { id: Tab; label: string; icon: 'globe' | 'team' | 'history' }[] = [
-    { id: 'domains', label: 'Domains', icon: 'globe' },
-    { id: 'people', label: 'People', icon: 'team' },
-    { id: 'changes', label: 'Changes', icon: 'history' },
+    { id: 'domains', label: t('admin.tab.domains'), icon: 'globe' },
+    { id: 'people', label: t('admin.tab.people'), icon: 'team' },
+    { id: 'changes', label: t('admin.tab.changes'), icon: 'history' },
   ];
   protected readonly current = computed<Tab>(() => (this.tab() === 'people' || this.tab() === 'changes' ? this.tab() as Tab : 'domains'));
 
@@ -136,12 +132,12 @@ export class AccountComponent {
   );
 
   protected readonly crumbs = computed<Crumb[]>(() => [
-    { label: 'Accounts', link: '/accounts' },
+    { label: t('admin.nav.accounts'), link: '/accounts' },
     { label: this.account()?.name ?? '…' },
   ]);
 
   protected projects(a: StaffAccount): string {
-    return `${a.projects} ${a.projects === 1 ? 'project' : 'projects'}`;
+    return t('admin.count.project', { n: a.projects });
   }
 
   /** Every tab with a count shows it, zero included; Changes has none to show. Boxed so 0 renders. */
@@ -188,6 +184,7 @@ export class AccountComponent {
 
   protected readonly role = roleLabel;
   protected readonly dots = dots;
+  protected readonly tr = t;
   protected readonly ago = (iso: string | null) => ago(iso);
   protected readonly exact = exactTime;
   protected readonly day = day;

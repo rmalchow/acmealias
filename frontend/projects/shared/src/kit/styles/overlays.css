@@ -1,0 +1,155 @@
+/*
+ * What floats above the page: dialogs (native <dialog>, in the top layer), menus (in flow, under their
+ * trigger), tooltips and the toast region. Dialogs and tooltips sit in the top layer, so they need no
+ * z-index; the menu and the toasts use --z-* tokens.
+ */
+
+@layer kit {
+  /* A dialog (case 11). Three sizes, the token of each in tokens.css (guideline section 4): the
+     default is medium; `sm` for a confirm or a small form, `lg` for a role or a wide editor. */
+  .kit-dialog {
+    --dialog-width: var(--dialog-width-md);
+    width: min(var(--dialog-width), calc(100vw - 2 * var(--space-4)));
+    max-width: calc(100vw - 2 * var(--space-4));
+    max-height: calc(100dvh - 2 * var(--space-6));
+    padding: 0;
+    overflow: auto;
+    color: var(--color-text);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-pop);
+    &.sm { --dialog-width: var(--dialog-width-sm); }
+    &.lg { --dialog-width: var(--dialog-width-lg); }
+    &::backdrop { background: var(--color-scrim); }
+  }
+
+  .kit-dialog-head {
+    padding: var(--space-4) calc(var(--control-height) + var(--space-4)) var(--space-2) var(--space-5);
+    > h2 {
+      margin: 0;
+      font-size: var(--font-size-l);
+    }
+  }
+
+  .kit-dialog-body {
+    padding: var(--space-2) var(--space-5) var(--space-5);
+  }
+
+  /* The close button, at the top right of the dialog (a kit-btn icon). */
+  .kit-dialog-x {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+  }
+
+  /* A dialog's buttons, at the end of its component's template. */
+  .kit-dialog-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+  }
+
+  /* app-menu's list, positioned under its trigger. */
+  .kit-menu {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    z-index: var(--z-menu);
+    min-width: 13rem;
+    max-width: calc(100vw - 2 * var(--space-3));
+    max-height: min(70dvh, 28rem);
+    overflow: auto;
+    padding: var(--space-1);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-pop);
+    &.start { right: auto; left: 0; }
+    > a,
+    > button,
+    > form > button,
+    [role='menuitem'] {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-3);
+      width: 100%;
+      min-height: 2.25rem;
+      padding: 0 var(--space-3);
+      border: 0;
+      border-radius: var(--radius-m);
+      background: transparent;
+      color: var(--color-text);
+      font: inherit;
+      font-weight: 400;
+      text-align: left;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      &:hover,
+      &:focus-visible { background: var(--color-surface-hover); outline: var(--focus-ring); outline-offset: -2px; }
+      &[aria-checked='true'],
+      &.current { font-weight: 600; color: var(--color-primary-text); }
+      > app-icon { color: var(--color-text-muted); }
+      /* The way across to the staff console (D14): its violet on the leading icon, and a small arrow
+         at the end saying it opens elsewhere (a new tab). */
+      &.staff > app-icon:first-child { color: var(--acme-staff); }
+      > app-icon.ext { margin-left: auto; font-size: 0.85em; }
+    }
+    > form { margin: 0; }
+    > .kit-seg { display: flex; margin: var(--space-1) var(--space-2); }
+    .sep,
+    [role='separator'] {
+      height: 1px;
+      margin: var(--space-1) var(--space-2);
+      background: var(--color-border);
+    }
+    .menu-head {
+      padding: var(--space-2) var(--space-3);
+      font-size: var(--font-size-s);
+      color: var(--color-text-muted);
+    }
+  }
+
+  .kit-tooltip {
+    margin: 0;
+    inset: auto;
+    max-width: 18rem;
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-s);
+    line-height: 1.35;
+    color: var(--color-surface);
+    background: var(--color-text);
+    border: 0;
+    border-radius: var(--radius-m);
+    pointer-events: none;
+    &[hidden] { display: none; }
+  }
+
+  /* The toast region, and one toast in it (the transient form; a persistent one is kit-notice). */
+  .kit-toasts {
+    position: fixed;
+    bottom: var(--space-5);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--z-toast);
+    pointer-events: none;
+  }
+
+  .kit-toast {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    color: var(--tone-ok);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-left: 1px solid var(--tone-ok);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-pop);
+    > span { color: var(--color-text); }
+  }
+}

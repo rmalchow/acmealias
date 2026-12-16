@@ -1,0 +1,114 @@
+h2 {
+  display: flex;
+  align-items: center;
+}
+
+.body {
+  padding: var(--space-4) var(--section-padding);
+}
+
+.body > :last-child {
+  margin-bottom: 0;
+}
+
+.kit-notice {
+  margin: var(--space-3) var(--space-4);
+}
+
+.kit-empty {
+  margin: 0;
+}
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+  height: 10rem;
+  overflow-x: auto;
+}
+
+.col {
+  display: flex;
+  flex: 1 0 1.25rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  min-width: 1.25rem;
+}
+
+.bar {
+  display: flex;
+  flex-direction: column-reverse;
+  min-height: 2px;
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+  overflow: hidden;
+}
+
+.seg {
+  display: block;
+  min-height: 2px;
+}
+
+.tick {
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 var(--space-1);
+  padding: 0;
+  font-size: var(--font-size-s);
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-s);
+}
+
+.total {
+  margin: var(--space-2) 0 0;
+}
+
+/* The same tones the interactions panel gives these outcomes, so one vocabulary reads the same on
+ * both screens. */
+.o-validated {
+  background: var(--tone-ok);
+}
+
+.o-live {
+  background: var(--tone-info);
+}
+
+.o-pending {
+  background: var(--tone-warn);
+}
+
+.o-unqueried {
+  background: var(--tone-bad);
+}
+
+.o-abandoned {
+  background: var(--tone-neutral);
+}

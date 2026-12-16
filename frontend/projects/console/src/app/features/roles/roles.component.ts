@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, si
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
-import { apiErrorMessage, ApiService, confirm, Dialogs, Icon, NOT_PERMITTED, Notices, roleLabel, SessionService, Tooltip } from '@acme/shared';
+import { apiErrorMessage, ApiService, confirm, Dialogs, Icon, NOT_PERMITTED, Notices, roleLabel, SessionService, t, Tooltip, TranslatePipe } from '@acme/shared';
 import { openRoleEditor } from './role-editor.modal';
 import { Invitation } from '../invitations/invitations.models';
 import { InvitationsService } from '../invitations/invitations.service';
@@ -31,28 +31,28 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
 @Component({
   selector: 'app-roles',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, Icon, Tooltip],
+  imports: [DatePipe, FormsModule, Icon, Tooltip, TranslatePipe],
   template: `
     @if (error(); as e) {
-      <p class="kit-msg bad" role="alert">{{ e }}</p>
+      <p class="kit-notice bad" role="alert">{{ e }}</p>
     }
 
     @if (part() !== 'people') {
     <section class="kit-card flush">
-      <header class="kit-section-head">
+      <header class="kit-card-head">
         <div>
-          <h2>Roles</h2>
-          <p class="kit-hint">What a member or system key may do.</p>
+          <h2>{{ 'console.roles.heading_roles' | t }}</h2>
+          <p class="kit-hint">{{ 'console.roles.roles_hint' | t }}</p>
         </div>
         <div class="kit-actions">
-          <button type="button" class="primary" (click)="newRole()">
+          <button type="button" class="kit-btn primary" (click)="newRole()">
             <app-icon name="plus" />
-            New role
+            {{ 'console.roles.new_role' | t }}
           </button>
         </div>
       </header>
       @if (rolesError(); as e) {
-        <p class="kit-msg bad in-card" role="alert">{{ e }}</p>
+        <p class="kit-notice bad in-card" role="alert">{{ e }}</p>
       }
       <div class="kit-table-scroll">
         <!-- A matrix, one column per area of the product and one pill per level held in it, so every
@@ -61,18 +61,18 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
         <table class="kit-table kit-table-stack stack-actions-top matrix" [style.--table-min]="(20 + areas().length * 7.5) + 'rem'">
           <colgroup>
             <col />
-            @for (a of areas(); track a.label) {
-              <col [style.width]="a.levels.length > 1 ? '9.5rem' : '6rem'" />
+            @for (a of areas(); track a.labelKey) {
+              <col [class.acme-roles-col-9-5rem]="a.levels.length > 1" [class.acme-roles-col-6rem]="a.levels.length <= 1" />
             }
             <col class="actions" />
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">Role</th>
-              @for (a of areas(); track a.label) {
-                <th scope="col">{{ a.label }}</th>
+              <th scope="col">{{ 'console.roles.col_role' | t }}</th>
+              @for (a of areas(); track a.labelKey) {
+                <th scope="col">{{ a.labelKey | t }}</th>
               }
-              <th scope="col"><span class="visually-hidden">Actions</span></th>
+              <th scope="col"><span class="visually-hidden">{{ 'console.roles.col_actions' | t }}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -84,20 +84,19 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                   <span class="kit-hint" [appTooltip]="r.description">{{ r.description || '\u00a0' }}</span>
                 </td>
                 @if (r.unrestricted) {
-                  <td [attr.colspan]="areas().length" data-label="Grants">
-                    <span class="kit-pill span" appTooltip="Every action on every object in this account. Not editable.">Everything</span>
+                  <td [attr.colspan]="areas().length" [attr.data-label]="'console.roles.grants' | t">
+                    <span class="kit-pill span" [appTooltip]="'console.roles.everything_tip' | t">{{ 'console.roles.everything' | t }}</span>
                   </td>
                 } @else {
-                  @for (a of areas(); track a.label) {
+                  @for (a of areas(); track a.labelKey) {
                     <!-- An area the role holds nothing in: a muted dash in the matrix, and no line at
                          all when stacked, where a bare label read as a value that failed to load. -->
-                    @let levels = held(r, a);
-                    <td class="cell" [class.none]="!levels.length" [attr.data-label]="a.label">
+                    <td class="cell" [class.none]="!held(r, a).length" [attr.data-label]="a.labelKey | t">
                       <span class="levels">
-                        @for (l of levels; track l.action) {
-                          <span class="kit-pill" [class]="l.tone" [class.scoped]="l.scope" [appTooltip]="l.title + (l.scope ? ' — ' + l.scope : '')">{{ l.label }}</span>
+                        @for (l of held(r, a); track l.action) {
+                          <span class="kit-pill" [class]="l.tone" [class.scoped]="l.scope" [appTooltip]="(l.titleKey | t) + (l.scope ? ' — ' + l.scope : '')">{{ l.labelKey | t }}</span>
                         } @empty {
-                          <span class="kit-hint" aria-label="none">—</span>
+                          <span class="kit-hint" [attr.aria-label]="'console.roles.none' | t">—</span>
                         }
                       </span>
                     </td>
@@ -110,17 +109,17 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                     someone could shorten.
                   -->
                   @if (!r.unrestricted) {
-                    <button type="button" class="icon-btn" [attr.aria-label]="'Edit ' + roleLabel(r.name)" [appTooltip]="'Edit ' + roleLabel(r.name)" (click)="edit(r)">
+                    <button type="button" class="kit-btn icon" [attr.aria-label]="'console.roles.edit_named' | t: { name: roleLabel(r.name) }" [appTooltip]="'console.roles.edit_named' | t: { name: roleLabel(r.name) }" (click)="edit(r)">
                       <app-icon name="edit" />
                     </button>
-                    <button type="button" class="icon-btn danger" [attr.aria-label]="'Delete ' + roleLabel(r.name)" [appTooltip]="'Delete ' + roleLabel(r.name)" (click)="remove(r)">
+                    <button type="button" class="kit-btn icon danger" [attr.aria-label]="'console.roles.delete_named' | t: { name: roleLabel(r.name) }" [appTooltip]="'console.roles.delete_named' | t: { name: roleLabel(r.name) }" (click)="remove(r)">
                       <app-icon name="delete" />
                     </button>
                   }
                 </td>
               </tr>
             } @empty {
-              <tr><td [attr.colspan]="areas().length + 2" class="kit-empty">{{ loaded() ? 'No roles yet.' : 'Loading…' }}</td></tr>
+              <tr><td [attr.colspan]="areas().length + 2" class="kit-empty">{{ loaded() ? ('console.roles.no_roles' | t) : ('console.roles.loading' | t) }}</td></tr>
             }
           </tbody>
         </table>
@@ -130,27 +129,27 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
 
     @if (part() !== 'roles') {
     <section class="kit-card flush">
-      <header class="kit-section-head">
+      <header class="kit-card-head">
         <div>
-          <h2>Members</h2>
-          <p class="kit-hint">Each person holds one role.</p>
+          <h2>{{ 'console.roles.heading_members' | t }}</h2>
+          <p class="kit-hint">{{ 'console.roles.members_hint' | t }}</p>
         </div>
       </header>
       @if (membersError(); as e) {
-        <p class="kit-msg bad in-card" role="alert">{{ e }}</p>
+        <p class="kit-notice bad in-card" role="alert">{{ e }}</p>
       }
       <div class="kit-table-scroll">
         <table class="kit-table kit-table-stack stack-actions-top members">
           <colgroup>
             <col />
-            <col style="width: 24rem" />
+            <col class="acme-roles-col-24rem" />
             <col class="actions-1" />
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">Person</th>
-              <th scope="col">Role</th>
-              <th scope="col"><span class="visually-hidden">Actions</span></th>
+              <th scope="col">{{ 'console.roles.col_person' | t }}</th>
+              <th scope="col">{{ 'console.roles.col_role' | t }}</th>
+              <th scope="col"><span class="visually-hidden">{{ 'console.roles.col_actions' | t }}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -201,21 +200,21 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                         [ngModel]="draft()"
                         (ngModelChange)="draft.set($event)"
                         [name]="'assign-' + m.id"
-                        [attr.aria-label]="'Role of ' + m.displayName"
+                        [attr.aria-label]="'console.roles.role_of' | t: { name: m.displayName }"
                       >
-                        <option [ngValue]="''" disabled>Choose a role…</option>
+                        <option [ngValue]="''" disabled>{{ 'console.roles.choose_role' | t }}</option>
                         @for (r of roles(); track r.id) {
                           <option [ngValue]="r.id">{{ roleLabel(r.name) }}</option>
                         }
                       </select>
-                      <button type="button" class="primary" [disabled]="!draft() || draft() === m.roleId || saving()" (click)="assign(m)">Save</button>
-                      <button type="button" class="ghost" (click)="cancelEdit()">Cancel</button>
+                      <button type="button" class="kit-btn primary" [disabled]="!draft() || draft() === m.roleId || saving()" (click)="assign(m)">{{ 'console.roles.save' | t }}</button>
+                      <button type="button" class="kit-btn ghost" (click)="cancelEdit()">{{ 'console.common.cancel' | t }}</button>
                     } @else {
                       <span class="current">
                         @if (roleOf(m); as r) {
                           <span class="kit-clip" [appTooltip]="r.name">{{ roleLabel(r.name) }}</span>
                         } @else {
-                          <span class="kit-pill info">no role yet</span>
+                          <span class="kit-pill info">{{ 'console.roles.no_role_yet' | t }}</span>
                         }
                       </span>
                       @if (isSelf(m)) {
@@ -226,16 +225,16 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                           version, picking the wrong row and locking yourself out, is the one that
                           actually happens. The service refuses it too.
                         -->
-                        <span class="lock" tabindex="0" aria-label="Your own role: another administrator can change it" appTooltip="Your own role: another administrator can change it">
+                        <span class="lock" tabindex="0" [attr.aria-label]="'console.roles.own_role_lock' | t" [appTooltip]="'console.roles.own_role_lock' | t">
                           <app-icon name="lock" />
                         </span>
                       } @else if (m.owner) {
-                        <span class="lock" tabindex="0" aria-label="The owner always administers the account" appTooltip="The owner always administers the account">
+                        <span class="lock" tabindex="0" [attr.aria-label]="'console.roles.owner_lock' | t" [appTooltip]="'console.roles.owner_lock' | t">
                           <app-icon name="lock" />
                         </span>
                       } @else {
                         <!-- Disabled with the reason, not hidden, for a reader who may not change roles. -->
-                        <button type="button" class="icon-btn" [disabled]="!unrestricted()" [attr.aria-label]="'Change role of ' + m.displayName" [appTooltip]="unrestricted() ? 'Change role' : NOT_PERMITTED" (click)="startEdit(m)">
+                        <button type="button" class="kit-btn icon" [disabled]="!unrestricted()" [attr.aria-label]="'console.roles.change_role_of' | t: { name: m.displayName }" [appTooltip]="unrestricted() ? ('console.roles.change_role' | t) : NOT_PERMITTED" (click)="startEdit(m)">
                           <app-icon name="edit" />
                         </button>
                       }
@@ -243,13 +242,13 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                   </span>
                   @if (rowError(); as re) {
                     @if (re.id === m.id) {
-                      <p class="kit-error row-error" role="alert">{{ re.message }}</p>
+                      <p class="kit-field-error row-error" role="alert">{{ re.message }}</p>
                     }
                   }
                 </td>
                 <td class="row-actions">
                   @if (removable(m)) {
-                    <button type="button" class="icon-btn danger" [attr.aria-label]="'Remove ' + m.displayName" [appTooltip]="'Remove ' + m.displayName" (click)="removeMember(m)">
+                    <button type="button" class="kit-btn icon danger" [attr.aria-label]="'console.roles.remove_named' | t: { name: m.displayName }" [appTooltip]="'console.roles.remove_named' | t: { name: m.displayName }" (click)="removeMember(m)">
                       <app-icon name="delete" />
                     </button>
                   }
@@ -261,7 +260,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                 it from identity-provider groups is gone, so an empty roster is now genuinely an
                 account with one person in it rather than a deployment answering elsewhere.
               -->
-              <tr><td colspan="3" class="kit-empty">{{ loaded() ? 'Nobody yet. Invite someone below.' : 'Loading…' }}</td></tr>
+              <tr><td colspan="3" class="kit-empty">{{ loaded() ? ('console.roles.nobody' | t) : ('console.roles.loading' | t) }}</td></tr>
             }
           </tbody>
         </table>
@@ -276,29 +275,29 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
       @if (unrestricted()) {
         <form class="kit-card-foot" (ngSubmit)="invite()">
           <!-- A real label, not only a placeholder that is gone once somebody types. -->
-          <label class="invite-label" for="invite-email">Email</label>
-          <input id="invite-email" class="email" type="email" name="inviteEmail" [(ngModel)]="inviteEmail" placeholder="kim@company.example" autocomplete="off" />
+          <label class="invite-label" for="invite-email">{{ 'console.roles.email' | t }}</label>
+          <input id="invite-email" class="email" type="email" name="inviteEmail" [(ngModel)]="inviteEmail" [placeholder]="'console.roles.email_placeholder' | t" autocomplete="off" />
           <!-- One label in both states, so the button keeps its width; disabled while sending. -->
-          <button type="submit" class="primary" [disabled]="!inviteEmail() || inviting()" [attr.aria-busy]="inviting()"><app-icon name="mail" /> Invite</button>
+          <button type="submit" class="kit-btn primary" [disabled]="!inviteEmail() || inviting()" [attr.aria-busy]="inviting()"><app-icon name="mail" /> {{ 'console.roles.invite' | t }}</button>
         </form>
         @if (inviteError(); as e) {
-          <p class="kit-msg bad in-card" role="alert">{{ e }}</p>
+          <p class="kit-notice bad in-card" role="alert">{{ e }}</p>
         }
       }
 
       <!-- The expert path, for somebody the identity provider knows and this service has not seen:
            added straight into a role by subject. Out of the way of the common case. -->
       <details class="kit-details band">
-        <summary>Add by identity-provider subject</summary>
+        <summary>{{ 'console.roles.add_by_subject' | t }}</summary>
         <form class="add-subject" (ngSubmit)="addMember()">
-          <input class="subject" name="subject" [(ngModel)]="memberSubject" placeholder="Subject, e.g. 8c1f0e2a…" aria-label="Identity-provider subject" autocomplete="off" />
-          <select [(ngModel)]="memberRole" name="role" aria-label="Role">
-            <option [ngValue]="''" disabled>Role…</option>
+          <input class="subject" name="subject" [(ngModel)]="memberSubject" [placeholder]="'console.roles.subject_placeholder' | t" [attr.aria-label]="'console.roles.subject_label' | t" autocomplete="off" />
+          <select [(ngModel)]="memberRole" name="role" [attr.aria-label]="'console.roles.col_role' | t">
+            <option [ngValue]="''" disabled>{{ 'console.roles.role_placeholder' | t }}</option>
             @for (r of roles(); track r.id) {
               <option [ngValue]="r.id">{{ roleLabel(r.name) }}</option>
             }
           </select>
-          <button type="submit" [disabled]="!memberSubject() || !memberRole()">Add member</button>
+          <button type="submit" [disabled]="!memberSubject() || !memberRole()">{{ 'console.roles.add_member' | t }}</button>
         </form>
       </details>
     </section>
@@ -313,13 +312,13 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
     -->
     @if (invitations().length) {
     <section class="kit-card flush">
-      <header class="kit-section-head">
+      <header class="kit-card-head">
         <div>
-          <h2>Pending invitations</h2>
+          <h2>{{ 'console.roles.pending_invitations' | t }}</h2>
         </div>
       </header>
       @if (invitesError(); as e) {
-        <p class="kit-msg bad in-card" role="alert">{{ e }}</p>
+        <p class="kit-notice bad in-card" role="alert">{{ e }}</p>
       }
       <div class="kit-table-scroll">
         <table class="kit-table kit-table-stack stack-actions-top">
@@ -331,10 +330,10 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">Address</th>
-              <th scope="col">Last sent</th>
-              <th scope="col">Expires</th>
-              <th scope="col"><span class="visually-hidden">Actions</span></th>
+              <th scope="col">{{ 'console.roles.col_address' | t }}</th>
+              <th scope="col">{{ 'console.roles.col_last_sent' | t }}</th>
+              <th scope="col">{{ 'console.roles.col_expires' | t }}</th>
+              <th scope="col"><span class="visually-hidden">{{ 'console.roles.col_actions' | t }}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -343,10 +342,10 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                 <!-- The address over who sent it. -->
                 <td class="kit-clip-lines">
                   <span [appTooltip]="i.email">{{ i.email }}</span>
-                  <span class="kit-hint" [appTooltip]="i.invitedBy">by {{ i.invitedBy }}</span>
+                  <span class="kit-hint" [appTooltip]="i.invitedBy">{{ 'console.roles.invited_by' | t: { name: i.invitedBy } }}</span>
                 </td>
-                <td class="kit-nowrap" data-label="Last sent">{{ i.lastSentAt | date: 'mediumDate' }}</td>
-                <td class="kit-nowrap" data-label="Expires">{{ i.expiresAt | date: 'mediumDate' }}</td>
+                <td class="kit-nowrap" [attr.data-label]="'console.roles.col_last_sent' | t">{{ i.lastSentAt | date: 'mediumDate' }}</td>
+                <td class="kit-nowrap" [attr.data-label]="'console.roles.col_expires' | t">{{ i.expiresAt | date: 'mediumDate' }}</td>
                 <td class="row-actions">
                   <!--
                     ANY ADMINISTRATOR, not only whoever sent it. An invitation is the account's
@@ -360,10 +359,10 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                     that might have gone somewhere unintended.
                   -->
                   @if (unrestricted()) {
-                    <button type="button" class="icon-btn" [attr.aria-label]="'Re-send to ' + i.email" [appTooltip]="'Re-send to ' + i.email" (click)="resend(i)">
+                    <button type="button" class="kit-btn icon" [attr.aria-label]="'console.roles.resend_to' | t: { email: i.email }" [appTooltip]="'console.roles.resend_to' | t: { email: i.email }" (click)="resend(i)">
                       <app-icon name="mail" />
                     </button>
-                    <button type="button" class="icon-btn danger" [attr.aria-label]="'Cancel invitation to ' + i.email" [appTooltip]="'Cancel invitation'" (click)="revoke(i)">
+                    <button type="button" class="kit-btn icon danger" [attr.aria-label]="'console.roles.cancel_to' | t: { email: i.email }" [appTooltip]="'console.roles.cancel_invitation' | t" (click)="revoke(i)">
                       <app-icon name="x" />
                     </button>
                   }
@@ -377,143 +376,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
     }
     }
   `,
-  styles: [
-    `
-      :host {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-5);
-      }
-      .in-card {
-        margin: var(--space-3) var(--space-4) 0;
-      }
-      /* Name over address. The cell stays a table cell: a flex <td> leaves its row's grid. */
-      .person > .kit-hint {
-        display: block;
-      }
-      /* The name clips; a pill beside it keeps its own width. */
-      .who {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        min-width: 0;
-      }
-      .who > .kit-pill {
-        flex: none;
-      }
-      /* The role and its pencil, or the picker with Save and Cancel: one fixed box either way, so
-         opening the editor moves nothing in the row or the column. */
-      .assign {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        min-height: 2.25rem;
-      }
-      /* The picker has the fixed width; the role as text only its own, so the pencil or the lock
-         follows the name rather than standing off at the end of an empty box (review round 5). */
-      .assign select {
-        width: 11rem;
-        flex: none;
-        min-width: 0;
-      }
-      .assign .current {
-        flex: 0 1 auto;
-        max-width: 11rem;
-        min-width: 0;
-      }
-      .assign .current > .kit-clip {
-        display: block;
-      }
-      /* Stacked on a narrow screen the role has a third of the width: the picker takes its line and
-         Save and Cancel wrap under it. */
-      @media (max-width: 37.5rem) {
-        .assign {
-          flex-wrap: wrap;
-        }
-        .assign select {
-          width: auto;
-          flex: 1 1 8rem;
-        }
-      }
-      .lock {
-        display: inline-flex;
-        color: var(--color-text-muted);
-      }
-      /* One delete icon at most in a member row: less room kept for it when stacked. */
-      .members {
-        --stack-actions-w: 2.75rem;
-      }
-      /* Stacked on a phone a role's description wraps rather than clipping at a third of its words. */
-      @media (max-width: 37.5rem) {
-        .matrix td.role-name > .kit-hint {
-          white-space: normal;
-        }
-      }
-      .row-error {
-        margin: var(--space-1) 0 0;
-      }
-      /* The subject form is the card's last band, like a footer that opens. */
-      details.band {
-        border: 0;
-        border-top: 1px solid var(--color-border);
-        border-radius: 0;
-        background: var(--color-surface-sunken);
-      }
-      details.band > summary {
-        padding: var(--space-2) var(--space-4);
-        font-size: var(--font-size-s);
-        color: var(--color-text-muted);
-      }
-      details.band > .add-subject {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-2);
-        padding: 0 var(--space-4) var(--space-3);
-      }
-      .invite-label {
-        margin: 0;
-        font-size: var(--font-size-s);
-        font-weight: 500;
-        color: var(--color-text-muted);
-      }
-      .add-subject .subject {
-        flex: 1 1 14rem;
-        width: auto;
-        max-width: 22rem;
-      }
-      .add-subject select {
-        flex: 0 1 12rem;
-      }
-      /* The unrestricted role's one pill spans every area column, so it reads as all of them. */
-      .matrix .kit-pill.span {
-        display: flex;
-        justify-content: center;
-        width: 100%;
-        box-sizing: border-box;
-      }
-      .matrix td.cell {
-        white-space: nowrap;
-        overflow: hidden;
-      }
-      .matrix .levels > .kit-pill + .kit-pill {
-        margin-left: var(--space-1);
-      }
-      @media (max-width: 37.5rem) {
-        table.kit-table.kit-table-stack.matrix > tbody > tr > td.cell.none {
-          display: none;
-        }
-      }
-      .kit-pill.scoped {
-        background: transparent;
-        box-shadow: inset 0 0 0 1px currentColor;
-      }
-      .kit-card-foot .email {
-        flex: 1 1 16rem;
-        width: auto;
-        max-width: 22rem;
-      }
-    `,
-  ],
+  styleUrl: './roles.component.css',
 })
 export class RolesComponent implements OnInit {
   /** Which half to show: the roles, the people (members and invitations), or both. */
@@ -541,14 +404,14 @@ export class RolesComponent implements OnInit {
    */
   protected readonly areas = computed(() => {
     const projectAdmin = this.roles().some((r) => !r.unrestricted && r.grants.some((g) => g.action === 'project.admin'));
-    return GRANT_AREAS.filter((a) => a.label !== 'Projects' || projectAdmin);
+    return GRANT_AREAS.filter((a) => a.labelKey !== 'console.roles.area.projects' || projectAdmin);
   });
 
   /**
    * The levels a role holds in one area, each with where it applies when that is not the whole
    * account. A grant of every action ("*") holds every level.
    */
-  protected held(r: Role, a: GrantArea): { action: string; label: string; tone: string; title: string; scope: string }[] {
+  protected held(r: Role, a: GrantArea): { action: string; labelKey: string; tone: string; titleKey: string; scope: string }[] {
     const out = [];
     for (const l of a.levels) {
       const gs = r.grants.filter((g) => g.action === l.action || g.action === '*');
@@ -627,15 +490,13 @@ export class RolesComponent implements OnInit {
   protected whyNotRemovable(m: Member): { label: string; why: string } {
     if (m.owner) {
       return {
-        label: 'account owner',
-        why:
-          'They own this account, so they always administer it. ' +
-          'Transfer the account to somebody else first.',
+        label: t('console.roles.why_owner_label'),
+        why: t('console.roles.why_owner'),
       };
     }
     return {
-      label: 'last administrator',
-      why: 'An account must keep at least one administrator. Appoint another one first.',
+      label: t('console.roles.why_admin_label'),
+      why: t('console.roles.why_admin'),
     };
   }
 
@@ -695,9 +556,9 @@ export class RolesComponent implements OnInit {
     const to = this.roles().find((r) => r.id === roleId);
     if (from?.unrestricted && !to?.unrestricted && this.members().filter((o) => o.roleId === from.id).length === 1) {
       const ok = await confirm(this.dialogs, {
-        title: `Move ${m.displayName} out of ${roleLabel(from.name)}?`,
-        message: 'Nobody else administers this account.',
-        okText: 'Change role',
+        title: t('console.roles.move_title', { name: m.displayName, role: roleLabel(from.name) }),
+        message: t('console.roles.move_message'),
+        okText: t('console.roles.change_role'),
         danger: true,
       });
       if (!ok) return;
@@ -752,9 +613,9 @@ export class RolesComponent implements OnInit {
 
   protected async remove(r: Role): Promise<void> {
     const ok = await confirm(this.dialogs, {
-      title: `Delete ${roleLabel(r.name)}?`,
-      message: 'Refused while a member or system key holds it.',
-      okText: 'Delete',
+      title: t('console.roles.delete_title', { name: roleLabel(r.name) }),
+      message: t('console.roles.delete_message'),
+      okText: t('console.roles.delete'),
       danger: true,
     });
     if (!ok) return;
@@ -786,7 +647,7 @@ export class RolesComponent implements OnInit {
     try {
       await this.invites.invite(this.inviteEmail());
       this.inviteEmail.set('');
-      this.notices.say('Invitation sent.');
+      this.notices.say(t('console.roles.invitation_sent'));
       await this.load();
     } catch (err) {
       // Shown verbatim, including the rate-limit refusal, which names the limit and when to retry.
@@ -801,7 +662,7 @@ export class RolesComponent implements OnInit {
     this.invitesError.set(null);
     try {
       await this.invites.resend(i.id);
-      this.notices.say(`Sent again to ${i.email}.`);
+      this.notices.say(t('console.roles.sent_again', { email: i.email }));
       await this.load();
     } catch (err) {
       this.invitesError.set(apiErrorMessage(err));
@@ -819,16 +680,16 @@ export class RolesComponent implements OnInit {
    */
   protected async revoke(i: Invitation): Promise<void> {
     const ok = await confirm(this.dialogs, {
-      title: `Cancel the invitation to ${i.email}?`,
-      message: 'The link already sent stops working. Inviting them again sends a new one.',
-      okText: 'Cancel invitation',
+      title: t('console.roles.cancel_title', { email: i.email }),
+      message: t('console.roles.cancel_message'),
+      okText: t('console.roles.cancel_invitation'),
       danger: true,
     });
     if (!ok) return;
     this.invitesError.set(null);
     try {
       await this.invites.revoke(i.id);
-      this.notices.say(`Invitation to ${i.email} cancelled.`);
+      this.notices.say(t('console.roles.cancelled', { email: i.email }));
       await this.load();
     } catch (err) {
       this.invitesError.set(apiErrorMessage(err));
@@ -837,9 +698,9 @@ export class RolesComponent implements OnInit {
 
   protected async removeMember(m: Member): Promise<void> {
     const ok = await confirm(this.dialogs, {
-      title: `Remove ${m.displayName}?`,
-      message: 'They lose access to this account.',
-      okText: 'Remove',
+      title: t('console.roles.remove_title', { name: m.displayName }),
+      message: t('console.roles.remove_message'),
+      okText: t('console.roles.remove'),
       danger: true,
     });
     if (!ok) return;

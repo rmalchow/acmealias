@@ -2,6 +2,7 @@ import { Component, inject, signal, ChangeDetectionStrategy } from "@angular/cor
 import { FormsModule } from "@angular/forms";
 import { DIALOG_DATA, DialogRef, Dialogs } from "../../kit/dialog";
 import { Field } from "../../kit/field";
+import { TranslatePipe, t } from "../../kit/i18n";
 import { ApiService, apiErrorMessage } from "../core/api.service";
 
 export interface NameSlugData {
@@ -93,15 +94,15 @@ export class DerivedSlug {
  */
 @Component({
   selector: "app-name-slug-modal",
-  imports: [FormsModule, Field],
+  imports: [FormsModule, Field, TranslatePipe],
   template: `
     <form class="kit-form" (ngSubmit)="save()">
-      <app-field label="Name">
+      <app-field [label]="'shared.slug.name' | t">
         <input name="name" [ngModel]="pair.name" (ngModelChange)="pair.setName($event)" required autocomplete="off" />
       </app-field>
 
       <!-- The service's refusal (a slug already taken, say) is shown on the slug field. -->
-      <app-field label="Slug" [hint]="data.slugHint ?? 'Lower case, digits and hyphens.'" [error]="error()">
+      <app-field [label]="'shared.slug.slug' | t" [hint]="data.slugHint ?? hintDefault" [error]="error()">
         <input
           name="slug"
           class="kit-mono"
@@ -115,24 +116,15 @@ export class DerivedSlug {
 
       <!-- Submit lives in the form so Enter works. -->
       <footer class="kit-dialog-foot">
-        <button type="button" (click)="ref.close()">Cancel</button>
-        <button class="primary" type="submit" [disabled]="!pair.complete || saving()">
-          {{ saving() ? "Creating…" : "Create" }}
+        <button type="button" (click)="ref.close()">{{ 'common.cancel' | t }}</button>
+        <button class="kit-btn primary" type="submit" [disabled]="!pair.complete || saving()">
+          {{ saving() ? ('shared.slug.creating' | t) : ('shared.slug.create' | t) }}
         </button>
       </footer>
     </form>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [
-    `
-      .kit-form {
-        max-width: none;
-      }
-      .kit-dialog-foot {
-        margin-top: var(--space-2);
-      }
-    `,
-  ],
+  styleUrl: './name-slug.modal.css',
 })
 export class NameSlugModalComponent {
   private readonly api = inject(ApiService);
@@ -142,6 +134,7 @@ export class NameSlugModalComponent {
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly pair = new DerivedSlug();
+  protected readonly hintDefault = t('shared.slug.hint');
 
   save(): void {
     if (!this.pair.complete || this.saving()) return;
@@ -168,5 +161,5 @@ export class NameSlugModalComponent {
  * `nzData`, and the created object only ever comes back through `afterClose`.
  */
 export function openNameSlugModal<T>(dialogs: Dialogs, title: string, data: NameSlugData): DialogRef<T> {
-  return dialogs.open<NameSlugModalComponent, NameSlugData, T>(NameSlugModalComponent, { title, data, width: "28rem" });
+  return dialogs.open<NameSlugModalComponent, NameSlugData, T>(NameSlugModalComponent, { title, data, width: 'var(--dialog-width-sm)' });
 }

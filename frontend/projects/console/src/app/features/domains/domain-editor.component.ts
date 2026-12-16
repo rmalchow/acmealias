@@ -2,7 +2,7 @@ import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import {
   ApiService, DIALOG_DATA, DialogRef, Dialogs, DomainCreateRequest, DomainCreated, Field, HelpHintComponent, WILDCARD_NOTES,
-  apiErrorMessage, wildcardOf, domainNameProblem, normalizeDomain,
+  apiErrorMessage, wildcardOf, domainNameProblem, normalizeDomain, t, TranslatePipe,
 } from '@acme/shared';
 
 export interface DomainCreateData {
@@ -23,16 +23,16 @@ export interface DomainCreateData {
  */
 @Component({
   selector: 'app-domain-editor',
-  imports: [FormsModule, Field, HelpHintComponent],
+  imports: [FormsModule, Field, HelpHintComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form class="kit-form" (ngSubmit)="submit()">
-      <app-field label="Domain name" [error]="clientProblem()">
+      <app-field [label]="'console.domains.name' | t" [error]="clientProblem()">
         <input
           [ngModel]="name"
           (ngModelChange)="onName($event)"
           name="name"
-          placeholder="shop.example.com"
+          [placeholder]="'console.domains.name_placeholder' | t"
           autocomplete="off"
           required
         />
@@ -46,19 +46,19 @@ export interface DomainCreateData {
           </label>
           <!-- The reference text about what a wildcard covers, as a hint rather than three lines
                under the box. -->
-          <app-help-hint heading="Wildcards" [paragraphs]="wildcardHelp" />
+          <app-help-hint [heading]="'console.domains.wildcards' | t" [paragraphs]="wildcardHelp" />
         </div>
         @if (absorbed()) {
-          <p class="kit-hint absorbed">Your * moved to this box. The name and its wildcard share one delegation.</p>
+          <p class="kit-hint absorbed">{{ 'console.domains.absorbed' | t }}</p>
         }
       </div>
 
       @if (serverError(); as msg) {
-        <p class="kit-msg bad">{{ msg }}</p>
+        <p class="kit-notice bad">{{ msg }}</p>
       }
 
       @if (warnings().length) {
-        <div class="kit-msg warn">
+        <div class="kit-notice warn">
           <ul class="warnings">
             @for (w of warnings(); track w) {
               <li>{{ w }}</li>
@@ -69,24 +69,17 @@ export interface DomainCreateData {
 
       <footer class="kit-dialog-foot">
         @if (done()) {
-          <button class="primary" type="button" (click)="ref.close(true)">Close</button>
+          <button class="kit-btn primary" type="button" (click)="ref.close(true)">{{ 'console.domains.close' | t }}</button>
         } @else {
-          <button type="button" (click)="ref.close(false)">Cancel</button>
-          <button class="primary" type="submit" [disabled]="submitting() || !name.trim() || !!clientProblem()">
-            {{ submitting() ? 'Adding…' : 'Add domain' }}
+          <button type="button" (click)="ref.close(false)">{{ 'console.common.cancel' | t }}</button>
+          <button class="kit-btn primary" type="submit" [disabled]="submitting() || !name.trim() || !!clientProblem()">
+            {{ submitting() ? ('console.domains.adding' | t) : ('console.domains.add' | t) }}
           </button>
         }
       </footer>
     </form>
   `,
-  styles: `
-    .kit-form { max-width: none; }
-    .kit-dialog-foot { margin-top: var(--space-2); }
-    .wild { display: flex; align-items: center; }
-    .absorbed { margin: var(--space-1) 0 0; }
-    .kit-msg { margin: 0; }
-    .warnings { margin: 0; padding-left: 1.1rem; }
-  `,
+  styleUrl: './domain-editor.component.css',
 })
 export class DomainEditorComponent {
   private readonly api = inject(ApiService);
@@ -94,7 +87,7 @@ export class DomainEditorComponent {
   readonly data = inject(DIALOG_DATA) as DomainCreateData;
 
   readonly wildcardHelp = [
-    'A wildcard covers every host exactly one label under the domain, and needs its own address records in the DNS plan.',
+    t('console.domains.wildcard_help'),
     ...WILDCARD_NOTES,
   ];
   readonly submitting = signal(false);
@@ -156,8 +149,8 @@ export class DomainEditorComponent {
   /** Names the exact name the box would add, so nobody has to work the option's effect out. */
   wildcardLabel(): string {
     const typed = normalizeDomain(this.name);
-    if (!typed) return 'Also add the wildcard for this name';
-    return `Also add the wildcard ${wildcardOf(typed)}`;
+    if (!typed) return t('console.domains.wildcard_label_blank');
+    return t('console.domains.wildcard_label', { name: wildcardOf(typed) });
   }
 
   submit(): void {
@@ -192,8 +185,8 @@ export class DomainEditorComponent {
 /** Opens the editor; `closed` resolves true when a domain was created. */
 export function openDomainEditor(dialogs: Dialogs, projectId: string) {
   return dialogs.open<DomainEditorComponent, DomainCreateData, boolean>(DomainEditorComponent, {
-    title: 'Add domain',
+    title: t('console.domains.add'),
     data: { projectId },
-    width: '32rem',
+    width: 'var(--dialog-width-sm)',
   });
 }

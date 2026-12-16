@@ -1,6 +1,6 @@
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, OnChanges, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ApiKey, ApiService, CAAStatus, CAN_ADMIN_PROJECT, CAN_WRITE, CertificateState, DelegationStatus, Dialogs, Domain, HelpHintComponent, Icon, LBNode, NOT_PERMITTED, PageHeaderComponent, Project, RecordCheck, Tooltip, VerificationResult, apiErrorMessage, confirm, may } from '@acme/shared';
+import { ApiKey, ApiService, CAAStatus, CAN_ADMIN_PROJECT, CAN_WRITE, CertificateState, DelegationStatus, Dialogs, Domain, HelpHintComponent, Icon, LBNode, NOT_PERMITTED, PageHeaderComponent, Project, RecordCheck, Tooltip, VerificationResult, apiErrorMessage, confirm, exactTime, may, t, TranslatePipe } from '@acme/shared';
 import { toneOf } from '@acme/shared';
 import { openDomainEditor } from '../domains/domain-editor.component';
 import { ApiKeysPanelComponent } from '../apikeys/apikeys-panel.component';
@@ -20,12 +20,12 @@ type StepId = 'domain' | 'cname' | 'key' | 'node';
 
 /** The page's tabs: one subject each. The first is the default and has no `?tab=`. */
 const TABS = [
-  { id: 'overview', label: 'Overview' },
+  { id: 'overview', labelKey: 'console.project.tab_overview' },
   // The short label is the one a phone shows: five full labels do not fit 360px, and a tab row that
   // scrolls hides Settings past its edge (review round 3).
-  { id: 'domains', label: 'Domains & DNS', short: 'DNS' },
-  { id: 'keys', label: 'Keys' },
-  { id: 'activity', label: 'Activity' },
+  { id: 'domains', labelKey: 'console.project.tab_domains', shortKey: 'console.project.tab_domains_short' },
+  { id: 'keys', labelKey: 'console.project.tab_keys' },
+  { id: 'activity', labelKey: 'console.project.tab_activity' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -64,28 +64,29 @@ type TabId = (typeof TABS)[number]['id'];
     DnsRecordsPanelComponent,
     InteractionsPanelComponent,
     ProjectUsagePanelComponent,
+    TranslatePipe,
   ],
   template: `
     <!-- Two crumbs where there were three. "Projects › my-project › prod" is now
          "Projects › prod", which is the visible form of the whole change (design L6). -->
     <app-page-header
-      [crumbs]="[{ label: 'Projects', link: '/projects' }, { label: project()?.slug ?? '…' }]"
-      [title]="project()?.name ?? 'Project'"
+      [crumbs]="[{ label: ('console.projects.title' | t), link: '/projects' }, { label: project()?.slug ?? '…' }]"
+      [title]="project()?.name ?? ('console.project.title' | t)"
       [subtitle]="subtitle()"
       [tabs]="true"
     >
-      <nav pageTabs class="kit-tabs" aria-label="Project">
+      <nav pageTabs class="kit-tabs" [attr.aria-label]="'console.project.nav' | t">
         @for (t of TABS; track t.id) {
           <a [routerLink]="[]" [queryParams]="{ tab: t.id === 'overview' ? null : t.id }"
             [class.active]="current() === t.id" [attr.aria-current]="current() === t.id ? 'page' : null">
-            @if ('short' in t) {<span class="wide">{{ t.label }}</span><span class="narrow">{{ t.short }}</span>} @else {{{ t.label }}}
+            @if ('shortKey' in t) {<span class="wide">{{ t.labelKey | t }}</span><span class="narrow">{{ t.shortKey | t }}</span>} @else {{{ t.labelKey | t }}}
           </a>
         }
       </nav>
     </app-page-header>
 
     @if (error(); as msg) {
-      <p class="kit-msg bad">{{ msg }}</p>
+      <p class="kit-notice bad">{{ msg }}</p>
     }
 
     <div class="kit-stack">
@@ -105,46 +106,46 @@ type TabId = (typeof TABS)[number]['id'];
         CNAME step it says this itself, so the line waits until then.
       -->
       @if (attention().length && nextStep() !== 'domain' && nextStep() !== 'cname') {
-        <p class="kit-msg warn attention" role="status">
+        <p class="kit-notice warn attention" role="status">
           <app-icon name="warning" />
           @if (attention().length === 1) {
-            <span><b>{{ attention()[0].name }}</b> needs its CNAME</span>
-            <button type="button" class="link-btn" (click)="showRecord(attention()[0])">Show record</button>
+            <span>{{ 'console.project.attention_one' | t: { name: attention()[0].name } }}</span>
+            <button type="button" class="kit-btn link" (click)="showRecord(attention()[0])">{{ 'console.project.show_record' | t }}</button>
           } @else {
-            <span><b>{{ attention().length }} domains</b> need their CNAME</span>
-            <button type="button" class="link-btn" (click)="go('domains')">Show domains</button>
+            <span>{{ 'console.project.attention_many' | t: { n: attention().length } }}</span>
+            <button type="button" class="kit-btn link" (click)="go('domains')">{{ 'console.project.show_domains' | t }}</button>
           }
         </p>
       }
 
       @if (project() && keyCount() !== null && nextStep()) {
         <section class="kit-card flush" aria-labelledby="setup-h">
-          <header class="kit-section-head"><h2 id="setup-h">Set up</h2></header>
+          <header class="kit-card-head"><h2 id="setup-h">{{ 'console.project.setup' | t }}</h2></header>
           <ol class="steps">
             @for (s of steps(); track s.id; let i = $index) {
               <li [class.next]="s.id === nextStep()" [class.todo]="!s.done">
                 <span class="n">{{ i + 1 }}</span>
                 <span class="what">{{ s.label }}</span>
-                <span class="kit-pill" [class.ok]="s.done">{{ s.done ? 'done' : 'to do' }}</span>
+                <span class="kit-pill" [class.ok]="s.done">{{ s.done ? ('console.project.done' | t) : ('console.project.to_do' | t) }}</span>
                 <span class="go">
                   @if (!s.done) {
                     @switch (s.id) {
                       @case ('domain') {
                         <span [appTooltip]="canWrite() ? null : NOT_PERMITTED">
-                          <button type="button" [class.primary]="nextStep() === 'domain'" [disabled]="!canWrite()" (click)="addDomain()">Add domain</button>
+                          <button type="button" class="kit-btn" [class.primary]="nextStep() === 'domain'" [disabled]="!canWrite()" (click)="addDomain()">{{ 'console.domains.add' | t }}</button>
                         </span>
                       }
                       @case ('cname') {
-                        <button type="button" [class.primary]="nextStep() === 'cname'" (click)="showFirstRecord()">Show record</button>
+                        <button type="button" class="kit-btn" [class.primary]="nextStep() === 'cname'" (click)="showFirstRecord()">{{ 'console.project.show_record' | t }}</button>
                       }
                       @case ('key') {
-                        <button type="button" [class.primary]="nextStep() === 'key'" (click)="go('keys')">Go to keys</button>
+                        <button type="button" class="kit-btn" [class.primary]="nextStep() === 'key'" (click)="go('keys')">{{ 'console.project.go_to_keys' | t }}</button>
                       }
                       @case ('node') {
                         <!-- The step's own action, like the other three: it opens the dialog. The
                              Nodes card's Add node stays plain, so the page has one primary. -->
                         <span [appTooltip]="canWrite() ? null : NOT_PERMITTED">
-                          <button type="button" [class.primary]="nextStep() === 'node'" [disabled]="!canWrite()" (click)="createNode()">Add node</button>
+                          <button type="button" class="kit-btn" [class.primary]="nextStep() === 'node'" [disabled]="!canWrite()" (click)="createNode()">{{ 'console.nodes.add_node' | t }}</button>
                         </span>
                       }
                     }
@@ -157,17 +158,15 @@ type TabId = (typeof TABS)[number]['id'];
       }
 
       <section class="kit-card flush" aria-labelledby="nodes-h">
-        <header class="kit-section-head">
+        <header class="kit-card-head">
           <div>
             <!-- data-focus-fallback: deleting the last node removes the row whose button had the
                  focus, and the dialog hands it here rather than to the card's help button. -->
             <h2 id="nodes-h" data-focus-fallback>
-              Nodes
+              {{ 'console.project.nodes' | t }}
               <app-help-hint
-                heading="Nodes"
-                [paragraphs]="[
-                  'The machines that terminate TLS and run the ACME client. Certificate observation connects to these addresses, and a key restricted to this project’s nodes may only connect from them.'
-                ]"
+                [heading]="'console.project.nodes' | t"
+                [paragraphs]="[nodesHelp]"
               />
             </h2>
           </div>
@@ -177,7 +176,7 @@ type TabId = (typeof TABS)[number]['id'];
             <div class="kit-actions">
               <span [appTooltip]="canWrite() ? null : NOT_PERMITTED">
                 <button type="button" [disabled]="!canWrite()" (click)="createNode()">
-                  <app-icon name="plus" /> Add node
+                  <app-icon name="plus" /> {{ 'console.nodes.add_node' | t }}
                 </button>
               </span>
             </div>
@@ -192,8 +191,8 @@ type TabId = (typeof TABS)[number]['id'];
             </colgroup>
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col" aria-label="Actions"></th>
+                <th scope="col">{{ 'console.common.name' | t }}</th>
+                <th scope="col" [attr.aria-label]="'console.common.actions' | t"></th>
               </tr>
             </thead>
             <tbody>
@@ -204,18 +203,18 @@ type TabId = (typeof TABS)[number]['id'];
                     <span class="kit-mono kit-hint" [appTooltip]="addresses(n)">{{ addresses(n) }}</span>
                   </td>
                   <td class="row-actions">
-                    <button type="button" class="icon-btn" [disabled]="!canWrite()"
-                      [appTooltip]="canWrite() ? 'Edit addresses' : NOT_PERMITTED" [attr.aria-label]="'Edit addresses of ' + n.label" (click)="editNode(n)">
+                    <button type="button" class="kit-btn icon" [disabled]="!canWrite()"
+                      [appTooltip]="canWrite() ? ('console.project.edit_addresses' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.edit_addresses_of' | t: { label: n.label }" (click)="editNode(n)">
                       <app-icon name="edit" />
                     </button>
-                    <button type="button" class="icon-btn danger" [disabled]="!canWrite()"
-                      [appTooltip]="canWrite() ? 'Delete node' : NOT_PERMITTED" [attr.aria-label]="'Delete node ' + n.label" (click)="deleteNode(n)">
+                    <button type="button" class="kit-btn icon danger" [disabled]="!canWrite()"
+                      [appTooltip]="canWrite() ? ('console.project.delete_node' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.delete_node_named' | t: { label: n.label }" (click)="deleteNode(n)">
                       <app-icon name="delete" />
                     </button>
                   </td>
                 </tr>
               } @empty {
-                <tr><td class="kit-empty" colspan="2">{{ project() ? 'No nodes yet.' : 'Loading…' }}</td></tr>
+                <tr><td class="kit-empty" colspan="2">{{ project() ? ('console.project.no_nodes' | t) : ('console.common.loading' | t) }}</td></tr>
               }
             </tbody>
           </table>
@@ -241,15 +240,15 @@ type TabId = (typeof TABS)[number]['id'];
       @if (project(); as p) {
         <section class="kit-card danger-zone" [class.armed]="!deleteBlocked()" aria-labelledby="delete-h">
           <div class="danger-text">
-            <h2 id="delete-h">Delete project</h2>
+            <h2 id="delete-h">{{ 'console.project.delete_project' | t }}</h2>
             <p class="kit-hint">{{ deleteHint() }}</p>
             @if (deleteError(); as msg) {
-              <p class="kit-msg bad">{{ msg }}</p>
+              <p class="kit-notice bad">{{ msg }}</p>
             }
           </div>
           <span [appTooltip]="canAdmin() ? null : NOT_PERMITTED" [attr.tabindex]="canAdmin() ? null : 0">
-            <button type="button" [class.danger]="!deleteBlocked()" [disabled]="!!deleteBlocked() || deleting()" [attr.aria-busy]="deleting()" (click)="deleteProject(p)">
-              <app-icon name="delete" /> Delete project
+            <button type="button" class="kit-btn" [class.danger]="!deleteBlocked()" [disabled]="!!deleteBlocked() || deleting()" [attr.aria-busy]="deleting()" (click)="deleteProject(p)">
+              <app-icon name="delete" /> {{ 'console.project.delete_project' | t }}
             </button>
           </span>
         </section>
@@ -258,16 +257,13 @@ type TabId = (typeof TABS)[number]['id'];
 
     @case ('domains') {
       <section class="kit-card flush" aria-labelledby="domains-h">
-        <header class="kit-section-head">
+        <header class="kit-card-head">
           <div>
             <h2 id="domains-h">
-              Domains
+              {{ 'console.project.domains' | t }}
               <app-help-hint
-                heading="Domains"
-                [paragraphs]="[
-                  'The names this project may get certificates for. Each needs one CNAME from _acme-challenge to its alias, published once; *.example.com and example.com share it.',
-                  'Status is what we will do now, from what we have seen. The dots are live: CNAME, CAA, and TLS where observation is on.'
-                ]"
+                [heading]="'console.project.domains' | t"
+                [paragraphs]="domainsHelp"
               />
             </h2>
           </div>
@@ -283,13 +279,13 @@ type TabId = (typeof TABS)[number]['id'];
 
               Not primary: the primary action on this card is adding a domain. This one is a refresh.
             -->
-            <button type="button" class="ghost" [disabled]="verifying() || !project()?.domains?.length" [attr.aria-busy]="verifying()"
-              appTooltip="Look up every domain's CNAME and CAA now" (click)="checkNow()">
-              <app-icon name="reload" [class.spin]="verifying()" /> Check DNS
+            <button type="button" class="kit-btn ghost" [disabled]="verifying() || !project()?.domains?.length" [attr.aria-busy]="verifying()"
+              [appTooltip]="'console.project.check_dns_tip' | t" (click)="checkNow()">
+              <app-icon name="reload" [class.spin]="verifying()" /> {{ 'console.project.check_dns' | t }}
             </button>
             <span [appTooltip]="canWrite() ? null : NOT_PERMITTED">
-              <button type="button" [class.primary]="nextStep() === 'domain'" [disabled]="!canWrite() || !project()" (click)="addDomain()">
-                <app-icon name="plus" /> Add domain
+              <button type="button" class="kit-btn" [class.primary]="nextStep() === 'domain'" [disabled]="!canWrite() || !project()" (click)="addDomain()">
+                <app-icon name="plus" /> {{ 'console.domains.add' | t }}
               </button>
             </span>
           </div>
@@ -298,7 +294,7 @@ type TabId = (typeof TABS)[number]['id'];
         <!-- A failure somebody PRESSED for, under the table whose dots it concerns. A check nobody
              asked for still gets no banner (design D1) — it degrades the dots and never the page. -->
         @if (verifyError(); as msg) {
-          <p class="kit-msg bad verify-error">{{ msg }}</p>
+          <p class="kit-notice bad verify-error">{{ msg }}</p>
         }
 
         <div class="kit-table-scroll">
@@ -308,14 +304,14 @@ type TabId = (typeof TABS)[number]['id'];
           <table class="kit-table kit-table-stack domains">
             <colgroup>
               <col />
-              <col style="width: 23rem" />
+              <col class="acme-project-detail-col-23rem" />
               <col class="actions" />
             </colgroup>
             <thead>
               <tr>
-                <th scope="col">Domain</th>
-                <th scope="col">Status</th>
-                <th scope="col" aria-label="Actions"></th>
+                <th scope="col">{{ 'console.project.col_domain' | t }}</th>
+                <th scope="col">{{ 'console.project.col_status' | t }}</th>
+                <th scope="col" [attr.aria-label]="'console.common.actions' | t"></th>
               </tr>
             </thead>
             <tbody>
@@ -344,7 +340,7 @@ type TabId = (typeof TABS)[number]['id'];
                           <!-- The state that needs somebody is also the way to the fix: it scrolls to
                                this domain's CNAME in the records table below and marks it. -->
                           <button type="button" [class]="'kit-pill ' + tone(act.colour)"
-                            [appTooltip]="act.tooltip + lookedAt(d)" [attr.aria-label]="d.name + ': ' + act.label + '. Show its CNAME record'"
+                            [appTooltip]="act.tooltip + lookedAt(d)" [attr.aria-label]="'console.project.show_cname_named' | t: { name: d.name, label: act.label }"
                             (click)="showRecord(d)">{{ act.label }} <app-icon name="down" /></button>
                         }
                       }
@@ -361,17 +357,17 @@ type TabId = (typeof TABS)[number]['id'];
                        Each is a real <button>, so keyboard and screen reader reach it too. -->
                     @if (checks(d); as ch) {
                       <div class="dots">
-                        <button type="button" class="dot-btn" [appTooltip]="title(ch.delegation)" [attr.aria-label]="'CNAME: ' + ch.delegation.label" (click)="explainDelegation(d)">
-                          <span class="kit-dot" [class]="'kit-dot ' + tone(ch.delegation.colour)"></span>CNAME
+                        <button type="button" class="dot-btn" [appTooltip]="title(ch.delegation)" [attr.aria-label]="'console.project.dot_cname_label' | t: { label: ch.delegation.label }" (click)="explainDelegation(d)">
+                          <span class="kit-dot" [class]="'kit-dot ' + tone(ch.delegation.colour)"></span>{{ 'console.project.dot_cname' | t }}
                         </button>
                         @if (ch.caa; as caa) {
-                          <button type="button" class="dot-btn" [appTooltip]="title(caa)" [attr.aria-label]="'CAA: ' + caa.label" (click)="explainCaa(d)">
-                            <span class="kit-dot" [class]="'kit-dot ' + tone(caa.colour)"></span>CAA
+                          <button type="button" class="dot-btn" [appTooltip]="title(caa)" [attr.aria-label]="'console.project.dot_caa_label' | t: { label: caa.label }" (click)="explainCaa(d)">
+                            <span class="kit-dot" [class]="'kit-dot ' + tone(caa.colour)"></span>{{ 'console.project.dot_caa' | t }}
                           </button>
                         }
                         @if (ch.tls; as tls) {
-                          <button type="button" class="dot-btn" [appTooltip]="title(tls)" [attr.aria-label]="'TLS: ' + tls.label" (click)="explainCertificate(d)">
-                            <span class="kit-dot" [class]="'kit-dot ' + tone(tls.colour)"></span>TLS
+                          <button type="button" class="dot-btn" [appTooltip]="title(tls)" [attr.aria-label]="'console.project.dot_tls_label' | t: { label: tls.label }" (click)="explainCertificate(d)">
+                            <span class="kit-dot" [class]="'kit-dot ' + tone(tls.colour)"></span>{{ 'console.project.dot_tls' | t }}
                           </button>
                         }
                       </div>
@@ -381,18 +377,18 @@ type TabId = (typeof TABS)[number]['id'];
                   <td class="row-actions">
                     <!-- NO acme-dns CREDENTIALS ACTION HERE. Minting belongs where the other keys are
                          minted; a domain row is for looking at a domain. -->
-                    <button type="button" class="icon-btn" [disabled]="!canWrite()"
-                      [appTooltip]="canWrite() ? 'Observation settings' : NOT_PERMITTED" [attr.aria-label]="'Observation settings for ' + d.name" (click)="domainSettings(d)">
+                    <button type="button" class="kit-btn icon" [disabled]="!canWrite()"
+                      [appTooltip]="canWrite() ? ('console.project.observation_settings' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.observation_settings_for' | t: { name: d.name }" (click)="domainSettings(d)">
                       <app-icon name="safety-certificate" />
                     </button>
-                    <button type="button" class="icon-btn danger" [disabled]="!canWrite()"
-                      [appTooltip]="canWrite() ? 'Delete domain' : NOT_PERMITTED" [attr.aria-label]="'Delete domain ' + d.name" (click)="deleteDomain(d)">
+                    <button type="button" class="kit-btn icon danger" [disabled]="!canWrite()"
+                      [appTooltip]="canWrite() ? ('console.project.delete_domain' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.delete_domain_named' | t: { name: d.name }" (click)="deleteDomain(d)">
                       <app-icon name="delete" />
                     </button>
                   </td>
                 </tr>
               } @empty {
-                <tr><td class="kit-empty" colspan="3">{{ project() ? 'No domains yet.' : 'Loading…' }}</td></tr>
+                <tr><td class="kit-empty" colspan="3">{{ project() ? ('console.project.no_domains' | t) : ('console.common.loading' | t) }}</td></tr>
               }
             </tbody>
           </table>
@@ -420,7 +416,7 @@ type TabId = (typeof TABS)[number]['id'];
       <!-- What PEOPLE changed in this project lives in the audit log; this tab is what CLIENTS did.
            One link across, filtered to this project. -->
       <p class="audit-link">
-        <a routerLink="/audit" [queryParams]="{ project: id() }"><app-icon name="history" /> Audit log for this project</a>
+        <a routerLink="/audit" [queryParams]="{ project: id() }"><app-icon name="history" /> {{ 'console.project.audit_log' | t }}</a>
       </p>
       @if (project(); as p) {
         <app-interactions-panel [projectId]="p.id" />
@@ -434,103 +430,7 @@ type TabId = (typeof TABS)[number]['id'];
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    /* The table's min width as a class, not an inline style: an inline --table-min would beat the
-       kit's narrow-screen reset (kit-table-stack sets it to 0), and the stacked rows would stay wide.
-       (A bare class, so the kit's table.kit-table.kit-table-stack outranks it.) Stacked cells hold one child, which may shrink below its content (min-width: 0) so it wraps. */
-    .nodes { --table-min: 18rem; }
-    /* Stacked, a node's addresses wrap (between the two, at the " · ") rather than clipping. */
-    @media (max-width: 37.5rem) {
-      table.nodes td.kit-clip-lines > .kit-hint { white-space: normal; }
-    }
-    .domains { --table-min: 40rem; }
-    table.domains td > div { min-width: 0; }
-    h2 { display: flex; align-items: center; }
-    /* Five tabs at 360px: the short label and a tighter tab, so all five fit (Settings included).
-       Should a font still overflow, the row scrolls sideways rather than wrapping into the
-       fixed-height header row below it. */
-    nav.kit-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .narrow { display: none; }
-    @media (max-width: 37.5rem) {
-      .wide { display: none; }
-      .narrow { display: inline; }
-      nav.kit-tabs > a { padding-inline: var(--space-2); }
-    }
-    /* The kit draws a disabled .danger button in the danger colour (both rules are :where, and the
-       danger one comes later), so it reads as live. */
-    button.danger:disabled { color: var(--color-disabled-text); }
-    .verify-error { margin: var(--space-3) var(--space-4) 0; }
-    .attention { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
-    .audit-link { display: flex; justify-content: flex-end; margin: 0; font-size: var(--font-size-s); }
-    .audit-link a { display: inline-flex; align-items: center; gap: var(--space-1); }
-    /* The check's progress: the icon turns, the label stays, so the button keeps its width. */
-    .spin { animation: spin 1s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
-
-    /* The setup checklist: number, step, pill, action — four aligned columns, one row a step. */
-    .steps { margin: 0; padding: 0; list-style: none; }
-    .steps li {
-      display: grid;
-      grid-template-columns: 1.5rem minmax(0, 1fr) auto 9rem;
-      align-items: center;
-      gap: var(--space-3);
-      padding: var(--space-2) var(--space-4);
-      border-bottom: 1px solid var(--color-border);
-    }
-    /* Every row one control tall, button or not, so the list does not shrink when a step is done. */
-    .steps .go { min-height: var(--control-height); align-items: center; }
-    .steps li:last-child { border-bottom: 0; }
-    .steps .n { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
-    .steps li.next .what { font-weight: 600; }
-    .steps .go { display: flex; justify-content: flex-end; }
-    @media (max-width: 30rem) {
-      .steps li { grid-template-columns: 1.25rem minmax(0, 1fr) auto; }
-      .steps .go { grid-column: 2 / -1; justify-content: flex-start; }
-      .steps li:not(.todo) .go { display: none; }
-    }
-
-    /* A dot per record type, on one line (design G3). */
-    .dots { display: flex; align-items: center; gap: var(--space-3); }
-    /* The pill and its dots as one group: they follow each other at the gap of one, so the dots do
-       not stand apart as a column of their own without a heading (review round 4). */
-    .status { display: flex; align-items: center; gap: var(--space-3); }
-    /* A slot as wide as the longest status ("waiting for delegation ⌄"), so the dots start at the
-       same x on every row whatever the pill says (review round 5). */
-    .pill-slot { flex: none; width: 9.5rem; }
-    .dot-btn {
-      display: inline-flex; align-items: center; gap: var(--space-1);
-      min-height: 0; padding: 0; border: 0; background: none;
-      font-size: var(--font-size-s); color: var(--color-text-muted); cursor: pointer;
-    }
-    .dot-btn:hover, .dot-btn:focus-visible { background: none; color: var(--color-text); }
-    /* Stacked on a phone, a domain is two lines: its name with the actions at the end, then the
-       pill and the dots. */
-    @media (max-width: 37.5rem) {
-      .status { flex-wrap: wrap; row-gap: var(--space-1); }
-      table.kit-table.kit-table-stack.domains > tbody > tr:not(:has(> td.kit-empty)) {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        column-gap: var(--space-2);
-        padding-block: var(--space-1) var(--space-2);
-      }
-      table.kit-table.kit-table-stack.domains > tbody > tr > td.name { grid-area: 1 / 1; padding: 0; }
-      table.kit-table.kit-table-stack.domains > tbody > tr > td.row-actions { grid-area: 1 / 2; padding: 0; }
-      table.kit-table.kit-table-stack.domains > tbody > tr > td.status-cell { grid-area: 2 / 1 / 3 / 3; padding: 0; }
-    }
-
-    /* Set apart by a red frame while armed: a delete button in one more plain card would read as an
-       ordinary control. The text sits left and the button right, like every card head on this page. */
-    .danger-zone {
-      display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3) var(--space-6);
-    }
-    .danger-zone.armed { border-color: var(--color-danger); }
-    .danger-text { flex: 1 1 18rem; }
-    .danger-text h2 { margin: 0 0 var(--space-1); }
-    .danger-text p { margin: 0; }
-    .danger-text .kit-msg { margin-top: var(--space-2); }
-  `,
+  styleUrl: './project-detail.component.css',
 })
 export class ProjectDetailComponent implements OnChanges {
   private readonly api = inject(ApiService);
@@ -548,6 +448,10 @@ export class ProjectDetailComponent implements OnChanges {
    * from, and survives a reload.
    */
   readonly record = input<string | undefined>();
+
+  /** The help text of the Nodes and Domains cards: resolved here, once the locale is set. */
+  protected readonly nodesHelp = t('console.project.nodes_help');
+  protected readonly domainsHelp = [t('console.project.domains_help_1'), t('console.project.domains_help_2')];
 
   protected readonly TABS = TABS;
   protected readonly current = computed<TabId>(() => TABS.find((t) => t.id === this.tab())?.id ?? 'overview');
@@ -617,7 +521,7 @@ export class ProjectDetailComponent implements OnChanges {
     if (!p) return null;
     const nodes = p.nodes?.length ?? 0;
     const domains = p.domains?.length ?? 0;
-    return `${nodes} ${nodes === 1 ? 'node' : 'nodes'} · ${domains} ${domains === 1 ? 'domain' : 'domains'}`;
+    return `${t('console.projects.count_node', { n: nodes })} · ${t('console.projects.count_domain', { n: domains })}`;
   });
 
   /**
@@ -635,11 +539,11 @@ export class ProjectDetailComponent implements OnChanges {
     const p = this.project();
     const domains = p?.domains ?? [];
     return [
-      { id: 'domain', label: 'Add a domain', done: domains.length > 0 },
+      { id: 'domain', label: t('console.project.step_domain'), done: domains.length > 0 },
       // Activation, from the stored stamps: the delegation has been seen at least once.
-      { id: 'cname', label: 'Publish its CNAME', done: domains.some((d) => !!d.lastSuccessAt) },
-      { id: 'key', label: 'Create a project key', done: (this.keyCount() ?? 0) > 0 },
-      { id: 'node', label: 'Add a node', done: (p?.nodes?.length ?? 0) > 0 },
+      { id: 'cname', label: t('console.project.step_cname'), done: domains.some((d) => !!d.lastSuccessAt) },
+      { id: 'key', label: t('console.project.step_key'), done: (this.keyCount() ?? 0) > 0 },
+      { id: 'node', label: t('console.project.step_node'), done: (p?.nodes?.length ?? 0) > 0 },
     ];
   });
 
@@ -657,14 +561,14 @@ export class ProjectDetailComponent implements OnChanges {
   private readonly domainsRemedy = computed(() => {
     const n = this.domainsLeft();
     if (!n) return null;
-    return n === 1 ? 'Delete its domain first' : `Delete its ${n} domains first`;
+    return t('console.project.delete_domains_first', { n });
   });
 
   /** Why Delete project is disabled, or null when it is not. */
   readonly deleteBlocked = computed(() => (this.canAdmin() ? this.domainsRemedy() : NOT_PERMITTED));
 
   /** The line under "Delete project": the remedy while domains block it, else what it destroys. */
-  readonly deleteHint = computed(() => this.domainsRemedy() ?? 'Deletes the project, its nodes and keys. Cannot be undone.');
+  readonly deleteHint = computed(() => this.domainsRemedy() ?? t('console.project.delete_hint'));
 
   /**
    * The domains whose CNAME we have not seen (waiting) or no longer see (not resolving): the ones
@@ -866,12 +770,12 @@ export class ProjectDetailComponent implements OnChanges {
    */
   lookedAt(d: Domain): string {
     if (d.lastSuccessAt && this.stoppedResolving(d)) {
-      return `\nLast seen ${new Date(d.lastSuccessAt).toLocaleString()}`;
+      return `\n${t('console.project.last_seen', { time: exactTime(d.lastSuccessAt) })}`;
     }
     if (d.lastCheckedAt) {
-      return `\nLast looked ${new Date(d.lastCheckedAt).toLocaleString()}`;
+      return `\n${t('console.project.last_looked', { time: exactTime(d.lastCheckedAt) })}`;
     }
-    return '\nNot looked at yet';
+    return `\n${t('console.project.not_looked')}`;
   }
 
   /**
@@ -1026,9 +930,9 @@ export class ProjectDetailComponent implements OnChanges {
 
   async deleteNode(n: LBNode): Promise<void> {
     const ok = await confirm(this.dialogs, {
-      title: `Delete node “${n.label}”?`,
-      message: 'Challenges stop being answered from it, and nothing is observed on it.',
-      okText: 'Delete',
+      title: t('console.project.delete_node_title', { label: n.label }),
+      message: t('console.project.delete_node_message'),
+      okText: t('console.common.delete'),
       danger: true,
     });
     if (!ok) return;
@@ -1053,9 +957,9 @@ export class ProjectDetailComponent implements OnChanges {
 
   async deleteDomain(d: Domain): Promise<void> {
     const ok = await confirm(this.dialogs, {
-      title: `Delete domain “${d.name}”?`,
-      message: 'Renewals for it stop being answerable at once.',
-      okText: 'Delete',
+      title: t('console.project.delete_domain_title', { name: d.name }),
+      message: t('console.project.delete_domain_message'),
+      okText: t('console.common.delete'),
       danger: true,
     });
     if (!ok) return;
@@ -1080,9 +984,9 @@ export class ProjectDetailComponent implements OnChanges {
   async deleteProject(p: Project): Promise<void> {
     if (!this.canAdmin() || this.deleting()) return;
     const ok = await confirm(this.dialogs, {
-      title: `Delete project “${p.name}”?`,
-      message: 'Deletes the project, its nodes and keys. Clients using those keys stop answering challenges. Cannot be undone.',
-      okText: 'Delete',
+      title: t('console.project.delete_project_title', { name: p.name }),
+      message: t('console.project.delete_project_message'),
+      okText: t('console.common.delete'),
       danger: true,
     });
     if (!ok) return;

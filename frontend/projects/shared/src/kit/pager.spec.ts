@@ -2,8 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { Pager } from './pager';
 import { OffsetPaging } from './paging';
+import { provideLocale } from './i18n';
+import { KIT_MESSAGES } from './messages.generated';
 
 describe('Pager', () => {
+  beforeAll(() => void provideLocale(KIT_MESSAGES));
+
   function render(total: number) {
     const paging = new OffsetPaging<number>(() => of({ items: total ? [1] : [], total }), 10);
     const f = TestBed.createComponent(Pager);
@@ -16,7 +20,7 @@ describe('Pager', () => {
     await paging.load();
     f.detectChanges();
     const el = f.nativeElement as HTMLElement;
-    expect(el.classList).toContain('empty');
+    expect(el.classList).toContain('kit-pager-empty');
     expect(el.getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -24,7 +28,7 @@ describe('Pager', () => {
     const { f, paging } = render(35);
     await paging.load();
     f.detectChanges();
-    const nav = (f.nativeElement as HTMLElement).querySelector('.nav')!;
+    const nav = (f.nativeElement as HTMLElement).querySelector('.kit-pager-nav')!;
     expect([...nav.children].map((c) => c.getAttribute('aria-label') ?? c.textContent?.trim())).toEqual(['Previous page', 'Page 1 of 4', 'Next page']);
   });
 

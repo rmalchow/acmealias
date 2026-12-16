@@ -1,9 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject, input, OnChanges, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService, HelpHintComponent, Tooltip, apiErrorMessage } from '@acme/shared';
+import { ApiService, HelpHintComponent, Tooltip, apiErrorMessage, day, t, TranslatePipe } from '@acme/shared';
 import { DateRange } from '@acme/shared';
 import { Outcome, UsageBucket, UsageResponse } from './reporting.models';
+
+/** The words the legend and the bar labels give each outcome (the service names them in machine words). */
+const OUTCOME_KEYS: Record<Outcome, string> = {
+  validated: 'console.usage.outcome_validated',
+  live: 'console.usage.outcome_live',
+  pending: 'console.usage.outcome_pending',
+  unqueried: 'console.usage.outcome_unqueried',
+  abandoned: 'console.usage.outcome_abandoned',
+};
 /**
  * Attempts over time for one project, by outcome.
  *
@@ -19,22 +28,22 @@ import { Outcome, UsageBucket, UsageResponse } from './reporting.models';
  */
 @Component({
   selector: 'app-project-usage-panel',
-  imports: [DatePipe, FormsModule, HelpHintComponent, Tooltip, DateRange],
+  imports: [DatePipe, FormsModule, HelpHintComponent, Tooltip, DateRange, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="kit-card flush">
-      <header class="kit-section-head">
+      <header class="kit-card-head">
         <div>
           <h2>
-            Attempts over time
+            {{ 'console.usage.title' | t }}
             <app-help-hint
-              heading="Attempts over time"
+              [heading]="'console.usage.title' | t"
               [paragraphs]="[
-                'Every challenge this project asked us to answer, over time. A healthy project is quiet and periodic: a small cluster per certificate, roughly every sixty days.',
-                'Read the shape: a flat line where you expected a renewal means your client never asked us; a dense run means something is retrying.',
-                'Issuance: overlapping publications at one name count once (example.com + *.example.com is one). Challenge: every published TXT value (those two are two).',
-                'Not a count of certificates: those are finalized between your ACME client and the CA.',
-                'Recording starts with the first published challenge; earlier history cannot be rebuilt.'
+                'console.usage.help_1' | t,
+                'console.usage.help_2' | t,
+                'console.usage.help_3' | t,
+                'console.usage.help_4' | t,
+                'console.usage.help_5' | t
               ]"
             />
           </h2>
@@ -46,23 +55,23 @@ import { Outcome, UsageBucket, UsageResponse } from './reporting.models';
       @if (usage()?.recorded) {
         <div class="kit-toolbar">
           <app-date-range [(from)]="from" [(to)]="to" (changed)="load()" />
-          <div class="kit-seg" role="radiogroup" aria-label="Count">
-            <label><input type="radio" name="measure" value="issuance" [(ngModel)]="measure" /> Issuance</label>
-            <label><input type="radio" name="measure" value="challenge" [(ngModel)]="measure" /> Challenge</label>
+          <div class="kit-seg" role="radiogroup" [attr.aria-label]="'console.usage.count' | t">
+            <label><input type="radio" name="measure" value="issuance" [(ngModel)]="measure" /> {{ 'console.usage.issuance' | t }}</label>
+            <label><input type="radio" name="measure" value="challenge" [(ngModel)]="measure" /> {{ 'console.usage.challenge' | t }}</label>
           </div>
-          <div class="kit-seg" role="radiogroup" aria-label="Bucket">
-            <label><input type="radio" name="bucket" value="day" [(ngModel)]="bucket" (ngModelChange)="load()" /> Daily</label>
-            <label><input type="radio" name="bucket" value="month" [(ngModel)]="bucket" (ngModelChange)="load()" /> Monthly</label>
+          <div class="kit-seg" role="radiogroup" [attr.aria-label]="'console.usage.bucket' | t">
+            <label><input type="radio" name="bucket" value="day" [(ngModel)]="bucket" (ngModelChange)="load()" /> {{ 'console.usage.daily' | t }}</label>
+            <label><input type="radio" name="bucket" value="month" [(ngModel)]="bucket" (ngModelChange)="load()" /> {{ 'console.usage.monthly' | t }}</label>
           </div>
         </div>
       }
 
       @if (error(); as msg) {
-        <p class="kit-msg bad">{{ msg }}</p>
+        <p class="kit-notice bad">{{ msg }}</p>
       }
 
       @if (!error() && !usage()) {
-        <p class="kit-empty">Loading…</p>
+        <p class="kit-empty">{{ 'console.usage.loading' | t }}</p>
       }
 
       <!-- A separate block rather than an @else if: Angular allows the "as" alias only on a
@@ -72,10 +81,10 @@ import { Outcome, UsageBucket, UsageResponse } from './reporting.models';
           <!-- Not a zero, and deliberately not drawn as one: nothing has been recorded for this
                project, and history cannot be backfilled (the help hint says so). One muted line,
                like the interactions panel's empty state above. -->
-          <p class="kit-empty">No attempts yet.</p>
+          <p class="kit-empty">{{ 'console.usage.none_yet' | t }}</p>
         } @else {
           <div class="body">
-            <div class="chart" role="group" [attr.aria-label]="'Attempts per ' + bucket + ', by outcome'">
+            <div class="chart" role="group" [attr.aria-label]="(bucket === 'month' ? 'console.usage.chart_month' : 'console.usage.chart_day') | t">
               @for (b of u.buckets; track b.start) {
                 <div class="col">
                   <div class="bar" role="img" [attr.aria-label]="barLabel(b)" [appTooltip]="barLabel(b)" [style.height.%]="heightPercent(b)">
@@ -92,40 +101,17 @@ import { Outcome, UsageBucket, UsageResponse } from './reporting.models';
 
             <ul class="legend">
               @for (o of outcomes; track o) {
-                <li><span class="swatch" [class]="'o-' + o"></span>{{ o }} <b>{{ totalFor(o) }}</b></li>
+                <li><span class="swatch" [class]="'o-' + o"></span>{{ outcomeLabel(o) }} <b>{{ totalFor(o) }}</b></li>
               }
             </ul>
 
-            <p class="kit-hint total">{{ total() }} {{ measure }} attempts</p>
+            <p class="kit-hint total">{{ (measure === 'issuance' ? 'console.usage.total_issuance' : 'console.usage.total_challenge') | t: { n: total() } }}</p>
           </div>
         }
       }
     </section>
   `,
-  styles: `
-    h2 { display: flex; align-items: center; }
-    .body { padding: var(--space-4) var(--section-padding); }
-    .body > :last-child { margin-bottom: 0; }
-    .kit-msg { margin: var(--space-3) var(--space-4); }
-    .kit-empty { margin: 0; }
-    .chart { display: flex; align-items: flex-end; gap: 2px; height: 10rem; overflow-x: auto; }
-    .col { display: flex; flex: 1 0 1.25rem; flex-direction: column; justify-content: flex-end; height: 100%; min-width: 1.25rem; }
-    .bar { display: flex; flex-direction: column-reverse; min-height: 2px; background: var(--color-surface-sunken); border-radius: 2px 2px 0 0; overflow: hidden; }
-    .seg { display: block; min-height: 2px; }
-    .tick { overflow: hidden; font-size: var(--font-size-xs); line-height: 1.4; text-align: center; white-space: nowrap; color: var(--color-text-muted); }
-    .legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-3) 0 var(--space-1); padding: 0; font-size: var(--font-size-s); list-style: none; }
-    .legend li { display: flex; align-items: center; gap: var(--space-2); }
-    .legend b { font-weight: 600; font-variant-numeric: tabular-nums; }
-    .swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; }
-    .total { margin: var(--space-2) 0 0; }
-    /* The same tones the interactions panel gives these outcomes, so one vocabulary reads the same
-       on both screens. */
-    .o-validated { background: var(--tone-ok); }
-    .o-live { background: var(--tone-info); }
-    .o-pending { background: var(--tone-warn); }
-    .o-unqueried { background: var(--tone-bad); }
-    .o-abandoned { background: var(--tone-neutral); }
-  `,
+  styleUrl: './project-usage-panel.component.css',
 })
 export class ProjectUsagePanelComponent implements OnChanges {
   private readonly api = inject(ApiService);
@@ -173,11 +159,17 @@ export class ProjectUsagePanelComponent implements OnChanges {
     return this.bucket === 'month' ? 'MMM yyyy' : 'd MMM';
   }
 
+  outcomeLabel(o: Outcome): string {
+    return t(OUTCOME_KEYS[o]);
+  }
   barLabel(b: UsageBucket): string {
-    const parts = this.outcomes.filter((o) => this.count(b, o) > 0).map((o) => `${this.count(b, o)} ${o}`);
-    const noun = this.measure === 'issuance' ? 'issuance attempts' : 'challenge attempts';
-    const when = new Date(b.start).toDateString();
-    return parts.length ? `${when}: ${this.bucketTotal(b)} ${noun} — ${parts.join(', ')}` : `${when}: none`;
+    const parts = this.outcomes
+      .filter((o) => this.count(b, o) > 0)
+      .map((o) => t('console.usage.part', { n: this.count(b, o), outcome: this.outcomeLabel(o) }));
+    const when = day(b.start);
+    if (!parts.length) return t('console.usage.bar_none', { when });
+    const noun = t(this.measure === 'issuance' ? 'console.usage.noun_issuance' : 'console.usage.noun_challenge');
+    return t('console.usage.bar_with', { when, total: this.bucketTotal(b), noun, parts: parts.join(', ') });
   }
 
   totalFor(o: Outcome): number {

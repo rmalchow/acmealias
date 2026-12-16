@@ -1,0 +1,206 @@
+/*
+ * Design tokens: the kit's one token file (CI/UX guideline 2.1.2, 3.2).
+ *
+ * Canonical copy: picorules/ci-ux/kit/tokens.css. This copy is the acmealias kit's, and it is the
+ * canonical file with this header only. An app MUST NOT edit it; an app's own tokens go in its
+ * app-only file (acme-tokens.css, guideline 2.1.3, 3.4).
+ *
+ * Theme (2.4): data-theme="light" or data-theme="dark" on <html> sets color-scheme; with no attribute
+ * the system preference decides, and light-dark() follows it live. Each semantic token names its light
+ * and dark values once.
+ *
+ * Breakpoints (3.6) are literal values in media queries, because CSS cannot read a custom property
+ * there. The --bp-* tokens below are for scripts only and must match those literals.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Palette: read only here (3.1.2). Components read the semantic tokens below. */
+  --white: #ffffff;
+  --gray-25: #fbfcfd;
+  --gray-50: #f6f7f9;
+  --gray-100: #eceef2;
+  --gray-200: #dde1e7;
+  --gray-450: #868f9c;
+  --gray-600: #525b68;
+  --gray-900: #161a20;
+  --blue-50: #eaf2fb;
+  --blue-100: #d3e4f7;
+  --blue-600: #0b5cad;
+  --blue-700: #094a8c;
+  --green-50: #ecf7ef;
+  --green-600: #1e7d3a;
+  --red-50: #fdeeee;
+  --red-600: #c22f2f;
+  --red-700: #9e2424;
+
+  /* Surfaces and text (3.2) */
+  --color-bg: light-dark(var(--gray-50), #0e1116);
+  --color-surface: light-dark(var(--white), #161a20);
+  --color-surface-sunken: light-dark(var(--gray-25), #1b2027);
+  --color-surface-hover: light-dark(var(--gray-100), #232932);
+  --color-surface-raised: light-dark(var(--white), #1b2028);
+  --color-border: light-dark(var(--gray-200), #2c333d);
+  --color-border-strong: light-dark(var(--gray-450), #626c79);
+  --color-text: light-dark(var(--gray-900), #e6e9ee);
+  --color-text-muted: light-dark(var(--gray-600), #9aa3b0);
+  --color-text-inverse: light-dark(var(--white), #0e1116);
+  --color-topbar-bg: light-dark(var(--white), #161a20);
+  /* The top bar's text: the body text colour in both themes (shell.component.ts reads it). */
+  --color-topbar-text: light-dark(var(--gray-900), #e6e9ee);
+  --card-border: light-dark(transparent, #2c333d);
+  --color-scrim: rgb(14 17 22 / 0.45);
+
+  /* Disabled (inert controls only, 6.1.2) */
+  --color-disabled-text: color-mix(in srgb, var(--color-text-muted) 65%, var(--color-surface));
+  --color-disabled-border: color-mix(in srgb, var(--color-border) 55%, var(--color-surface));
+  --color-disabled-bg: color-mix(in srgb, var(--color-surface-sunken) 70%, transparent);
+
+  /* Accent family: the app accent comes from the contract (3.4); the kit's blue is the fallback. */
+  --color-primary: light-dark(var(--accent-text, #0b5cad), var(--accent-text-dark, #7ab4ff));
+  --color-primary-hover: light-dark(
+    color-mix(in srgb, var(--accent-text, #0b5cad), black 20%),
+    color-mix(in srgb, var(--accent-text-dark, #7ab4ff), white 30%)
+  );
+  --color-primary-text: var(--color-primary);
+  --color-link: var(--color-primary);
+  --color-primary-fill: light-dark(var(--accent, #0b5cad), var(--color-primary));
+  --color-primary-fill-hover: light-dark(var(--accent-hover, #094a8c), var(--color-primary-hover));
+  --color-on-primary: light-dark(var(--accent-on, #ffffff), var(--color-text-inverse));
+  --color-primary-subtle: light-dark(var(--accent-subtle, #eaf2fb), var(--accent-subtle-dark, #16243a));
+  --color-primary-selected: light-dark(#d3e4f7, #1d3556);
+
+  /* Danger */
+  --color-danger: light-dark(#c22f2f, #f07070);
+  --color-danger-hover: light-dark(#9e2424, #f59a9a);
+  --color-danger-subtle: light-dark(#fdeeee, #3a1c1c);
+
+  /* Tones: text and a tint, never colour alone (6.1.1). The tints are fixed in both themes' pairs. */
+  --tone-ok: light-dark(#1e7d3a, #5cc47a);
+  --tone-ok-bg: light-dark(#ecf7ef, #15301f);
+  --tone-bad: light-dark(#c22f2f, #f07070);
+  --tone-bad-bg: light-dark(#fdeeee, #3a1c1c);
+  --tone-info: light-dark(#0b5cad, #7ab4ff);
+  --tone-info-bg: light-dark(#eaf2fb, #16243a);
+  --tone-warn: light-dark(#8a5a00, #f0b45a);
+  --tone-warn-bg: light-dark(#fdf3e1, #33260f);
+  --tone-neutral: light-dark(#525b68, #9aa3b0);
+  --tone-neutral-bg: light-dark(#eceef2, #232932);
+
+  /* Kind colours: icon use only; as text they fail (F18) */
+  --kind-folder: light-dark(#b26a00, #f0b45a);
+  --kind-folder-bg: light-dark(#fdf3e1, #3d2e12);
+  --kind-user: light-dark(#0b5cad, #7ab4ff);
+  --kind-user-bg: light-dark(#eaf2fb, #1d3556);
+  --kind-group: light-dark(#6b3fb5, #b79cf0);
+  --kind-group-bg: light-dark(#f1ebfb, #33255a);
+  --kind-client: light-dark(#0f7c74, #5cc8bc);
+  --kind-client-bg: light-dark(#e3f5f2, #173d39);
+
+  /* Bars: the top bar's dark palette, fixed in both themes */
+  --bar-dark-surface: #161a20;
+  --bar-dark-text: #e6e9ee;
+  --bar-dark-text-muted: #aab2bf;
+  --bar-dark-input-bg: #262c36;
+  --bar-dark-input-border: #3a414d;
+  --bar-accent-ink: #161a20;
+
+  /* Shadows. A shadow list cannot sit inside light-dark() (its commas are argument separators), so
+     each layer's colour is the light-dark() token and the shadows are plain lists of those. The dark
+     shadows keep the light values' layer count; the top bar is flat in dark (transparent layers). */
+  --shadow-ink-1: light-dark(rgb(22 26 32 / 0.08), rgb(0 0 0 / 0.4));
+  --shadow-ink-soft: light-dark(rgb(22 26 32 / 0.04), rgb(0 0 0 / 0.3));
+  --shadow-ink-mid: light-dark(rgb(22 26 32 / 0.06), rgb(0 0 0 / 0.3));
+  --shadow-ink-pop-a: light-dark(rgb(22 26 32 / 0.06), rgb(0 0 0 / 0.5));
+  --shadow-ink-pop-b: light-dark(rgb(22 26 32 / 0.12), rgb(0 0 0 / 0.5));
+  --shadow-ink-top-a: light-dark(rgb(22 26 32 / 0.05), transparent);
+  --shadow-ink-top-b: light-dark(rgb(22 26 32 / 0.06), transparent);
+  --shadow-1: 0 1px 2px var(--shadow-ink-1);
+  --shadow-section: 0 1px 2px var(--shadow-ink-soft), 0 1px 3px var(--shadow-ink-mid);
+  --shadow-card: 0 1px 2px var(--shadow-ink-soft), 0 4px 12px var(--shadow-ink-soft);
+  --shadow-pop: 0 4px 8px var(--shadow-ink-pop-a), 0 12px 32px var(--shadow-ink-pop-b);
+  --shadow-topbar: 0 1px 2px var(--shadow-ink-top-a), 0 2px 10px var(--shadow-ink-top-b);
+
+  /* Focus (6.1.7): drawn with outline-offset 2px on controls, never removed */
+  --focus-ring: 2px solid var(--color-primary);
+  --logo-plate: #f6f7f9;
+  --logo-plate-padding: 0.25rem 0.5rem;
+
+  /* Type */
+  --font-sans: 'Roboto Condensed', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-size-xs: 0.8125rem;
+  --font-size-s: 0.875rem;
+  --font-size-m: 0.9375rem;
+  --font-size-l: 1.0625rem;
+  --font-size-xl: 1.3125rem;
+  --font-size-2xl: 1.625rem;
+
+  /* Space, radius (picoidp values, D2) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --radius-s: 3px;
+  --radius-m: 6px;
+  --radius-l: 10px;
+  --radius-xl: 14px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --control-height: 2rem;
+  --topbar-height: 3.25rem;
+  --topbar-logo-max-height: 2rem;
+  --topbar-logo-max-width: 10rem;
+  --sidebar-width: 15rem;
+  --aside-width: 17rem;
+  --page-max: 72rem;
+  --content-max-width: 52rem;
+  --card-narrow: 28rem;
+  --form-width: 48rem;
+  --measure: 72ch;
+  --section-padding: var(--space-4);
+  --section-gap: var(--space-5);
+  --row-py: 0.875rem;
+  --row-line: 1.375rem;
+  --row-line-2: 1.25rem;
+  --row-h1: 3.125rem;
+  --row-h2: 4.375rem;
+
+  /* Dialog widths (section 4, case 11): the three sizes every dialog uses */
+  --dialog-width-sm: 28rem;
+  --dialog-width-md: 40rem;
+  --dialog-width-lg: 56rem;
+
+  /* Breakpoints (3.6), for scripts. Media queries hold the literal values. */
+  --bp-stack: 37.5rem;
+  --bp-card: 40rem;
+  --bp-drawer: 48rem;
+  --bp-topbar: 60rem;
+  --bp-wide-list: 64rem;
+  --bp-aside: 86.5rem;
+
+  /* Motion and timing */
+  --transition-fast: 120ms ease-out;
+  --loading-delay: 200ms;
+
+  /* Stacking (one value per layer; menus are 40, not 30 or 40) */
+  --z-scrim: 24;
+  --z-drawer: 25;
+  --z-bar: 30;
+  --z-menu: 40;
+  --z-toast: 60;
+  --z-skip: 70;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

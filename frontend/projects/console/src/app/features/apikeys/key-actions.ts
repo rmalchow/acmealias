@@ -1,5 +1,6 @@
 import { firstValueFrom } from 'rxjs';
-import { ApiKeyCreated, ApiKeyRowLike, ApiService, confirm, Dialogs } from '@acme/shared';
+import { ApiKeyCreated, ApiService, confirm, Dialogs, t } from '@acme/shared';
+import { ApiKeyRowLike } from './api-key-table';
 import { openApiKeyRevealModal } from './apikey-reveal.modal';
 
 /**
@@ -14,10 +15,10 @@ import { openApiKeyRevealModal } from './apikey-reveal.modal';
  */
 export async function rotateKey(dialogs: Dialogs, api: ApiService, k: ApiKeyRowLike): Promise<boolean> {
   const ok = await confirm(dialogs, {
-    title: `Rotate ${keyName(k)}?`,
-    message: 'A new key with the same settings. The old one keeps working until you revoke it.',
+    title: t('console.keys.rotate_title', { name: keyName(k) }),
+    message: t('console.keys.rotate_message'),
     detail: k.note ? k.identifier : undefined,
-    okText: 'Rotate',
+    okText: t('console.keys.rotate'),
   });
   if (!ok) return false;
   const created = await firstValueFrom(api.post<ApiKeyCreated>(`/keys/${k.id}/rotate`));
@@ -27,10 +28,10 @@ export async function rotateKey(dialogs: Dialogs, api: ApiService, k: ApiKeyRowL
 
 export async function revokeKey(dialogs: Dialogs, api: ApiService, k: ApiKeyRowLike): Promise<boolean> {
   const ok = await confirm(dialogs, {
-    title: `Revoke ${keyName(k)}?`,
-    message: 'Anything using it fails from now on. This cannot be undone.',
+    title: t('console.keys.revoke_title', { name: keyName(k) }),
+    message: t('console.keys.revoke_message'),
     detail: k.note ? k.identifier : undefined,
-    okText: 'Revoke',
+    okText: t('console.keys.revoke'),
     danger: true,
   });
   if (!ok) return false;

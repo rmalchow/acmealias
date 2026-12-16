@@ -1,0 +1,9 @@
+.susp {
+  max-width: 30rem;
+  margin: var(--space-7) auto;
+  text-align: center;
+}
+
+h1 {
+  margin: var(--space-3) 0 var(--space-1);
+}

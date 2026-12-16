@@ -1,5 +1,10 @@
 import { FormControl } from '@angular/forms';
 import { challengeFqdn, coveredByWildcard, domainNameProblem, domainNameValidator } from './wildcard.validator';
+import { provideLocale } from '../../kit/i18n';
+import { KIT_MESSAGES } from '../../kit/messages.generated';
+import { SHARED_MESSAGES } from '../messages.generated';
+
+beforeAll(() => void provideLocale(KIT_MESSAGES, SHARED_MESSAGES));
 
 describe('domainNameProblem', () => {
   const accepted = ['example.com', '*.example.com', 'shop.example.com', 'EXAMPLE.com.', 'a-b.example.co.uk'];

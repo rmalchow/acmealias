@@ -1,0 +1,53 @@
+/*
+ * The staff console's global styles: the kit, the app-only staff tokens, and the accent contract
+ * (CI/UX guideline 2.3.1, 3.4). The staff violet is the one thing that sets this console apart
+ * (redesign-ui-idp-kit, design D7): no status tone uses violet, so a warning never looks like the chrome.
+ */
+@import '../../shared/src/kit/styles/fonts.css';
+@import '../../shared/src/kit/styles/tokens.css';
+@import './acme-tokens.css';
+@import '../../shared/src/kit/styles/base.css';
+@import '../../shared/src/kit/styles/forms.css';
+@import '../../shared/src/kit/styles/tabs.css';
+@import '../../shared/src/kit/styles/table.css';
+@import '../../shared/src/kit/styles/components.css';
+@import '../../shared/src/kit/styles/overlays.css';
+@import '../../shared/src/lib/staff/staff-cards.css';
+
+/* Accent contract (3.4.1): the names the kit reads, set from this console's violet. */
+:root {
+  --accent: var(--acme-staff);
+  --accent-hover: var(--acme-staff-hover);
+  --accent-on: var(--white);
+  --accent-text: var(--acme-staff);
+  --accent-subtle: var(--acme-staff-subtle);
+  --accent-text-dark: var(--acme-staff-dark);
+  --accent-subtle-dark: var(--acme-staff-subtle-dark);
+}
+
+/*
+ * Names in the staff tables are links to the account or the person, read as names first: ink, not
+ * underlined, the accent and an underline on hover. Every row holds several, so a page of blue
+ * underlines would be all a reader saw.
+ * OPEN (guideline 2.3.1): these are global rules on kit table cells. They must move to a kit class
+ * (for example kit-name-link) before the app is compliant; left here until the kit owner adds it.
+ */
+table.kit-table td a:not(.kit-btn, .kit-hint) {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+table.kit-table td a:not(.kit-btn, .kit-hint):hover {
+  color: var(--color-primary-text);
+  text-decoration: underline;
+}
+
+table.kit-table td a.kit-hint {
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+table.kit-table td a.kit-hint:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}

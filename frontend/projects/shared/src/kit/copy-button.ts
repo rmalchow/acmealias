@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { Icon } from './icon';
+import { TranslatePipe, t } from './i18n';
 import { Tooltip } from './tooltip';
 
 /**
@@ -9,18 +10,18 @@ import { Tooltip } from './tooltip';
  */
 @Component({
   selector: 'app-copy-button',
-  imports: [Icon, Tooltip],
+  imports: [Icon, Tooltip, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" class="icon-btn" [attr.aria-label]="label()" [appTooltip]="copied() ? 'Copied' : label()" (click)="copy()">
+    <button type="button" class="kit-btn icon" [attr.aria-label]="label()" [appTooltip]="copied() ? ('common.copied' | t) : label()" (click)="copy()">
       <app-icon [name]="copied() ? 'check' : 'copy'" />
     </button>
   `,
-  styles: `:host { display: inline-flex; flex: none; margin-left: auto; }`,
+  styleUrl: './copy-button.css',
 })
 export class CopyButton {
   readonly value = input.required<string>();
-  readonly label = input('Copy');
+  readonly label = input(t('common.copy'));
 
   protected readonly copied = signal(false);
   private timer: ReturnType<typeof setTimeout> | undefined;

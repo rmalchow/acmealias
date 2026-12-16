@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { map, type Observable } from 'rxjs';
 import { API_ROOT } from './api-root';
+import { t } from '../../kit/i18n';
 
 type Params = Record<string, string | number | boolean>;
 
@@ -127,5 +128,5 @@ export function apiErrorMessage(err: unknown): string {
       : ((body as { message?: unknown; error?: unknown } | null)?.message ??
         (body as { message?: unknown; error?: unknown } | null)?.error);
   if (typeof reason === 'string' && reason.trim()) return reason.trim();
-  return err.status ? `${err.status} ${err.statusText}`.trim() : 'The service could not be reached.';
+  return err.status ? `${err.status} ${err.statusText}`.trim() : t('api_error.unreachable');
 }

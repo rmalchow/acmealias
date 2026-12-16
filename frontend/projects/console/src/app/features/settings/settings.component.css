@@ -1,0 +1,31 @@
+.cols {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  align-items: start;
+}
+
+h2 {
+  font-size: var(--font-size-l);
+  margin: 0 0 var(--space-3);
+}
+
+.team p {
+  margin: 0 0 var(--space-4);
+}
+
+/* The page header's tab row is authored here, so its tabs are styled here. */
+nav.kit-tabs {
+  margin-bottom: 0;
+}
+
+@media (max-width: 37.5rem) {
+  nav.kit-tabs > a {
+    padding-inline: var(--space-2);
+    gap: var(--space-1);
+  }
+
+  nav.kit-tabs > a > app-icon {
+    display: none;
+  }
+}

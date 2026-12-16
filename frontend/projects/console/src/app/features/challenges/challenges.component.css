@@ -1,0 +1,4 @@
+/* Table minimum and column widths: one class per value, set on the element. */
+.acme-challenges-min-44rem { --table-min: 44rem; }
+.acme-challenges-col-14rem { width: 14rem; }
+.acme-challenges-col-10rem { width: 10rem; }

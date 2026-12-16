@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Icon, Tooltip } from '@acme/shared';
+import { Icon, t, Tooltip, TranslatePipe } from '@acme/shared';
 import { ACTIONS, ANY, Grant, OBJECT_TYPES } from './roles.models';
 
 /**
@@ -18,20 +18,20 @@ import { ACTIONS, ANY, Grant, OBJECT_TYPES } from './roles.models';
 @Component({
   selector: 'app-grant-composer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Icon, Tooltip],
+  imports: [FormsModule, Icon, Tooltip, TranslatePipe],
   template: `
     <div class="kit-table-scroll">
-      <table class="kit-table" style="--table-min: 28rem">
+      <table class="kit-table acme-grant-min-28rem">
         <colgroup>
-          <col style="width: 14rem" />
+          <col class="acme-grant-col-14rem" />
           <col />
           <col class="actions-1" />
         </colgroup>
         <thead>
           <tr>
-            <th scope="col">Applies to</th>
-            <th scope="col">Action</th>
-            <th scope="col"><span class="visually-hidden">Actions</span></th>
+            <th scope="col">{{ 'console.roles.applies_to' | t }}</th>
+            <th scope="col">{{ 'console.roles.col_action' | t }}</th>
+            <th scope="col"><span class="visually-hidden">{{ 'console.roles.col_actions' | t }}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -42,15 +42,15 @@ import { ACTIONS, ANY, Grant, OBJECT_TYPES } from './roles.models';
               <td class="kit-clip-lines">
                 <span [appTooltip]="label(g.type) + (g.objectId ? ' ' + g.objectId : '')">
                   {{ label(g.type) }}
-                  @if (g.objectId) { <span class="kit-mono">{{ g.objectId }}</span> } @else if (g.type !== '*') { <span class="kit-hint">any</span> }
+                  @if (g.objectId) { <span class="kit-mono">{{ g.objectId }}</span> } @else if (g.type !== '*') { <span class="kit-hint">{{ 'console.roles.any_object' | t }}</span> }
                 </span>
                 @if (g.type !== '*') {
-                  <span class="kit-hint">{{ g.inheritable ? 'and what it contains' : 'only itself' }}</span>
+                  <span class="kit-hint">{{ g.inheritable ? ('console.roles.inherits' | t) : ('console.roles.only_itself' | t) }}</span>
                 }
               </td>
               <td class="kit-clip" [appTooltip]="actionLabel(g.action)">{{ actionLabel(g.action) }}</td>
               <td class="row-actions">
-                <button type="button" class="icon-btn danger" aria-label="Remove grant" appTooltip="Remove grant" (click)="remove($index)">
+                <button type="button" class="kit-btn icon danger" [attr.aria-label]="'console.roles.remove_grant' | t" [appTooltip]="'console.roles.remove_grant' | t" (click)="remove($index)">
                   <app-icon name="delete" />
                 </button>
               </td>
@@ -58,54 +58,36 @@ import { ACTIONS, ANY, Grant, OBJECT_TYPES } from './roles.models';
           } @empty {
             <!-- A role with no grants confers nothing, which is a valid thing to save: it is how a
                  role is parked without deleting it. -->
-            <tr><td colspan="3" class="kit-empty">No grants: this role confers nothing.</td></tr>
+            <tr><td colspan="3" class="kit-empty">{{ 'console.roles.no_grants' | t }}</td></tr>
           }
         </tbody>
       </table>
     </div>
 
     <form class="add" (ngSubmit)="add()">
-      <select [(ngModel)]="draftType" name="type" aria-label="Applies to">
-        @for (t of types; track t.value) {
-          <option [ngValue]="t.value">{{ t.label }}</option>
+      <select [(ngModel)]="draftType" name="type" [attr.aria-label]="'console.roles.applies_to' | t">
+        @for (o of types; track o.value) {
+          <option [ngValue]="o.value">{{ o.labelKey | t }}</option>
         }
       </select>
-      <input name="objectId" [(ngModel)]="draftObjectId" placeholder="Object id (blank = any)" aria-label="Object id" autocomplete="off" />
-      <select [(ngModel)]="draftAction" name="action" aria-label="Action">
-        <option [ngValue]="''" disabled>Action…</option>
+      <input name="objectId" [(ngModel)]="draftObjectId" [placeholder]="'console.roles.object_id_placeholder' | t" [attr.aria-label]="'console.roles.object_id' | t" autocomplete="off" />
+      <select [(ngModel)]="draftAction" name="action" [attr.aria-label]="'console.roles.col_action' | t">
+        <option [ngValue]="''" disabled>{{ 'console.roles.choose_action' | t }}</option>
         @for (a of offeredActions(); track a.value) {
-          <option [ngValue]="a.value">{{ a.label }}</option>
+          <option [ngValue]="a.value">{{ a.labelKey | t }}</option>
         }
       </select>
       <label class="kit-check">
         <input type="checkbox" name="inheritable" [(ngModel)]="draftInheritable" />
-        Reaches contained
+        {{ 'console.roles.reaches_contained' | t }}
       </label>
       <button type="submit" [disabled]="!draftType() || !draftAction()">
         <app-icon name="plus" />
-        Add grant
+        {{ 'console.roles.add_grant' | t }}
       </button>
     </form>
   `,
-  styles: [
-    `
-      .add {
-        display: grid;
-        grid-template-columns: minmax(9rem, 1fr) minmax(9rem, 1fr) minmax(11rem, 1.4fr) auto auto;
-        align-items: center;
-        gap: var(--space-2);
-        margin-top: var(--space-3);
-        padding: var(--space-3);
-        background: var(--color-surface-sunken);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-m);
-      }
-      .add select { width: 100%; }
-      @media (max-width: 48rem) {
-        .add { grid-template-columns: 1fr; }
-      }
-    `,
-  ],
+  styleUrl: './grant-composer.component.css',
 })
 export class GrantComposerComponent {
   /** The grants being composed. Two-way, so the parent saves what is on screen. */
@@ -135,11 +117,13 @@ export class GrantComposerComponent {
   });
 
   protected label(type: string): string {
-    return OBJECT_TYPES.find((t) => t.value === type)?.label ?? type;
+    const known = OBJECT_TYPES.find((o) => o.value === type);
+    return known ? t(known.labelKey) : type;
   }
 
   protected actionLabel(action: string): string {
-    return ACTIONS.find((a) => a.value === action)?.label ?? action;
+    const known = ACTIONS.find((a) => a.value === action);
+    return known ? t(known.labelKey) : action;
   }
 
   protected add(): void {

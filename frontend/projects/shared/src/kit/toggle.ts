@@ -20,24 +20,7 @@ import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       <span class="text"><ng-content /></span>
     </label>
   `,
-  styles: `
-    :host { display: inline-flex; }
-    label { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; cursor: pointer;
-      color: var(--color-text); font-size: var(--font-size-m); font-weight: 400; }
-    input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
-    .track { position: relative; flex: none; width: 2.25rem; height: 1.25rem; border-radius: 999px;
-      background: var(--color-border-strong); transition: background-color var(--transition-fast); }
-    .track::after { content: ''; position: absolute; top: 0.125rem; left: 0.125rem; width: 1rem; height: 1rem; border-radius: 50%;
-      background: var(--color-surface); box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); transition: transform var(--transition-fast); }
-    input:checked + .track { background: var(--color-primary); }
-    input:checked + .track::after { transform: translateX(1rem); }
-    input:focus-visible + .track { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 30%, transparent); }
-    label:has(input:disabled) { cursor: not-allowed; }
-    input:disabled + .track { background: var(--color-border); }
-    input:disabled:checked + .track { background: color-mix(in srgb, var(--color-primary) 40%, var(--color-border)); }
-    input:disabled + .track::after { background: var(--color-surface-hover); box-shadow: none; }
-    input:disabled ~ .text { color: var(--color-text-muted); }
-  `,
+  styleUrl: './toggle.css',
 })
 export class Toggle implements ControlValueAccessor {
   readonly checked = model(false);

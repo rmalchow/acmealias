@@ -1,0 +1,41 @@
+:host { display: block; }
+
+/* Column widths and the table's minimum width are classes, not inline styles (the kit's table-shape
+   rule: a width is a stylesheet's, so the rows on screen move nothing). */
+table.kit-table {
+  --table-min: 36rem;
+}
+table.kit-table.with-role {
+  --table-min: 44rem;
+}
+col.key-role { width: 10rem; }
+col.key-restrictions { width: 13rem; }
+col.key-status { width: 13rem; }
+
+.kit-clip-lines { display: block; min-width: 0; }
+.role-pill { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+
+/* A revoked key is history: its text is muted, not faded (6.1.4: no opacity on text). */
+tr.inactive td:not(.row-actions) { color: var(--color-text-muted); }
+
+/* The revoked list is the card's last band: edge to edge, its summary aligned with the cells. */
+details.revoked {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  background: var(--color-surface-sunken);
+}
+details.revoked > summary {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-s);
+  color: var(--color-text-muted);
+}
+details.revoked > :not(summary) { padding: 0; }
+details.revoked thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+details.revoked table { background: var(--color-surface); }

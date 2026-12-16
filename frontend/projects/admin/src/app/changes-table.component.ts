@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { ApiService, OffsetPaging, Pager, type StaffChange, type Tone, Tooltip, ago, bindListToUrl, exactTime, listFields } from '@acme/shared';
+import { ApiService, OffsetPaging, Pager, type StaffChange, type Tone, Tooltip, TranslatePipe, ago, bindListToUrl, exactTime, listFields, t } from '@acme/shared';
 
 /** An audit actor as staff read it: a person by name, or which machinery it was. */
 export function actorLabel(c: StaffChange): string {
   // The command line records the operating-system user and host (`unknown@3ff25b3bcb27`): which
   // machine is in the tooltip; the column says what it was.
-  if (c.actor.source === 'cli') return 'Command line';
-  if (c.actor.source === 'system') return 'Service';
+  if (c.actor.source === 'cli') return t('admin.actor.command_line');
+  if (c.actor.source === 'system') return t('admin.actor.service');
   return c.actor.displayName ?? c.actor.subject ?? '—';
 }
 
@@ -17,19 +17,19 @@ export function verbOf(action: string): { verb: string; tone: Tone } {
   const v = action.slice(action.lastIndexOf('.') + 1);
   switch (v) {
     case 'create':
-      return { verb: 'created', tone: 'ok' };
+      return { verb: t('admin.verb.created'), tone: 'ok' };
     case 'add':
-      return { verb: 'added', tone: 'ok' };
+      return { verb: t('admin.verb.added'), tone: 'ok' };
     case 'delete':
-      return { verb: 'deleted', tone: 'bad' };
+      return { verb: t('admin.verb.deleted'), tone: 'bad' };
     case 'remove':
-      return { verb: 'removed', tone: 'bad' };
+      return { verb: t('admin.verb.removed'), tone: 'bad' };
     case 'rotate':
-      return { verb: 'rotated', tone: 'warn' };
+      return { verb: t('admin.verb.rotated'), tone: 'warn' };
     case 'revoke':
-      return { verb: 'revoked', tone: 'warn' };
+      return { verb: t('admin.verb.revoked'), tone: 'warn' };
     case 'update':
-      return { verb: 'changed', tone: '' };
+      return { verb: t('admin.verb.changed'), tone: '' };
     default:
       return { verb: v.replace(/_/g, ' '), tone: '' };
   }
@@ -37,19 +37,19 @@ export function verbOf(action: string): { verb: string; tone: Tone } {
 
 /** An audit object type in words. */
 const TYPES: Record<string, string> = {
-  lb_node: 'node',
-  api_key: 'API key',
-  alias: 'challenge name',
-  domain: 'domain',
-  project: 'project',
-  account: 'account',
-  member: 'member',
-  role: 'role',
-  invitation: 'invitation',
-  grant: 'access',
+  lb_node: 'admin.type.lb_node',
+  api_key: 'admin.type.api_key',
+  alias: 'admin.type.alias',
+  domain: 'admin.type.domain',
+  project: 'admin.type.project',
+  account: 'admin.type.account',
+  member: 'admin.type.member',
+  role: 'admin.type.role',
+  invitation: 'admin.type.invitation',
+  grant: 'admin.type.grant',
 };
 export function typeOf(objectType: string): string {
-  return TYPES[objectType] ?? objectType.replace(/_/g, ' ');
+  return TYPES[objectType] ? t(TYPES[objectType]) : objectType.replace(/_/g, ' ');
 }
 
 /**
@@ -66,23 +66,27 @@ export function typeOf(objectType: string): string {
 @Component({
   selector: 'app-staff-changes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, Pager, Tooltip],
+  imports: [NgTemplateOutlet, RouterLink, Pager, Tooltip, TranslatePipe],
   template: `
     <section class="kit-card flush">
       <div class="kit-table-scroll" [attr.aria-busy]="paging.loading()">
-        <table class="kit-table kit-table-stack" [style.--table-min]="showPerson() ? '40rem' : '30rem'">
+        <table
+          class="kit-table kit-table-stack"
+          [class.acme-changes-min-40rem]="showPerson()"
+          [class.acme-changes-min-30rem]="!showPerson()"
+        >
           <colgroup>
-            <col style="width: 8rem" />
-            @if (showPerson()) { <col style="width: 12rem" /> }
+            <col class="acme-changes-col-8rem" />
+            @if (showPerson()) { <col class="acme-changes-col-12rem" /> }
             <col />
-            @if (showAccount()) { <col style="width: 12rem" /> }
+            @if (showAccount()) { <col class="acme-changes-col-12rem" /> }
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">When</th>
-              @if (showPerson()) { <th scope="col">Person</th> }
-              <th scope="col">What</th>
-              @if (showAccount()) { <th scope="col">Account</th> }
+              <th scope="col">{{ 'admin.col.when' | t }}</th>
+              @if (showPerson()) { <th scope="col">{{ 'admin.col.person' | t }}</th> }
+              <th scope="col">{{ 'admin.col.what' | t }}</th>
+              @if (showAccount()) { <th scope="col">{{ 'admin.col.account' | t }}</th> }
             </tr>
           </thead>
           <tbody>
@@ -129,7 +133,7 @@ export function typeOf(objectType: string): string {
                 }
               </tr>
             } @empty {
-              <tr><td [attr.colspan]="columns()" class="kit-empty">{{ paging.loading() ? '\u00a0' : 'No changes recorded.' }}</td></tr>
+              <tr><td [attr.colspan]="columns()" class="kit-empty">{{ paging.loading() ? '\u00a0' : ('admin.changes.none' | t) }}</td></tr>
             }
           </tbody>
         </table>
@@ -148,14 +152,7 @@ export function typeOf(objectType: string): string {
       }
     </ng-template>
   `,
-  styles: `
-    .what { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-    .what > .kit-pill, .what > .type { flex: none; }
-    .what > .label { min-width: 0; }
-    .stack-card .label { font-weight: 500; }
-    a { color: var(--color-text); text-decoration: none; }
-    a:hover { color: var(--color-primary-text); text-decoration: underline; }
-  `,
+  styleUrl: './changes-table.component.css',
 })
 export class StaffChangesComponent {
   private readonly api = inject(ApiService);

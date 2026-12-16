@@ -11,6 +11,8 @@ import {
   apiErrorMessage,
   coveredByWildcard,
   domainNameProblem,
+  t,
+  TranslatePipe,
 } from '@acme/shared';
 
 export interface DomainSettingsData {
@@ -29,24 +31,21 @@ export interface DomainSettingsData {
  */
 @Component({
   selector: 'app-domain-settings-modal',
-  imports: [FormsModule, Field, Toggle],
+  imports: [FormsModule, Field, Toggle, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form class="kit-form" (ngSubmit)="submit()">
       <div>
-        <app-toggle name="observeTls" [(ngModel)]="observeTls">Observe this domain's certificate</app-toggle>
-        <p class="kit-hint toggle-hint">
-          A TLS handshake against this project's nodes every few hours, as a browser would. Nothing
-          connects to your machines while it is off.
-        </p>
+        <app-toggle name="observeTls" [(ngModel)]="observeTls">{{ 'console.domains.observe_tls' | t }}</app-toggle>
+        <p class="kit-hint toggle-hint">{{ 'console.domains.observe_tls_hint' | t }}</p>
       </div>
 
       @if (isWildcard() && observeTls) {
-        <app-field label="Hostname to test" hint="A deployed host under the wildcard; we ask for it at the handshake." [error]="clientProblem()">
+        <app-field [label]="'console.domains.tls_host' | t" [hint]="'console.domains.tls_host_hint' | t" [error]="clientProblem()">
           <input
             [(ngModel)]="tlsTestHost"
             name="tlsTestHost"
-            [placeholder]="'a.' + stripStar(data.domain.name)"
+            [placeholder]="'console.domains.tls_host_placeholder' | t: { host: stripStar(data.domain.name) }"
             autocomplete="off"
             required
           />
@@ -54,23 +53,18 @@ export interface DomainSettingsData {
       }
 
       @if (serverError(); as msg) {
-        <p class="kit-msg bad">{{ msg }}</p>
+        <p class="kit-notice bad">{{ msg }}</p>
       }
 
       <footer class="kit-dialog-foot">
-        <button type="button" (click)="ref.close()">Cancel</button>
-        <button class="primary" type="submit" [disabled]="saving() || !!clientProblem()">
-          {{ saving() ? 'Saving…' : 'Save' }}
+        <button type="button" (click)="ref.close()">{{ 'console.common.cancel' | t }}</button>
+        <button class="kit-btn primary" type="submit" [disabled]="saving() || !!clientProblem()">
+          {{ saving() ? ('console.domains.saving' | t) : ('console.domains.save' | t) }}
         </button>
       </footer>
     </form>
   `,
-  styles: `
-    .kit-form { max-width: none; }
-    .kit-dialog-foot { margin-top: var(--space-2); }
-    .toggle-hint { margin: var(--space-1) 0 0; }
-    .kit-msg { margin: 0; }
-  `,
+  styleUrl: './domain-settings.modal.css',
 })
 export class DomainSettingsModalComponent {
   private readonly api = inject(ApiService);
@@ -102,11 +96,11 @@ export class DomainSettingsModalComponent {
   clientProblem(): string | null {
     if (!this.isWildcard() || !this.observeTls) return null;
     const host = this.tlsTestHost.trim();
-    if (!host) return 'A wildcard needs a hostname to test — there is no certificate name of its own.';
+    if (!host) return t('console.domains.tls_host_required');
     const syntax = domainNameProblem(host);
     if (syntax) return syntax;
     if (!coveredByWildcard(this.data.domain.name, host)) {
-      return `${host} is not covered by ${this.data.domain.name} — it must sit exactly one label under it.`;
+      return t('console.domains.tls_host_not_covered', { host, name: this.data.domain.name });
     }
     return null;
   }
@@ -136,8 +130,8 @@ export class DomainSettingsModalComponent {
 /** Opens it; `closed` resolves to the updated domain, or undefined if nothing was saved. */
 export function openDomainSettings(dialogs: Dialogs, domain: Domain) {
   return dialogs.open<DomainSettingsModalComponent, DomainSettingsData, Domain>(DomainSettingsModalComponent, {
-    title: `Observe ${domain.name}`,
+    title: t('console.domains.observe_title', { name: domain.name }),
     data: { domain },
-    width: '30rem',
+    width: 'var(--dialog-width-sm)',
   });
 }

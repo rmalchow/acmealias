@@ -1,0 +1,21 @@
+.kit-notice {
+  margin: 0 0 var(--space-4);
+}
+
+.value {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+/* A secret is copyable in full: it wraps rather than being cut (F13). */
+.text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+}
+
+.ack {
+  margin-top: var(--space-2);
+}

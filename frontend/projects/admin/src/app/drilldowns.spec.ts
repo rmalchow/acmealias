@@ -2,11 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { API_ROOT, type StaffChange, type StaffDomain } from '@acme/shared';
+import { API_ROOT, KIT_MESSAGES, SHARED_MESSAGES, type StaffChange, type StaffDomain, provideLocale } from '@acme/shared';
 import { StaffChangesComponent, verbOf } from './changes-table.component';
 import { DomainComponent } from './domain.component';
 import { StaffLogComponent } from './staff-log.component';
 import { AccountsComponent } from './accounts.component';
+import { ADMIN_MESSAGES } from './messages.generated';
+
+// The texts the app shows (app.config.ts loads the same sets): the specs assert the English.
+provideLocale(KIT_MESSAGES, SHARED_MESSAGES, ADMIN_MESSAGES);
 
 const settle = () => new Promise((r) => setTimeout(r));
 const at = (path: string) => (r: { url: string }) => r.url === `/api/admin${path}`;

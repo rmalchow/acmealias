@@ -1,0 +1,2 @@
+:host { position: relative; display: inline-flex; }
+.kit-menu-trigger { gap: var(--space-2); }

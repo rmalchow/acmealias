@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { confirm } from './confirm';
 import { Dialogs } from './dialog';
+import { provideLocale } from './i18n';
+import { KIT_MESSAGES } from './messages.generated';
 
 /**
  * The confirmation prompt, driven the way a person drives it. The old ng-zorro one once shipped
@@ -8,6 +10,7 @@ import { Dialogs } from './dialog';
  * nothing; the assertion here is that each path SETTLES, and with the right answer.
  */
 describe('confirm', () => {
+  beforeAll(() => void provideLocale(KIT_MESSAGES));
   const ask = () =>
     confirm(TestBed.inject(Dialogs), { title: 'Delete domain?', message: 'example.org stops resolving.', okText: 'Delete', danger: true });
   const button = (sel: string) => document.querySelector<HTMLButtonElement>(`dialog.kit-dialog ${sel}`)!;
@@ -15,7 +18,7 @@ describe('confirm', () => {
   it('names the act and states the consequence', async () => {
     const answer = ask();
     expect(button('.ok').textContent?.trim()).toBe('Delete');
-    expect(document.querySelector('dialog.kit-dialog .message')?.textContent).toBe('example.org stops resolving.');
+    expect(document.querySelector('dialog.kit-dialog .kit-confirm-message')?.textContent).toBe('example.org stops resolving.');
     button('.cancel').click();
     await answer;
   });

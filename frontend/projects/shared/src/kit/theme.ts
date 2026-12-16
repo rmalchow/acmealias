@@ -10,8 +10,9 @@ export const THEME_KEY = 'acme.theme';
 /**
  * Light or dark (admin-console: "The console offers a light and a dark theme"). Until the user picks one
  * (nothing stored) the console follows the system's preference, live; a pick is stored and wins from
- * then on. Storage access is best effort: without it the pick lasts until reload. The idp's Theme,
- * without the `?theme=` hand-over between hosts (design D1).
+ * then on. Storage access is best effort: without it the pick lasts until reload. Both themes render
+ * from the tokens (`light-dark()`, ci-ux 2.4). The `?theme=` hand-off and the pre-paint script are in
+ * `public/theme.js`, which runs before Angular and writes the same key this service reads.
  */
 @Injectable({ providedIn: 'root' })
 export class Theme {

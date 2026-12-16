@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, viewChild } from '@angular/core';
-import { PageHeaderComponent, StaffDomainsTable } from '@acme/shared';
+import { PageHeaderComponent, StaffDomainsTable, TranslatePipe, t } from '@acme/shared';
 
 /** The start screen (staff-activity D11): every domain, across accounts. */
 @Component({
   selector: 'app-staff-domains',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeaderComponent, StaffDomainsTable],
+  imports: [PageHeaderComponent, StaffDomainsTable, TranslatePipe],
   template: `
-    <app-page-header title="Domains" [subtitle]="subtitle()" />
+    <app-page-header [title]="'admin.nav.domains' | t" [subtitle]="subtitle()" />
     <app-staff-domains-table />
   `,
 })
@@ -19,7 +19,7 @@ export class DomainsComponent {
    * "0 of 13 domains" while a filter narrows it.
    */
   protected readonly subtitle = computed(() => {
-    const t = this.table();
-    return t ? `${t.countLine()} · last ${t.days()} days` : '';
+    const table = this.table();
+    return table ? `${table.countLine()} · ${t('admin.period.last_days', { days: table.days() })}` : '';
   });
 }

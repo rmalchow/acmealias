@@ -1,0 +1,100 @@
+.use {
+  margin-bottom: var(--space-5);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-6);
+}
+
+.fig {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 5rem;
+}
+
+.fig .n {
+  font-size: var(--font-size-l);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.75rem;
+}
+
+.fig.warn .n {
+  color: var(--tone-warn);
+}
+
+.period {
+  margin-left: auto;
+}
+
+.chart {
+  margin-top: var(--space-3);
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-xs);
+}
+
+.where {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.where dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-s);
+}
+
+.where dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.where dd.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.where dd.row > .kit-pill {
+  flex: none;
+}
+
+.tabs {
+  margin-bottom: var(--space-3);
+}
+
+a {
+  color: var(--color-text);
+}
+
+a:hover {
+  color: var(--color-primary-text);
+}
+
+/* Column widths and table minimums: one class per value, set on the element. */
+.acme-domain-min-40rem { --table-min: 40rem; }
+.acme-domain-col-8-5rem { width: 8.5rem; }
+.acme-domain-col-8rem { width: 8rem; }
+.acme-domain-col-6rem { width: 6rem; }
+
+@media (max-width: 37.5rem) {
+  .figures {
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .period {
+    margin-left: 0;
+  }
+}

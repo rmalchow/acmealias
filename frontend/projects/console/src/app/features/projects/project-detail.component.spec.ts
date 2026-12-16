@@ -5,6 +5,10 @@ import { Router, provideRouter } from '@angular/router';
 import { ApiService, CAN_ADMIN_PROJECT, CAN_WRITE, DIALOG_DATA, DelegationStatus, DialogRef, Dialogs, Domain, Project, RecordCheck, VerificationResult } from '@acme/shared';
 import { DelegationHelpModalComponent } from './delegation-help.modal';
 import { ProjectDetailComponent } from './project-detail.component';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { CONSOLE_MESSAGES } from '../../messages.generated';
+
+provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 
 const ACCOUNT = '00000000-0000-7000-8000-0000000000a1';
 const BASE = `/api/v1/accounts/${ACCOUNT}`;
@@ -361,7 +365,7 @@ describe('ProjectDetailComponent', () => {
     expect(c.keyCount()).toBe(0);
     expect(c.nextStep()).toBe('key');
     fixture.detectChanges();
-    const primaries = fixture.nativeElement.querySelectorAll('button.primary');
+    const primaries = fixture.nativeElement.querySelectorAll('button.kit-btn.primary');
     expect(primaries.length).toBe(1);
     expect(primaries[0].textContent).toContain('Go to keys');
   });
@@ -372,7 +376,7 @@ describe('ProjectDetailComponent', () => {
     fixture.componentInstance.keyCount.set(1);
     fixture.detectChanges();
     expect(fixture.componentInstance.nextStep()).toBe('node');
-    const primaries = Array.from(fixture.nativeElement.querySelectorAll('button.primary') as NodeListOf<HTMLElement>);
+    const primaries = Array.from(fixture.nativeElement.querySelectorAll('button.kit-btn.primary') as NodeListOf<HTMLElement>);
     expect(primaries.length).toBe(1);
     expect(primaries[0].closest('.steps')).not.toBeNull();
     expect(primaries[0].textContent?.trim()).toBe('Add node');
@@ -400,7 +404,7 @@ describe('ProjectDetailComponent', () => {
     document.body.appendChild(fixture.nativeElement);
     const node = { id: 'n-1', label: 'edge-1', ipv4: '192.0.2.10', ipv6: '' };
     vi.spyOn(TestBed.inject(Dialogs), 'open').mockReturnValue({ closed: Promise.resolve(node) } as unknown as DialogRef<unknown>);
-    const step = fixture.nativeElement.querySelector('.steps button.primary') as HTMLButtonElement;
+    const step = fixture.nativeElement.querySelector('.steps button.kit-btn.primary') as HTMLButtonElement;
     step.focus();
     step.click();
     await Promise.resolve();
@@ -495,8 +499,8 @@ describe('ProjectDetailComponent', () => {
   it('disables Delete project while the project holds domains, and says why on the page', () => {
     // Said in the visible hint line, not only in a hover tooltip a touch screen never shows.
     const fixture = open(adminProject(), 'settings');
-    expect(fixture.componentInstance.deleteBlocked()).toBe('Delete its domain first');
-    expect(fixture.nativeElement.querySelector('.danger-text .kit-hint').textContent).toContain('Delete its domain first');
+    expect(fixture.componentInstance.deleteBlocked()).toBe('Delete its 1 domain first');
+    expect(fixture.nativeElement.querySelector('.danger-text .kit-hint').textContent).toContain('Delete its 1 domain first');
     // Blocked, the card is a plain one and the button not a danger button: red only when it can act.
     expect(fixture.nativeElement.querySelector('.danger-zone').classList).not.toContain('armed');
     expect(fixture.nativeElement.querySelector('.danger-zone button').classList).not.toContain('danger');

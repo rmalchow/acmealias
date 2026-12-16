@@ -2,6 +2,10 @@ import { HelpHintComponent } from '@acme/shared';
 import { TestBed } from '@angular/core/testing';
 import { Domain, DomainCheck } from '@acme/shared';
 import { DnsRecordsPanelComponent } from './dns-records-panel.component';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { CONSOLE_MESSAGES } from '../../messages.generated';
+
+provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 
 function domain(over: Partial<Domain> = {}): Domain {
   return {

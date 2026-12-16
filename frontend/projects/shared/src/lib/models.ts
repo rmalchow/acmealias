@@ -1,3 +1,5 @@
+import { t } from '../kit/i18n';
+
 /**
  * Identifiers are UUID strings, not numbers (design P17). They used to be integers and the
  * declarations here said so long after the API stopped returning them, which cost nothing at
@@ -533,7 +535,7 @@ export interface Account {
  * A team account keeps its own name: somebody chose it, and it is how they tell several apart.
  */
 export function accountLabel(a: Pick<Account, 'kind' | 'name'>): string {
-  return a.kind === 'personal' ? 'Personal' : a.name;
+  return a.kind === 'personal' ? t('shared.account.personal') : a.name;
 }
 
 /**

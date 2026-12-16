@@ -104,9 +104,12 @@ frontend/    the Angular workspace, three projects: `console` (the customer surf
              a customer's browser never downloads the staff bundle; `ng build` writes
              into backend/internal/webui/dist/{console,admin}, both embedded in the Go
              binary and chosen by hostname at request time.
-             Built with ng-zorro (Ant Design), dark theme only, from its prebuilt
-             stylesheet, and set in Barlow — both are npm dependencies, so nothing is
-             fetched from a CDN at runtime. Every list filters and pages server-side,
+             Built with Angular and the in-house component kit in
+             `frontend/projects/shared/src/kit` (no UI library). It has a light and a dark
+             theme: the system preference decides until the user picks one, and the pick is
+             kept in that browser. Set in Roboto Condensed, an npm dependency
+             (`@fontsource-variable/roboto-condensed`), so nothing is fetched from a CDN at
+             runtime. Every list filters and pages server-side,
              every screen opens with the same breadcrumb/headline/subheadline block, and
              every create or delete is a modal
 site/        the marketing site: hand-written HTML and CSS under src/, built to a

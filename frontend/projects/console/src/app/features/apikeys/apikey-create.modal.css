@@ -1,0 +1,44 @@
+.kit-form {
+  max-width: none;
+}
+
+select {
+  width: 100%;
+}
+
+.kit-dialog-foot {
+  margin-top: var(--space-2);
+}
+
+.pin {
+  display: flex;
+  align-items: center;
+}
+
+.pin-hint {
+  margin: var(--space-1) 0 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+/* Target size 24px (F12): the remove control is at least that big. */
+.chip-x {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.cidr-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}

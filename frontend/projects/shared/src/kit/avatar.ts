@@ -22,14 +22,7 @@ export function initials(name: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { 'aria-hidden': 'true' },
   template: `{{ letters() }}`,
-  styles: `
-    :host {
-      display: inline-flex; flex: none; align-items: center; justify-content: center;
-      width: 1.75rem; height: 1.75rem; border-radius: var(--radius-pill);
-      font-size: var(--font-size-xs); font-weight: 600; letter-spacing: 0.02em; line-height: 1;
-      color: var(--color-primary-text); background: var(--color-primary-subtle);
-    }
-  `,
+  styleUrl: './avatar.css',
 })
 export class Avatar {
   readonly name = input.required<string>();

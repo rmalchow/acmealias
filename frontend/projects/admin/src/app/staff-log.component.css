@@ -1,0 +1,100 @@
+.in-card {
+  margin: var(--space-3) var(--space-4) 0;
+}
+
+.kit-toolbar select {
+  width: auto;
+  min-width: 12rem;
+}
+
+.kit-btn.link {
+  justify-self: start;
+  text-align: left;
+  text-decoration: none;
+  color: var(--color-text);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kit-btn.link:hover {
+  text-decoration: underline;
+}
+
+.pills {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.pills > .kit-pill {
+  flex: none;
+}
+
+.stack-card .kit-btn.link {
+  font-weight: 500;
+}
+
+.stack-card .rows {
+  margin-left: auto;
+  flex: none;
+}
+
+.stack-card .times,
+.stack-card .sub > span:not(.clip) {
+  flex: none;
+}
+
+.stack-card .when {
+  flex: none;
+}
+
+.times {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-s);
+}
+
+.about {
+  gap: var(--space-1);
+  padding-right: var(--space-1);
+}
+
+/* Target size 24px (F12); the glyph inside stays small. */
+.clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.clear:hover {
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-primary-text);
+  text-decoration: underline;
+}
+
+/* Column widths and table minimums: one class per value, set on the element. */
+.acme-staff-log-min-50rem { --table-min: 50rem; }
+.acme-staff-log-col-8rem { width: 8rem; }
+.acme-staff-log-col-12rem { width: 12rem; }
+.acme-staff-log-col-17rem { width: 17rem; }
+.acme-staff-log-col-5rem { width: 5rem; }

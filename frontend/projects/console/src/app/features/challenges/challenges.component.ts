@@ -1,20 +1,21 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService, ChallengeEntry, Icon, OffsetPaging, PageHeaderComponent, Pager, Tooltip, apiErrorMessage } from '@acme/shared';
+import { ApiService, ChallengeEntry, Icon, OffsetPaging, PageHeaderComponent, Pager, TranslatePipe, Tooltip, apiErrorMessage, t } from '@acme/shared';
 /**
  * 19.5 — what is answerable right now. The screen that answers "is a renewal happening at this
  * moment", which is otherwise invisible (D11): alias, age and the key that published it.
  */
 @Component({
   selector: 'app-challenges',
-  imports: [DatePipe, FormsModule, PageHeaderComponent, Icon, Pager, Tooltip],
+  imports: [DatePipe, FormsModule, PageHeaderComponent, Icon, Pager, Tooltip, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './challenges.component.css',
   template: `
-    <app-page-header [crumbs]="[{ label: 'Live challenges' }]" title="Live challenges" [subtitle]="subtitle()" />
+    <app-page-header [crumbs]="[{ label: ('console.challenges.title' | t) }]" [title]="'console.challenges.title' | t" [subtitle]="subtitle()" />
 
     @if (error(); as msg) {
-      <p class="kit-msg bad">{{ msg }}</p>
+      <p class="kit-notice bad">{{ msg }}</p>
     }
 
     <section class="kit-card flush">
@@ -24,27 +25,27 @@ import { ApiService, ChallengeEntry, Icon, OffsetPaging, PageHeaderComponent, Pa
           <input
             type="search"
             name="q"
-            aria-label="Filter live challenges"
+            [attr.aria-label]="'console.challenges.filter' | t"
             [(ngModel)]="query"
             (ngModelChange)="onQueryChange()"
-            placeholder="Filter by alias, name or key"
+            [placeholder]="'console.challenges.filter_placeholder' | t"
             autocomplete="off"
           />
         </label>
         <button type="button" class="end" [disabled]="paging.loading()" (click)="load()">
-          <app-icon name="reload" /> Refresh
+          <app-icon name="reload" /> {{ 'console.challenges.refresh' | t }}
         </button>
       </div>
 
       <div class="kit-table-scroll">
-        <table class="kit-table" style="--table-min: 44rem" [attr.aria-busy]="paging.loading()">
-          <colgroup><col /><col style="width: 14rem" /><col style="width: 10rem" /><col class="datetime" /></colgroup>
+        <table class="kit-table acme-challenges-min-44rem" [attr.aria-busy]="paging.loading()">
+          <colgroup><col /><col class="acme-challenges-col-14rem" /><col class="acme-challenges-col-10rem" /><col class="datetime" /></colgroup>
           <thead>
             <tr>
-              <th scope="col">Challenge</th>
-              <th scope="col">Value</th>
-              <th scope="col">Published by</th>
-              <th scope="col">Expires</th>
+              <th scope="col">{{ 'console.challenges.col_challenge' | t }}</th>
+              <th scope="col">{{ 'console.challenges.col_value' | t }}</th>
+              <th scope="col">{{ 'console.challenges.col_published_by' | t }}</th>
+              <th scope="col">{{ 'console.challenges.col_expires' | t }}</th>
             </tr>
           </thead>
           <tbody>
@@ -59,12 +60,12 @@ import { ApiService, ChallengeEntry, Icon, OffsetPaging, PageHeaderComponent, Pa
                   @if (c.publishedBy) {
                     <span class="kit-mono">{{ c.publishedBy }}</span>
                   } @else {
-                    <span class="kit-hint">unknown</span>
+                    <span class="kit-hint">{{ 'console.challenges.unknown' | t }}</span>
                   }
                 </td>
                 <td class="kit-clip-lines">
                   <span [title]="c.expiresAt | date: 'medium'">{{ c.expiresAt | date: 'short' }}</span>
-                  <span class="kit-hint">published {{ c.ageSeconds }}s ago</span>
+                  <span class="kit-hint">{{ 'console.challenges.published_ago' | t: { n: c.ageSeconds } }}</span>
                 </td>
               </tr>
             }
@@ -76,11 +77,11 @@ import { ApiService, ChallengeEntry, Icon, OffsetPaging, PageHeaderComponent, Pa
       @if (!paging.items().length) {
         <p class="kit-empty">
           @if (!loaded()) {
-            Loading…
+            {{ 'console.challenges.loading' | t }}
           } @else if (query.trim()) {
-            No live challenge matches this filter.
+            {{ 'console.challenges.no_match' | t }}
           } @else {
-            No challenge is live right now — no renewal in progress.
+            {{ 'console.challenges.none_live' | t }}
           }
         </p>
       }
@@ -110,8 +111,7 @@ export class ChallengesComponent implements OnInit {
   });
 
   readonly subtitle = () => {
-    const n = this.paging.total();
-    return n === 1 ? '1 challenge answerable right now' : `${n} challenges answerable right now`;
+    return t('console.challenges.answerable', { n: this.paging.total() });
   };
 
   /** False until the first answer: only then may the empty row say "Loading…" (later loads keep the rows). */

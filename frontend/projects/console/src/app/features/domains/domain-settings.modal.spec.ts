@@ -3,6 +3,10 @@ import { ApiService, DIALOG_DATA, DialogRef, Domain } from '@acme/shared';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { DomainSettingsModalComponent } from './domain-settings.modal';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { CONSOLE_MESSAGES } from '../../messages.generated';
+
+provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 
 function domain(over: Partial<Domain> = {}): Domain {
   return {

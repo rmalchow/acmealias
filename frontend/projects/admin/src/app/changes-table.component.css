@@ -1,0 +1,35 @@
+.what {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.what > .kit-pill,
+.what > .type {
+  flex: none;
+}
+
+.what > .label {
+  min-width: 0;
+}
+
+.stack-card .label {
+  font-weight: 500;
+}
+
+a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-primary-text);
+  text-decoration: underline;
+}
+
+/* Column widths and table minimums: one class per value, set on the element. */
+.acme-changes-min-40rem { --table-min: 40rem; }
+.acme-changes-min-30rem { --table-min: 30rem; }
+.acme-changes-col-8rem { width: 8rem; }
+.acme-changes-col-12rem { width: 12rem; }

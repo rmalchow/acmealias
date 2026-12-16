@@ -1,4 +1,5 @@
 import type { IconName } from '@acme/shared';
+import { t } from '@acme/shared';
 
 /**
  * The audit vocabulary in people's words (backend/internal/authz/vocab.go is the source).
@@ -6,91 +7,98 @@ import type { IconName } from '@acme/shared';
  * The log stores machine identifiers — `lb_node.delete`, `api_key` — and they stay in a tooltip and
  * in the expanded row, where somebody matching an entry against a log line needs them. The row
  * itself says "Node deleted" beside a server icon.
+ *
+ * The words are keys (ci-ux 5.2): a table names every key, so the compiler checks each one, and the
+ * text is looked up when it is shown, after the language is chosen.
  */
 
-/** Object types: label and icon. `load_balancer` is absent: it is no longer written (vocab.go). */
-export const OBJECT_TYPES: { value: string; label: string; icon: IconName }[] = [
-  { value: 'project', label: 'Project', icon: 'projects' },
-  { value: 'lb_node', label: 'Node', icon: 'server' },
-  { value: 'domain', label: 'Domain', icon: 'globe' },
-  { value: 'alias', label: 'Challenge record', icon: 'link' },
-  { value: 'api_key', label: 'Key', icon: 'key' },
-  { value: 'session', label: 'Session', icon: 'login' },
-  { value: 'role', label: 'Role', icon: 'role' },
-  { value: 'member', label: 'Member', icon: 'user' },
-  { value: 'invitation', label: 'Invitation', icon: 'mail' },
-  { value: 'account', label: 'Account', icon: 'team' },
+/** Object types: label key and icon. `load_balancer` is absent: it is no longer written (vocab.go). */
+export const OBJECT_TYPES: { value: string; labelKey: string; icon: IconName }[] = [
+  { value: 'project', labelKey: 'console.audit.object.project', icon: 'projects' },
+  { value: 'lb_node', labelKey: 'console.audit.object.node', icon: 'server' },
+  { value: 'domain', labelKey: 'console.audit.object.domain', icon: 'globe' },
+  { value: 'alias', labelKey: 'console.audit.object.alias', icon: 'link' },
+  { value: 'api_key', labelKey: 'console.audit.object.api_key', icon: 'key' },
+  { value: 'session', labelKey: 'console.audit.object.session', icon: 'login' },
+  { value: 'role', labelKey: 'console.audit.object.role', icon: 'role' },
+  { value: 'member', labelKey: 'console.audit.object.member', icon: 'user' },
+  { value: 'invitation', labelKey: 'console.audit.object.invitation', icon: 'mail' },
+  { value: 'account', labelKey: 'console.audit.object.account', icon: 'team' },
 ];
 
 /** Actions, grouped by the object they are about, for the filter's option groups. */
-export const ACTION_GROUPS: { label: string; actions: { value: string; label: string }[] }[] = [
+export const ACTION_GROUPS: { labelKey: string; actions: { value: string; labelKey: string }[] }[] = [
   {
-    label: 'Projects',
+    labelKey: 'console.audit.group.projects',
     actions: [
-      { value: 'project.create', label: 'Project created' },
-      { value: 'project.update', label: 'Project changed' },
-      { value: 'project.delete', label: 'Project deleted' },
+      { value: 'project.create', labelKey: 'console.audit.event.project_create' },
+      { value: 'project.update', labelKey: 'console.audit.event.project_update' },
+      { value: 'project.delete', labelKey: 'console.audit.event.project_delete' },
     ],
   },
   {
-    label: 'Nodes',
+    labelKey: 'console.audit.group.nodes',
     actions: [
-      { value: 'lb_node.create', label: 'Node added' },
-      { value: 'lb_node.update', label: 'Node changed' },
-      { value: 'lb_node.delete', label: 'Node deleted' },
+      { value: 'lb_node.create', labelKey: 'console.audit.event.lb_node_create' },
+      { value: 'lb_node.update', labelKey: 'console.audit.event.lb_node_update' },
+      { value: 'lb_node.delete', labelKey: 'console.audit.event.lb_node_delete' },
     ],
   },
   {
-    label: 'Domains',
+    labelKey: 'console.audit.group.domains',
     actions: [
-      { value: 'domain.create', label: 'Domain added' },
-      { value: 'domain.delete', label: 'Domain removed' },
-      { value: 'alias.create', label: 'Challenge record created' },
-      { value: 'alias.delete', label: 'Challenge record removed' },
+      { value: 'domain.create', labelKey: 'console.audit.event.domain_create' },
+      { value: 'domain.delete', labelKey: 'console.audit.event.domain_delete' },
+      { value: 'alias.create', labelKey: 'console.audit.event.alias_create' },
+      { value: 'alias.delete', labelKey: 'console.audit.event.alias_delete' },
     ],
   },
   {
-    label: 'Keys',
+    labelKey: 'console.audit.group.keys',
     actions: [
-      { value: 'apikey.create', label: 'Key created' },
-      { value: 'apikey.rotate', label: 'Key rotated' },
-      { value: 'apikey.restrict', label: 'Key restricted' },
-      { value: 'apikey.expiry_change', label: 'Key expiry changed' },
-      { value: 'apikey.revoke', label: 'Key revoked' },
-      { value: 'apikey.expire', label: 'Key expired' },
+      { value: 'apikey.create', labelKey: 'console.audit.event.apikey_create' },
+      { value: 'apikey.rotate', labelKey: 'console.audit.event.apikey_rotate' },
+      { value: 'apikey.restrict', labelKey: 'console.audit.event.apikey_restrict' },
+      { value: 'apikey.expiry_change', labelKey: 'console.audit.event.apikey_expiry_change' },
+      { value: 'apikey.revoke', labelKey: 'console.audit.event.apikey_revoke' },
+      { value: 'apikey.expire', labelKey: 'console.audit.event.apikey_expire' },
     ],
   },
   {
-    label: 'People and roles',
+    labelKey: 'console.audit.group.people',
     actions: [
-      { value: 'member.add', label: 'Member added' },
-      { value: 'member.remove', label: 'Member removed' },
-      { value: 'member.assign_role', label: 'Role assigned' },
-      { value: 'role.create', label: 'Role created' },
-      { value: 'role.update', label: 'Role changed' },
-      { value: 'role.delete', label: 'Role deleted' },
-      { value: 'invitation.create', label: 'Invitation sent' },
-      { value: 'invitation.resend', label: 'Invitation re-sent' },
-      { value: 'invitation.revoke', label: 'Invitation cancelled' },
-      { value: 'invitation.accept', label: 'Invitation accepted' },
-      { value: 'invitation.decline', label: 'Invitation declined' },
-      { value: 'invitation.expire', label: 'Invitation expired' },
-      { value: 'session.revoke', label: 'Session ended' },
+      { value: 'member.add', labelKey: 'console.audit.event.member_add' },
+      { value: 'member.remove', labelKey: 'console.audit.event.member_remove' },
+      { value: 'member.assign_role', labelKey: 'console.audit.event.member_assign_role' },
+      { value: 'role.create', labelKey: 'console.audit.event.role_create' },
+      { value: 'role.update', labelKey: 'console.audit.event.role_update' },
+      { value: 'role.delete', labelKey: 'console.audit.event.role_delete' },
+      { value: 'invitation.create', labelKey: 'console.audit.event.invitation_create' },
+      { value: 'invitation.resend', labelKey: 'console.audit.event.invitation_resend' },
+      { value: 'invitation.revoke', labelKey: 'console.audit.event.invitation_revoke' },
+      { value: 'invitation.accept', labelKey: 'console.audit.event.invitation_accept' },
+      { value: 'invitation.decline', labelKey: 'console.audit.event.invitation_decline' },
+      { value: 'invitation.expire', labelKey: 'console.audit.event.invitation_expire' },
+      { value: 'session.revoke', labelKey: 'console.audit.event.session_revoke' },
     ],
   },
   {
-    label: 'Account',
+    labelKey: 'console.audit.group.account',
     actions: [
-      { value: 'account.create', label: 'Account created' },
-      { value: 'account.select', label: 'Account selected' },
-      { value: 'account.transfer', label: 'Account transferred' },
+      { value: 'account.create', labelKey: 'console.audit.event.account_create' },
+      { value: 'account.select', labelKey: 'console.audit.event.account_select' },
+      { value: 'account.transfer', labelKey: 'console.audit.event.account_transfer' },
     ],
   },
 ];
 
-const ACTION_LABELS = new Map(ACTION_GROUPS.flatMap((g) => g.actions.map((a) => [a.value, a.label] as const)));
-const TYPES = new Map(OBJECT_TYPES.map((t) => [t.value, t]));
-const PAST: Record<string, string> = { create: 'created', update: 'changed', delete: 'deleted' };
+const ACTION_LABELS = new Map(ACTION_GROUPS.flatMap((g) => g.actions.map((a) => [a.value, a.labelKey] as const)));
+const TYPES = new Map(OBJECT_TYPES.map((o) => [o.value, o]));
+const PAST: Record<string, string> = {
+  create: 'console.audit.past.create',
+  update: 'console.audit.past.update',
+  delete: 'console.audit.past.delete',
+};
 
 /**
  * "Node deleted". An action this table does not know (an old `load_balancer.create`, a word added to
@@ -98,10 +106,12 @@ const PAST: Record<string, string> = { create: 'created', update: 'changed', del
  */
 export function eventLabel(action: string): string {
   const known = ACTION_LABELS.get(action);
-  if (known) return known;
+  if (known) return t(known);
   const [obj, verb = ''] = action.split('.');
-  const noun = (TYPES.get(obj)?.label ?? obj.replace(/_/g, ' ')).toLowerCase();
-  const words = `${noun} ${PAST[verb] ?? verb.replace(/_/g, ' ')}`.trim();
+  const type = TYPES.get(obj);
+  const noun = (type ? t(type.labelKey) : obj.replace(/_/g, ' ')).toLowerCase();
+  const past = PAST[verb] ? t(PAST[verb]) : verb.replace(/_/g, ' ');
+  const words = t('console.audit.event_fallback', { noun, verb: past }).trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
@@ -111,24 +121,25 @@ export function objectIcon(type: string): IconName {
 }
 
 export function objectTypeLabel(type: string): string {
-  return TYPES.get(type)?.label ?? type.replace(/_/g, ' ');
+  const known = TYPES.get(type);
+  return known ? t(known.labelKey) : type.replace(/_/g, ' ');
 }
 
 /** Field names in an entry's before/after, said as labels. Unknown keys are split from camelCase. */
 const FIELD_LABELS: Record<string, string> = {
-  projectId: 'Project',
-  label: 'Name',
-  roleId: 'Role',
-  roleName: 'Role',
-  ipv4: 'IPv4',
-  ipv6: 'IPv6',
-  fqdn: 'Domain',
-  restrictToNodes: 'Only from nodes',
-  expiresAt: 'Expires',
-  createdAt: 'Created',
-  disabledAt: 'Revoked',
-  lastUsedAt: 'Last used',
-  displayPrefix: 'Display prefix',
+  projectId: 'console.audit.field.project',
+  label: 'console.audit.field.name',
+  roleId: 'console.audit.field.role',
+  roleName: 'console.audit.field.role',
+  ipv4: 'console.audit.field.ipv4',
+  ipv6: 'console.audit.field.ipv6',
+  fqdn: 'console.audit.field.domain',
+  restrictToNodes: 'console.audit.field.only_from_nodes',
+  expiresAt: 'console.audit.field.expires',
+  createdAt: 'console.audit.field.created',
+  disabledAt: 'console.audit.field.revoked',
+  lastUsedAt: 'console.audit.field.last_used',
+  displayPrefix: 'console.audit.field.display_prefix',
 };
 
 /**
@@ -143,7 +154,7 @@ export function isInternalField(key: string): boolean {
 }
 
 export function fieldLabel(key: string): string {
-  if (FIELD_LABELS[key]) return FIELD_LABELS[key];
+  if (FIELD_LABELS[key]) return t(FIELD_LABELS[key]);
   const words = key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }

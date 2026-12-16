@@ -4,10 +4,10 @@ import { DIALOG_DATA, DialogRef, Dialogs } from './dialog';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<p class="said">{{ data.name }}</p><input class="first" /><button class="done" (click)="ref.close('saved')">Save</button>`,
+  template: `<p class="said">{{ data.name }}</p><input class="first" /><button class="done" (click)="ref.close('saved')">{{ data.action }}</button>`,
 })
 class Content {
-  readonly data = inject(DIALOG_DATA) as { name: string };
+  readonly data = inject(DIALOG_DATA) as { name: string; action?: string };
   readonly ref = inject(DialogRef<string>);
 }
 

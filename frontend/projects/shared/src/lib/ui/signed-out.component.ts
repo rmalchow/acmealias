@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { BrandMark } from '../../kit/brand-mark';
 import { Icon } from '../../kit/icon';
+import { TranslatePipe, t } from '../../kit/i18n';
 import { SessionService } from '../core/session.service';
 
 /**
@@ -40,73 +41,30 @@ import { SessionService } from '../core/session.service';
 @Component({
   selector: 'app-signed-out',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BrandMark, Icon],
+  imports: [BrandMark, Icon, TranslatePipe],
   template: `
     <main class="out">
       <app-brand-mark size="3rem" />
       <h1>{{ product() }}</h1>
       <p>{{ blurb() }}</p>
-      <button type="button" class="primary large" (click)="session.signIn()">
+      <button type="button" class="kit-btn primary large" (click)="session.signIn()">
         <app-icon name="login" />
         {{ action() }}
       </button>
-      <p class="where">You will continue at {{ idpLabel() }}.</p>
+      <p class="where">{{ 'shared.signed_out.continue_at' | t: { idp: idpLabel() } }}</p>
     </main>
   `,
-  styles: [
-    `
-      .out {
-        max-width: 26rem;
-        margin: max(8vh, 3rem) auto;
-        padding-inline: var(--space-4);
-        text-align: center;
-        display: grid;
-        justify-items: center;
-        gap: 0.75rem;
-      }
-
-      /* NO BOX. The mark draws its own rectangle — it is a stroked outline around the
-         letterforms, and that outline IS the box. Putting a second one around it gives the corner
-         a box inside a box, which is what the shell's bar used to do and why it stopped. */
-
-      h1 {
-        margin: 0.5rem 0 0;
-        font-weight: 600;
-        font-size: 2rem;
-        line-height: 1;
-        color: var(--color-text);
-      }
-
-      p {
-        margin: 0;
-        color: var(--color-text-muted);
-      }
-
-      /* Named, and named quietly. Somebody about to be sent to another hostname should be able to
-         read which one BEFORE they press, not discover it in the address bar afterwards — that is
-         the whole difference between a hand-off and a redirect. It is small because it is
-         reassurance, not an instruction. */
-      button.large {
-        min-height: 2.75rem;
-        padding-inline: var(--space-5);
-        font-size: var(--font-size-l, 1.0625rem);
-      }
-      .where {
-        font-size: 0.8125rem;
-        opacity: 0.75;
-      }
-    `,
-  ],
+  styleUrl: './signed-out.component.css',
 })
 export class SignedOutComponent {
   protected readonly session = inject(SessionService);
 
   readonly product = input<string>('AcmeAlias');
-  readonly blurb = input<string>('Certificates for domains whose DNS stays where it is.');
+  readonly blurb = input<string>(t('shared.signed_out.blurb'));
 
   /** The button's label. The staff console says "Sign in": nobody signs up to be staff. */
-  readonly action = input<string>('Log in or sign up');
+  readonly action = input<string>(t('shared.signed_out.action'));
 
   /** The hostname the hand-off lands on, so the page can name it. */
-  readonly idpLabel = input<string>('our sign-in page');
+  readonly idpLabel = input<string>(t('shared.signed_out.idp'));
 }

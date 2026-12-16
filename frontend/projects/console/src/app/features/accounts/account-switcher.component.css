@@ -1,0 +1,64 @@
+:host {
+  display: flex;
+  min-width: 0;
+}
+
+/* Compact: the trigger is as wide as the name, up to a measure, then ellipsis. Below 48rem it gives
+ * way first, so the menu mark and the logo keep their place at 360px. The menu is right-anchored
+ * (align="end" in the template), so it opens inward at every width. */
+app-menu {
+  min-width: 0;
+  max-width: 16rem;
+}
+
+.current {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.current app-icon:first-child {
+  color: var(--color-text-muted);
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.chev {
+  color: var(--color-text-muted);
+}
+
+.filter {
+  display: block;
+  margin: var(--space-1) var(--space-1) var(--space-2);
+}
+
+.filter input {
+  width: 100%;
+}
+
+.item-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tick {
+  margin-left: auto;
+}
+
+.kit-notice {
+  margin: var(--space-1);
+  white-space: normal;
+}
+
+@media (max-width: 48rem) {
+  app-menu {
+    max-width: 11rem;
+  }
+}

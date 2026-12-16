@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, LBNode, apiErrorMessage } from '@acme/shared';
+import { ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, LBNode, apiErrorMessage, t, TranslatePipe } from '@acme/shared';
 export interface NodeCreateData {
   projectId: string;
 }
@@ -14,33 +14,30 @@ export interface NodeCreateData {
  */
 @Component({
   selector: 'app-node-create-modal',
-  imports: [FormsModule, Field],
+  imports: [FormsModule, Field, TranslatePipe],
   template: `
     <form class="kit-form" (ngSubmit)="save()">
       <!-- "Name", as the Nodes table heads the column; the API field is still "label". -->
-      <app-field label="Name">
-        <input name="label" [(ngModel)]="label" required autocomplete="off" placeholder="e.g. fra-1" />
+      <app-field [label]="'console.nodes.name' | t">
+        <input name="label" [(ngModel)]="label" required autocomplete="off" [placeholder]="'console.nodes.name_placeholder' | t" />
       </app-field>
       <app-field label="IPv4">
         <input name="ipv4" class="kit-mono" [(ngModel)]="ipv4" placeholder="203.0.113.10" autocomplete="off" />
       </app-field>
-      <app-field label="IPv6" hint="At least one address." [error]="error()">
-        <input name="ipv6" class="kit-mono" [(ngModel)]="ipv6" placeholder="2001:db8::10" autocomplete="off" />
+      <app-field label="IPv6" [hint]="'console.nodes.address_hint' | t" [error]="error()">
+        <input name="ipv6" class="kit-mono" [(ngModel)]="ipv6" [placeholder]="'console.nodes.ipv6_placeholder' | t" autocomplete="off" />
       </app-field>
 
       <footer class="kit-dialog-foot">
-        <button type="button" (click)="ref.close()">Cancel</button>
-        <button class="primary" type="submit" [disabled]="!valid() || saving()" [attr.aria-busy]="saving()">
-          Add node
+        <button type="button" (click)="ref.close()">{{ 'console.common.cancel' | t }}</button>
+        <button class="kit-btn primary" type="submit" [disabled]="!valid() || saving()" [attr.aria-busy]="saving()">
+          {{ 'console.nodes.add_node' | t }}
         </button>
       </footer>
     </form>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    .kit-form { max-width: none; }
-    .kit-dialog-foot { margin-top: var(--space-2); }
-  `,
+  styleUrl: './node-create.modal.css',
 })
 export class NodeCreateModalComponent {
   private readonly api = inject(ApiService);
@@ -81,8 +78,8 @@ export class NodeCreateModalComponent {
 
 export function openNodeCreateModal(dialogs: Dialogs, projectId: string): DialogRef<LBNode> {
   return dialogs.open<NodeCreateModalComponent, NodeCreateData, LBNode>(NodeCreateModalComponent, {
-    title: 'Add node',
+    title: t('console.nodes.add_node'),
     data: { projectId },
-    width: '26rem',
+    width: 'var(--dialog-width-sm)',
   });
 }

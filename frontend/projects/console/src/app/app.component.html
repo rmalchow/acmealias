@@ -37,7 +37,7 @@
         does not change shape the day a second one is added (design C12).
       -->
       <app-account-switcher />
-      <app-menu class="user-menu" triggerClass="ghost user-trigger" [label]="me.displayName + ', user menu'">
+      <app-menu class="user-menu" triggerClass="ghost" [label]="'console.user.menu_label' | t: { name: me.displayName }">
         <span trigger class="who">
           <app-avatar [name]="me.displayName" />
           <span class="who-name">{{ me.displayName }}</span>
@@ -52,22 +52,22 @@
               }
             </span>
           } @else if (accounts.current()?.kind === 'team') {
-            <span class="kit-hint">No role in this account</span>
+            <span class="kit-hint">{{ 'console.user.no_role_here' | t }}</span>
           }
         </div>
         <div role="separator"></div>
         <!-- Staff only, and absent rather than disabled for everybody else (staff-activity D5). -->
         @if (me.staffConsoleUrl; as url) {
-          <a role="menuitem" class="staff" [href]="url" target="_blank" rel="noopener"><app-icon name="shield" />Staff console<app-icon class="ext" name="external-link" /></a>
+          <a role="menuitem" class="staff" [href]="url" target="_blank" rel="noopener"><app-icon name="shield" />{{ 'console.user.staff_console' | t }}<app-icon class="ext" name="external-link" /></a>
           <div role="separator"></div>
         }
         <!-- One item, offering the other mode (owner): what is on screen needs no naming. -->
         @if (theme.mode() === 'dark') {
-          <button type="button" role="menuitem" (click)="theme.toggle()"><app-icon name="sun" />Light mode</button>
+          <button type="button" role="menuitem" (click)="theme.toggle()"><app-icon name="sun" />{{ 'console.user.light_mode' | t }}</button>
         } @else {
-          <button type="button" role="menuitem" (click)="theme.toggle()"><app-icon name="moon" />Dark mode</button>
+          <button type="button" role="menuitem" (click)="theme.toggle()"><app-icon name="moon" />{{ 'console.user.dark_mode' | t }}</button>
         }
-        <button type="button" role="menuitem" (click)="session.signOut()"><app-icon name="logout" />Sign out</button>
+        <button type="button" role="menuitem" (click)="session.signOut()"><app-icon name="logout" />{{ 'console.user.sign_out' | t }}</button>
       </app-menu>
     }
   </div>
@@ -81,9 +81,9 @@
         screen that tells them the difference, and it names the remedy rather than the lack.
         Info, not warn: a neutral fact about an account somebody has just joined.
       -->
-      <p class="kit-msg info banner">
+      <p class="kit-notice info banner">
         <app-icon name="lock" />
-        <span>No role in {{ account.name }} yet, so there is nothing to see. An administrator can assign you one.</span>
+        <span>{{ 'console.banner.no_role' | t: { name: account.name } }}</span>
       </p>
     }
   </div>

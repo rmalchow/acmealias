@@ -1,0 +1,27 @@
+.in-card {
+  margin: var(--space-3) var(--space-4) 0;
+}
+
+td {
+  vertical-align: top;
+  line-height: 1.5rem;
+}
+
+a.owner {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  /* Stacks the owner link above the row's stretched link (the kit table's row-link overlay). */
+  position: relative;
+  z-index: var(--z-row-raise);
+}
+
+a.owner:hover {
+  color: var(--color-primary-text);
+  text-decoration: underline;
+}
+
+/* Column widths and table minimums: one class per value, set on the element. */
+.acme-accounts-min-56rem { --table-min: 56rem; }
+.acme-accounts-col-7rem { width: 7rem; }
+.acme-accounts-col-7-5rem { width: 7.5rem; }
+.acme-accounts-col-11-5rem { width: 11.5rem; }

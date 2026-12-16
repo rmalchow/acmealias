@@ -2,14 +2,25 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Tooltip } from './tooltip';
 
-@Component({ imports: [Tooltip], template: `<button appTooltip="Delete example.org" aria-label="Delete">x</button>` })
-class Host {}
+@Component({
+  imports: [Tooltip],
+  template: `<button appTooltip="{{ tip }}" [attr.aria-label]="verb">{{ glyph }}</button>`,
+})
+class Host {
+  readonly tip = 'Delete example.org';
+  readonly verb = 'Delete';
+  readonly glyph = 'x';
+}
 
 @Component({
   imports: [Tooltip],
-  template: `<span class="kit-clip" appTooltip="shop.example.org">shop.example.org</span><span class="pill" appTooltip="Can read domains">domains:read</span>`,
+  template: `<span class="kit-clip" [appTooltip]="host">{{ host }}</span><span class="pill" [appTooltip]="scope">{{ perm }}</span>`,
 })
-class Clipped {}
+class Clipped {
+  readonly host = 'shop.example.org';
+  readonly scope = 'Can read domains';
+  readonly perm = 'domains:read';
+}
 
 /** Gives an element a layout jsdom does not compute. */
 function size(el: HTMLElement, scrollWidth: number, clientWidth: number): void {

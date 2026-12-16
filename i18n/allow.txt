@@ -1,0 +1,4 @@
+# Literal text allowed in templates: one exact string per line (trimmed, whitespace collapsed).
+# Brand and product names only, reviewed in the diff. Anything a reader takes as a sentence goes in a catalogue.
+# Product name shown as the console page title (index.html <title>).
+acmeservice

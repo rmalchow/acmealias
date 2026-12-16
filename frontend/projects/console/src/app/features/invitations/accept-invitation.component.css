@@ -1,0 +1,22 @@
+.invite {
+  max-width: 32rem;
+  margin: var(--space-7) auto;
+}
+
+.mark {
+  font-size: var(--font-size-2xl);
+  color: var(--tone-info);
+}
+
+h1 {
+  margin: var(--space-2) 0;
+  font-size: var(--font-size-2xl);
+}
+
+.kit-actions {
+  margin-top: var(--space-4);
+}
+
+.expiry {
+  margin: var(--space-3) 0 0;
+}

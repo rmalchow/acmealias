@@ -2,8 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { API_ROOT, type Me, SessionService, Theme } from '@acme/shared';
+import { API_ROOT, KIT_MESSAGES, SHARED_MESSAGES, type Me, SessionService, Theme, provideLocale } from '@acme/shared';
 import { AppComponent } from './app.component';
+import { ADMIN_MESSAGES } from './messages.generated';
+
+// The texts the app shows (app.config.ts loads the same sets): the specs assert the English.
+provideLocale(KIT_MESSAGES, SHARED_MESSAGES, ADMIN_MESSAGES);
 
 /** A staff-plane session as `/api/admin/me` answers it: no account, no roles. */
 function staffMe(staff: boolean): Me {

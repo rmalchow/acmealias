@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { ApiKey, ApiKeyRowLike, ApiKeyTable, ApiService, apiErrorMessage, Dialogs, HelpHintComponent, Icon } from '@acme/shared';
+import { ApiKey, ApiService, apiErrorMessage, Dialogs, HelpHintComponent, Icon, TranslatePipe } from '@acme/shared';
+import { ApiKeyRowLike, ApiKeyTable } from './api-key-table';
 import { Role } from '../roles/roles.models';
 import { openApiKeyCreateModal } from './apikey-create.modal';
 import { openApiKeyRevealModal } from './apikey-reveal.modal';
@@ -32,41 +33,39 @@ import { revokeKey, rotateKey } from './key-actions';
 @Component({
   selector: 'app-system-keys-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ApiKeyTable, HelpHintComponent, Icon],
+  imports: [ApiKeyTable, HelpHintComponent, Icon, TranslatePipe],
   template: `
     <section class="kit-card flush">
-      <header class="kit-section-head">
+      <header class="kit-card-head">
         <div>
           <h2>
-            System keys
+            {{ 'console.keys.system_keys_title' | t }}
             <app-help-hint
-              heading="System keys"
+              [heading]="'console.keys.system_keys_title' | t"
               [paragraphs]="[
-                'A credential for something that is not a person: a pipeline, a controller, a script.',
-                'It holds a role, so editing that role changes what every key holding it may do, at once.',
-                'It belongs to the account and is not deleted with a project. A key for one project is made on that project’s page.',
-                'Rotating mints a successor without revoking the current key: deploy the new secret, confirm it works, then revoke the old one.'
+                'console.keys.system_help_what' | t,
+                'console.keys.system_help_role' | t,
+                'console.keys.system_help_account' | t,
+                'console.keys.system_help_rotate' | t
               ]"
             />
           </h2>
-          <p class="kit-hint">For pipelines and scripts. Each holds a role.</p>
+          <p class="kit-hint">{{ 'console.keys.system_keys_hint' | t }}</p>
         </div>
         <div class="kit-actions">
-          <button type="button" class="primary" (click)="create()"><app-icon name="plus" /> New key</button>
+          <button type="button" class="kit-btn primary" (click)="create()"><app-icon name="plus" /> {{ 'console.keys.new_key' | t }}</button>
         </div>
       </header>
 
       @if (error(); as msg) {
-        <p class="kit-msg bad">{{ msg }}</p>
+        <p class="kit-notice bad">{{ msg }}</p>
       }
 
-      <app-api-key-table [keys]="keys()" [showRole]="true" empty="No system keys yet."
+      <app-api-key-table [keys]="keys()" [showRole]="true" [empty]="'console.keys.no_system_keys' | t"
         (rotate)="rotate($event)" (revoke)="revoke($event)" />
     </section>
   `,
-  styles: `
-    .kit-msg { margin: var(--space-3) var(--space-4) 0; }
-  `,
+  styleUrl: './system-keys-panel.component.css',
 })
 export class SystemKeysPanelComponent implements OnInit {
   private readonly api = inject(ApiService);

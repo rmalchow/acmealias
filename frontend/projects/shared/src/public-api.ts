@@ -34,6 +34,9 @@ export * from './lib/ui/help-hint.component';
 export * from './lib/ui/info-box.component';
 export * from './lib/ui/name-slug.modal';
 
+// The texts the shared screens show (generated from i18n/en/app/shared.json).
+export * from './lib/messages.generated';
+
 // The chrome around every screen. Both applications render it as their root component's body;
 // what differs is what they put in it, not the frame itself.
 export * from './lib/ui/shell.component';

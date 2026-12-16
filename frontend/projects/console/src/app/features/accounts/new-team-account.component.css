@@ -1,0 +1,28 @@
+.up {
+  max-width: 36rem;
+}
+
+app-info-box {
+  margin-block-end: var(--space-4);
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: var(--space-3) var(--space-3);
+  margin: 0 0 var(--space-5);
+  list-style: none;
+}
+
+.rows li {
+  display: contents;
+}
+
+.rows app-icon {
+  color: var(--color-primary-text);
+}
+
+.rows strong {
+  font-weight: 500;
+}
