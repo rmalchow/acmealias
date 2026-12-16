@@ -190,6 +190,14 @@ func RegisterAdmin(e *echo.Echo, o AdminOptions) error {
 	// group still only guards the state-changing routes.
 	sec := api.Group("", o.Auth.CSRF(), o.Guard.Authenticated())
 
+	// The account contract every app's shell reads (picorules/api-account.md),
+	// beside /api/v1/me rather than in place of it: /api/v1/me keeps its shape
+	// for its own clients. Outside /api/v1, so not in the published document.
+	// PATCH is refused because acmealias lets a user change none of the
+	// contract's fields through the API; see account.go.
+	e.GET("/api/me", a.accountMe, o.Guard.Authenticated())
+	e.PATCH("/api/me", a.accountMePatch)
+
 	// No permission middleware on the routes (design P7). The check moved into
 	// internal/inventory, where it can name the object being acted on and where
 	// `adminctl` calls the same code — a rule enforced at the door was a rule
