@@ -3,14 +3,14 @@ import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { EmptyState } from '@acme/shared';
 import { FormsModule } from '@angular/forms';
-import { apiErrorMessage, ApiService, CAN_ADMIN_PROJECT, Dialogs, may, OffsetPaging, openNameSlugModal, PageHeaderComponent, Pager, Project, SessionService, t, Tooltip, TranslatePipe } from '@acme/shared';
-import { Icon } from '@pico/pico-uikit';
+import { apiErrorMessage, ApiService, CAN_ADMIN_PROJECT, Dialogs, EntityChip, may, OffsetPaging, openNameSlugModal, PageHeaderComponent, Pager, Project, SessionService, t, Tooltip, TranslatePipe } from '@acme/shared';
+import { DataCell, DataList, Icon } from '@pico/pico-uikit';
+import type { KitColumn } from '@pico/pico-uikit';
 /** 19.1 — the project list: filter, page, and create through a modal (creation is ADMIN-only, D10). */
 @Component({
   selector: 'app-project-list',
-  imports: [RouterLink, FormsModule, DatePipe, PageHeaderComponent, Icon, Pager, Tooltip, EmptyState, TranslatePipe],
+  imports: [RouterLink, FormsModule, DatePipe, PageHeaderComponent, Icon, Pager, Tooltip, EmptyState, TranslatePipe, DataList, DataCell, EntityChip],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './project-list.component.css',
   template: `
     <app-page-header [crumbs]="[{ label: projectsTitle }]" [title]="projectsTitle" [subtitle]="subtitle()" />
 
@@ -18,98 +18,84 @@ import { Icon } from '@pico/pico-uikit';
       <p class="kit-notice bad">{{ msg }}</p>
     }
 
-    <section class="kit-card flush">
+    <section class="kit-card">
       <div class="kit-toolbar">
-        <label class="kit-search grow">
-          <kit-icon name="search" />
-          <input
-            type="search"
-            name="q"
-            [attr.aria-label]="'console.projects.filter' | t"
-            [(ngModel)]="query"
-            (ngModelChange)="onQueryChange()"
-            [placeholder]="'console.projects.filter_placeholder' | t"
-            autocomplete="off"
-          />
-        </label>
+        <div class="kit-bar-start">
+          <label class="kit-search grow">
+            <kit-icon name="search" />
+            <input
+              type="search"
+              name="q"
+              [attr.aria-label]="'console.projects.filter' | t"
+              [(ngModel)]="query"
+              (ngModelChange)="onQueryChange()"
+              [placeholder]="'console.projects.filter_placeholder' | t"
+              autocomplete="off"
+            />
+          </label>
+        </div>
         <!-- The tooltip sits on a wrapper: a disabled button gets no pointer events, and the
              reason it is disabled is the thing worth saying. -->
         <!-- One primary action per area: on an empty account it is in the empty state below. -->
         @if (!showIntro()) {
-          <span class="end" [appTooltip]="canCreateProjects() ? null : NOT_PERMITTED_PROJECT">
-            <button type="button" class="kit-btn primary" [disabled]="!canCreateProjects()" (click)="create()">
-              <kit-icon name="plus" /> {{ 'console.projects.new' | t }}
-            </button>
-          </span>
+          <div class="kit-bar-end">
+            <span [appTooltip]="canCreateProjects() ? null : NOT_PERMITTED_PROJECT">
+              <button type="button" class="kit-btn primary" [disabled]="!canCreateProjects()" (click)="create()">
+                <kit-icon name="plus" /> {{ 'console.projects.new' | t }}
+              </button>
+            </span>
+          </div>
         }
       </div>
 
-      <div class="kit-table-scroll">
-        <table class="kit-table kit-table-stack acme-project-list-min-30rem" [attr.aria-busy]="paging.loading()">
-          <colgroup><col /><col class="acme-project-list-col-16rem" /><col class="date" /></colgroup>
-          <thead>
-            <tr>
-              <th scope="col">{{ 'console.projects.col_project' | t }}</th>
-              <th scope="col">{{ 'console.projects.col_contents' | t }}</th>
-              <th scope="col">{{ 'console.projects.col_created' | t }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (p of paging.items(); track p.id) {
-              <tr>
-                <td class="kit-clip-lines">
-                  <!-- The name's link stretches over the row: the whole row opens the project. -->
-                  <a class="kit-row-link" [routerLink]="['/projects', p.id]">{{ p.name }}</a>
-                  <span class="kit-hint kit-mono">{{ p.slug }}</span>
-                </td>
-                <!-- No per-cell labels: stacked on a phone, the pills and the date flow on one line
-                     under the name (.stack-inline), where a "CONTENTS" label would only push them apart. -->
-                <td class="kit-nowrap stack-inline">
-                  @if (p.nodeCount !== undefined && p.domainCount !== undefined) {
-                    <span class="pills">
-                      <span class="kit-pill">@if (!p.nodeCount) {<span class="kit-dot warn"></span>}{{ plural(p.nodeCount, 'node') }}</span>
-                      <span class="kit-pill">@if (!p.domainCount) {<span class="kit-dot warn"></span>}{{ plural(p.domainCount, 'domain') }}</span>
-                      @if (p.domainsWaiting) {
-                        <a class="kit-pill warn" [routerLink]="['/projects', p.id]" [queryParams]="{ tab: 'domains' }"
-                          [appTooltip]="'console.projects.waiting_tip' | t">{{ 'console.projects.waiting' | t: { n: p.domainsWaiting } }}</a>
-                      }
-                    </span>
+      <div class="kit-card-body">
+        <kit-data-list [columns]="columns" [label]="projectsTitle" [attr.aria-busy]="paging.loading()">
+          @for (p of paging.items(); track p.id) {
+            <div class="kit-row kit-data-row" role="row">
+              <kit-data-cell [column]="cols.project">
+                <app-chip kind="folder" [name]="p.name" [link]="['/projects', p.id]" [explain]="p.slug" [stretch]="true" />
+              </kit-data-cell>
+              <!-- No per-cell labels: stacked on a phone, the pills and the date flow on one line
+                   under the name (.stack-inline), where a "CONTENTS" label would only push them apart. -->
+              <kit-data-cell [column]="cols.contents">
+                @if (p.nodeCount !== undefined && p.domainCount !== undefined) {
+                  <span class="kit-pill">@if (!p.nodeCount) {<span class="kit-dot warn"></span>}{{ plural(p.nodeCount, 'node') }}</span>
+                  <span class="kit-pill">@if (!p.domainCount) {<span class="kit-dot warn"></span>}{{ plural(p.domainCount, 'domain') }}</span>
+                  @if (p.domainsWaiting) {
+                    <a class="kit-pill warn" [routerLink]="['/projects', p.id]" [queryParams]="{ tab: 'domains' }"
+                      [appTooltip]="'console.projects.waiting_tip' | t">{{ 'console.projects.waiting' | t: { n: p.domainsWaiting } }}</a>
                   }
-                </td>
-                <td class="kit-nowrap stack-inline created" [title]="p.createdAt | date: 'medium'">{{ p.createdAt | date: 'mediumDate' }}</td>
-              </tr>
-            } @empty {
-              <tr>
-                <!--
-                  THE EMPTY ACCOUNT IS THE ONE SCREEN WITH NOTHING TO READ, and it is the first
-                  screen somebody sees. "No projects" alone answers no question: the person looking
-                  at it does not yet know what a project is. So the empty account gets one line
-                  saying what one is, and the button that makes one.
-
-                  It shows only when the account really is empty — not when a filter matched
-                  nothing, where the reader has already seen the list and needs their filter back
-                  rather than an explanation. Hence showIntro() rather than a bare length check.
-                -->
-                @if (showIntro()) {
-                  <td colspan="3">
-                    <app-empty-state icon="folders" [title]="'console.projects.none_yet' | t">
-                      {{ 'console.projects.intro' | t }}
-                      <span actions [appTooltip]="canCreateProjects() ? null : NOT_PERMITTED_PROJECT">
-                        <button type="button" class="kit-btn primary" [disabled]="!canCreateProjects()" (click)="create()">
-                          <kit-icon name="plus" /> {{ 'console.projects.new' | t }}
-                        </button>
-                      </span>
-                    </app-empty-state>
-                  </td>
-                } @else {
-                  <td class="kit-empty" colspan="3">
-                    {{ loaded() ? ('console.projects.no_match' | t: { query: query.trim() }) : ('console.common.loading' | t) }}
-                  </td>
                 }
-              </tr>
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.created" [title]="p.createdAt | date: 'medium'">{{ p.createdAt | date: 'mediumDate' }}</kit-data-cell>
+            </div>
+          } @empty {
+            @if (showIntro()) {
+              <!--
+                THE EMPTY ACCOUNT IS THE ONE SCREEN WITH NOTHING TO READ, and it is the first
+                screen somebody sees. "No projects" alone answers no question: the person looking
+                at it does not yet know what a project is. So the empty account gets one line
+                saying what one is, and the button that makes one.
+
+                It shows only when the account really is empty — not when a filter matched
+                nothing, where the reader has already seen the list and needs their filter back
+                rather than an explanation. Hence showIntro() rather than a bare length check.
+              -->
+              <app-empty-state icon="folders" [title]="'console.projects.none_yet' | t">
+                {{ 'console.projects.intro' | t }}
+                <span actions [appTooltip]="canCreateProjects() ? null : NOT_PERMITTED_PROJECT">
+                  <button type="button" class="kit-btn primary" [disabled]="!canCreateProjects()" (click)="create()">
+                    <kit-icon name="plus" /> {{ 'console.projects.new' | t }}
+                  </button>
+                </span>
+              </app-empty-state>
+            } @else {
+              <div class="kit-empty">
+                {{ loaded() ? ('console.projects.no_match' | t: { query: query.trim() }) : ('console.common.loading' | t) }}
+              </div>
             }
-          </tbody>
-        </table>
+          }
+        </kit-data-list>
       </div>
 
       @if (paging.pages() > 1) {
@@ -125,6 +111,14 @@ export class ProjectListComponent implements OnInit {
   readonly session = inject(SessionService);
 
   readonly projectsTitle = t('console.projects.title');
+
+  /** The list's columns, declared once: the head and every row's cell read the same object. */
+  readonly cols = {
+    project: { key: 'project', label: t('console.projects.col_project'), width: 'minmax(12rem, 1.6fr)' },
+    contents: { key: 'contents', label: t('console.projects.col_contents'), width: 'minmax(7rem, 1fr)' },
+    created: { key: 'created', label: t('console.projects.col_created'), width: 'minmax(7rem, 1fr)' },
+  } satisfies Record<string, KitColumn>;
+  readonly columns = Object.values(this.cols);
 
   query = '';
   private debounce?: ReturnType<typeof setTimeout>;

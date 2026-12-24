@@ -47,7 +47,7 @@ describe('RolesComponent members', () => {
   }
 
   const row = (el: HTMLElement, name: string) =>
-    [...el.querySelectorAll<HTMLTableRowElement>('tbody tr')].find((r) => r.textContent!.includes(name))!;
+    [...el.querySelectorAll<HTMLElement>('.kit-data-row')].find((r) => r.textContent!.includes(name))!;
 
   it('shows roles as text, with an editor only on rows that may change', async () => {
     const fixture = await render();
@@ -97,7 +97,7 @@ describe('RolesComponent members', () => {
     await settle();
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const cells = [...el.querySelectorAll<HTMLElement>('table.matrix tbody td.cell')];
+    const cells = [...el.querySelectorAll<HTMLElement>('.kit-data-row .kit-data-cell.cell')];
     expect(cells.length).toBeGreaterThan(0);
     // READ_ONLY here holds no grants at all: every area cell is marked, and says so with a dash.
     expect(cells.every((c) => c.classList.contains('none') && c.textContent!.includes('—'))).toBe(true);

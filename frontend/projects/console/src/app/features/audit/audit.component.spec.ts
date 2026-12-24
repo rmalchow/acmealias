@@ -234,8 +234,8 @@ describe('AuditComponent', () => {
     await settle();
     fixture.detectChanges();
     const cell = (fixture.nativeElement as HTMLElement).querySelector('.object')!;
-    expect(cell.querySelector('.name')!.textContent!.trim()).toBe('gateway renewals');
-    expect(cell.querySelector('.suffix')!.textContent!.trim()).toBe('k_3afa06e6');
+    expect(cell.querySelector('.kit-chip-name')!.textContent!.trim()).toBe('gateway renewals');
+    expect(cell.querySelector('.kit-chip-l3')!.textContent!.trim()).toBe('k_3afa06e6');
     expect(cell.querySelector('.kit-pill')!.textContent!.trim()).toBe('system');
   });
 
@@ -251,7 +251,7 @@ describe('AuditComponent', () => {
     await settle();
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    el.querySelector<HTMLButtonElement>('td.detail button')!.click();
+    el.querySelector<HTMLButtonElement>('.row-actions button')!.click();
     fixture.detectChanges();
     const labels = () => [...el.querySelectorAll('.panel dt')].map((d) => d.textContent!.trim());
     const values = [...el.querySelectorAll('.panel dd')].map((d) => d.textContent!.trim());
@@ -277,8 +277,6 @@ describe('AuditComponent', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.event .where')!.textContent).toContain('shop');
-    // Stacked, the same project sits on the muted line under the subject.
-    expect(el.querySelector('.sub')!.textContent).toContain('shop');
 
     fixture.componentInstance.projectId = PID;
     void fixture.componentInstance.reload();
@@ -286,7 +284,6 @@ describe('AuditComponent', () => {
     await settle();
     fixture.detectChanges();
     expect(el.querySelector('.event .where')).toBeNull();
-    expect(el.querySelector('.sub')!.textContent).not.toContain('shop');
   });
 
   it('says a deleted project by the name the log recorded, else as a deleted project', async () => {
@@ -313,7 +310,7 @@ describe('AuditComponent', () => {
     await settle();
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    el.querySelector<HTMLButtonElement>('td.detail button')!.click();
+    el.querySelector<HTMLButtonElement>('.row-actions button')!.click();
     fixture.detectChanges();
     expect(el.querySelector('.panel .meta')!.textContent).toContain('From 192.0.2.7');
     expect([...el.querySelectorAll('.panel dt')].map((d) => d.textContent!.trim())).toContain('Name');

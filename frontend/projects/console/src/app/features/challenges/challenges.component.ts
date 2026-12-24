@@ -1,17 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService, ChallengeEntry, OffsetPaging, PageHeaderComponent, Pager, TranslatePipe, Tooltip, apiErrorMessage, t } from '@acme/shared';
-import { Icon } from '@pico/pico-uikit';
+import { ApiService, ChallengeEntry, EntityChip, OffsetPaging, PageHeaderComponent, Pager, TranslatePipe, Tooltip, apiErrorMessage, t } from '@acme/shared';
+import { DataCell, DataList, Icon } from '@pico/pico-uikit';
+import type { KitColumn } from '@pico/pico-uikit';
 /**
  * 19.5 — what is answerable right now. The screen that answers "is a renewal happening at this
  * moment", which is otherwise invisible (D11): alias, age and the key that published it.
  */
 @Component({
   selector: 'app-challenges',
-  imports: [DatePipe, FormsModule, PageHeaderComponent, Icon, Pager, Tooltip, TranslatePipe],
+  imports: [DatePipe, FormsModule, PageHeaderComponent, Icon, Pager, Tooltip, TranslatePipe, DataList, DataCell, EntityChip],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './challenges.component.css',
   template: `
     <app-page-header [crumbs]="[{ label: ('console.challenges.title' | t) }]" [title]="'console.challenges.title' | t" [subtitle]="subtitle()" />
 
@@ -19,7 +19,7 @@ import { Icon } from '@pico/pico-uikit';
       <p class="kit-notice bad">{{ msg }}</p>
     }
 
-    <section class="kit-card flush">
+    <section class="kit-card">
       <div class="kit-toolbar">
         <label class="kit-search grow">
           <kit-icon name="search" />
@@ -38,54 +38,39 @@ import { Icon } from '@pico/pico-uikit';
         </button>
       </div>
 
-      <div class="kit-table-scroll">
-        <table class="kit-table acme-challenges-min-44rem" [attr.aria-busy]="paging.loading()">
-          <colgroup><col /><col class="acme-challenges-col-14rem" /><col class="acme-challenges-col-10rem" /><col class="datetime" /></colgroup>
-          <thead>
-            <tr>
-              <th scope="col">{{ 'console.challenges.col_challenge' | t }}</th>
-              <th scope="col">{{ 'console.challenges.col_value' | t }}</th>
-              <th scope="col">{{ 'console.challenges.col_published_by' | t }}</th>
-              <th scope="col">{{ 'console.challenges.col_expires' | t }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (c of paging.items(); track c.id) {
-              <tr>
-                <td>
-                  <div class="kit-mono">{{ c.challengeName }}</div>
-                  <div class="kit-hint kit-mono">{{ c.aliasLabel }}</div>
-                </td>
-                <td class="kit-mono kit-clip" [appTooltip]="c.value">{{ c.value }}</td>
-                <td class="kit-clip" [appTooltip]="c.publishedBy">
-                  @if (c.publishedBy) {
-                    <span class="kit-mono">{{ c.publishedBy }}</span>
-                  } @else {
-                    <span class="kit-hint">{{ 'console.challenges.unknown' | t }}</span>
-                  }
-                </td>
-                <td class="kit-clip-lines">
-                  <span [title]="c.expiresAt | date: 'medium'">{{ c.expiresAt | date: 'short' }}</span>
-                  <span class="kit-hint">{{ 'console.challenges.published_ago' | t: { n: c.ageSeconds } }}</span>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-      <!-- The empty line sits under the table rather than in a row of it: the table may be wider than
-           a phone, and a message centred across it would start off-screen. -->
-      @if (!paging.items().length) {
-        <p class="kit-empty">
-          @if (!loaded()) {
-            {{ 'console.challenges.loading' | t }}
-          } @else if (query.trim()) {
-            {{ 'console.challenges.no_match' | t }}
-          } @else {
-            {{ 'console.challenges.none_live' | t }}
+      <div class="kit-card-body">
+        <kit-data-list [columns]="columns" [label]="'console.challenges.title' | t" [attr.aria-busy]="paging.loading()">
+          @for (c of paging.items(); track c.id) {
+            <div class="kit-row kit-data-row" role="row">
+              <kit-data-cell [column]="cols.challenge">
+                <app-chip kind="client" icon="refresh" [name]="c.aliasLabel" [explain]="c.challengeName" />
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.value" class="kit-mono" [appTooltip]="c.value">{{ c.value }}</kit-data-cell>
+              <kit-data-cell [column]="cols.publishedBy" [appTooltip]="c.publishedBy ?? ''">
+                @if (c.publishedBy) {
+                  <span class="kit-mono">{{ c.publishedBy }}</span>
+                } @else {
+                  <span class="kit-hint">{{ 'console.challenges.unknown' | t }}</span>
+                }
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.expires">
+                <span [title]="c.expiresAt | date: 'medium'">{{ c.expiresAt | date: 'short' }}</span>
+                <span class="kit-hint">{{ 'console.challenges.published_ago' | t: { n: c.ageSeconds } }}</span>
+              </kit-data-cell>
+            </div>
+          } @empty {
+            <div class="kit-empty">
+              @if (!loaded()) {
+                {{ 'console.challenges.loading' | t }}
+              } @else if (query.trim()) {
+                {{ 'console.challenges.no_match' | t }}
+              } @else {
+                {{ 'console.challenges.none_live' | t }}
+              }
+            </div>
           }
-        </p>
-      }
+        </kit-data-list>
+      </div>
 
       @if (paging.pages() > 1) {
         <div class="kit-table-foot"><app-pager [paging]="paging" /></div>
@@ -95,6 +80,15 @@ import { Icon } from '@pico/pico-uikit';
 })
 export class ChallengesComponent implements OnInit {
   private readonly api = inject(ApiService);
+
+  /** The list's columns, declared once: the head and every row's cell read the same object. */
+  readonly cols = {
+    challenge: { key: 'challenge', label: t('console.challenges.col_challenge'), width: 'minmax(12rem, 1.6fr)' },
+    value: { key: 'value', label: t('console.challenges.col_value'), width: 'minmax(7rem, 1fr)' },
+    publishedBy: { key: 'publishedBy', label: t('console.challenges.col_published_by'), width: 'minmax(7rem, 1fr)' },
+    expires: { key: 'expires', label: t('console.challenges.col_expires'), width: 'minmax(7rem, 1fr)' },
+  } satisfies Record<string, KitColumn>;
+  readonly columns = Object.values(this.cols);
 
   query = '';
   private debounce?: ReturnType<typeof setTimeout>;

@@ -46,26 +46,12 @@
   margin: var(--space-3) var(--space-4) 0;
 }
 
-/* One line per cell: whatever does not fit clips, so every row has the same height. */
-.log tbody > tr:not(.diff) > td {
-  white-space: nowrap;
-  overflow: hidden;
-  height: 3rem;
-  box-sizing: border-box;
-}
 
-.actor .line {
+.actor {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.actor .name {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
 }
 
 .actor .roles {
@@ -120,13 +106,15 @@
   flex: none;
 }
 
+/* A chip is a named entity, so it may shrink and wrap its name, unlike the pill and the path around it. */
+.event .object > .kit-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
 /* One line on a wide screen: Chromium breaks at a <wbr> even under nowrap, so they are taken out here
  * and put back when stacked. */
 .event .object > .name > wbr {
-  display: none;
-}
-
-.event-cell .sub {
   display: none;
 }
 
@@ -134,16 +122,10 @@
   font-style: italic;
 }
 
-.detail {
-  text-align: right;
-}
-
-tr.open td {
-  border-bottom-color: transparent;
-}
-
-tr.diff td,
-tr.diff:hover td {
+/* The open entry: a full-width band under its row, the same sunken surface the diff rows had. */
+.kit-data-row.open { border-bottom-color: transparent; }
+.kit-data-detail {
+  padding: var(--space-4) var(--space-5);
   background: var(--color-surface-sunken);
 }
 
@@ -205,66 +187,25 @@ tr.diff:hover td {
 }
 
 @media (max-width: 37.5rem) {
-  /* Stacked: the event is the card's title, when and who one muted line under it, no labels. */
-  .log tbody > tr:not(.diff) {
-    position: relative;
-    padding-right: var(--space-7);
-  }
-
-  .log tbody > tr:not(.diff) > td {
-    height: auto;
-  }
-
-  .log td.when,
-  .log td.actor {
-    display: none;
-  }
-
-  td.detail {
-    position: absolute;
-    top: 50%;
-    right: var(--space-3);
-    transform: translateY(-50%);
-  }
-
   .event {
     display: flex;
     align-items: center;
     gap: var(--space-2);
     min-width: 0;
-    height: 1.5rem;
-  }
-
-  .event .object {
-    align-items: center;
   }
 
   .event .what {
     flex: none;
   }
 
-  .event .where {
-    display: none;
-  }
-
-  .sub .kit-btn.link {
-    font-size: inherit;
-  }
-
   .event .object {
     flex: 1 1 auto;
   }
 
-  /* The subject wraps rather than clipping at a third of its name: whole onto the next line when it
-   * does not fit beside the event, then at its dots and slashes (breaks()). */
-  .log tbody > tr:not(.diff) > td.event-cell {
-    white-space: normal;
-  }
-
+  /* The subject wraps rather than clipping: whole onto the next line when it does not fit beside the
+   * event, then at its dots and slashes (breaks()). */
   .event {
     flex-wrap: wrap;
-    height: auto;
-    min-height: 1.5rem;
     row-gap: 0;
   }
 
@@ -276,17 +217,4 @@ tr.diff:hover td {
   .event .object > .name > wbr {
     display: inline;
   }
-
-  .event-cell .sub {
-    display: block;
-    white-space: nowrap;
-    height: 1.25rem;
-    line-height: 1.25rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
 }
-
-/* Column widths: one class per value, set on the element. */
-.acme-audit-col-8-5rem { width: 8.5rem; }
-.acme-audit-col-14rem { width: 14rem; }

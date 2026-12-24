@@ -139,7 +139,7 @@ describe('ProjectListComponent', () => {
     await settle();
     fixture.detectChanges();
 
-    const rows = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr'));
+    const rows = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.kit-data-row'));
     const [healthy, waiting, empty] = rows;
     // A healthy row carries no tone at all.
     expect(healthy.querySelector('.kit-pill.warn, .kit-dot')).toBeNull();

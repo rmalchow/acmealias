@@ -3,8 +3,10 @@ import { DatePipe, NgTemplateOutlet, formatDate } from '@angular/common';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { ApiService, AuditEntry, Project, OffsetPaging, PageHeaderComponent, Pager, Tooltip, TranslatePipe, apiErrorMessage, roleLabel, t } from '@acme/shared';
-import { Icon } from '@pico/pico-uikit';
+import { ApiService, AuditEntry, EntityChip, Project, OffsetPaging, PageHeaderComponent, Pager, Tooltip, TranslatePipe, apiErrorMessage, roleLabel, t } from '@acme/shared';
+import type { ChipKind } from '@acme/shared';
+import { DataCell, DataList, Icon } from '@pico/pico-uikit';
+import type { IconName, KitColumn } from '@pico/pico-uikit';
 import { Member, Role } from '../roles/roles.models';
 import { ACTION_GROUPS, OBJECT_TYPES, eventLabel, fieldLabel, isInternalField, objectIcon, objectTypeLabel } from './audit-vocab';
 
@@ -49,11 +51,11 @@ type FilterKey = keyof typeof QUERY;
 /** 19.6 — the audit trail: a date range, the field filters, and a page at a time. */
 @Component({
   selector: 'app-audit',
-  imports: [FormsModule, RouterLink, DatePipe, NgTemplateOutlet, PageHeaderComponent, Icon, Pager, Tooltip, TranslatePipe],
+  imports: [FormsModule, RouterLink, DatePipe, NgTemplateOutlet, PageHeaderComponent, Icon, Pager, Tooltip, TranslatePipe, DataList, DataCell, EntityChip],
   template: `
     <app-page-header [title]="'console.audit.title' | t" [subtitle]="subtitle()" />
 
-    <section class="kit-card flush">
+    <section class="kit-card">
       <!-- On a narrow screen the filters fold behind one button, so the first screen shows entries. -->
       <button type="button" class="kit-btn ghost filters-toggle" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
         <kit-icon name="filter" /> {{ 'console.audit.filters' | t }}{{ activeCount() ? ' (' + activeCount() + ')' : '' }}
@@ -127,138 +129,109 @@ type FilterKey = keyof typeof QUERY;
         <p class="kit-notice bad in-card" role="alert">{{ msg }}</p>
       }
 
-      <!-- While the result spans pages, the table area keeps the height of a full page, so the pager
-           does not ride up on the last one. A one-page result is as tall as its rows. -->
-      <div class="kit-table-scroll" [attr.aria-busy]="paging.loading()"
+      <!-- While the result spans pages, the list keeps the height of a full page, so the pager does not ride
+           up on the last one. A one-page result is as tall as its rows. -->
+      <div class="kit-card-body" #table [attr.aria-busy]="paging.loading()"
         [style.min-height.px]="paging.total() > paging.size() ? fullPage() : null">
-        <table #table class="kit-table kit-table-stack log">
-          <colgroup>
-            <col class="acme-audit-col-8-5rem" />
-            <col class="acme-audit-col-14rem" />
-            <col />
-            <col class="actions-1" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">{{ 'console.audit.when' | t }}</th>
-              <th scope="col">{{ 'console.audit.actor' | t }}</th>
-              <th scope="col">{{ 'console.audit.event' | t }}</th>
-              <th scope="col"><span class="visually-hidden">{{ 'console.audit.details' | t }}</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <!-- Every row is one line high (two when stacked), whatever it carries: a role, a project,
-                 a long name all clip on their line, so a page of entries is a fixed height. -->
-            @for (e of paging.items(); track e.id) {
-              <tr [class.open]="opened() === e.id">
-                <td class="kit-nowrap when" [appTooltip]="(e.occurredAt | date: 'medium') ?? ''">{{ e.occurredAt | date: 'MMM d, HH:mm' }}</td>
-                <!-- The name, and after it the roles it acted with — only when there are any. -->
-                <td class="actor">
-                  <span class="line">
-                    <span class="name" [appTooltip]="e.actorSubject ?? ''">{{ actorLabel(e) }}</span>
-                    @if (actorRoles(e); as roles) {
-                      <span class="kit-hint roles" [appTooltip]="e.actorRoles.join(', ')">· {{ roles }}</span>
+        <kit-data-list [columns]="columns" [label]="'console.audit.title' | t">
+          <!-- Every row is one line high (two when stacked), whatever it carries: a role, a project,
+               a long name all clip on their line, so a page of entries is a fixed height. -->
+          @for (e of paging.items(); track e.id) {
+            <div class="kit-row kit-data-row" role="row" [class.open]="opened() === e.id">
+              <kit-data-cell [column]="cols.when" class="when" [appTooltip]="(e.occurredAt | date: 'medium') ?? ''">{{ e.occurredAt | date: 'MMM d, HH:mm' }}</kit-data-cell>
+              <!-- The actor is a person's chip; the roles they acted with follow it, only when there are any. -->
+              <kit-data-cell [column]="cols.actor" class="actor">
+                <app-chip kind="user" [name]="actorLabel(e)" [appTooltip]="e.actorSubject ?? ''" />
+                @if (actorRoles(e); as roles) {
+                  <span class="kit-hint roles" [appTooltip]="e.actorRoles.join(', ')">· {{ roles }}</span>
+                }
+              </kit-data-cell>
+              <!-- What happened, in one column: an icon for the kind of object, the event in words
+                   (the identifier in the tooltip), the object, and the project it is in. -->
+              <kit-data-cell [column]="cols.event" class="event-cell">
+                <div class="event">
+                  <span class="what" [appTooltip]="e.action">
+                    <kit-icon [name]="icon(e.objectType)" [label]="typeLabel(e.objectType)" />
+                    {{ eventLabel(e.action) }}
+                  </span>
+                  <span class="object">
+                    @if (subject(e); as s) {
+                      @if (chipOf(e); as c) {
+                        <app-chip [kind]="c.kind" [icon]="c.icon" [name]="s.text" [explain]="s.suffix ?? null">
+                          @if (s.system) {
+                            <span class="kit-pill" [appTooltip]="'console.audit.system_key_tip' | t">{{ 'console.audit.system' | t }}</span>
+                          }
+                        </app-chip>
+                      } @else {
+                        <strong class="name" [appTooltip]="s.full">@for (p of breaks(s.text); track $index) {{{ p }}<wbr />}</strong>
+                      }
+                    } @else {
+                      <span class="kit-mono kit-hint name" [appTooltip]="e.objectLabel">{{ shortId(e.objectLabel) }}</span>
+                    }
+                    <!-- The project, unless the Project filter already says it. -->
+                    @if (whereShown(e); as pid) {
+                      <span class="kit-hint where">{{ 'console.audit.in' | t }} <ng-container *ngTemplateOutlet="whereTpl; context: { $implicit: e, pid: pid }" /></span>
                     }
                   </span>
-                </td>
-                <!-- What happened, in one column: an icon for the kind of object, the event in words
-                     (the identifier in the tooltip), the object, and the project it is in. Stacked on
-                     a narrow screen this is the card's title, and when and who follow on one muted line. -->
-                <td class="event-cell">
-                  <div class="event">
-                    <span class="what" [appTooltip]="e.action">
-                      <kit-icon [name]="icon(e.objectType)" [label]="typeLabel(e.objectType)" />
-                      {{ eventLabel(e.action) }}
-                    </span>
-                    <span class="object">
-                      @if (subject(e); as s) {
-                        @if (s.mono) {
-                          <span class="kit-mono kit-hint name" [appTooltip]="s.full">@for (p of breaks(s.text); track $index) {{{ p }}<wbr />}</span>
-                        } @else {
-                          <strong class="name" [appTooltip]="s.full">@for (p of breaks(s.text); track $index) {{{ p }}<wbr />}</strong>
-                        }
-                        @if (s.suffix) {
-                          <span class="kit-mono kit-hint suffix">{{ s.suffix }}</span>
-                        }
-                        @if (s.system) {
-                          <span class="kit-pill" [appTooltip]="'console.audit.system_key_tip' | t">{{ 'console.audit.system' | t }}</span>
-                        }
-                      } @else {
-                        <span class="kit-mono kit-hint name" [appTooltip]="e.objectLabel">{{ shortId(e.objectLabel) }}</span>
-                      }
-                      <!-- The project, unless the Project filter already says it. -->
-                      @if (whereShown(e); as pid) {
-                        <span class="kit-hint where">{{ 'console.audit.in' | t }} <ng-container *ngTemplateOutlet="whereTpl; context: { $implicit: e, pid: pid }" /></span>
-                      }
-                    </span>
-                  </div>
-                  <!-- Stacked, the project joins this muted line, so the title line is the subject's alone. -->
-                  <span class="kit-hint sub">{{ e.occurredAt | date: 'MMM d, HH:mm' }} · {{ actorLabel(e) }}@if (whereShown(e); as pid) { · <ng-container *ngTemplateOutlet="whereTpl; context: { $implicit: e, pid: pid }" />}</span>
-                </td>
-                <td class="detail">
-                  <button type="button" class="kit-btn icon" [attr.aria-expanded]="opened() === e.id"
-                    [attr.aria-label]="'console.audit.details_of' | t: { event: eventLabel(e.action) }" [appTooltip]="'console.audit.details' | t"
-                    (click)="toggle(e.id)">
-                    <kit-icon [name]="opened() === e.id ? 'chevron-up' : 'chevron-down'" />
-                  </button>
-                </td>
-              </tr>
-              @if (opened() === e.id) {
-                <tr class="diff">
-                  <td colspan="4">
-                    <!-- One panel of fields: what it was created with, what was deleted, or for a
-                         change every field with the changed ones marked and their old value beside.
-                         The bookkeeping (ids, prefixes, kinds) waits behind "All fields". -->
-                    <div class="panel">
-                      <span class="kit-hint heading">{{ panelHeading(e) }}</span>
-                      @if (fields(e); as rows) {
-                        @if (rows.length) {
-                          <dl class="kit-dl">
-                            @for (f of rows; track f.key) {
-                              @if (allFields() || !f.internal || f.changed) {
-                                <dt [class.changed]="f.changed">{{ f.label }}</dt>
-                                <dd [class.changed]="f.changed" [class.kit-mono]="f.internal" [class.kit-hint]="f.gone">
-                                  @if (f.changed && f.before !== undefined) {
-                                    <span class="old">{{ f.before }}</span> →
-                                  }
-                                  @if (f.projectId) {
-                                    <a [routerLink]="['/projects', f.projectId]">{{ f.value }}</a>
-                                  } @else {
-                                    {{ f.value }}
-                                  }
-                                </dd>
-                              }
+                </div>
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.details" class="row-actions">
+                <button type="button" class="kit-btn icon" [attr.aria-expanded]="opened() === e.id"
+                  [attr.aria-label]="'console.audit.details_of' | t: { event: eventLabel(e.action) }" [appTooltip]="'console.audit.details' | t"
+                  (click)="toggle(e.id)">
+                  <kit-icon [name]="opened() === e.id ? 'chevron-up' : 'chevron-down'" />
+                </button>
+              </kit-data-cell>
+            </div>
+            @if (opened() === e.id) {
+              <!-- One panel of fields: what it was created with, what was deleted, or for a
+                   change every field with the changed ones marked and their old value beside.
+                   The bookkeeping (ids, prefixes, kinds) waits behind "All fields". -->
+              <div class="kit-data-detail panel">
+                <span class="kit-hint heading">{{ panelHeading(e) }}</span>
+                @if (fields(e); as rows) {
+                  @if (rows.length) {
+                    <dl class="kit-dl">
+                      @for (f of rows; track f.key) {
+                        @if (allFields() || !f.internal || f.changed) {
+                          <dt [class.changed]="f.changed">{{ f.label }}</dt>
+                          <dd [class.changed]="f.changed" [class.kit-mono]="f.internal" [class.kit-hint]="f.gone">
+                            @if (f.changed && f.before !== undefined) {
+                              <span class="old">{{ f.before }}</span> →
                             }
-                            @if (allFields() && e.requestId) {
-                              <dt>{{ 'console.audit.request' | t }}</dt>
-                              <dd class="kit-mono">{{ e.requestId }}</dd>
+                            @if (f.projectId) {
+                              <a [routerLink]="['/projects', f.projectId]">{{ f.value }}</a>
+                            } @else {
+                              {{ f.value }}
                             }
-                          </dl>
-                        } @else {
-                          <span class="kit-hint">{{ 'console.audit.no_fields' | t }}</span>
+                          </dd>
                         }
-                        <p class="kit-hint meta">
-                          @if (e.clientIp) {
-                            <span>{{ 'console.audit.from' | t }} <span class="kit-mono">{{ e.clientIp }}</span></span>
-                          }
-                          @if (hasHidden(e, rows)) {
-                            <button type="button" class="kit-btn ghost small" [attr.aria-pressed]="allFields()" (click)="allFields.set(!allFields())">
-                              {{ 'console.audit.all_fields' | t }} <kit-icon [name]="allFields() ? 'chevron-up' : 'chevron-down'" />
-                            </button>
-                          }
-                        </p>
                       }
-                    </div>
-                  </td>
-                </tr>
-              }
-            } @empty {
-              <tr>
-                <td colspan="4" class="kit-empty">{{ paging.loading() ? '\u00a0' : ('console.audit.no_match' | t) }}</td>
-              </tr>
+                      @if (allFields() && e.requestId) {
+                        <dt>{{ 'console.audit.request' | t }}</dt>
+                        <dd class="kit-mono">{{ e.requestId }}</dd>
+                      }
+                    </dl>
+                  } @else {
+                    <span class="kit-hint">{{ 'console.audit.no_fields' | t }}</span>
+                  }
+                  <p class="kit-hint meta">
+                    @if (e.clientIp) {
+                      <span>{{ 'console.audit.from' | t }} <span class="kit-mono">{{ e.clientIp }}</span></span>
+                    }
+                    @if (hasHidden(e, rows)) {
+                      <button type="button" class="kit-btn ghost small" [attr.aria-pressed]="allFields()" (click)="allFields.set(!allFields())">
+                        {{ 'console.audit.all_fields' | t }} <kit-icon [name]="allFields() ? 'chevron-up' : 'chevron-down'" />
+                      </button>
+                    }
+                  </p>
+                }
+              </div>
             }
-          </tbody>
-        </table>
+          } @empty {
+            <div class="kit-empty">{{ paging.loading() ? '\u00a0' : ('console.audit.no_match' | t) }}</div>
+          }
+        </kit-data-list>
       </div>
 
       <!-- No band under a table with nothing in it: the empty row already says so (review round 5). -->
@@ -309,6 +282,32 @@ export class AuditComponent implements OnInit {
   protected readonly icon = objectIcon;
   protected readonly typeLabel = objectTypeLabel;
 
+  /** The list's columns, declared once: the head and every row's cell read the same object. */
+  protected readonly cols = {
+    when: { key: 'when', label: t('console.audit.when'), width: '8.5rem' },
+    actor: { key: 'actor', label: t('console.audit.actor'), width: 'minmax(10rem, 1fr)' },
+    event: { key: 'event', label: t('console.audit.event'), width: 'minmax(14rem, 2fr)' },
+    details: { key: 'details', label: '', width: '2.5rem', align: 'end' },
+  } satisfies Record<string, KitColumn>;
+  protected readonly columns = Object.values(this.cols);
+
+  /**
+   * The chip an object draws as, for the kinds the kit has one for (chips.html): a project is a folder,
+   * a domain, a challenge and a key are clients, a member and an invitation are people. Any other kind
+   * stays text.
+   */
+  protected chipOf(e: AuditEntry): { kind: ChipKind; icon: IconName } | null {
+    switch (e.objectType) {
+      case 'project': return { kind: 'folder', icon: 'folders' };
+      case 'domain': return { kind: 'client', icon: 'globe' };
+      case 'alias': return { kind: 'client', icon: 'refresh' };
+      case 'api_key': return { kind: 'client', icon: 'key' };
+      case 'member': return { kind: 'user', icon: 'user' };
+      case 'invitation': return { kind: 'user', icon: 'mail' };
+      default: return null;
+    }
+  }
+
   readonly paging = new OffsetPaging<AuditEntry>((limit, offset) => this.api.list<AuditEntry>('/audit', this.params(limit, offset)), 50);
 
   readonly error = computed(() => {
@@ -350,7 +349,7 @@ export class AuditComponent implements OnInit {
     this.opened.update((cur) => (cur === id ? null : id));
   }
 
-  private readonly table = viewChild<ElementRef<HTMLTableElement>>('table');
+  private readonly table = viewChild<ElementRef<HTMLElement>>('table');
   /** The height of a full page of rows, measured when one is on screen with nothing open. */
   protected readonly fullPage = signal<number | null>(null);
   private measuredSize = 0;

@@ -62,7 +62,7 @@ import { revokeKey, rotateKey } from './key-actions';
         <p class="kit-notice bad">{{ msg }}</p>
       }
 
-      <app-api-key-table [keys]="keys()" [showRole]="true" [empty]="'console.keys.no_system_keys' | t"
+      <app-api-key-table [keys]="keys()" [showRole]="true" [empty]="'console.keys.no_system_keys' | t" [label]="'console.keys.system_keys_title' | t"
         (rotate)="rotate($event)" (revoke)="revoke($event)" />
     </section>
   `,

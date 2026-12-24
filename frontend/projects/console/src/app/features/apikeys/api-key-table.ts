@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { KeyRestrictions, KeyRestrictionsLike, KeyStatus, KeyStatusLike } from './api-key-cells';
-import { roleLabel, t, Tooltip, TranslatePipe } from '@acme/shared';
-import { Icon } from '@pico/pico-uikit';
+import { EntityChip, roleLabel, t, Tooltip, TranslatePipe } from '@acme/shared';
+import { DataCell, DataList, Icon } from '@pico/pico-uikit';
+import type { KitColumn } from '@pico/pico-uikit';
 
 /** The part of an API key a row of the key table reads. Structural, so the kit does not import the models. */
 export interface ApiKeyRowLike extends KeyStatusLike, KeyRestrictionsLike {
@@ -26,45 +27,37 @@ export interface ApiKeyRowLike extends KeyStatusLike, KeyRestrictionsLike {
  */
 @Component({
   selector: 'app-api-key-table',
-  imports: [DatePipe, NgTemplateOutlet, Icon, KeyRestrictions, KeyStatus, Tooltip, TranslatePipe],
+  imports: [DatePipe, NgTemplateOutlet, Icon, KeyRestrictions, KeyStatus, Tooltip, TranslatePipe, DataList, DataCell, EntityChip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ng-template #cols>
-      <colgroup>
-        <col />
-        @if (showRole()) {
-          <col class="key-role" />
-        }
-        <col class="key-restrictions" />
-        <col class="key-status" />
-        <col class="actions" />
-      </colgroup>
-    </ng-template>
+    <kit-data-list [columns]="columns()" [label]="label()">
+      @for (k of live(); track k.id) {
+        <ng-container *ngTemplateOutlet="row; context: { $implicit: k }" />
+      } @empty {
+        <div class="kit-empty">{{ revoked().length ? ('console.keys.no_active' | t) : empty() }}</div>
+      }
+    </kit-data-list>
 
-    <ng-template #head>
-      <thead>
-        <tr>
-          <th scope="col">{{ 'console.keys.col_key' | t }}</th>
-          @if (showRole()) {
-            <th scope="col">{{ 'console.keys.col_role' | t }}</th>
+    @if (revoked().length) {
+      <details class="kit-details revoked">
+        <summary>{{ 'console.keys.revoked_summary' | t: { n: revoked().length } }}</summary>
+        <kit-data-list [columns]="columns()" [label]="label()">
+          @for (k of revoked(); track k.id) {
+            <ng-container *ngTemplateOutlet="row; context: { $implicit: k }" />
           }
-          <th scope="col">{{ 'console.keys.col_restrictions' | t }}</th>
-          <th scope="col">{{ 'console.keys.col_status' | t }}</th>
-          <th scope="col"><span class="visually-hidden">{{ 'console.keys.col_actions' | t }}</span></th>
-        </tr>
-      </thead>
-    </ng-template>
+        </kit-data-list>
+      </details>
+    }
 
     <ng-template #row let-k>
-      <tr [class.inactive]="!k.active">
-        <!-- The identifier, the one PUBLIC value a client needs (its HTTP Basic username); never a
-             fragment of the secret. The note is what a person recognises a key by. -->
-        <td class="kit-clip">
-          <span [appTooltip]="k.note">{{ k.note || ('console.keys.no_note' | t) }}</span>
-          <span class="kit-mono kit-hint" [appTooltip]="k.identifier">{{ k.identifier }}</span>
-        </td>
+      <div class="kit-row kit-data-row" role="row" [class.inactive]="!k.active">
+        <!-- The note is what a person recognises a key by; the identifier, the one PUBLIC value a client needs
+             (its HTTP Basic username), is the explain line. Never a fragment of the secret. -->
+        <kit-data-cell [column]="cols.key">
+          <app-chip kind="client" icon="key" [name]="k.note || ('console.keys.no_note' | t)" [explain]="k.identifier" />
+        </kit-data-cell>
         @if (showRole()) {
-          <td [attr.data-label]="'console.keys.col_role' | t">
+          <kit-data-cell [column]="cols.role">
             @if (k.roleName) {
               <span class="kit-pill role-pill" [appTooltip]="k.roleName">{{ roleLabel(k.roleName) }}</span>
             } @else if (k.grants?.length) {
@@ -74,25 +67,23 @@ export interface ApiKeyRowLike extends KeyStatusLike, KeyRestrictionsLike {
             } @else {
               <span class="kit-hint">{{ 'console.keys.none' | t }}</span>
             }
-          </td>
+          </kit-data-cell>
         }
-        <td [attr.data-label]="'console.keys.col_restrictions' | t"><app-key-restrictions [key]="k" /></td>
-        <td [attr.data-label]="'console.keys.col_status' | t">
-          <span class="kit-clip-lines">
-            <span><app-key-status [key]="k" /></span>
-            <!-- When it was last used, and for a key still in force when it stops. A revoked key says
-                 when it was revoked: its expiry is moot, and "Never used" is not what it is now. -->
-            @if (k.disabledAt) {
-              <span class="kit-hint" [appTooltip]="k.lastUsedAt ? ('console.keys.revoked_tip_last_used' | t: { date: (k.disabledAt | date: 'medium') ?? '', last: (k.lastUsedAt | date: 'medium') ?? '' }) : ('console.keys.revoked_tip' | t: { date: (k.disabledAt | date: 'medium') ?? '' })">{{ k.disabledAt | date: 'MMM d' }}</span>
-            } @else {
-              <span class="kit-hint" [appTooltip]="k.lastUsedAt ? ('console.keys.last_used_tip' | t: { date: (k.lastUsedAt | date: 'medium') ?? '' }) : null">
-                {{ k.lastUsedAt ? ('console.keys.used_on' | t: { date: (k.lastUsedAt | date: 'MMM d') ?? '' }) : ('console.keys.never_used' | t) }} · {{ k.expiresAt ? ('console.keys.expires_on' | t: { date: (k.expiresAt | date: 'MMM d, y') ?? '' }) : ('console.keys.expires_never' | t) }}
-              </span>
-            }
-          </span>
-        </td>
+        <kit-data-cell [column]="cols.restrictions"><app-key-restrictions [key]="k" /></kit-data-cell>
+        <kit-data-cell [column]="cols.status">
+          <span><app-key-status [key]="k" /></span>
+          <!-- When it was last used, and for a key still in force when it stops. A revoked key says
+               when it was revoked: its expiry is moot, and "Never used" is not what it is now. -->
+          @if (k.disabledAt) {
+            <span class="kit-hint" [appTooltip]="k.lastUsedAt ? ('console.keys.revoked_tip_last_used' | t: { date: (k.disabledAt | date: 'medium') ?? '', last: (k.lastUsedAt | date: 'medium') ?? '' }) : ('console.keys.revoked_tip' | t: { date: (k.disabledAt | date: 'medium') ?? '' })">{{ k.disabledAt | date: 'MMM d' }}</span>
+          } @else {
+            <span class="kit-hint" [appTooltip]="k.lastUsedAt ? ('console.keys.last_used_tip' | t: { date: (k.lastUsedAt | date: 'medium') ?? '' }) : null">
+              {{ k.lastUsedAt ? ('console.keys.used_on' | t: { date: (k.lastUsedAt | date: 'MMM d') ?? '' }) : ('console.keys.never_used' | t) }} · {{ k.expiresAt ? ('console.keys.expires_on' | t: { date: (k.expiresAt | date: 'MMM d, y') ?? '' }) : ('console.keys.expires_never' | t) }}
+            </span>
+          }
+        </kit-data-cell>
         <!-- Icons, with the words in the tooltip and the aria-label. Nothing on a revoked key. -->
-        <td class="row-actions">
+        <kit-data-cell [column]="cols.actions" class="row-actions">
           @if (!k.disabledAt) {
             <button type="button" class="kit-btn icon" [disabled]="!canWrite()"
               [appTooltip]="canWrite() ? ('console.keys.rotate' | t) : disabledReason()" [attr.aria-label]="'console.keys.rotate_aria' | t: { identifier: k.identifier }" (click)="rotate.emit(k)">
@@ -103,40 +94,9 @@ export interface ApiKeyRowLike extends KeyStatusLike, KeyRestrictionsLike {
               <kit-icon name="delete" />
             </button>
           }
-        </td>
-      </tr>
+        </kit-data-cell>
+      </div>
     </ng-template>
-
-    <div class="kit-table-scroll">
-      <table class="kit-table kit-table-stack stack-actions-top" [class.with-role]="showRole()">
-        <ng-container *ngTemplateOutlet="cols" />
-        <ng-container *ngTemplateOutlet="head" />
-        <tbody>
-          @for (k of live(); track k.id) {
-            <ng-container *ngTemplateOutlet="row; context: { $implicit: k }" />
-          } @empty {
-            <tr><td class="kit-empty" [attr.colspan]="colCount()">{{ revoked().length ? ('console.keys.no_active' | t) : empty() }}</td></tr>
-          }
-        </tbody>
-      </table>
-    </div>
-
-    @if (revoked().length) {
-      <details class="kit-details revoked">
-        <summary>{{ 'console.keys.revoked_summary' | t: { n: revoked().length } }}</summary>
-        <div class="kit-table-scroll">
-          <table class="kit-table kit-table-stack stack-actions-top" [class.with-role]="showRole()">
-            <ng-container *ngTemplateOutlet="cols" />
-            <ng-container *ngTemplateOutlet="head" />
-            <tbody>
-              @for (k of revoked(); track k.id) {
-                <ng-container *ngTemplateOutlet="row; context: { $implicit: k }" />
-              }
-            </tbody>
-          </table>
-        </div>
-      </details>
-    }
   `,
   styleUrl: './api-key-table.css',
 })
@@ -148,12 +108,27 @@ export class ApiKeyTable {
   /** The tooltip of a disabled action. */
   readonly disabledReason = input('');
   readonly empty = input(t('console.keys.no_keys'));
+  /** The table's name for screen readers: the heading of the panel it sits in, already translated. */
+  readonly label = input.required<string>();
 
   readonly rotate = output<ApiKeyRowLike>();
   readonly revoke = output<ApiKeyRowLike>();
 
   protected readonly roleLabel = roleLabel;
-  protected readonly colCount = computed(() => (this.showRole() ? 5 : 4));
+  /** The columns, declared once for the head and every row. The role column is for system keys only. */
+  protected readonly cols = {
+    key: { key: 'key', label: t('console.keys.col_key'), width: 'minmax(12rem, 1.6fr)' },
+    role: { key: 'role', label: t('console.keys.col_role'), width: '10rem' },
+    restrictions: { key: 'restrictions', label: t('console.keys.col_restrictions'), width: 'minmax(9rem, 1.1fr)' },
+    status: { key: 'status', label: t('console.keys.col_status'), width: '13rem' },
+    actions: { key: 'actions', label: '', width: '6.5rem', align: 'end' },
+  } satisfies Record<string, KitColumn>;
+  protected readonly columns = computed<KitColumn[]>(() => {
+    const c = this.cols;
+    return this.showRole()
+      ? [c.key, c.role, c.restrictions, c.status, c.actions]
+      : [c.key, c.restrictions, c.status, c.actions];
+  });
   /** Active first, then expired; each group keeps the service's order. */
   protected readonly live = computed(() => {
     const ks = this.keys().filter((k) => !k.disabledAt);

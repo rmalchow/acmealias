@@ -54,7 +54,7 @@ import { revokeKey, rotateKey } from './key-actions';
         <p class="kit-notice bad">{{ msg }}</p>
       }
 
-      <app-api-key-table [keys]="keys()" [canWrite]="canWrite()" [disabledReason]="NOT_PERMITTED"
+      <app-api-key-table [keys]="keys()" [canWrite]="canWrite()" [disabledReason]="NOT_PERMITTED" [label]="'console.keys.project_keys_title' | t"
         (rotate)="rotate($event)" (revoke)="revoke($event)" />
     </section>
   `,
