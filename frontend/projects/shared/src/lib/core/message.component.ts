@@ -1,6 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { t } from '../../kit/i18n';
+import { t } from '../i18n/i18n';
 
 /** The shell's own two dead ends: an unknown route, and a route the user's roles do not cover. */
 @Component({

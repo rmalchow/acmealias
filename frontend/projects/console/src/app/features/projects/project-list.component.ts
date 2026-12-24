@@ -3,23 +3,8 @@ import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { EmptyState } from '@acme/shared';
 import { FormsModule } from '@angular/forms';
-import {
-  apiErrorMessage,
-  ApiService,
-  CAN_ADMIN_PROJECT,
-  Dialogs,
-  Icon,
-  may,
-  OffsetPaging,
-  openNameSlugModal,
-  PageHeaderComponent,
-  Pager,
-  Project,
-  SessionService,
-  t,
-  Tooltip,
-  TranslatePipe,
-} from '@acme/shared';
+import { apiErrorMessage, ApiService, CAN_ADMIN_PROJECT, Dialogs, may, OffsetPaging, openNameSlugModal, PageHeaderComponent, Pager, Project, SessionService, t, Tooltip, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 /** 19.1 — the project list: filter, page, and create through a modal (creation is ADMIN-only, D10). */
 @Component({
   selector: 'app-project-list',
@@ -36,7 +21,7 @@ import {
     <section class="kit-card flush">
       <div class="kit-toolbar">
         <label class="kit-search grow">
-          <app-icon name="search" />
+          <kit-icon name="search" />
           <input
             type="search"
             name="q"
@@ -53,7 +38,7 @@ import {
         @if (!showIntro()) {
           <span class="end" [appTooltip]="canCreateProjects() ? null : NOT_PERMITTED_PROJECT">
             <button type="button" class="kit-btn primary" [disabled]="!canCreateProjects()" (click)="create()">
-              <app-icon name="plus" /> {{ 'console.projects.new' | t }}
+              <kit-icon name="plus" /> {{ 'console.projects.new' | t }}
             </button>
           </span>
         }
@@ -107,11 +92,11 @@ import {
                 -->
                 @if (showIntro()) {
                   <td colspan="3">
-                    <app-empty-state icon="projects" [title]="'console.projects.none_yet' | t">
+                    <app-empty-state icon="folders" [title]="'console.projects.none_yet' | t">
                       {{ 'console.projects.intro' | t }}
                       <span actions [appTooltip]="canCreateProjects() ? null : NOT_PERMITTED_PROJECT">
                         <button type="button" class="kit-btn primary" [disabled]="!canCreateProjects()" (click)="create()">
-                          <app-icon name="plus" /> {{ 'console.projects.new' | t }}
+                          <kit-icon name="plus" /> {{ 'console.projects.new' | t }}
                         </button>
                       </span>
                     </app-empty-state>

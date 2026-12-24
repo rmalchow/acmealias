@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Sparkline } from '../../kit/sparkline';
-import { Tooltip } from '../../kit/tooltip';
-import { t } from '../../kit/i18n';
+import { Sparkline } from '../ui/sparkline';
+import { Tooltip } from '../ui/tooltip';
+import { t } from '../i18n/i18n';
 
 /*
  * Narrow screens (staff-activity, "Narrow screens"): a staff table stacked below 37.5rem would be a

@@ -1,4 +1,4 @@
-import { t } from '../kit/i18n';
+import { t } from './i18n/i18n';
 
 /**
  * Identifiers are UUID strings, not numbers (design P17). They used to be integers and the

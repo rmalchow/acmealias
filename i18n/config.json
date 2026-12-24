@@ -1,11 +1,11 @@
 {
   "defaultLanguage": "en",
-  "languages": "frontend/projects/shared/src/kit/languages.generated.ts",
+  "languages": "frontend/projects/shared/src/lib/i18n/languages.generated.ts",
   "scan": ["frontend/projects"],
   "areas": {
     "kit": {
       "file": "kit.json",
-      "output": "frontend/projects/shared/src/kit/messages.generated.ts",
+      "output": "frontend/projects/shared/src/lib/i18n/messages.generated.ts",
       "firstParts": ["api_error", "api", "state", "pager", "common"]
     },
     "shared": {

@@ -11,8 +11,29 @@
  * change to a service is picked up by both applications' watchers immediately.
  */
 
-// The kit: tokens live in kit/styles, components here (redesign-ui-idp-kit).
-export * from './kit';
+// The kit itself is the package @pico/pico-uikit (its stylesheet is listed in angular.json). What the kit does not
+// provide, the apps still use, and is kept here as the app's own (lib/ui, lib/i18n); see lib/styles/app-kit.css.
+export * from './lib/i18n/i18n';
+export * from './lib/i18n/languages.generated';
+export * from './lib/i18n/messages.generated';
+export * from './lib/ui/confirm';
+export * from './lib/ui/copy-button';
+export * from './lib/ui/date-range';
+export * from './lib/ui/dialog';
+export * from './lib/ui/empty-state';
+export * from './lib/ui/field';
+export * from './lib/ui/menu';
+export * from './lib/ui/notices';
+export * from './lib/ui/pager';
+export * from './lib/ui/paging';
+export * from './lib/ui/place';
+export * from './lib/ui/role-label';
+export * from './lib/ui/sort';
+export * from './lib/ui/sparkline';
+export * from './lib/ui/toggle';
+export * from './lib/ui/tone';
+export * from './lib/ui/tooltip';
+export * from './lib/ui/when';
 
 // Talking to the service.
 export * from './lib/core/api.service';

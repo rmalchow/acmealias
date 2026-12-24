@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
-import { Icon } from './icon';
+import { Icon } from '@pico/pico-uikit';
 
 /** How long a notice stays, in ms. */
 export const NOTICE_MS = 5000;
@@ -63,7 +63,7 @@ export class Notices {
   template: `
     <div class="kit-toasts" role="status" aria-live="polite">
       @if (notices.message(); as m) {
-        <div class="kit-toast"><app-icon name="check-circle" /> <span>{{ m }}</span></div>
+        <div class="kit-toast"><kit-icon name="circle-check" /> <span>{{ m }}</span></div>
       }
     </div>
   `,

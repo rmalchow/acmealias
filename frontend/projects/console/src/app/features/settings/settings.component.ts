@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
-import { ApiService, Icon, PageHeaderComponent, TranslatePipe } from '@acme/shared';
+import { ApiService, PageHeaderComponent, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import { Member } from '../roles/roles.models';
 import { AccountsService } from '../accounts/accounts.service';
 import { RolesComponent } from '../roles/roles.component';
@@ -60,7 +61,7 @@ import { SystemKeysPanelComponent } from '../apikeys/system-keys-panel.component
           <div class="kit-card team">
             <h2>{{ 'console.settings.working_with_others' | t }}</h2>
             <p class="kit-hint">{{ 'console.settings.team_explainer' | t }}</p>
-            <a class="kit-btn primary" routerLink="/accounts/new"><app-icon name="team" /> {{ 'console.accounts.add_team' | t }}</a>
+            <a class="kit-btn primary" routerLink="/accounts/new"><kit-icon name="users" /> {{ 'console.accounts.add_team' | t }}</a>
           </div>
         }
       </section>

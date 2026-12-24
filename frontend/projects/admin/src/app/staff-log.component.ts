@@ -1,10 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import {
-  ApiService, Icon, OffsetPaging, PageHeaderComponent, Pager, SessionService, type StaffRead, Toggle, Tooltip, ago, apiErrorMessage,
-  bindListToUrl, dots, exactTime, listFields, t, TranslatePipe,
-} from '@acme/shared';
+import { ApiService, OffsetPaging, PageHeaderComponent, Pager, SessionService, type StaffRead, Toggle, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, listFields, t, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 
 /**
  * What each recorded view was, in the words of the screen it came from. A tab of an account or a
@@ -63,7 +61,7 @@ const SHOWN = ['q', 'state', 'actor'];
         @if (account() || user()) {
           <span class="kit-pill info about">
             {{ aboutName() }}
-            <button type="button" class="clear" [attr.aria-label]="'admin.log.clear_about' | t" [appTooltip]="'admin.log.clear_about' | t" (click)="clearAbout()"><app-icon name="x" /></button>
+            <button type="button" class="clear" [attr.aria-label]="'admin.log.clear_about' | t" [appTooltip]="'admin.log.clear_about' | t" (click)="clearAbout()"><kit-icon name="x" /></button>
           </span>
         }
       </div>

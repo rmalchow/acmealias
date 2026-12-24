@@ -1,11 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import {
-  ApiService, type Crumb, Icon, OffsetPaging, PageHeaderComponent, Pager, STAFF_DOMAIN_STATES, Sparkline, type StaffDomain,
-  type StaffPeriod, StaffPeriodSeg, type StaffPublication, type Tone, Tooltip, addedByLabel, ago, apiErrorMessage, bindListToUrl, day, dots,
-  exactTime, listFields, currentLocale, t, TranslatePipe,
-} from '@acme/shared';
+import { ApiService, type Crumb, OffsetPaging, PageHeaderComponent, Pager, STAFF_DOMAIN_STATES, Sparkline, type StaffDomain, type StaffPeriod, StaffPeriodSeg, type StaffPublication, type Tone, Tooltip, addedByLabel, ago, apiErrorMessage, bindListToUrl, day, dots, exactTime, listFields, currentLocale, t, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import { StaffChangesComponent } from './changes-table.component';
 
 type Tab = 'publications' | 'changes';
@@ -80,7 +77,7 @@ const OUTCOMES: Record<StaffPublication['outcome'], { label: string; tone: Tone 
       <nav class="kit-tabs tabs" [attr.aria-label]="'admin.domain.nav_label' | t">
         @for (t of tabs; track t.id) {
           <a [routerLink]="[]" [queryParams]="{ tab: t.id === 'publications' ? null : t.id, days: days() === 30 ? null : days() }" [attr.aria-current]="current() === t.id ? 'page' : null">
-            <app-icon [name]="t.icon" />{{ t.label }}
+            <kit-icon [name]="t.icon" />{{ t.label }}
           </a>
         }
       </nav>

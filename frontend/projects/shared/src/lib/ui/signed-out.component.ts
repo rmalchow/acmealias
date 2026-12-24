@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { AcmeMark } from './acme-mark';
-import { Icon } from '../../kit/icon';
-import { TranslatePipe, t } from '../../kit/i18n';
+import { Icon } from '@pico/pico-uikit';
+import { TranslatePipe, t } from '../i18n/i18n';
 import { SessionService } from '../core/session.service';
 
 /**
@@ -48,7 +48,7 @@ import { SessionService } from '../core/session.service';
       <h1>{{ product() }}</h1>
       <p>{{ blurb() }}</p>
       <button type="button" class="kit-btn primary large" (click)="session.signIn()">
-        <app-icon name="login" />
+        <kit-icon name="log-in" />
         {{ action() }}
       </button>
       <p class="where">{{ 'shared.signed_out.continue_at' | t: { idp: idpLabel() } }}</p>

@@ -18,7 +18,7 @@ app-menu {
   min-width: 0;
 }
 
-.current app-icon:first-child {
+.current kit-icon:first-child {
   color: var(--color-text-muted);
 }
 

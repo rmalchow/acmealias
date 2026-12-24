@@ -93,7 +93,7 @@
   text-overflow: ellipsis;
 }
 
-.event .what app-icon {
+.event .what kit-icon {
   color: var(--color-text-muted);
   flex: none;
 }
@@ -191,7 +191,7 @@ tr.diff:hover td {
     border-bottom: 1px solid var(--color-border);
   }
 
-  .filters-toggle > app-icon:last-child {
+  .filters-toggle > kit-icon:last-child {
     margin-left: auto;
   }
 

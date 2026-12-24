@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnChanges, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { apiErrorMessage, ApiService, HelpHintComponent, Icon, Interaction, OffsetPaging, Pager, t, Toggle, Tooltip, TranslatePipe } from '@acme/shared';
+import { apiErrorMessage, ApiService, HelpHintComponent, Interaction, OffsetPaging, Pager, t, Toggle, Tooltip, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import type { Tone } from '@acme/shared';
 /**
  * Recent interactions: every challenge this project published, who published it and from where, and
@@ -31,13 +32,13 @@ import type { Tone } from '@acme/shared';
           </h2>
         </div>
         <div class="kit-actions">
-          <button type="button" [disabled]="paging.loading()" (click)="load()"><app-icon name="reload" /> {{ 'console.common.refresh' | t }}</button>
+          <button type="button" [disabled]="paging.loading()" (click)="load()"><kit-icon name="refresh" /> {{ 'console.common.refresh' | t }}</button>
         </div>
       </header>
 
       <div class="kit-toolbar">
         <label class="kit-search grow">
-          <app-icon name="search" />
+          <kit-icon name="search" />
           <input
             type="search"
             name="q"

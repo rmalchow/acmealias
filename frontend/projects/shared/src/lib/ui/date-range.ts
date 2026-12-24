@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, model, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe } from './i18n';
+import { TranslatePipe } from '../i18n/i18n';
 
 /**
  * <app-date-range [(from)]="from" [(to)]="to" (changed)="reload()" />: two native date inputs, From and

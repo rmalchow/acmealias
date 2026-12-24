@@ -19,7 +19,7 @@ app-info-box {
   display: contents;
 }
 
-.rows app-icon {
+.rows kit-icon {
   color: var(--color-primary-text);
 }
 

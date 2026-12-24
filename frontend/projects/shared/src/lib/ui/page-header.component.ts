@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '../../kit/i18n';
+import { TranslatePipe } from '../i18n/i18n';
 
 /** One crumb in the trail. A null `link` is the current page: text, never a link. */
 export interface Crumb {

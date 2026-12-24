@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, si
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
-import { apiErrorMessage, ApiService, confirm, Dialogs, Icon, NOT_PERMITTED, Notices, roleLabel, SessionService, t, Tooltip, TranslatePipe } from '@acme/shared';
+import { apiErrorMessage, ApiService, confirm, Dialogs, NOT_PERMITTED, Notices, roleLabel, SessionService, t, Tooltip, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import { openRoleEditor } from './role-editor.modal';
 import { Invitation } from '../invitations/invitations.models';
 import { InvitationsService } from '../invitations/invitations.service';
@@ -46,7 +47,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
         </div>
         <div class="kit-actions">
           <button type="button" class="kit-btn primary" (click)="newRole()">
-            <app-icon name="plus" />
+            <kit-icon name="plus" />
             {{ 'console.roles.new_role' | t }}
           </button>
         </div>
@@ -110,10 +111,10 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                   -->
                   @if (!r.unrestricted) {
                     <button type="button" class="kit-btn icon" [attr.aria-label]="'console.roles.edit_named' | t: { name: roleLabel(r.name) }" [appTooltip]="'console.roles.edit_named' | t: { name: roleLabel(r.name) }" (click)="edit(r)">
-                      <app-icon name="edit" />
+                      <kit-icon name="edit" />
                     </button>
                     <button type="button" class="kit-btn icon danger" [attr.aria-label]="'console.roles.delete_named' | t: { name: roleLabel(r.name) }" [appTooltip]="'console.roles.delete_named' | t: { name: roleLabel(r.name) }" (click)="remove(r)">
-                      <app-icon name="delete" />
+                      <kit-icon name="delete" />
                     </button>
                   }
                 </td>
@@ -226,16 +227,16 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                           actually happens. The service refuses it too.
                         -->
                         <span class="lock" tabindex="0" [attr.aria-label]="'console.roles.own_role_lock' | t" [appTooltip]="'console.roles.own_role_lock' | t">
-                          <app-icon name="lock" />
+                          <kit-icon name="lock" />
                         </span>
                       } @else if (m.owner) {
                         <span class="lock" tabindex="0" [attr.aria-label]="'console.roles.owner_lock' | t" [appTooltip]="'console.roles.owner_lock' | t">
-                          <app-icon name="lock" />
+                          <kit-icon name="lock" />
                         </span>
                       } @else {
                         <!-- Disabled with the reason, not hidden, for a reader who may not change roles. -->
                         <button type="button" class="kit-btn icon" [disabled]="!unrestricted()" [attr.aria-label]="'console.roles.change_role_of' | t: { name: m.displayName }" [appTooltip]="unrestricted() ? ('console.roles.change_role' | t) : NOT_PERMITTED" (click)="startEdit(m)">
-                          <app-icon name="edit" />
+                          <kit-icon name="edit" />
                         </button>
                       }
                     }
@@ -249,7 +250,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                 <td class="row-actions">
                   @if (removable(m)) {
                     <button type="button" class="kit-btn icon danger" [attr.aria-label]="'console.roles.remove_named' | t: { name: m.displayName }" [appTooltip]="'console.roles.remove_named' | t: { name: m.displayName }" (click)="removeMember(m)">
-                      <app-icon name="delete" />
+                      <kit-icon name="delete" />
                     </button>
                   }
                 </td>
@@ -278,7 +279,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
           <label class="invite-label" for="invite-email">{{ 'console.roles.email' | t }}</label>
           <input id="invite-email" class="email" type="email" name="inviteEmail" [(ngModel)]="inviteEmail" [placeholder]="'console.roles.email_placeholder' | t" autocomplete="off" />
           <!-- One label in both states, so the button keeps its width; disabled while sending. -->
-          <button type="submit" class="kit-btn primary" [disabled]="!inviteEmail() || inviting()" [attr.aria-busy]="inviting()"><app-icon name="mail" /> {{ 'console.roles.invite' | t }}</button>
+          <button type="submit" class="kit-btn primary" [disabled]="!inviteEmail() || inviting()" [attr.aria-busy]="inviting()"><kit-icon name="mail" /> {{ 'console.roles.invite' | t }}</button>
         </form>
         @if (inviteError(); as e) {
           <p class="kit-notice bad in-card" role="alert">{{ e }}</p>
@@ -360,10 +361,10 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                   -->
                   @if (unrestricted()) {
                     <button type="button" class="kit-btn icon" [attr.aria-label]="'console.roles.resend_to' | t: { email: i.email }" [appTooltip]="'console.roles.resend_to' | t: { email: i.email }" (click)="resend(i)">
-                      <app-icon name="mail" />
+                      <kit-icon name="mail" />
                     </button>
                     <button type="button" class="kit-btn icon danger" [attr.aria-label]="'console.roles.cancel_to' | t: { email: i.email }" [appTooltip]="'console.roles.cancel_invitation' | t" (click)="revoke(i)">
-                      <app-icon name="x" />
+                      <kit-icon name="x" />
                     </button>
                   }
                 </td>

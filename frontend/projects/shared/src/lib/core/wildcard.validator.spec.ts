@@ -1,7 +1,7 @@
 import { FormControl } from '@angular/forms';
 import { challengeFqdn, coveredByWildcard, domainNameProblem, domainNameValidator } from './wildcard.validator';
-import { provideLocale } from '../../kit/i18n';
-import { KIT_MESSAGES } from '../../kit/messages.generated';
+import { provideLocale } from '../i18n/i18n';
+import { KIT_MESSAGES } from '../i18n/messages.generated';
 import { SHARED_MESSAGES } from '../messages.generated';
 
 beforeAll(() => void provideLocale(KIT_MESSAGES, SHARED_MESSAGES));

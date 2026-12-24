@@ -12,7 +12,7 @@ i18n/
   config.json        which area is generated where; the default language; the first parts allowed for kit.json.
   allow.txt          literal text allowed in templates (brand and product names only), one per line.
   en/                the source language, always complete
-    kit.json         shared words: states, pager, API errors, common actions  -> frontend/projects/shared/src/kit/messages.generated.ts
+    kit.json         shared words: states, pager, API errors, common actions  -> frontend/projects/shared/src/lib/i18n/messages.generated.ts
     app/shared.json  texts of the shared screens (frontend/projects/shared/src/lib)  -> frontend/projects/shared/src/lib/messages.generated.ts
     app/admin.json   the staff admin app  -> frontend/projects/admin/src/app/messages.generated.ts
     app/console.json the customer console  -> frontend/projects/console/src/app/messages.generated.ts
@@ -20,7 +20,7 @@ i18n/
 
 The generated files are committed. They say "Generated ... Edit the source, not this file" on their first line. Do not
 edit them by hand. `languages.generated.ts` (language names, computed by `Intl.DisplayNames`) is written to
-`frontend/projects/shared/src/kit/`.
+`frontend/projects/shared/src/lib/i18n/`.
 
 A language other than English is a folder `de/` (and so on) with the same files as `en/`, and the same keys.
 

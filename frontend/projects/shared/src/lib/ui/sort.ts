@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal, type WritableSignal } from '@angular/core';
-import { Icon } from './icon';
+import { Icon } from '@pico/pico-uikit';
 
 export type SortDir = 'asc' | 'desc';
 
@@ -59,7 +59,7 @@ export class SortState {
   template: `
     <button type="button" class="kit-sort" [class.on]="on()" (click)="sort().toggle(key())">
       <span class="kit-clip"><ng-content /></span>
-      <app-icon [name]="on() && sort().dir() === 'asc' ? 'chevron-up' : 'chevron-down'" />
+      <kit-icon [name]="on() && sort().dir() === 'asc' ? 'chevron-up' : 'chevron-down'" />
     </button>
   `,
 })

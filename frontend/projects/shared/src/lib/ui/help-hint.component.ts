@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
-import { Icon } from '../../kit/icon';
-import { hasPopover, place } from '../../kit/place';
-import { t } from '../../kit/i18n';
+import { Icon } from '@pico/pico-uikit';
+import { hasPopover, place } from './place';
+import { t } from '../i18n/i18n';
 
 let seq = 0;
 
@@ -30,7 +30,7 @@ let seq = 0;
       (click)="toggle()"
       (mouseenter)="show()"
     >
-      <app-icon name="question-circle" />
+      <kit-icon name="info" />
     </button>
     <div #pop class="kit-help-pop" [id]="id" popover="auto" role="dialog" [attr.aria-label]="heading()" (toggle)="toggled($event)">
       <p class="title">{{ heading() }}</p>

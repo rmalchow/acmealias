@@ -1,7 +1,7 @@
 import { effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import type { OffsetPaging } from '../../kit/paging';
-import type { SortDir, SortState } from '../../kit/sort';
+import type { OffsetPaging } from '../ui/paging';
+import type { SortDir, SortState } from '../ui/sort';
 
 /** One piece of a list's state kept in the address: its query parameter, how to read it back, its value now. */
 export interface UrlField {

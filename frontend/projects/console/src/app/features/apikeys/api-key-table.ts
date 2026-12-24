@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { KeyRestrictions, KeyRestrictionsLike, KeyStatus, KeyStatusLike } from './api-key-cells';
-import { Icon, roleLabel, t, Tooltip, TranslatePipe } from '@acme/shared';
+import { roleLabel, t, Tooltip, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 
 /** The part of an API key a row of the key table reads. Structural, so the kit does not import the models. */
 export interface ApiKeyRowLike extends KeyStatusLike, KeyRestrictionsLike {
@@ -95,11 +96,11 @@ export interface ApiKeyRowLike extends KeyStatusLike, KeyRestrictionsLike {
           @if (!k.disabledAt) {
             <button type="button" class="kit-btn icon" [disabled]="!canWrite()"
               [appTooltip]="canWrite() ? ('console.keys.rotate' | t) : disabledReason()" [attr.aria-label]="'console.keys.rotate_aria' | t: { identifier: k.identifier }" (click)="rotate.emit(k)">
-              <app-icon name="rotate-key" />
+              <kit-icon name="rotate-cw" />
             </button>
             <button type="button" class="kit-btn icon danger" [disabled]="!canWrite()"
               [appTooltip]="canWrite() ? ('console.keys.revoke' | t) : disabledReason()" [attr.aria-label]="'console.keys.revoke_aria' | t: { identifier: k.identifier }" (click)="revoke.emit(k)">
-              <app-icon name="delete" />
+              <kit-icon name="delete" />
             </button>
           }
         </td>

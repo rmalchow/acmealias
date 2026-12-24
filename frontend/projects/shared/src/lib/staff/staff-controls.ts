@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { HttpClient, HttpParams, type HttpHeaders } from '@angular/common/http';
 import { map, type Observable } from 'rxjs';
-import type { OffsetPage } from '../../kit/paging';
-import { TranslatePipe, t } from '../../kit/i18n';
-import type { SortDir, SortState } from '../../kit/sort';
+import type { OffsetPage } from '../ui/paging';
+import { TranslatePipe, t } from '../i18n/i18n';
+import type { SortDir, SortState } from '../ui/sort';
 import type { StaffDomainStateCounts, StaffPeriod } from './staff.models';
 import { type CountUnit, count } from './staff-card';
 

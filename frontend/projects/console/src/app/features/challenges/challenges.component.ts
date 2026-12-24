@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService, ChallengeEntry, Icon, OffsetPaging, PageHeaderComponent, Pager, TranslatePipe, Tooltip, apiErrorMessage, t } from '@acme/shared';
+import { ApiService, ChallengeEntry, OffsetPaging, PageHeaderComponent, Pager, TranslatePipe, Tooltip, apiErrorMessage, t } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 /**
  * 19.5 — what is answerable right now. The screen that answers "is a renewal happening at this
  * moment", which is otherwise invisible (D11): alias, age and the key that published it.
@@ -21,7 +22,7 @@ import { ApiService, ChallengeEntry, Icon, OffsetPaging, PageHeaderComponent, Pa
     <section class="kit-card flush">
       <div class="kit-toolbar">
         <label class="kit-search grow">
-          <app-icon name="search" />
+          <kit-icon name="search" />
           <input
             type="search"
             name="q"
@@ -33,7 +34,7 @@ import { ApiService, ChallengeEntry, Icon, OffsetPaging, PageHeaderComponent, Pa
           />
         </label>
         <button type="button" class="end" [disabled]="paging.loading()" (click)="load()">
-          <app-icon name="reload" /> {{ 'console.challenges.refresh' | t }}
+          <kit-icon name="refresh" /> {{ 'console.challenges.refresh' | t }}
         </button>
       </div>
 

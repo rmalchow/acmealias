@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { Icon, SessionService, TranslatePipe } from '@acme/shared';
+import { SessionService, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 
 /**
  * Signed in through the staff application, and not staff (staff-activity D11): who this is, the
@@ -12,7 +13,7 @@ import { Icon, SessionService, TranslatePipe } from '@acme/shared';
   imports: [Icon, TranslatePipe],
   template: `
     <section class="refusal" aria-labelledby="refusal-title">
-      <app-icon name="shield" class="mark" />
+      <kit-icon name="shield" class="mark" />
       <h1 id="refusal-title">{{ 'admin.refusal.title' | t }}</h1>
       <dl>
         <dt>{{ name() }}</dt>
@@ -24,7 +25,7 @@ import { Icon, SessionService, TranslatePipe } from '@acme/shared';
           @for (g of needed(); track g) { <span class="kit-pill info">{{ g }}</span> } @empty { <span class="kit-hint">{{ 'admin.refusal.no_admin_group' | t }}</span> }
         </dd>
       </dl>
-      <button type="button" class="kit-btn primary" (click)="session.signOut()"><app-icon name="logout" />{{ 'admin.sign_out' | t }}</button>
+      <button type="button" class="kit-btn primary" (click)="session.signOut()"><kit-icon name="logout" />{{ 'admin.sign_out' | t }}</button>
     </section>
   `,
   styleUrl: './refusal.component.css',

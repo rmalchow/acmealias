@@ -1,5 +1,5 @@
 import { AfterContentInit, ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, signal } from '@angular/core';
-import { TranslatePipe } from './i18n';
+import { TranslatePipe } from '../i18n/i18n';
 
 let seq = 0;
 

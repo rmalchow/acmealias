@@ -27,9 +27,10 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..');
 const projects = join(root, 'frontend', 'projects');
+// The token file is the kit's, from the installed package (the copied kit is gone); the app's own tokens
+// (projects/admin/src/acme-tokens.css) are scanned as stylesheets like the rest.
 const tokenCandidates = [
-  join(projects, 'shared/src/kit/styles/tokens.css'),
-  join(projects, 'shared/src/kit/styles/_tokens.scss'),
+  join(root, 'frontend', 'node_modules', '@pico', 'pico-uikit', 'styles', 'tokens.css'),
 ];
 
 const APP_PREFIX = 'acme-';

@@ -1,4 +1,5 @@
-import { Account, IconName, accountIcon, accountLabel } from '@acme/shared';
+import { Account, accountIcon, accountLabel } from '@acme/shared';
+import { IconName } from '@pico/pico-uikit';
 
 /**
  * The accounts matching what was typed in a filter, the personal one first.

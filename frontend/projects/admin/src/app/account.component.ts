@@ -2,10 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import {
-  ApiService, type Crumb, Icon, OffsetPaging, PageHeaderComponent, Pager, type StaffAccount, StaffDomainsTable, type StaffMember,
-  Tooltip, ago, apiErrorMessage, bindListToUrl, day, dots, exactTime, listFields, roleLabel, t, TranslatePipe,
-} from '@acme/shared';
+import { ApiService, type Crumb, OffsetPaging, PageHeaderComponent, Pager, type StaffAccount, StaffDomainsTable, type StaffMember, Tooltip, ago, apiErrorMessage, bindListToUrl, day, dots, exactTime, listFields, roleLabel, t, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import { StaffChangesComponent } from './changes-table.component';
 
 type Tab = 'domains' | 'people' | 'changes';
@@ -32,11 +30,11 @@ type Tab = 'domains' | 'people' | 'changes';
         <!-- The count first and the owner last: on a narrow screen the line clips at its end. -->
         <span pageSubtitle>{{ projects(a) }} · {{ 'admin.role.owner' | t }} <a [routerLink]="['/people', a.owner.id]">{{ a.owner.displayName }}</a></span>
       }
-      <a pageActions class="kit-btn icon" [routerLink]="['/log']" [queryParams]="{ account: id() }" [attr.aria-label]="'admin.account.reads' | t" [appTooltip]="'admin.account.reads' | t"><app-icon name="eye" /></a>
+      <a pageActions class="kit-btn icon" [routerLink]="['/log']" [queryParams]="{ account: id() }" [attr.aria-label]="'admin.account.reads' | t" [appTooltip]="'admin.account.reads' | t"><kit-icon name="scroll-text" /></a>
       <nav pageTabs class="kit-tabs" [attr.aria-label]="'admin.account.nav_label' | t">
         @for (t of tabs; track t.id) {
           <a [routerLink]="[]" [queryParams]="{ tab: t.id === 'domains' ? null : t.id }" [attr.aria-current]="current() === t.id ? 'page' : null">
-            <app-icon [name]="t.icon" />{{ t.label }}
+            <kit-icon [name]="t.icon" />{{ t.label }}
             @if (count(t.id); as c) { <span class="kit-pill">{{ c.n }}</span> }
           </a>
         }
@@ -117,9 +115,9 @@ export class AccountComponent {
   readonly id = input.required<string>();
   readonly tab = input<string | undefined>();
 
-  protected readonly tabs: { id: Tab; label: string; icon: 'globe' | 'team' | 'history' }[] = [
+  protected readonly tabs: { id: Tab; label: string; icon: 'globe' | 'users' | 'history' }[] = [
     { id: 'domains', label: t('admin.tab.domains'), icon: 'globe' },
-    { id: 'people', label: t('admin.tab.people'), icon: 'team' },
+    { id: 'people', label: t('admin.tab.people'), icon: 'users' },
     { id: 'changes', label: t('admin.tab.changes'), icon: 'history' },
   ];
   protected readonly current = computed<Tab>(() => (this.tab() === 'people' || this.tab() === 'changes' ? this.tab() as Tab : 'domains'));

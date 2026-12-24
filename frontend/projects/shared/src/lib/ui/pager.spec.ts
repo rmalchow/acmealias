@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { Pager } from './pager';
 import { OffsetPaging } from './paging';
-import { provideLocale } from './i18n';
-import { KIT_MESSAGES } from './messages.generated';
+import { provideLocale } from '../i18n/i18n';
+import { KIT_MESSAGES } from '../i18n/messages.generated';
 
 describe('Pager', () => {
   beforeAll(() => void provideLocale(KIT_MESSAGES));

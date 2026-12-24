@@ -3,7 +3,8 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Icon, Menu, SessionService, accountLabel, apiErrorMessage, t, TranslatePipe } from '@acme/shared';
+import { Menu, SessionService, accountLabel, apiErrorMessage, t, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import { AccountsService } from './accounts.service';
 import { accountIconName, filterAccounts } from './account-view';
 
@@ -44,13 +45,13 @@ import { accountIconName, filterAccounts } from './account-view';
     >
       <span trigger class="current">
         @if (current(); as a) {
-          <app-icon [name]="icon(a)" />
+          <kit-icon [name]="icon(a)" />
           <span class="name" [attr.title]="label(a)">{{ label(a) }}</span>
         } @else {
           <!-- No selection: the picker is the only screen reachable in that state. -->
           <span class="name">{{ 'console.accounts.picker_title' | t }}</span>
         }
-        <app-icon name="chevron-down" class="chev" />
+        <kit-icon name="chevron-down" class="chev" />
       </span>
 
       @if (error(); as e) {
@@ -60,7 +61,7 @@ import { accountIconName, filterAccounts } from './account-view';
       <!-- A filter rather than a scroll, once there are enough accounts to scroll. -->
       @if (searchable()) {
         <label class="kit-search filter">
-          <app-icon name="search" />
+          <kit-icon name="search" />
           <input
             #filter
             type="search"
@@ -82,13 +83,13 @@ import { accountIconName, filterAccounts } from './account-view';
           [disabled]="a.suspended"
           (click)="choose(a.id)"
         >
-          <app-icon [name]="icon(a)" />
+          <kit-icon [name]="icon(a)" />
           <span class="item-name">{{ label(a) }}</span>
           @if (a.suspended) {
             <span class="kit-pill warn">{{ 'console.accounts.suspended' | t }}</span>
           }
           @if (a.id === current()?.id) {
-            <app-icon name="check" class="tick" />
+            <kit-icon name="check" class="tick" />
           }
         </button>
       } @empty {
@@ -96,12 +97,12 @@ import { accountIconName, filterAccounts } from './account-view';
       }
 
       <div role="separator"></div>
-      <a role="menuitem" routerLink="/accounts"><app-icon name="layout" />{{ 'console.accounts.all' | t }}</a>
-      <a role="menuitem" routerLink="/accounts/new"><app-icon name="plus" />{{ 'console.accounts.add_team' | t }}</a>
+      <a role="menuitem" routerLink="/accounts"><kit-icon name="layout" />{{ 'console.accounts.all' | t }}</a>
+      <a role="menuitem" routerLink="/accounts/new"><kit-icon name="plus" />{{ 'console.accounts.add_team' | t }}</a>
       <!-- Staff only, absent for everybody else (staff-activity D5); a new tab, as the staff console signs in on its own. -->
       @if (staffConsoleUrl(); as url) {
         <div role="separator"></div>
-        <a role="menuitem" class="staff" [href]="url" target="_blank" rel="noopener"><app-icon name="shield" />{{ 'console.user.staff_console' | t }}<app-icon class="ext" name="external-link" /></a>
+        <a role="menuitem" class="staff" [href]="url" target="_blank" rel="noopener"><kit-icon name="shield" />{{ 'console.user.staff_console' | t }}<kit-icon class="ext" name="external-link" /></a>
       }
     </app-menu>
   `,

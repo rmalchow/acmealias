@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { map, type Observable } from 'rxjs';
 import { API_ROOT } from './api-root';
-import { t } from '../../kit/i18n';
+import { t } from '../i18n/i18n';
 
 type Params = Record<string, string | number | boolean>;
 

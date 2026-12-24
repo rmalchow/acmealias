@@ -32,7 +32,7 @@
       <app-account-switcher />
       <app-menu class="user-menu" triggerClass="ghost" [label]="'console.user.menu_label' | t: { name: me.displayName }">
         <span trigger class="who">
-          <app-avatar [name]="me.displayName" />
+          <kit-avatar [name]="me.displayName" />
           <span class="who-name">{{ me.displayName }}</span>
         </span>
         <!-- Who this is, not an item: text in the ordinary inks, out of the arrow-key order. -->
@@ -51,16 +51,16 @@
         <div role="separator"></div>
         <!-- Staff only, and absent rather than disabled for everybody else (staff-activity D5). -->
         @if (me.staffConsoleUrl; as url) {
-          <a role="menuitem" class="staff" [href]="theme.link(url)" target="_blank" rel="noopener"><app-icon name="shield" />{{ 'console.user.staff_console' | t }}<app-icon class="ext" name="external-link" /></a>
+          <a role="menuitem" class="staff" [href]="theme.link(url)" target="_blank" rel="noopener"><kit-icon name="shield" />{{ 'console.user.staff_console' | t }}<kit-icon class="ext" name="external-link" /></a>
           <div role="separator"></div>
         }
         <!-- One item, offering the other mode (owner): what is on screen needs no naming. -->
         @if (theme.mode() === 'dark') {
-          <button type="button" role="menuitem" (click)="theme.toggle()"><app-icon name="sun" />{{ 'console.user.light_mode' | t }}</button>
+          <button type="button" role="menuitem" (click)="theme.toggle()"><kit-icon name="sun" />{{ 'console.user.light_mode' | t }}</button>
         } @else {
-          <button type="button" role="menuitem" (click)="theme.toggle()"><app-icon name="moon" />{{ 'console.user.dark_mode' | t }}</button>
+          <button type="button" role="menuitem" (click)="theme.toggle()"><kit-icon name="moon" />{{ 'console.user.dark_mode' | t }}</button>
         }
-        <button type="button" role="menuitem" (click)="session.signOut()"><app-icon name="logout" />{{ 'console.user.sign_out' | t }}</button>
+        <button type="button" role="menuitem" (click)="session.signOut()"><kit-icon name="logout" />{{ 'console.user.sign_out' | t }}</button>
       </app-menu>
     }
   </div>
@@ -78,7 +78,7 @@
     Info, not warn: a neutral fact about an account somebody has just joined.
   -->
   <p class="kit-notice info banner">
-    <app-icon name="lock" />
+    <kit-icon name="lock" />
     <span>{{ 'console.banner.no_role' | t: { name: account.name } }}</span>
   </p>
 }

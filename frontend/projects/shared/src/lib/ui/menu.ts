@@ -6,7 +6,7 @@ import {
  * A button that opens a menu (design D4, D7): the user menu and the account switcher.
  *
  *     <app-menu label="Ada Lovelace, account menu">
- *       <ng-container trigger><app-avatar …/> Ada</ng-container>
+ *       <ng-container trigger><kit-avatar …/> Ada</ng-container>
  *       <button role="menuitem" (click)="signOut()">Sign out</button>
  *     </app-menu>
  *

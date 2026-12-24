@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { Icon } from './icon';
-import type { IconName } from './icons';
+import { Icon } from '@pico/pico-uikit';
+import type { IconName } from '@pico/pico-uikit';
 
 /**
  * <app-empty-state icon="projects" title="No projects yet">One line.<button actions …/></app-empty-state>:
@@ -14,7 +14,7 @@ import type { IconName } from './icons';
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-icon class="kit-empty-mark" [name]="icon()" />
+    <kit-icon class="kit-empty-mark" [name]="icon()" />
     <p class="kit-empty-title">{{ title() }}</p>
     <p class="kit-hint kit-empty-line"><ng-content /></p>
     <div class="kit-actions"><ng-content select="[actions]" /></div>

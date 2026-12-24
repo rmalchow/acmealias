@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import { Account, Dialogs, Icon, InfoBoxComponent, NOT_IN_PERSONAL_ACCOUNT, PageHeaderComponent, TranslatePipe, openNameSlugModal, t } from '@acme/shared';
+import { Account, Dialogs, InfoBoxComponent, NOT_IN_PERSONAL_ACCOUNT, PageHeaderComponent, TranslatePipe, openNameSlugModal, t } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import { AccountsService } from './accounts.service';
 
 /**
@@ -39,9 +40,9 @@ import { AccountsService } from './accounts.service';
       }
 
       <ul class="kit-card rows">
-        <li><app-icon name="team" /><strong>{{ 'console.team.people' | t }}</strong><span class="kit-hint">{{ 'console.team.people_hint' | t }}</span></li>
-        <li><app-icon name="safety-certificate" /><strong>{{ 'console.team.roles' | t }}</strong><span class="kit-hint">{{ 'console.team.roles_hint' | t }}</span></li>
-        <li><app-icon name="projects" /><strong>{{ 'console.team.projects' | t }}</strong><span class="kit-hint">{{ 'console.team.projects_hint' | t }}</span></li>
+        <li><kit-icon name="users" /><strong>{{ 'console.team.people' | t }}</strong><span class="kit-hint">{{ 'console.team.people_hint' | t }}</span></li>
+        <li><kit-icon name="shield" /><strong>{{ 'console.team.roles' | t }}</strong><span class="kit-hint">{{ 'console.team.roles_hint' | t }}</span></li>
+        <li><kit-icon name="folders" /><strong>{{ 'console.team.projects' | t }}</strong><span class="kit-hint">{{ 'console.team.projects_hint' | t }}</span></li>
       </ul>
 
       <!-- The shared name-and-slug dialog asks for the rest (design D6). -->

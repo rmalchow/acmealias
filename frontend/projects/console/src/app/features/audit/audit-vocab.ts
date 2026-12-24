@@ -1,4 +1,4 @@
-import type { IconName } from '@acme/shared';
+import type { IconName } from '@pico/pico-uikit';
 import { t } from '@acme/shared';
 
 /**
@@ -14,16 +14,16 @@ import { t } from '@acme/shared';
 
 /** Object types: label key and icon. `load_balancer` is absent: it is no longer written (vocab.go). */
 export const OBJECT_TYPES: { value: string; labelKey: string; icon: IconName }[] = [
-  { value: 'project', labelKey: 'console.audit.object.project', icon: 'projects' },
+  { value: 'project', labelKey: 'console.audit.object.project', icon: 'folders' },
   { value: 'lb_node', labelKey: 'console.audit.object.node', icon: 'server' },
   { value: 'domain', labelKey: 'console.audit.object.domain', icon: 'globe' },
-  { value: 'alias', labelKey: 'console.audit.object.alias', icon: 'link' },
+  { value: 'alias', labelKey: 'console.audit.object.alias', icon: 'external-link' },
   { value: 'api_key', labelKey: 'console.audit.object.api_key', icon: 'key' },
-  { value: 'session', labelKey: 'console.audit.object.session', icon: 'login' },
-  { value: 'role', labelKey: 'console.audit.object.role', icon: 'role' },
+  { value: 'session', labelKey: 'console.audit.object.session', icon: 'log-in' },
+  { value: 'role', labelKey: 'console.audit.object.role', icon: 'shield' },
   { value: 'member', labelKey: 'console.audit.object.member', icon: 'user' },
   { value: 'invitation', labelKey: 'console.audit.object.invitation', icon: 'mail' },
-  { value: 'account', labelKey: 'console.audit.object.account', icon: 'team' },
+  { value: 'account', labelKey: 'console.audit.object.account', icon: 'users' },
 ];
 
 /** Actions, grouped by the object they are about, for the filter's option groups. */

@@ -210,7 +210,7 @@ button.kit-btn.danger:disabled {
     gap: var(--space-1);
   }
 
-  nav.kit-tabs > a > app-icon {
+  nav.kit-tabs > a > kit-icon {
     display: none;
   }
 

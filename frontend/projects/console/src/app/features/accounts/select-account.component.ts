@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Account, accountLabel, apiErrorMessage, day, Icon, PageHeaderComponent, t, TranslatePipe } from '@acme/shared';
+import { Account, accountLabel, apiErrorMessage, day, PageHeaderComponent, t, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import { AccountsService } from './accounts.service';
 import { accountIconName, filterAccounts } from './account-view';
 import { InvitationsService } from '../invitations/invitations.service';
@@ -47,7 +48,7 @@ import { InvitationOffer } from '../invitations/invitations.models';
       -->
       @for (i of invitations.mine(); track i.accountId) {
         <section class="kit-card invite">
-          <app-icon name="mail" class="invite-icon" />
+          <kit-icon name="mail" class="invite-icon" />
           <div class="invite-text">
             <strong>{{ 'console.invitations.invited_to' | t: { account: i.account } }}</strong>
             <span class="kit-hint">{{ 'console.invitations.as_until' | t: { email: i.email, expires: expiry(i) } }}</span>
@@ -63,7 +64,7 @@ import { InvitationOffer } from '../invitations/invitations.models';
         <!-- A filter rather than a scroll, once there are enough of them to scroll (C12). -->
         @if (accounts.accounts().length > 5) {
           <label class="kit-search filter">
-            <app-icon name="search" />
+            <kit-icon name="search" />
             <input
               type="search"
               name="q"
@@ -84,7 +85,7 @@ import { InvitationOffer } from '../invitations/invitations.models';
               switcher renders.
             -->
             <button type="button" class="kit-card acct" [attr.title]="a.kind === 'team' ? a.slug : null" [disabled]="a.suspended" (click)="choose(a)">
-              <span class="acct-icon"><app-icon [name]="icon(a)" /></span>
+              <span class="acct-icon"><kit-icon [name]="icon(a)" /></span>
               <span class="acct-body">
                 <span class="acct-name">
                   @if (a.kind === 'team') { <span class="visually-hidden">{{ 'console.accounts.team_account' | t }} </span> }{{ label(a) }}
@@ -103,7 +104,7 @@ import { InvitationOffer } from '../invitations/invitations.models';
                   }
                 </span>
               </span>
-              <app-icon name="chevron-right" class="acct-go" />
+              <kit-icon name="chevron-right" class="acct-go" />
             </button>
           } @empty {
             <p class="kit-empty">{{ 'console.accounts.no_match' | t: { query: query() } }}</p>
@@ -123,7 +124,7 @@ import { InvitationOffer } from '../invitations/invitations.models';
         <p class="kit-notice bad" role="alert">{{ e }}</p>
       }
 
-      <a class="kit-btn primary" routerLink="/accounts/new"><app-icon name="plus" />{{ 'console.accounts.add_team' | t }}</a>
+      <a class="kit-btn primary" routerLink="/accounts/new"><kit-icon name="plus" />{{ 'console.accounts.add_team' | t }}</a>
     </div>
   `,
   styleUrl: './select-account.component.css',

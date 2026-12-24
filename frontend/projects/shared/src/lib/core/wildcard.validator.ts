@@ -1,5 +1,5 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { t } from '../../kit/i18n';
+import { t } from '../i18n/i18n';
 
 /**
  * The two facts about wildcards that surprise people (D4). The domain editor states both next

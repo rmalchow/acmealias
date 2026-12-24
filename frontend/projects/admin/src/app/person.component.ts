@@ -2,10 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import {
-  ApiService, type Crumb, Icon, OffsetPaging, PageHeaderComponent, Pager, StaffDomainsTable, type StaffUser, type StaffUserAccount,
-  Tooltip, ago, apiErrorMessage, bindListToUrl, day, exactTime, listFields, roleLabel, t, TranslatePipe,
-} from '@acme/shared';
+import { ApiService, type Crumb, OffsetPaging, PageHeaderComponent, Pager, StaffDomainsTable, type StaffUser, type StaffUserAccount, Tooltip, ago, apiErrorMessage, bindListToUrl, day, exactTime, listFields, roleLabel, t, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import { StaffChangesComponent } from './changes-table.component';
 
 type Tab = 'accounts' | 'domains' | 'changes';
@@ -21,11 +19,11 @@ type Tab = 'accounts' | 'domains' | 'changes';
   imports: [NgTemplateOutlet, RouterLink, Icon, PageHeaderComponent, Pager, StaffDomainsTable, StaffChangesComponent, Tooltip, TranslatePipe],
   template: `
     <app-page-header [crumbs]="crumbs()" [title]="user()?.displayName ?? '\u00a0'" [subtitle]="subtitle()" [tabs]="true">
-      <a pageActions class="kit-btn icon" [routerLink]="['/log']" [queryParams]="{ user: id() }" [attr.aria-label]="'admin.person.reads' | t" [appTooltip]="'admin.person.reads' | t"><app-icon name="eye" /></a>
+      <a pageActions class="kit-btn icon" [routerLink]="['/log']" [queryParams]="{ user: id() }" [attr.aria-label]="'admin.person.reads' | t" [appTooltip]="'admin.person.reads' | t"><kit-icon name="scroll-text" /></a>
       <nav pageTabs class="kit-tabs" [attr.aria-label]="'admin.person.nav_label' | t">
         @for (t of tabs; track t.id) {
           <a [routerLink]="[]" [queryParams]="{ tab: t.id === 'accounts' ? null : t.id }" [attr.aria-current]="current() === t.id ? 'page' : null">
-            <app-icon [name]="t.icon" />{{ t.label }}
+            <kit-icon [name]="t.icon" />{{ t.label }}
             @if (count(t.id); as c) { <span class="kit-pill">{{ c.n }}</span> }
           </a>
         }

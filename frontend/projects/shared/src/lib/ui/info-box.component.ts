@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, TemplateRef, computed, input, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { Icon } from '../../kit/icon';
-import type { IconName } from '../../kit/icons';
+import { Icon } from '@pico/pico-uikit';
+import type { IconName } from '@pico/pico-uikit';
 
 /**
  * Where an info box remembers whether it is open.
@@ -15,8 +15,8 @@ const TONES = { info: 'info', warning: 'warn', error: 'bad', success: 'ok' } as 
 const ICONS_BY_TYPE: Record<'info' | 'warning' | 'error' | 'success', IconName> = {
   info: 'info',
   warning: 'warning',
-  error: 'close-circle',
-  success: 'check-circle',
+  error: 'ban',
+  success: 'circle-check',
 };
 
 /**
@@ -55,9 +55,9 @@ const ICONS_BY_TYPE: Record<'info' | 'warning' | 'error' | 'success', IconName> 
         one action. aria-expanded makes that legible to a screen reader; the chevron is decoration.
       -->
       <button type="button" class="toggle" [attr.aria-expanded]="open()" (click)="toggle()">
-        <app-icon class="lead" [name]="icon()" />
+        <kit-icon class="lead" [name]="icon()" />
         <span class="heading">{{ heading() }}</span>
-        <app-icon class="chevron" name="chevron-down" />
+        <kit-icon class="chevron" name="chevron-down" />
       </button>
       @if (open()) {
         <div class="text">

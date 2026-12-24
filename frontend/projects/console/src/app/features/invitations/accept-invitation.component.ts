@@ -6,7 +6,8 @@ import {
   signal,
 } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
-import { apiErrorMessage, day, Icon, t, TranslatePipe } from "@acme/shared";
+import { apiErrorMessage, day, t, TranslatePipe } from "@acme/shared";
+import { Icon } from '@pico/pico-uikit';
 import { AccountsService } from "../accounts/accounts.service";
 import { InvitationsService } from "./invitations.service";
 import { InvitationOffer } from "./invitations.models";
@@ -45,7 +46,7 @@ import { InvitationOffer } from "./invitations.models";
       } @else {
         @if (offer(); as o) {
           <section class="kit-card">
-            <app-icon name="mail" class="mark" />
+            <kit-icon name="mail" class="mark" />
             <h1>{{ 'console.invitations.join_question' | t: { account: o.account } }}</h1>
             <p>{{ 'console.invitations.invited_as' | t }} <strong>{{ o.email }}</strong>.</p>
             <!--
@@ -56,7 +57,7 @@ import { InvitationOffer } from "./invitations.models";
             <p class="kit-hint">{{ 'console.invitations.no_role_yet' | t }}</p>
             <div class="kit-actions">
               <button type="button" class="kit-btn primary" [disabled]="busy()" (click)="accept()">
-                <app-icon name="check" />{{ busy() ? ('console.invitations.joining' | t) : ('console.invitations.join_account' | t: { account: o.account }) }}
+                <kit-icon name="check" />{{ busy() ? ('console.invitations.joining' | t) : ('console.invitations.join_account' | t: { account: o.account }) }}
               </button>
               <button type="button" [disabled]="busy()" (click)="decline()">{{ 'console.invitations.decline' | t }}</button>
             </div>

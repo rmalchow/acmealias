@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnChanges, signal, ChangeDetectionStrategy } from '@angular/core';
-import { apiErrorMessage, ApiKey, ApiKeyCreated, ApiService, CAN_WRITE_KEYS, Dialogs, HelpHintComponent, Icon, LBNode, may, NOT_PERMITTED, Project, Tooltip, TranslatePipe } from '@acme/shared';
+import { apiErrorMessage, ApiKey, ApiKeyCreated, ApiService, CAN_WRITE_KEYS, Dialogs, HelpHintComponent, LBNode, may, NOT_PERMITTED, Project, Tooltip, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import { ApiKeyRowLike, ApiKeyTable } from './api-key-table';
 import { openApiKeyCreateModal } from './apikey-create.modal';
 import { openApiKeyRevealModal } from './apikey-reveal.modal';
@@ -44,7 +45,7 @@ import { revokeKey, rotateKey } from './key-actions';
         </div>
         <div class="kit-actions">
           <button type="button" class="kit-btn primary" [disabled]="!canWrite()" [appTooltip]="canWrite() ? null : NOT_PERMITTED" (click)="create()">
-            <app-icon name="plus" /> {{ 'console.keys.new_key' | t }}
+            <kit-icon name="plus" /> {{ 'console.keys.new_key' | t }}
           </button>
         </div>
       </header>

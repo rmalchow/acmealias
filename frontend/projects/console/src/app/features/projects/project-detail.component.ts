@@ -1,6 +1,7 @@
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, OnChanges, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ApiKey, ApiService, CAAStatus, CAN_ADMIN_PROJECT, CAN_WRITE, CertificateState, DelegationStatus, Dialogs, Domain, HelpHintComponent, Icon, LBNode, NOT_PERMITTED, PageHeaderComponent, Project, RecordCheck, Tooltip, VerificationResult, apiErrorMessage, confirm, exactTime, may, t, TranslatePipe } from '@acme/shared';
+import { ApiKey, ApiService, CAAStatus, CAN_ADMIN_PROJECT, CAN_WRITE, CertificateState, DelegationStatus, Dialogs, Domain, HelpHintComponent, LBNode, NOT_PERMITTED, PageHeaderComponent, Project, RecordCheck, Tooltip, VerificationResult, apiErrorMessage, confirm, exactTime, may, t, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import { toneOf } from '@acme/shared';
 import { openDomainEditor } from '../domains/domain-editor.component';
 import { ApiKeysPanelComponent } from '../apikeys/apikeys-panel.component';
@@ -107,7 +108,7 @@ type TabId = (typeof TABS)[number]['id'];
       -->
       @if (attention().length && nextStep() !== 'domain' && nextStep() !== 'cname') {
         <p class="kit-notice warn attention" role="status">
-          <app-icon name="warning" />
+          <kit-icon name="warning" />
           @if (attention().length === 1) {
             <span>{{ 'console.project.attention_one' | t: { name: attention()[0].name } }}</span>
             <button type="button" class="kit-btn link" (click)="showRecord(attention()[0])">{{ 'console.project.show_record' | t }}</button>
@@ -176,7 +177,7 @@ type TabId = (typeof TABS)[number]['id'];
             <div class="kit-actions">
               <span [appTooltip]="canWrite() ? null : NOT_PERMITTED">
                 <button type="button" [disabled]="!canWrite()" (click)="createNode()">
-                  <app-icon name="plus" /> {{ 'console.nodes.add_node' | t }}
+                  <kit-icon name="plus" /> {{ 'console.nodes.add_node' | t }}
                 </button>
               </span>
             </div>
@@ -205,11 +206,11 @@ type TabId = (typeof TABS)[number]['id'];
                   <td class="row-actions">
                     <button type="button" class="kit-btn icon" [disabled]="!canWrite()"
                       [appTooltip]="canWrite() ? ('console.project.edit_addresses' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.edit_addresses_of' | t: { label: n.label }" (click)="editNode(n)">
-                      <app-icon name="edit" />
+                      <kit-icon name="edit" />
                     </button>
                     <button type="button" class="kit-btn icon danger" [disabled]="!canWrite()"
                       [appTooltip]="canWrite() ? ('console.project.delete_node' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.delete_node_named' | t: { label: n.label }" (click)="deleteNode(n)">
-                      <app-icon name="delete" />
+                      <kit-icon name="delete" />
                     </button>
                   </td>
                 </tr>
@@ -248,7 +249,7 @@ type TabId = (typeof TABS)[number]['id'];
           </div>
           <span [appTooltip]="canAdmin() ? null : NOT_PERMITTED" [attr.tabindex]="canAdmin() ? null : 0">
             <button type="button" class="kit-btn" [class.danger]="!deleteBlocked()" [disabled]="!!deleteBlocked() || deleting()" [attr.aria-busy]="deleting()" (click)="deleteProject(p)">
-              <app-icon name="delete" /> {{ 'console.project.delete_project' | t }}
+              <kit-icon name="delete" /> {{ 'console.project.delete_project' | t }}
             </button>
           </span>
         </section>
@@ -281,11 +282,11 @@ type TabId = (typeof TABS)[number]['id'];
             -->
             <button type="button" class="kit-btn ghost" [disabled]="verifying() || !project()?.domains?.length" [attr.aria-busy]="verifying()"
               [appTooltip]="'console.project.check_dns_tip' | t" (click)="checkNow()">
-              <app-icon name="reload" [class.spin]="verifying()" /> {{ 'console.project.check_dns' | t }}
+              <kit-icon name="refresh" [class.spin]="verifying()" /> {{ 'console.project.check_dns' | t }}
             </button>
             <span [appTooltip]="canWrite() ? null : NOT_PERMITTED">
               <button type="button" class="kit-btn" [class.primary]="nextStep() === 'domain'" [disabled]="!canWrite() || !project()" (click)="addDomain()">
-                <app-icon name="plus" /> {{ 'console.domains.add' | t }}
+                <kit-icon name="plus" /> {{ 'console.domains.add' | t }}
               </button>
             </span>
           </div>
@@ -341,7 +342,7 @@ type TabId = (typeof TABS)[number]['id'];
                                this domain's CNAME in the records table below and marks it. -->
                           <button type="button" [class]="'kit-pill ' + tone(act.colour)"
                             [appTooltip]="act.tooltip + lookedAt(d)" [attr.aria-label]="'console.project.show_cname_named' | t: { name: d.name, label: act.label }"
-                            (click)="showRecord(d)">{{ act.label }} <app-icon name="down" /></button>
+                            (click)="showRecord(d)">{{ act.label }} <kit-icon name="chevron-down" /></button>
                         }
                       }
                     </span>
@@ -379,11 +380,11 @@ type TabId = (typeof TABS)[number]['id'];
                          minted; a domain row is for looking at a domain. -->
                     <button type="button" class="kit-btn icon" [disabled]="!canWrite()"
                       [appTooltip]="canWrite() ? ('console.project.observation_settings' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.observation_settings_for' | t: { name: d.name }" (click)="domainSettings(d)">
-                      <app-icon name="safety-certificate" />
+                      <kit-icon name="shield" />
                     </button>
                     <button type="button" class="kit-btn icon danger" [disabled]="!canWrite()"
                       [appTooltip]="canWrite() ? ('console.project.delete_domain' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.delete_domain_named' | t: { name: d.name }" (click)="deleteDomain(d)">
-                      <app-icon name="delete" />
+                      <kit-icon name="delete" />
                     </button>
                   </td>
                 </tr>
@@ -416,7 +417,7 @@ type TabId = (typeof TABS)[number]['id'];
       <!-- What PEOPLE changed in this project lives in the audit log; this tab is what CLIENTS did.
            One link across, filtered to this project. -->
       <p class="audit-link">
-        <a routerLink="/audit" [queryParams]="{ project: id() }"><app-icon name="history" /> {{ 'console.project.audit_log' | t }}</a>
+        <a routerLink="/audit" [queryParams]="{ project: id() }"><kit-icon name="history" /> {{ 'console.project.audit_log' | t }}</a>
       </p>
       @if (project(); as p) {
         <app-interactions-panel [projectId]="p.id" />

@@ -2,7 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { provideHttpClient, withXhr } from "@angular/common/http";
 import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { HttpTestingController } from "@angular/common/http/testing";
-import { DIALOG_DATA, DialogRef } from "../../kit/dialog";
+import { DIALOG_DATA, DialogRef } from "./dialog";
 import { ApiService } from "../core/api.service";
 import { DerivedSlug, NameSlugModalComponent, slugify } from "./name-slug.modal";
 

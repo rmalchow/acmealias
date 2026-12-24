@@ -7,11 +7,9 @@ import {
 } from '@pico/pico-uikit';
 import { AccountSwitcherComponent } from './features/accounts/account-switcher.component';
 import { AccountsService } from './features/accounts/accounts.service';
-import {
-  DialogRef, Dialogs, Icon, Menu, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, currentLocale, t, TranslatePipe,
-  type NavItem,
-} from '@acme/shared';
-import { Avatar } from '@acme/shared';
+import { DialogRef, Dialogs, Menu, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, currentLocale, t, TranslatePipe, type NavItem } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
+import { Avatar } from '@pico/pico-uikit';
 
 /**
  * The navigation lists the places inside the selected account, the same for both kinds

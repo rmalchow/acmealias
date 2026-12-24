@@ -1,8 +1,8 @@
 import {
   ApplicationRef, ComponentRef, EnvironmentInjector, Injectable, InjectionToken, Injector, Type, createComponent, inject,
 } from '@angular/core';
-import { Icon } from './icon';
-import { t } from './i18n';
+import { Icon } from '@pico/pico-uikit';
+import { t } from '../i18n/i18n';
 
 /** What the opener hands the dialog's component: `inject(DIALOG_DATA)`. */
 export const DIALOG_DATA = new InjectionToken<unknown>('DIALOG_DATA');

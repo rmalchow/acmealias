@@ -1,11 +1,6 @@
 /*
- * The customer console's global styles: the kit's stylesheet is loaded by angular.json, before this file.
+ * The customer console's global styles. The kit's stylesheet is listed in angular.json, before this file; what is
+ * here is the app's own: the kit classes the copied kit had and the kit does not (lib/styles/app-kit.css).
  * The accent is the kit default (blue) for now: see the open item on the accent in the change report.
  */
-@import '../../shared/src/kit/styles/tokens.css';
-@import '../../shared/src/kit/styles/base.css';
-@import '../../shared/src/kit/styles/forms.css';
-@import '../../shared/src/kit/styles/tabs.css';
-@import '../../shared/src/kit/styles/table.css';
-@import '../../shared/src/kit/styles/components.css';
-@import '../../shared/src/kit/styles/overlays.css';
+@import '../../shared/src/lib/styles/app-kit.css';

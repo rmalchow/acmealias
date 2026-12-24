@@ -1,4 +1,4 @@
-import { currentLocale } from './i18n';
+import { currentLocale } from '../i18n/i18n';
 
 /*
  * Times and dates are formatted by Intl in the app's language (ci-ux 5.4.3), never typed as English:

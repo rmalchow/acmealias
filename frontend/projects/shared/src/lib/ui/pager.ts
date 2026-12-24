@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input } from '@angular/core';
-import { Icon } from './icon';
-import { TranslatePipe, t } from './i18n';
+import { Icon } from '@pico/pico-uikit';
+import { TranslatePipe, t } from '../i18n/i18n';
 import { PAGE_SIZES, type OffsetPaging } from './paging';
 
 /**
@@ -27,11 +27,11 @@ import { PAGE_SIZES, type OffsetPaging } from './paging';
     </select>
     <span class="kit-pager-nav">
       <button type="button" class="kit-btn icon" [attr.aria-label]="'pager.previous' | t" [disabled]="!p().hasPrev() || p().loading()" (click)="go(-1)">
-        <app-icon name="chevron-left" />
+        <kit-icon name="chevron-left" />
       </button>
       <span class="kit-pager-where" aria-current="page">{{ 'pager.page_of' | t: { page: p().page(), pages: p().pages() } }}</span>
       <button type="button" class="kit-btn icon" [attr.aria-label]="'pager.next' | t" [disabled]="!p().hasNext() || p().loading()" (click)="go(1)">
-        <app-icon name="chevron-right" />
+        <kit-icon name="chevron-right" />
       </button>
     </span>
   `,

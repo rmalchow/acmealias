@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
-import { Icon } from './icon';
-import { TranslatePipe, t } from './i18n';
+import { Icon } from '@pico/pico-uikit';
+import { TranslatePipe, t } from '../i18n/i18n';
 import { Tooltip } from './tooltip';
 
 /**
@@ -14,7 +14,7 @@ import { Tooltip } from './tooltip';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button type="button" class="kit-btn icon" [attr.aria-label]="label()" [appTooltip]="copied() ? ('common.copied' | t) : label()" (click)="copy()">
-      <app-icon [name]="copied() ? 'check' : 'copy'" />
+      <kit-icon [name]="copied() ? 'check' : 'copy'" />
     </button>
   `,
   styleUrl: './copy-button.css',

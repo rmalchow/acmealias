@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiKeyCreated, ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, HelpHintComponent, Icon, LBNode, Toggle, TranslatePipe, apiErrorMessage, roleLabel, t } from '@acme/shared';
+import { ApiKeyCreated, ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, HelpHintComponent, LBNode, Toggle, TranslatePipe, apiErrorMessage, roleLabel, t } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import { Role } from '../roles/roles.models';
 
 export interface ApiKeyCreateData {
@@ -99,7 +100,7 @@ export interface ApiKeyCreateData {
             @for (n of networks(); track n; let i = $index) {
               <span class="kit-pill kit-mono">
                 {{ n }}
-                <button type="button" class="chip-x" [attr.aria-label]="'console.keys.remove_network' | t: { network: n }" (click)="removeNetwork(i)"><app-icon name="x" /></button>
+                <button type="button" class="chip-x" [attr.aria-label]="'console.keys.remove_network' | t: { network: n }" (click)="removeNetwork(i)"><kit-icon name="x" /></button>
               </span>
             }
           </div>

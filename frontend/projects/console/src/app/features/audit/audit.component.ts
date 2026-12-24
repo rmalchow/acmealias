@@ -3,7 +3,8 @@ import { DatePipe, NgTemplateOutlet, formatDate } from '@angular/common';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { ApiService, AuditEntry, Project, Icon, OffsetPaging, PageHeaderComponent, Pager, Tooltip, TranslatePipe, apiErrorMessage, roleLabel, t } from '@acme/shared';
+import { ApiService, AuditEntry, Project, OffsetPaging, PageHeaderComponent, Pager, Tooltip, TranslatePipe, apiErrorMessage, roleLabel, t } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import { Member, Role } from '../roles/roles.models';
 import { ACTION_GROUPS, OBJECT_TYPES, eventLabel, fieldLabel, isInternalField, objectIcon, objectTypeLabel } from './audit-vocab';
 
@@ -55,8 +56,8 @@ type FilterKey = keyof typeof QUERY;
     <section class="kit-card flush">
       <!-- On a narrow screen the filters fold behind one button, so the first screen shows entries. -->
       <button type="button" class="kit-btn ghost filters-toggle" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
-        <app-icon name="filter" /> {{ 'console.audit.filters' | t }}{{ activeCount() ? ' (' + activeCount() + ')' : '' }}
-        <app-icon [name]="filtersOpen() ? 'chevron-up' : 'chevron-down'" />
+        <kit-icon name="filter" /> {{ 'console.audit.filters' | t }}{{ activeCount() ? ' (' + activeCount() + ')' : '' }}
+        <kit-icon [name]="filtersOpen() ? 'chevron-up' : 'chevron-down'" />
       </button>
 
       <form class="kit-toolbar filters" [class.open]="filtersOpen()" (ngSubmit)="reload()">
@@ -92,7 +93,7 @@ type FilterKey = keyof typeof QUERY;
 
         <div class="kit-actions end">
           <button type="button" class="kit-btn ghost" [attr.aria-expanded]="more()" (click)="more.set(!more())">
-            <app-icon [name]="more() ? 'chevron-up' : 'chevron-down'" />
+            <kit-icon [name]="more() ? 'chevron-up' : 'chevron-down'" />
             {{ 'console.audit.more' | t }}{{ !more() && extraCount() ? ' (' + extraCount() + ')' : '' }}
           </button>
           <!-- Hidden, not removed, while nothing is set: its space stays, so nothing beside it moves. -->
@@ -166,7 +167,7 @@ type FilterKey = keyof typeof QUERY;
                 <td class="event-cell">
                   <div class="event">
                     <span class="what" [appTooltip]="e.action">
-                      <app-icon [name]="icon(e.objectType)" [label]="typeLabel(e.objectType)" />
+                      <kit-icon [name]="icon(e.objectType)" [label]="typeLabel(e.objectType)" />
                       {{ eventLabel(e.action) }}
                     </span>
                     <span class="object">
@@ -198,7 +199,7 @@ type FilterKey = keyof typeof QUERY;
                   <button type="button" class="kit-btn icon" [attr.aria-expanded]="opened() === e.id"
                     [attr.aria-label]="'console.audit.details_of' | t: { event: eventLabel(e.action) }" [appTooltip]="'console.audit.details' | t"
                     (click)="toggle(e.id)">
-                    <app-icon [name]="opened() === e.id ? 'chevron-up' : 'chevron-down'" />
+                    <kit-icon [name]="opened() === e.id ? 'chevron-up' : 'chevron-down'" />
                   </button>
                 </td>
               </tr>
@@ -242,7 +243,7 @@ type FilterKey = keyof typeof QUERY;
                           }
                           @if (hasHidden(e, rows)) {
                             <button type="button" class="kit-btn ghost small" [attr.aria-pressed]="allFields()" (click)="allFields.set(!allFields())">
-                              {{ 'console.audit.all_fields' | t }} <app-icon [name]="allFields() ? 'chevron-up' : 'chevron-down'" />
+                              {{ 'console.audit.all_fields' | t }} <kit-icon [name]="allFields() ? 'chevron-up' : 'chevron-down'" />
                             </button>
                           }
                         </p>

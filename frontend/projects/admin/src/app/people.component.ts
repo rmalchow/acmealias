@@ -3,11 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { tap } from 'rxjs';
-import {
-  API_ROOT, Icon, OffsetPaging, PageHeaderComponent, Pager, type SortChoice, SortButton, SortState, type StaffPeriod, StaffPeriodSeg,
-  type StaffUser, StaffSortSelect, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, listFields,
-  staffListWithHeaders, t, TranslatePipe, unfilteredCount,
-} from '@acme/shared';
+import { API_ROOT, OffsetPaging, PageHeaderComponent, Pager, type SortChoice, SortButton, SortState, type StaffPeriod, StaffPeriodSeg, type StaffUser, StaffSortSelect, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, listFields, staffListWithHeaders, t, TranslatePipe, unfilteredCount } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 
 /**
  * Every person the service knows (staff-activity D11): how many accounts they are in and own, the
@@ -25,7 +22,7 @@ import {
     <section class="kit-card flush">
       <div class="kit-toolbar">
         <label class="kit-search grow">
-          <app-icon name="search" />
+          <kit-icon name="search" />
           <input type="search" name="q" [attr.aria-label]="'admin.people.filter_label' | t" [placeholder]="'admin.list.filter' | t" autocomplete="off"
             [ngModel]="q()" (ngModelChange)="typed($event)" />
         </label>

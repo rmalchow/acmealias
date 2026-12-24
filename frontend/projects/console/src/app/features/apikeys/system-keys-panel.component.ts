@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { ApiKey, ApiService, apiErrorMessage, Dialogs, HelpHintComponent, Icon, TranslatePipe } from '@acme/shared';
+import { ApiKey, ApiService, apiErrorMessage, Dialogs, HelpHintComponent, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import { ApiKeyRowLike, ApiKeyTable } from './api-key-table';
 import { Role } from '../roles/roles.models';
 import { openApiKeyCreateModal } from './apikey-create.modal';
@@ -53,7 +54,7 @@ import { revokeKey, rotateKey } from './key-actions';
           <p class="kit-hint">{{ 'console.keys.system_keys_hint' | t }}</p>
         </div>
         <div class="kit-actions">
-          <button type="button" class="kit-btn primary" (click)="create()"><app-icon name="plus" /> {{ 'console.keys.new_key' | t }}</button>
+          <button type="button" class="kit-btn primary" (click)="create()"><kit-icon name="plus" /> {{ 'console.keys.new_key' | t }}</button>
         </div>
       </header>
 

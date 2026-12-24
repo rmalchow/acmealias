@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { confirm } from './confirm';
 import { Dialogs } from './dialog';
-import { provideLocale } from './i18n';
-import { KIT_MESSAGES } from './messages.generated';
+import { provideLocale } from '../i18n/i18n';
+import { KIT_MESSAGES } from '../i18n/messages.generated';
 
 /**
  * The confirmation prompt, driven the way a person drives it. The old ng-zorro one once shipped

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, inject } from '@angular/core';
 import { DIALOG_DATA, DialogRef, Dialogs } from './dialog';
-import { TranslatePipe } from './i18n';
+import { TranslatePipe } from '../i18n/i18n';
 
 export interface ConfirmOptions {
   title: string;

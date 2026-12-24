@@ -1,8 +1,8 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { DIALOG_DATA, DialogRef, Dialogs } from "../../kit/dialog";
-import { Field } from "../../kit/field";
-import { TranslatePipe, t } from "../../kit/i18n";
+import { DIALOG_DATA, DialogRef, Dialogs } from "./dialog";
+import { Field } from "./field";
+import { TranslatePipe, t } from "../i18n/i18n";
 import { ApiService, apiErrorMessage } from "../core/api.service";
 
 export interface NameSlugData {

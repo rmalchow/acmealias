@@ -3,14 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { tap } from 'rxjs';
-import { Icon } from '../../kit/icon';
-import { Pager } from '../../kit/pager';
-import { OffsetPaging } from '../../kit/paging';
-import { SortButton, SortState } from '../../kit/sort';
-import { Tooltip } from '../../kit/tooltip';
-import type { Tone } from '../../kit/tone';
-import { ago, day, exactTime } from '../../kit/when';
-import { TranslatePipe, t } from '../../kit/i18n';
+import { Icon } from '@pico/pico-uikit';
+import { Pager } from '../ui/pager';
+import { OffsetPaging } from '../ui/paging';
+import { SortButton, SortState } from '../ui/sort';
+import { Tooltip } from '../ui/tooltip';
+import type { Tone } from '../ui/tone';
+import { ago, day, exactTime } from '../ui/when';
+import { TranslatePipe, t } from '../i18n/i18n';
 import { apiErrorMessage } from '../core/api.service';
 import { API_ROOT } from '../core/api-root';
 import { StaffUseCell, count, dots, trendOf } from './staff-card';
@@ -75,7 +75,7 @@ export function trend(d: StaffDomain): string {
     <section class="kit-card flush">
       <div class="kit-toolbar">
         <label class="kit-search grow">
-          <app-icon name="search" />
+          <kit-icon name="search" />
           <input type="search" name="q" [attr.aria-label]="'shared.domains.filter_label' | t" [attr.placeholder]="'shared.domains.filter' | t" autocomplete="off"
             [ngModel]="q()" (ngModelChange)="typed($event)" />
         </label>

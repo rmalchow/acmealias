@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Icon, t, Tooltip, TranslatePipe } from '@acme/shared';
+import { t, Tooltip, TranslatePipe } from '@acme/shared';
+import { Icon } from '@pico/pico-uikit';
 import { ACTIONS, ANY, Grant, OBJECT_TYPES } from './roles.models';
 
 /**
@@ -51,7 +52,7 @@ import { ACTIONS, ANY, Grant, OBJECT_TYPES } from './roles.models';
               <td class="kit-clip" [appTooltip]="actionLabel(g.action)">{{ actionLabel(g.action) }}</td>
               <td class="row-actions">
                 <button type="button" class="kit-btn icon danger" [attr.aria-label]="'console.roles.remove_grant' | t" [appTooltip]="'console.roles.remove_grant' | t" (click)="remove($index)">
-                  <app-icon name="delete" />
+                  <kit-icon name="delete" />
                 </button>
               </td>
             </tr>
@@ -82,7 +83,7 @@ import { ACTIONS, ANY, Grant, OBJECT_TYPES } from './roles.models';
         {{ 'console.roles.reaches_contained' | t }}
       </label>
       <button type="submit" [disabled]="!draftType() || !draftAction()">
-        <app-icon name="plus" />
+        <kit-icon name="plus" />
         {{ 'console.roles.add_grant' | t }}
       </button>
     </form>
