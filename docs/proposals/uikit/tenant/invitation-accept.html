@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant · Accept an invitation</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">tenant pages</a> · <a href="../index.html">uikit proposal</a> · Accept an invitation</p>
+<h1>Accept an invitation</h1>
+<p class="mock-note">
+  Route <code>/invitations/accept?token=…</code>, with <b>no guards</b>: the person arriving belongs to no team account yet.
+  The token is removed from the address bar on arrival. Source <code>frontend/projects/console/src/app/features/invitations/accept-invitation.component.ts</code>.
+  Example data only.
+</p>
+
+<h2>What changes from today</h2>
+<ul>
+  <li>The offer is one kit card: the question “Join …?”, the address it was sent to, and two kit buttons, Join and Decline, given equal weight (section 10).</li>
+  <li>The page states that no role comes with the invitation, in a hint under the question, before the button is pressed.</li>
+  <li>Every failure reason uses one warning notice, because the service answers all of them alike.</li>
+  <li>The page keeps no guard and keeps the shell, whose navigation is empty while no account is selected (section 26).</li>
+</ul>
+
+<h2 class="mock-state is-first">1 · Looking the token up</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console">
+        <span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+        <span class="kit-sub">Console</span>
+      </a>
+    </div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav" aria-label="Sections"><nav class="kit-nav" aria-label="Sections"></nav></aside>
+    <main class="kit-shell-main" id="main">
+      <div class="kit-state" role="status" aria-busy="true"><span class="kit-skeleton" aria-hidden="true"><span></span><span></span><span></span></span><p class="kit-state-text">Looking up this invitation…</p></div>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">2 · The offer: join or decline</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"></nav></aside>
+    <main class="kit-shell-main">
+      <section class="kit-card">
+        <div class="kit-card-body-padded">
+          <span class="mock-ph">✉</span>
+          <h1>Join Platform team?</h1>
+          <p>Invited as <strong>morgan@example-mail.test</strong>.</p>
+          <p class="kit-hint">An administrator there gives you a role; until then you see nothing inside.</p>
+          <div class="kit-actions"><button class="kit-btn primary" type="button"><span class="mock-ph">✓</span> Join Platform team</button><button type="button">Decline</button></div>
+          <p class="kit-hint">Lapses on Jan 20, 2027.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">3 · Joining: both buttons wait</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"></nav></aside>
+    <main class="kit-shell-main">
+      <section class="kit-card"><div class="kit-card-body-padded">
+        <span class="mock-ph">✉</span>
+        <h1>Join Platform team?</h1>
+        <p>Invited as <strong>morgan@example-mail.test</strong>.</p>
+        <div class="kit-actions"><button class="kit-btn primary" type="button" disabled aria-busy="true">Joining…</button><button type="button" disabled>Decline</button></div>
+      </div></section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">4 · Cannot be used: one message for every reason, the service’s own words</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"></nav></aside>
+    <main class="kit-shell-main">
+      <section class="kit-card"><div class="kit-card-body-padded">
+        <h1>This invitation cannot be used</h1>
+        <p class="kit-notice warn" role="alert"><span class="kit-visually-hidden">Warning: </span>410 Gone: this invitation has already been answered</p>
+        <div class="kit-actions"><button type="button">Go to your accounts</button></div>
+      </div></section>
+    </main>
+  </div>
+</div>
+<p class="kit-hint">The reason text is the service’s own, verbatim; the 410 line is an example.</p>
+
+<h2 class="mock-state">5 · No token in the link</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"></nav></aside>
+    <main class="kit-shell-main">
+      <section class="kit-card"><div class="kit-card-body-padded">
+        <h1>This invitation cannot be used</h1>
+        <p class="kit-notice warn" role="alert"><span class="kit-visually-hidden">Warning: </span>This link carries no invitation. Open the link from your message, or look on your accounts page.</p>
+        <div class="kit-actions"><button type="button">Go to your accounts</button></div>
+      </div></section>
+    </main>
+  </div>
+</div>
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

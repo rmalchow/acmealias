@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uikit · the new shell</title>
+<link rel="stylesheet" href="assets/pico-uikit.css">
+<link rel="stylesheet" href="assets/mock.css">
+<script src="assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">uikit proposal</a> · <a href="current-ia.html">current IA</a> · shell</p>
+<h1>The new shell</h1>
+<p class="mock-note">
+  A mock of the frame every page of both apps shares, built from pico-uikit 0.11.2's own classes
+  (<code>assets/pico-uikit.css</code>, a snapshot of its stylesheets). Icons are text stand-ins for <code>kit-icon</code>.
+  The copy under each state is mock text, not the catalogue. Use the buttons bottom right to flip light and dark.
+</p>
+
+<h2 class="mock-state is-first">1 · Default, light, with the console's navigation</h2>
+<div class="mock-frame">
+  <!-- CANONICAL SHELL MARKUP. Page mocks copy this block and change only the sub, the nav's current item and the content. -->
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="#" aria-label="acmealias, Console">
+        <span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+        <span class="kit-sub">Console</span>
+      </a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">RM</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+        <a href="#" class="is-current"><span class="mock-ph">▦</span> Projects</a>
+        <a href="#"><span class="mock-ph">◷</span> Audit</a>
+        <a href="#"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+      <div class="kit-card">
+        <div class="kit-card-head"><h2>Projects</h2></div>
+        <div class="kit-card-body-padded"><p class="kit-empty">Page content goes here.</p></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">2 · Search open with grouped results</h2>
+<div class="mock-frame mock-open">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <a class="brand" href="#"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-expanded="true" aria-label="Search" value="example.org" aria-autocomplete="list">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:26rem">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="#" class="is-current">Projects</a><a href="#">Audit</a><a href="#">Settings</a></nav></aside>
+    <main class="kit-shell-main"><div class="kit-card"><div class="kit-card-head"><h2>Projects</h2></div></div></main>
+  </div>
+  <!-- The results list, placed over the page. Each provider's results sit under its own heading. -->
+  <ul class="kit-listbox" role="listbox" aria-label="Search results" style="left:calc(50% - 13rem);top:3.2rem;width:26rem">
+    <li role="group" class="kit-global-group">
+      <p class="kit-global-head" role="presentation">Projects</p>
+      <div role="option" class="kit-global-option is-active" aria-selected="true"><span class="kit-global-title">example.org</span><span class="kit-global-detail">3 domains · production</span></div>
+      <div role="option" class="kit-global-option"><span class="kit-global-title">example-mail</span><span class="kit-global-detail">1 domain</span></div>
+    </li>
+    <li role="group" class="kit-global-group">
+      <p class="kit-global-head" role="presentation">Domains</p>
+      <p class="kit-global-state">No domain matches.</p>
+    </li>
+    <li role="group" class="kit-global-group">
+      <p class="kit-global-head" role="presentation">Challenges</p>
+      <p class="kit-global-state is-failed">Challenges could not be searched. Try again.</p>
+    </li>
+    <li role="option" class="kit-listbox-footer" aria-selected="false">All results for “example.org”</li>
+  </ul>
+</div>
+
+<h2 class="mock-state">3 · Language menu, with the two planned languages marked</h2>
+<div class="mock-frame mock-open">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="#"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"></div>
+    <div class="end"><button class="kit-btn ghost icon" type="button" aria-haspopup="menu" aria-expanded="true" aria-label="Language: English"><span class="mock-ph">EN</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:14rem">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="#" class="is-current">Projects</a></nav></aside>
+    <main class="kit-shell-main"></main>
+  </div>
+  <div class="kit-menu" role="menu" aria-label="Language" style="right:1.5rem;top:3.2rem;position:absolute">
+    <button role="menuitem" type="button" aria-checked="true">English <span class="kit-count">current</span></button>
+    <button role="menuitem" type="button">Deutsch <span class="mock-nav-tag">planned, not shipped</span></button>
+    <button role="menuitem" type="button">Français <span class="mock-nav-tag">planned, not shipped</span></button>
+  </div>
+</div>
+
+<h2 class="mock-state">4 · User menu, showing the theme item and the staff entry</h2>
+<div class="mock-frame mock-open">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="#"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"></div>
+    <div class="end"><button class="kit-btn ghost" type="button" aria-expanded="true"><span class="kit-avatar">RM</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:16rem">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="#" class="is-current">Projects</a></nav></aside>
+    <main class="kit-shell-main"></main>
+  </div>
+  <div class="kit-menu" role="menu" aria-label="Morgan Example" style="right:1.5rem;top:3.2rem;position:absolute;min-width:14rem">
+    <div class="kit-hint" style="padding:.5rem .75rem"><strong>Morgan Example</strong><br><span class="kit-pill">Owner</span></div>
+    <button role="menuitem" type="button"><span class="mock-ph">◐</span> <span data-mock-theme-label>Dark mode</span></button>
+    <button role="menuitem" type="button"><span class="mock-ph">⇥</span> Sign out</button>
+  </div>
+</div>
+
+<h2 class="mock-state">5 · Narrow window (under 40rem): the navigation stacks, the brand's second line is hidden</h2>
+<div class="mock-frame" style="max-width:22rem">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="#"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span></span></a>
+    </div>
+    <div class="kit-middle"><button class="kit-btn icon ghost" type="button" aria-label="Search"><span class="mock-ph">⌕</span></button></div>
+    <div class="end"><button class="kit-btn ghost icon" type="button" aria-label="Morgan Example"><span class="kit-avatar">RM</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="#" class="is-current">Projects</a><a href="#">Audit</a></nav></aside>
+    <main class="kit-shell-main"><div class="kit-card"><div class="kit-card-head"><h2>Projects</h2></div></div></main>
+  </div>
+</div>
+
+<h2 class="mock-state">6 · Staff console: the same frame, accent bar and a Staff badge</h2>
+<div class="mock-frame" style="--accent:#5b3fb5;--accent-text:#5b3fb5">
+  <kit-top-bar><header class="kit-top kit-bar-accent">
+    <div class="start"><a class="brand" href="#"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Staff</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search domains, accounts and people"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">RM</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:14rem">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="#" class="is-current">Domains</a><a href="#">Accounts</a><a href="#">People</a><a href="#">Staff log</a></nav></aside>
+    <main class="kit-shell-main"><div class="kit-card"><div class="kit-card-head"><h2>Domains</h2></div></div></main>
+  </div>
+</div>
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+  <button class="kit-btn" type="button" onclick="mockSetLang('de','Deutsch')">Show a language</button>
+</div>
+</main>
+</body>
+</html>

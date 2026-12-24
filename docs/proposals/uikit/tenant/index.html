@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uikit · tenant console pages</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="../index.html">uikit proposal</a> · tenant pages</p>
+<h1>Tenant console: every page</h1>
+<p class="mock-note">
+  Static mocks of the customer console in pico-uikit 0.11.2. Each page lists what changes from today and then its states.
+  Example data only. Routes are the console’s own (<code>frontend/projects/console/src/app/app.routes.ts</code>).
+</p>
+
+<table class="kit-table">
+  <thead><tr><th>Page</th><th>Route</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><a href="signed-out.html">Signed out</a></td><td><code>(no account, any route)</code></td><td>The one screen before sign-in: no chrome, one button.</td></tr>
+    <tr><td><a href="accounts-picker.html">Account picker</a></td><td><code>/accounts</code></td><td>The front door: choose which account to work in, and accept invitations.</td></tr>
+    <tr><td><a href="account-new.html">Add a team account</a></td><td><code>/accounts/new</code></td><td>Explain a team account and create one with a name and slug.</td></tr>
+    <tr><td><a href="projects.html">Projects</a></td><td><code>/projects</code></td><td>List the account’s projects, filter them, and start a new one.</td></tr>
+    <tr><td><a href="project-detail.html">Project</a></td><td><code>/projects/:id</code></td><td>One project’s setup, nodes, domains and DNS, keys and activity.</td></tr>
+    <tr><td><a href="challenges.html">Live challenges</a></td><td><code>/challenges</code></td><td>What is being renewed right now. Routed, but not in the navigation.</td></tr>
+    <tr><td><a href="audit.html">Audit log</a></td><td><code>/audit</code></td><td>Who changed what, when, filtered by project, event, actor and date.</td></tr>
+    <tr><td><a href="settings.html">Settings</a></td><td><code>/settings</code></td><td>The account, its members and roles, and system keys. A personal account sees only the account.</td></tr>
+    <tr><td><a href="suspended.html">Suspended</a></td><td><code>/suspended</code></td><td>The notice a suspended account shows, with the way back to the picker.</td></tr>
+    <tr><td><a href="invitation-accept.html">Accept an invitation</a></td><td><code>/invitations/accept</code></td><td>Join or decline an invitation from a link. No guards.</td></tr>
+    <tr><td><a href="forbidden.html">Forbidden</a></td><td><code>/forbidden</code> (and “not found” on <code>**</code>)</td><td>The refusal page, and the not-found page from the same component.</td></tr>
+  </tbody>
+</table>
+
+<h2>Dialogs and menus reached from these pages</h2>
+<table class="kit-table">
+  <thead><tr><th>Dialog or menu</th><th>Opened from</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><a href="switcher.html">Account switcher</a></td><td>Top bar, every page</td><td>Change the account this session acts in.</td></tr>
+    <tr><td><a href="session-expired.html">Session expired</a></td><td>Any page, when the session lapses</td><td>The only way on is signing in again.</td></tr>
+    <tr><td><a href="domain-add.html">Add domain</a></td><td>Project, Domains tab and setup checklist</td><td>Add one domain, with an optional wildcard.</td></tr>
+    <tr><td><a href="node-create.html">Add node</a></td><td>Project, Nodes card and setup checklist</td><td>Add a node with its addresses.</td></tr>
+    <tr><td><a href="node-edit.html">Edit node addresses</a></td><td>Project, Nodes card</td><td>Change a node’s addresses.</td></tr>
+    <tr><td><a href="domain-settings.html">Domain observation</a></td><td>Project, Domains tab row</td><td>Turn certificate observation on, and set the hostname for a wildcard.</td></tr>
+    <tr><td><a href="delegation-help.html">Delegation explanation</a></td><td>CNAME dot on a domain row</td><td>What the CNAME state means, and the record to publish.</td></tr>
+    <tr><td><a href="caa-help.html">CAA explanation</a></td><td>CAA dot on a domain row</td><td>What the CAA state means, and the entry to add.</td></tr>
+    <tr><td><a href="certificate.html">Certificate detail</a></td><td>TLS dot on a domain row</td><td>The certificate read from each node, and its history.</td></tr>
+    <tr><td><a href="apikey-create.html">New key</a></td><td>Project Keys tab; Settings, System keys</td><td>Create a project key or a system key.</td></tr>
+    <tr><td><a href="apikey-reveal.html">Your new key</a></td><td>After a key is created</td><td>Show the secret once, with the identifier beside it.</td></tr>
+    <tr><td><a href="role-editor.html">Role editor</a></td><td>Settings, Roles</td><td>Create or edit a role and its grants.</td></tr>
+  </tbody>
+</table>
+<p class="mock-nav-tag">Name-and-slug creation (projects and team accounts) is shown inside <a href="projects.html">Projects</a> and <a href="account-new.html">Add a team account</a>. The confirm for each delete or revoke is shown in its own page’s states.</p>
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

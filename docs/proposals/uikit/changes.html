@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposal · UI on pico-uikit · the split</title>
+<link rel="stylesheet" href="../proposal.css">
+</head>
+<body>
+<main>
+<p class="back"><a href="index.html">← UI on pico-uikit</a></p>
+<h1>The split into OpenSpec changes</h1>
+<p class="status">Draft · nothing applied · no spec or code changed by this proposal</p>
+
+<div class="banner">
+  A split is a plan, not a change. Each box below becomes an OpenSpec change under <code>openspec/changes/</code> only
+  when the owner says so. Until then, <code>openspec/specs/</code> stays as it is. The spec text named here is what each
+  change would edit, and it is written in the terse normative register the specs use.
+</div>
+
+<h2>Order</h2>
+<p>
+  <code>redesign-ui-idp-kit</code> finishes first (its tasks 10.2, zoneless, and 11.4, validation). Then:
+  <strong>1 → 2 and 3 in either order → 4</strong>. Change 1 is the only one that cannot be split smaller: a half-kit
+  is not offered, so the package and the removal of the copy land together, behind the same routes.
+</p>
+
+<div class="chg">
+  <h3><code>uikit-foundation</code></h3>
+  <dl>
+    <dt>Why</dt>
+    <dd>The package replaces the copied kit in <code>frontend/projects/shared/src/kit</code>, and the shell becomes the kit's
+      top bar, side nav, search, language menu and user menu in both apps. Every screen keeps its route and behaviour.</dd>
+    <dt>Work</dt>
+    <dd>
+      <ul>
+        <li>Add <code>@pico/pico-uikit@0.11.2</code> (pinned) from the Forgejo <code>@pico</code> scope, with the one <code>.npmrc</code> line.</li>
+        <li>Add the kit's stylesheet to both apps' <code>angular.json</code> <code>styles</code>, before the app's own.</li>
+        <li>Delete the copied kit (tokens, base, forms, lists, menus, tabs, components) once no import points at it. The
+          copy's screens stay behind the same routes until change 2 and 3 move them.</li>
+        <li>Shell: <code>kit-top-bar</code> with <code>kit-global-search</code> (one provider per kind), <code>kit-lang-menu</code>
+          and <code>kit-user-menu</code> (the theme choice inside), <code>kit-shell</code> with <code>kit-sidenav</code>,
+          <code>kit-footer</code>. Search providers: tenant console, projects, domains, challenges; staff console, domains,
+          accounts, people.</li>
+        <li>Add <code>i18n/</code> with <code>languages.json</code> (English), <code>pico-uikit-i18n --check</code> in CI, and
+          <code>KIT_LANGUAGE</code> set at start-up. The repo's <code>frontend/scripts/i18n.mjs</code> goes after the catalogues
+          move.</li>
+        <li>Fonts: <code>@fontsource-variable/roboto-condensed</code> stays; the kit's tokens name it.</li>
+      </ul>
+    </dd>
+    <dt>Spec text it touches</dt>
+    <dd>
+      <ul>
+        <li><code>admin-console</code>, "The console presents one theme" (already changed by <code>redesign-ui-idp-kit</code>): the
+          light and dark choice is made in the user menu of the kit, and it follows the system until a choice is stored.</li>
+        <li><code>admin-console</code>, "The console loads nothing from the network at runtime": unchanged. The kit loads no
+          fonts or icons; the faces are bundled.</li>
+        <li>New: "Search finds objects by kind" (the top bar's search lists results grouped by kind, and a group that fails
+          does not hide the others).</li>
+      </ul>
+    </dd>
+    <dt>Rejected</dt>
+    <dd>Splitting the package from the copy's removal: it leaves two kits in one app for a whole release.</dd>
+  </dl>
+</div>
+
+<div class="chg">
+  <h3><code>uikit-tenant-screens</code></h3>
+  <dl>
+    <dt>Why</dt>
+    <dd>The tenant console's screens are rewritten on the kit's classes, one page at a time, as in <a href="tenant/index.html">tenant/</a>.</dd>
+    <dt>Work</dt>
+    <dd>
+      <ul>
+        <li>Lists use <code>kit-list-…</code> with the kit's column heads and paging. Create actions open a kit dialog.
+          Destructive actions use the kit's confirm (the split button, not a question).</li>
+        <li>Forms use the kit's form rows and form footer, which asks before it discards changes.</li>
+        <li>Notices use the kit's four tones. A failed call shows the service's reason verbatim, as it does today.</li>
+        <li>Challenges stays routed but out of the navigation, as today.</li>
+      </ul>
+    </dd>
+    <dt>Spec text it touches</dt>
+    <dd>
+      <ul>
+        <li><code>admin-console</code>, "Creating an object happens in a modal dialog": the dialog is the kit's dialog.</li>
+        <li><code>admin-console</code>, "Destructive actions are confirmed in a dialog the browser cannot suppress": the
+          confirm is the kit's split button, and it still cannot be turned off.</li>
+        <li><code>admin-console</code>, "Every screen opens with the same header block": the header is the kit's page head.</li>
+      </ul>
+    </dd>
+    <dt>Rejected</dt>
+    <dd>Restyling each screen to match the old copy. The mocks show the kit's own look, which is the point.</dd>
+  </dl>
+</div>
+
+<div class="chg">
+  <h3><code>uikit-staff-screens</code></h3>
+  <dl>
+    <dt>Why</dt>
+    <dd>The staff console's four lists and three drill-downs are rewritten on the kit, and its accent is the kit's accent
+      look. The mocks are in <a href="admin/index.html">admin/</a>.</dd>
+    <dt>Work</dt>
+    <dd>
+      <ul>
+        <li>The top bar takes the accent look (<code>topbar: accent</code>), with the Staff badge.</li>
+        <li>Every screen stays read-only and filtered and paged by the service. The kit's list classes carry that without any
+          change to the service calls.</li>
+        <li>The refusal screen (signed in, not staff) shows the bar and the refusal only, as today.</li>
+      </ul>
+    </dd>
+    <dt>Spec text it touches</dt>
+    <dd>
+      <ul>
+        <li><code>staff-console</code>: not yet in <code>openspec/specs/</code>. Its text lives in the unarchived
+          <code>openspec/changes/staff-activity/specs/staff-console/</code> delta. The accent and Staff badge requirements there
+          keep their meaning; their wording names the kit's look, not the copied one. Change 3 waits for that change to archive.</li>
+        <li><code>admin-console</code>, "Every list in the console is filtered and paged by the service": unchanged in meaning.</li>
+      </ul>
+    </dd>
+    <dt>Rejected</dt>
+    <dd>A separate staff kit or a second accent system. One kit, one accent variable per app.</dd>
+  </dl>
+</div>
+
+<div class="chg">
+  <h3><code>uikit-docs-and-spec-sync</code></h3>
+  <dl>
+    <dt>Why</dt>
+    <dd>The spec text and the docs describe the kit, not the copy. Written last, so the specs match what shipped.</dd>
+    <dt>Work</dt>
+    <dd>
+      <ul>
+        <li><code>docs/console-guide.md</code> and the screenshots, wherever they name a colour, a control or a screen's look.</li>
+        <li><code>frontend/README.md</code>: the package, the registry line, and <code>pico-uikit-i18n</code>.</li>
+        <li><code>docs/proposals/index.html</code>: this proposal archived once its four changes are carried.</li>
+      </ul>
+    </dd>
+    <dt>Spec text it touches</dt>
+    <dd>None beyond the three changes above; this change checks that the specs and the docs agree.</dd>
+    <dt>Rejected</dt>
+    <dd>Folding it into change 1: its docs would describe screens that do not exist yet.</dd>
+  </dl>
+</div>
+
+<h2>Coverage</h2>
+<p>
+  Every screen in <a href="current-ia.html">current-ia.html</a> is carried by change 2 (tenant) or change 3 (staff). Every
+  shell element is carried by change 1. Every spec sentence named above has one change that edits it. Nothing in the
+  mocks is left without a change.
+</p>
+</main>
+</body>
+</html>

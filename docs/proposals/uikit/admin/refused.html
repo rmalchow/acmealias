@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uikit · staff · Refused</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:80rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">staff pages</a> · <a href="../index.html">uikit proposal</a></p>
+<h1>Refused</h1>
+<p class="mock-note"><strong>Route</strong> <code>any route, when the session is not staff</code> · <strong>Source</strong> <code>frontend/projects/admin/src/app/refusal.component.ts (shell: app.component.ts)</code>. Every screen is read-only. The staff app has no account guard: the service decides who is staff and filters and pages every list. Example data only (example.org).</p>
+<h3>What changes from today</h3>
+<ul class="mock-note" style="list-style:disc;padding-left:2rem"><li>The bar and the refusal screen are all that render: no navigation, no router outlet, so the shell makes no data request (kit section 26).</li><li>The Staff pill and the violet accent stay on, so a non-staff session still sees which console it is in (kit section 11).</li><li>The two rows of pills are the diagnosis: compare the groups sent with the group needed. The screen has no paragraph, as before.</li><li>Sign-out is the only action; it is the primary kit button, not a link.</li></ul>
+<h2 class="mock-state">1 · Signed in, not staff: the groups sent and the group needed</h2>
+<div class="mock-frame" style="--accent:#5b3fb5;--accent-text:#5b3fb5">
+  <kit-top-bar><header class="kit-top kit-bar-accent">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="#" aria-label="acmealias, Staff">
+        <span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+        <span class="kit-sub">Staff</span>
+      </a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search domains, accounts and people" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <span class="kit-pill info">Staff</span>
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">SE</span><span>Sam Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:24rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections"></nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<section class="refusal" aria-labelledby="refusal-title" style="max-width:36rem;margin:2rem auto;text-align:center"><span class="mock-ph" style="font-size:2rem">⛨</span><h1 id="refusal-title">Not a staff account</h1><dl style="display:grid;grid-template-columns:8rem 1fr;gap:.5rem 1rem;text-align:left;margin:1.5rem 0"><dt><strong>Sam Example</strong></dt><dd><span class="kit-pill">example-readers</span> <span class="kit-pill">example-users</span> </dd><dt class="kit-hint">Needs</dt><dd><span class="kit-pill info">acmealias-admins</span> </dd></dl><button type="button" class="kit-btn primary"><span class="mock-ph">⇥</span> Sign out</button></section>
+    </main>
+  </div>
+</div>
+<h2 class="mock-state">2 · Signed in, not staff, with no groups sent and no admin group configured</h2>
+<div class="mock-frame" style="--accent:#5b3fb5;--accent-text:#5b3fb5">
+  <kit-top-bar><header class="kit-top kit-bar-accent">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="#" aria-label="acmealias, Staff">
+        <span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+        <span class="kit-sub">Staff</span>
+      </a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search domains, accounts and people" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <span class="kit-pill info">Staff</span>
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">SE</span><span>Sam Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:24rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections"></nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<section class="refusal" aria-labelledby="refusal-title" style="max-width:36rem;margin:2rem auto;text-align:center"><span class="mock-ph" style="font-size:2rem">⛨</span><h1 id="refusal-title">Not a staff account</h1><dl style="display:grid;grid-template-columns:8rem 1fr;gap:.5rem 1rem;text-align:left;margin:1.5rem 0"><dt><strong>Sam Example</strong></dt><dd><span class="kit-hint">no groups</span></dd><dt class="kit-hint">Needs</dt><dd><span class="kit-hint">no admin group configured</span></dd></dl><button type="button" class="kit-btn primary"><span class="mock-ph">⇥</span> Sign out</button></section>
+    </main>
+  </div>
+</div>
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

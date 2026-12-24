@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redesign UI</title>
+<link rel="stylesheet" href="../proposal.css">
+</head>
+<body>
+<main>
+<p class="back"><a href="../index.html">← Proposals in shaping</a></p>
+<h1>Redesign UI: one calm family</h1>
+<p class="status">Shaping · started 2026-12-09 · <a href="changes.html">OpenSpec changes</a></p>
+<div class="banner">
+  <strong>Superseded by <a href="../uikit/index.html">UI on pico-uikit</a>.</strong> The copied idp kit this proposal chose
+  is replaced by the published <code>@pico/pico-uikit</code> package. Kept for its history; nothing here is to be built.
+  Shaping proposal. It has no authority. What the system does lives in <code>openspec/specs/</code>, and the
+  first part of this proposal is already written up as <code>openspec/changes/redesign-ui-idp-kit/</code>.
+  The sketches are HTML with no build step: open them straight from the checkout.
+</div>
+
+<h2>Goal</h2>
+<ul>
+  <li>Every surface a person sees (customer console, staff console, marketing site, sign-in page) looks like one
+    product, and like the same family as the owner's identity provider (<code>../idp</code>).</li>
+  <li><strong>Calmer is better.</strong> Neutral greys, one blue for action, four muted status tones, light and dark
+    themes that follow the system. The neon <code>#00ffb0</code> on near-black leaves every surface; the mint stays
+    only in the mark, which sits on a black plate in the light theme.</li>
+  <li>The consoles leave ng-zorro for a small kit adapted from the idp's, so the look is set by our own tokens and
+    not by overrides of a component library.</li>
+</ul>
+
+<h2>Sketches</h2>
+<table>
+  <tr><th>Sketch</th><th>What it shows</th></tr>
+  <tr><td><a href="palette.html">Palette, tones, type, mark</a></td><td>The idp's tokens in both themes, the five status tones and what they replace, Roboto Condensed, the mint mark (on a black plate in light), the controls.</td></tr>
+  <tr><td><a href="staff-accent.html">Staff console: three ways to tell it apart</a></td><td>Amber accent, violet accent, or a dark top bar, each in both themes next to a warning. Violet chosen.</td></tr>
+  <tr><td><a href="console.html">Customer console: a project</a></td><td>The busiest screen today, in the new frame: top bar, sidebar, page head, cards, tables, status pills, row actions.</td></tr>
+  <tr><td><a href="site.html">Marketing site</a></td><td>Today's claims and sections in the same palette, following the visitor's theme. No glows.</td></tr>
+  <tr><td><a href="sign-in.html">Sign-in page</a></td><td>The target for authentik's <code>custom.css</code>: the console's card and button.</td></tr>
+</table>
+<p>Each sketch has a System / Light / Dark switch in the corner, and accepts <code>?theme=light</code> or
+<code>?theme=dark</code> in its address. They share <code>sketch.css</code>, which uses the idp's token values so
+the sketches show the port rather than a third idea.</p>
+
+<h2>Affected services</h2>
+<ul>
+  <li><strong>Components:</strong> <code>frontend/projects/{console,admin,shared}</code> (rewritten off ng-zorro);
+    <code>site/src/styles.css</code> and the site's pages (restyled); <code>development/authentik/branding/custom.css</code>
+    and its copy inlined in <code>development/authentik/blueprints/acmeservice.yaml</code> (restyled);
+    <code>frontend/public/brand/</code> and <code>site/src/brand/</code> (a light-theme variant of the mark).</li>
+  <li><strong>Outside this repo:</strong> none. Production and example stacks carry no <code>custom.css</code> today;
+    whether they should get one is a question for the sign-in change.</li>
+</ul>
+
+<h2>New entities and API surfaces</h2>
+<ul>
+  <li>None. No backend, API or schema change. The consoles keep every route and screen.</li>
+</ul>
+
+<h2>Additional deployments</h2>
+<ul>
+  <li>None.</li>
+</ul>
+
+<h2>Integration tasks</h2>
+<ul>
+  <li>The marketing site, the consoles and authentik each keep a copy of the colour values today, with no mechanism
+    keeping them in step (<code>brand.less</code> says so). After this proposal there are still three copies, but
+    of one palette. A shared token file that all three read is possible and deliberately left for later.</li>
+  <li><code>remove-payment-self-host</code> lands first, so the console port does not convert screens that are about to go.</li>
+</ul>
+
+<h2>Proposed solution</h2>
+<h3>Consoles</h3>
+<p>Written up in full in <code>openspec/changes/redesign-ui-idp-kit/</code> (proposal, design D1–D11, spec delta,
+tasks). In short: Angular 19 → 22 first, then a kit copied from the idp into
+<code>frontend/projects/shared/src/kit/</code>, native <code>&lt;dialog&gt;</code> for modals, the Popover API for
+menus and tooltips, tables kept as tables, <code>ngModel</code> forms restyled rather than rewritten, Lucide icons,
+Roboto Condensed bundled by the build, light and dark themes.</p>
+
+<h3>Marketing site</h3>
+<p>Same palette, same type, the same mark on its black plate in light, hand-written CSS as today (the site has no build and should keep
+none). It follows <code>prefers-color-scheme</code> and offers no switch: a visitor reads one page and leaves. The
+radial glows, the neon buttons and the dark-only ground go. The terminal block stays as the one technical
+picture, drawn as a light or dark card like the console's. The copy does not change; see
+<a href="site.html">the sketch</a>.</p>
+
+<h3>Sign-in page</h3>
+<p>authentik draws its own markup; <code>custom.css</code> restyles it. It moves to the console's surface, card,
+input and primary button, in both themes. authentik's flow pages honour the browser's colour scheme, so the page
+matches the console a person is about to land in. See <a href="sign-in.html">the sketch</a>.</p>
+
+<h3>The staff console</h3>
+<p>It must stay visibly different from the customer console, so that nobody acting inside someone else's account
+forgets it. The first write-up proposed amber, continuing today's gold. The sketch shows why that is a poor fit
+for a calm palette: amber is also the warning tone, so in the staff console a warning looks like chrome and the
+chrome looks like a warning. See <a href="staff-accent.html">the comparison</a>.</p>
+<p><strong>Decided 2026-12-09: B, violet.</strong> It is the only option that keeps every status tone meaning one thing
+in both themes, costs nothing beyond the accent swap the kit already supports, and passes contrast (6.7:1 on
+white, 7.9:1 on the dark surface). C, the dark top bar, is the calmest on a light screen but weakest in the dark
+theme, where the bar is barely lighter than the page.</p>
+
+<p class="rejected">Rejected: a deep-teal mark (<code>#0f766e</code>) in the light theme. It passes contrast, but it is a second drawing of the logo; a black plate keeps the one mint drawing everywhere.</p>
+<p class="rejected">Rejected: keeping the neon as the outward-facing brand on the site and sign-in page while the
+consoles go calm. A visitor would cross from a glowing page into a sober console at the moment they sign up, which
+reads as two products.</p>
+<p class="rejected">Rejected: restyling ng-zorro to look like the idp. It keeps the library's costs (Less build,
+icon registry, bundle size, tests coupled to <code>.ant-*</code> classes) and adds a second override layer on top
+of the first. Detail in the change's proposal.</p>
+
+<div class="open">
+<h2>Open</h2>
+<ul>
+  <li><strong>The mark:</strong> it is drawn as text in Barlow Condensed and outlined in Inkscape
+    (<code>frontend/public/brand/logo.svg</code>). The sketches imitate it in the page font. Redraw it in Roboto
+    Condensed, or keep the Barlow letterforms as a logo?</li>
+  <li><strong>Production sign-in:</strong> only the development stack has a <code>custom.css</code>. Ship one in
+    <code>production/</code> and <code>examples/</code> too?</li>
+</ul>
+</div>
+</main>
+</body>
+</html>

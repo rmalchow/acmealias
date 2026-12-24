@@ -1,0 +1,31 @@
+/* Mock-only styles for the uikit proposal pages. The app does not load this file.
+   The kit's own styles come first: pico-uikit.css (the stylesheets) and kit-components.css (the component styles,
+   scoped to their element). Only what a static page needs beyond them is written here. */
+@import url("kit-components.css");
+
+body.mock { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); }
+main.mock-pad { max-width: none; margin: 0 auto; padding: var(--space-4) var(--space-5); }
+.mock-note { margin: var(--space-4) auto; max-width: 64rem; padding: var(--space-3) var(--space-4); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-m); color: var(--color-text-muted); font-size: var(--font-size-s); }
+.mock-state { margin: var(--space-6) 0 var(--space-2); font-size: var(--font-size-s); font-weight: 600; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.mock-state.is-first { margin-top: 0; }
+.mock-frame { border: 1px solid var(--color-border); border-radius: var(--radius-l); overflow: hidden; background: var(--color-bg); margin-bottom: var(--space-4); }
+.mock-frame > kit-top-bar { border-bottom: 1px solid var(--color-border); }
+.mock-frame .kit-shell { min-height: 22rem; }
+.mock-frame .kit-shell-main { overflow-x: auto; min-width: 0; }
+.mock-ph { display: inline-block; min-width: 1em; text-align: center; color: var(--color-text-muted); }
+.mock-open { position: relative; }
+.mock-open > .kit-listbox, .mock-open > .kit-menu { position: absolute; right: 0; top: 100%; z-index: 30; }
+.mock-pad { padding: var(--space-5); }
+.mock-nav-tag { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+/* The mock's own logo mark, in the kit's logo box size. */
+.brand .kit-logo-box { display: flex; align-items: center; justify-content: center; width: var(--topbar-height); height: var(--topbar-height); }
+.brand .kit-logo-box .mock-ph { font-size: 1.25rem; color: var(--color-primary); }
+/* Pages were drawn with rows wrapped in a plain div (for the loading dim). The kit's grid needs its rows as its children,
+   so the wrapper is made transparent and the dim moves to the rows. */
+.kit-data-list > div:not(.kit-column-head):not(.kit-list-foot):not(.kit-list-note):not(.kit-empty) { display: contents; }
+.kit-data-list > div[style*="opacity"] > .kit-data-row { opacity: .45; }
+.kit-data-list > div > .kit-data-row { grid-column: 1 / -1; }
+.mock-review { position: fixed; right: var(--space-3); bottom: var(--space-3); display: flex; gap: var(--space-2); z-index: 50; }
+.mock-review button { font: inherit; font-size: var(--font-size-s); }
+ol.steps { list-style: none; padding-left: 0; }
+ol.steps > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

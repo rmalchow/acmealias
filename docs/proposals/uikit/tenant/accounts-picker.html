@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant · Account picker</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">tenant pages</a> · <a href="../index.html">uikit proposal</a> · Account picker</p>
+<h1>Account picker</h1>
+<p class="mock-note">
+Route <code>/accounts</code>, the front door. No guards. Source
+<code>frontend/projects/console/src/app/features/accounts/select-account.component.ts</code>.
+Example data only. The shell draws no navigation on this screen (<code>app.component.ts</code>, <code>nav</code>).
+</p>
+
+<h2>What changes from today</h2>
+<ul>
+<li><strong>The picoidp “My apps” pattern.</strong> The accounts are a <code>kit-stat-grid</code> of <code>kit-link-tile</code> tiles inside one card, the same layout picoidp’s profile uses for the applications a person may open (<code>frontend/projects/profile/src/app/apps.ts</code> in <code>../picoidp</code>). A tile is the whole control.</li>
+<li><strong>More detail per account.</strong> Each tile is a chip (kind colour, icon, name, the type pill), then the person’s role there, then one line of counts and the last use: projects, domains, members, and when it was last used.</li>
+<li><strong>Chips everywhere.</strong> The account is a group chip (team) or a user chip (personal), the same chip as in every other screen; see <a href="../chips.html">chips</a>.</li>
+<li>An invitation is a notice above the tiles, with Join and Decline as the kit buttons (section 16, notices).</li>
+<li>The filter appears at five accounts, as a <code>kit-search</code> field in the card’s title bar (section 2, Case D).</li>
+<li>A suspended account stays in the grid, disabled and marked, and is not a link.</li>
+<li>Nothing here is a list of links to other screens. The page is the choice, so no navigation is drawn beside it.</li>
+</ul>
+<h2 class="mock-state is-first">1 · Default: a personal account and two team accounts</h2>
+<div class="mock-frame">
+<kit-top-bar><header class="kit-top">
+<div class="start">
+<button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+<a class="brand" href="accounts-picker.html" aria-label="acmealias, Console">
+<span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+<span class="kit-sub">Console</span>
+</a>
+</div>
+<div class="kit-middle">
+<div class="kit-search kit-search-field">
+<input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+<kbd class="kit-key" aria-hidden="true">/</kbd>
+</div>
+</div>
+<div class="end">
+<button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+<button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+</div>
+</header></kit-top-bar>
+<div class="kit-shell">
+<aside class="kit-sidenav" aria-label="Sections"><nav class="kit-nav" aria-label="Sections"></nav></aside>
+<main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Choose an account</h1></div></div></div>
+<section class="kit-card">
+<div class="kit-card-head"><h2>Your accounts</h2></div>
+<div class="kit-card-body-padded">
+<div class="kit-stat-grid"><a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-user"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">◉</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Morgan Example</span> <span class="kit-pill">personal</span></span><span class="kit-chip-l3">Your role: owner</span></span></span><span class="kit-stat-note">2 projects · 3 domains · last use 1 d ago</span></a>
+<a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Harbor Example Ltd</span> <span class="kit-pill">team</span></span><span class="kit-chip-l3">Your role: administrator</span></span></span><span class="kit-stat-note">4 projects · 12 domains · 3 members · last use 2 h ago</span></a>
+<a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Blue Sample Co</span> <span class="kit-pill">team</span></span><span class="kit-chip-l3">Your role: member</span></span></span><span class="kit-stat-note">1 project · 2 domains · 5 members · last use 9 d ago</span></a></div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<h2 class="mock-state">2 · Many accounts: the filter appears at five</h2>
+<div class="mock-frame">
+<kit-top-bar><header class="kit-top">
+<div class="start">
+<button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+<a class="brand" href="accounts-picker.html" aria-label="acmealias, Console">
+<span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+<span class="kit-sub">Console</span>
+</a>
+</div>
+<div class="kit-middle">
+<div class="kit-search kit-search-field">
+<input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+<kbd class="kit-key" aria-hidden="true">/</kbd>
+</div>
+</div>
+<div class="end">
+<button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+<button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+</div>
+</header></kit-top-bar>
+<div class="kit-shell">
+<aside class="kit-sidenav" aria-label="Sections"><nav class="kit-nav" aria-label="Sections"></nav></aside>
+<main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Choose an account</h1></div></div></div>
+<section class="kit-card">
+<div class="kit-card-head"><h2>Your accounts</h2></div>
+<div class="kit-card-body-padded">
+<div class="kit-bar-start"><div class="kit-search kit-search-field"><input type="search" aria-label="Filter accounts" placeholder="Filter accounts"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+<div class="kit-stat-grid"><a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-user"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">◉</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Morgan Example</span> <span class="kit-pill">personal</span></span><span class="kit-chip-l3">Your role: owner</span></span></span><span class="kit-stat-note">2 projects · 3 domains · last use 1 d ago</span></a>
+<a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Harbor Example Ltd</span> <span class="kit-pill">team</span></span><span class="kit-chip-l3">Your role: administrator</span></span></span><span class="kit-stat-note">4 projects · 12 domains · 3 members · last use 2 h ago</span></a>
+<a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Blue Sample Co</span> <span class="kit-pill">team</span></span><span class="kit-chip-l3">Your role: member</span></span></span><span class="kit-stat-note">1 project · 2 domains · 5 members · last use 9 d ago</span></a>
+<a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Ondaire Field Lab</span> <span class="kit-pill">team</span></span><span class="kit-chip-l3">Your role: viewer</span></span></span><span class="kit-stat-note">2 projects · 4 domains · 8 members · last use 3 d ago</span></a>
+<a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Platform team</span> <span class="kit-pill">team</span></span><span class="kit-chip-l3">Your role: administrator</span></span></span><span class="kit-stat-note">7 projects · 31 domains · 12 members · last use 5 min ago</span></a></div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<h2 class="mock-state">3 · An invitation waiting: it is offered here, above the accounts</h2>
+<div class="mock-frame">
+<kit-top-bar><header class="kit-top">
+<div class="start">
+<button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+<a class="brand" href="accounts-picker.html" aria-label="acmealias, Console">
+<span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+<span class="kit-sub">Console</span>
+</a>
+</div>
+<div class="kit-middle">
+<div class="kit-search kit-search-field">
+<input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+<kbd class="kit-key" aria-hidden="true">/</kbd>
+</div>
+</div>
+<div class="end">
+<button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+<button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+</div>
+</header></kit-top-bar>
+<div class="kit-shell">
+<aside class="kit-sidenav" aria-label="Sections"><nav class="kit-nav" aria-label="Sections"></nav></aside>
+<main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Choose an account</h1></div></div></div>
+<section class="kit-card">
+<div class="kit-card-head"><h2>Your accounts</h2></div>
+<div class="kit-card-body-padded">
+<div class="kit-notice info" role="status"><div><strong>Invitation</strong> to join <span class="kit-chip kit-chip-list kit-k-group" style="display:inline-flex"><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Blue Sample Co</span> <span class="kit-pill">team</span></span><span class="kit-chip-l3">as member · invited by Ben Sample · 2 d ago</span></span></span></div><div class="kit-form-actions"><button class="kit-btn primary" type="button">Join</button><button class="kit-btn" type="button">Decline</button></div></div>
+<div class="kit-stat-grid"><a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-user"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">◉</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Morgan Example</span> <span class="kit-pill">personal</span></span><span class="kit-chip-l3">Your role: owner</span></span></span><span class="kit-stat-note">2 projects · 3 domains · last use 1 d ago</span></a>
+<a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Harbor Example Ltd</span> <span class="kit-pill">team</span></span><span class="kit-chip-l3">Your role: administrator</span></span></span><span class="kit-stat-note">4 projects · 12 domains · 3 members · last use 2 h ago</span></a></div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<h2 class="mock-state">4 · A suspended account: listed, marked and disabled, never hidden</h2>
+<div class="mock-frame">
+<kit-top-bar><header class="kit-top">
+<div class="start">
+<button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+<a class="brand" href="accounts-picker.html" aria-label="acmealias, Console">
+<span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+<span class="kit-sub">Console</span>
+</a>
+</div>
+<div class="kit-middle">
+<div class="kit-search kit-search-field">
+<input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+<kbd class="kit-key" aria-hidden="true">/</kbd>
+</div>
+</div>
+<div class="end">
+<button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+<button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+</div>
+</header></kit-top-bar>
+<div class="kit-shell">
+<aside class="kit-sidenav" aria-label="Sections"><nav class="kit-nav" aria-label="Sections"></nav></aside>
+<main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Choose an account</h1></div></div></div>
+<section class="kit-card">
+<div class="kit-card-head"><h2>Your accounts</h2></div>
+<div class="kit-card-body-padded">
+<div class="kit-stat-grid"><a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-user"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">◉</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Morgan Example</span> <span class="kit-pill">personal</span></span><span class="kit-chip-l3">Your role: owner</span></span></span><span class="kit-stat-note">2 projects · 3 domains · last use 1 d ago</span></a>
+<a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Harbor Example Ltd</span> <span class="kit-pill">team</span></span><span class="kit-chip-l3">Your role: administrator</span></span></span><span class="kit-stat-note">4 projects · 12 domains · 3 members · last use 2 h ago</span></a>
+<div class="kit-link-tile is-disabled" aria-disabled="true" style="opacity:.55;cursor:not-allowed"><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Old Sample Team</span> <span class="kit-pill">team</span> <span class="kit-pill bad">suspended</span></span><span class="kit-chip-l3">Your role: member</span></span></span><span class="kit-stat-note">Suspended by the operator: nothing here can be changed</span></div></div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<h2 class="mock-state">5 · Refused: the service’s reason is shown where the choice was made</h2>
+<div class="mock-frame">
+<kit-top-bar><header class="kit-top">
+<div class="start">
+<button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+<a class="brand" href="accounts-picker.html" aria-label="acmealias, Console">
+<span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+<span class="kit-sub">Console</span>
+</a>
+</div>
+<div class="kit-middle">
+<div class="kit-search kit-search-field">
+<input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+<kbd class="kit-key" aria-hidden="true">/</kbd>
+</div>
+</div>
+<div class="end">
+<button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+<button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+</div>
+</header></kit-top-bar>
+<div class="kit-shell">
+<aside class="kit-sidenav" aria-label="Sections"><nav class="kit-nav" aria-label="Sections"></nav></aside>
+<main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Choose an account</h1></div></div></div>
+<section class="kit-card">
+<div class="kit-card-head"><h2>Your accounts</h2></div>
+<div class="kit-card-body-padded">
+<div class="kit-notice bad" role="alert"><div>Could not open Harbor Example Ltd: 403 Forbidden. Ask an administrator of the account for a role.</div></div>
+<div class="kit-stat-grid"><a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-user"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">◉</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Morgan Example</span> <span class="kit-pill">personal</span></span><span class="kit-chip-l3">Your role: owner</span></span></span><span class="kit-stat-note">2 projects · 3 domains · last use 1 d ago</span></a>
+<a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Harbor Example Ltd</span> <span class="kit-pill">team</span></span><span class="kit-chip-l3">Your role: administrator</span></span></span><span class="kit-stat-note">4 projects · 12 domains · 3 members · last use 2 h ago</span></a>
+<a class="kit-link-tile" href="projects.html"><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">Blue Sample Co</span> <span class="kit-pill">team</span></span><span class="kit-chip-l3">Your role: member</span></span></span><span class="kit-stat-note">1 project · 2 domains · 5 members · last use 9 d ago</span></a></div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<h2 class="mock-state">6 · Loading: the same card, its tiles not yet drawn</h2>
+<div class="mock-frame">
+<kit-top-bar><header class="kit-top">
+<div class="start">
+<button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+<a class="brand" href="accounts-picker.html" aria-label="acmealias, Console">
+<span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+<span class="kit-sub">Console</span>
+</a>
+</div>
+<div class="kit-middle">
+<div class="kit-search kit-search-field">
+<input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+<kbd class="kit-key" aria-hidden="true">/</kbd>
+</div>
+</div>
+<div class="end">
+<button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+<button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+</div>
+</header></kit-top-bar>
+<div class="kit-shell">
+<aside class="kit-sidenav" aria-label="Sections"><nav class="kit-nav" aria-label="Sections"></nav></aside>
+<main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Choose an account</h1></div></div></div>
+<section class="kit-card">
+<div class="kit-card-head"><h2>Your accounts</h2></div>
+<div class="kit-card-body-padded">
+<div class="kit-state is-loading" role="status" aria-live="polite"><span class="kit-state-text">Loading your accounts</span></div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<h2 class="mock-state">7 · Failed to load: the reason, and a retry</h2>
+<div class="mock-frame">
+<kit-top-bar><header class="kit-top">
+<div class="start">
+<button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+<a class="brand" href="accounts-picker.html" aria-label="acmealias, Console">
+<span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+<span class="kit-sub">Console</span>
+</a>
+</div>
+<div class="kit-middle">
+<div class="kit-search kit-search-field">
+<input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+<kbd class="kit-key" aria-hidden="true">/</kbd>
+</div>
+</div>
+<div class="end">
+<button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+<button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+</div>
+</header></kit-top-bar>
+<div class="kit-shell">
+<aside class="kit-sidenav" aria-label="Sections"><nav class="kit-nav" aria-label="Sections"></nav></aside>
+<main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Choose an account</h1></div></div></div>
+<section class="kit-card">
+<div class="kit-card-head"><h2>Your accounts</h2></div>
+<div class="kit-card-body-padded">
+<div class="kit-state is-error" role="alert"><span class="kit-state-text">Could not load your accounts: 503 Service Unavailable</span><button class="kit-btn" type="button">Try again</button></div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<h2 class="mock-state">8 · No account for this session: the impossible state, said honestly</h2>
+<div class="mock-frame">
+<kit-top-bar><header class="kit-top">
+<div class="start">
+<button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+<a class="brand" href="accounts-picker.html" aria-label="acmealias, Console">
+<span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+<span class="kit-sub">Console</span>
+</a>
+</div>
+<div class="kit-middle">
+<div class="kit-search kit-search-field">
+<input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+<kbd class="kit-key" aria-hidden="true">/</kbd>
+</div>
+</div>
+<div class="end">
+<button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+<button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+</div>
+</header></kit-top-bar>
+<div class="kit-shell">
+<aside class="kit-sidenav" aria-label="Sections"><nav class="kit-nav" aria-label="Sections"></nav></aside>
+<main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Choose an account</h1></div></div></div>
+<section class="kit-card">
+<div class="kit-card-head"><h2>Your accounts</h2></div>
+<div class="kit-card-body-padded">
+<div class="kit-empty"><span class="kit-big-ico kit-plain" aria-hidden="true"><span class="mock-ph">◌</span></span><p class="kit-empty-title">No account is linked to this sign-in</p><p>Sign out and sign in again. If it stays, ask an administrator to add you to an account.</p></div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<div class="mock-review"><button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button></div>
+</main>
+</body>
+</html>

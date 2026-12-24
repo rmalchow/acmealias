@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant · Add a team account</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">tenant pages</a> · <a href="../index.html">uikit proposal</a> · Add a team account</p>
+<h1>Add a team account</h1>
+<p class="mock-note">
+  Route <code>/accounts/new</code>, outside the account guard. Old address <code>/upgrade</code> redirects here with its query.
+  Source <code>frontend/projects/console/src/app/features/accounts/new-team-account.component.ts</code>.
+  Reached from the switcher, the picker, and a personal account’s settings. Example data only.
+</p>
+
+<h2>What changes from today</h2>
+<ul>
+  <li>The three rows (people, roles, projects) become a kit list in one card, with the label in bold and the hint beside it.</li>
+  <li>The create button opens the name-and-slug dialog, as it does now. The page does not carry a form of its own.</li>
+  <li>When a guard sent somebody here, the reason is a kit info notice (section 16) that names the account kind, not a permissions failure.</li>
+  <li>The dialog’s slug field takes the service’s refusal under the field, and keeps what was typed (section 9, rule 6).</li>
+</ul>
+
+<h2 class="mock-state is-first">1 · Default: what a team account is, then the button</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console">
+        <span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+        <span class="kit-sub">Console</span>
+      </a>
+    </div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav" aria-label="Sections"><nav class="kit-nav" aria-label="Sections"></nav></aside>
+    <main class="kit-shell-main" id="main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Add a team account</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">Work on shared projects with other people.</p></div></div>
+      <section class="kit-card">
+        <div class="kit-card-body">
+          <div class="kit-data-list" role="list" aria-label="What a team account holds">
+            <div class="kit-row kit-data-row" role="listitem"><span class="mock-ph">◎</span><strong>People</strong><span class="kit-hint">Members you invite</span></div>
+            <div class="kit-row kit-data-row" role="listitem"><span class="mock-ph">⛨</span><strong>Roles</strong><span class="kit-hint">What each may do</span></div>
+            <div class="kit-row kit-data-row" role="listitem"><span class="mock-ph">▦</span><strong>Projects</strong><span class="kit-hint">Owned by the team</span></div>
+          </div>
+        </div>
+      </section>
+      <p style="margin-top:1rem"><button class="kit-btn primary" type="button">Create team account</button></p>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">2 · Arrived from a screen a personal account does not have</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html">Projects</a><a href="audit.html">Audit</a><a href="settings.html" class="is-current">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Add a team account</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">Work on shared projects with other people.</p></div></div>
+      <div class="kit-notice info" style="margin-bottom:1rem"><span class="mock-ph">ⓘ</span> <span><strong>Members</strong> <code>/settings?tab=members</code> belongs to a team account. <span class="kit-hint">A personal account does not have this. A team account does.</span></span></div>
+      <section class="kit-card"><div class="kit-card-body"><p><button class="kit-btn primary" type="button">Create team account</button></p></div></section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">3 · Dialog open: the slug follows the name until it is typed in</h2>
+<div class="mock-frame mock-open">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav"><nav class="kit-nav"></nav></aside>
+    <main class="kit-shell-main"><div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Add a team account</h1></div></div></div></main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="ta-title" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(32rem,92%)">
+    <h2 id="ta-title">Create a team account</h2>
+    <form class="kit-form" onsubmit="return false">
+      <div class="kit-form-row split"><label class="kit-label" for="ta-name">Name <span class="kit-required" aria-hidden="true">*</span></label><input id="ta-name" name="name" value="Platform team" required></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="ta-slug">Slug <span class="kit-required" aria-hidden="true">*</span></label><p class="kit-field-hint">Lower case, digits and hyphens.</p></div><input id="ta-slug" class="kit-mono" name="slug" value="platform-team" required pattern="[a-z0-9-]+"></div>
+      <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit">Create</button></footer>
+    </form>
+  </dialog>
+</div>
+
+<h2 class="mock-state">4 · Slug refused by the service: the dialog stays open with what was typed</h2>
+<div class="mock-frame mock-open">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav"><nav class="kit-nav"></nav></aside>
+    <main class="kit-shell-main"><div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Add a team account</h1></div></div></div></main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="ta2-title" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(32rem,92%)">
+    <h2 id="ta2-title">Create a team account</h2>
+    <form class="kit-form" onsubmit="return false">
+      <div class="kit-form-row split"><label class="kit-label" for="ta2-name">Name <span class="kit-required" aria-hidden="true">*</span></label><input id="ta2-name" name="name" value="Platform team" required></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="ta2-slug">Slug <span class="kit-required" aria-hidden="true">*</span></label><p class="kit-field-hint">Lower case, digits and hyphens.</p></div><div><input id="ta2-slug" class="kit-mono" name="slug" value="platform" required aria-invalid="true" aria-describedby="ta2-err"><p class="kit-field-error" id="ta2-err" role="alert">The slug is already in use. Pick another.</p></div></div>
+      <p class="kit-hint">The message is the service’s reason, shown as it sent it. The example text is a stand-in.</p>
+      <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit">Create</button></footer>
+    </form>
+  </dialog>
+</div>
+
+<h2 class="mock-state">5 · Creating: the submit is busy, the fields are kept</h2>
+<div class="mock-frame mock-open">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav"><nav class="kit-nav"></nav></aside>
+    <main class="kit-shell-main"><div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Add a team account</h1></div></div></div></main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="ta3-title" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(32rem,92%)">
+    <h2 id="ta3-title">Create a team account</h2>
+    <form class="kit-form" onsubmit="return false">
+      <div class="kit-form-row split"><label class="kit-label" for="ta3-name">Name <span class="kit-required" aria-hidden="true">*</span></label><input id="ta3-name" name="name" value="Platform team" readonly></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="ta3-slug">Slug <span class="kit-required" aria-hidden="true">*</span></label><p class="kit-field-hint">Lower case, digits and hyphens.</p></div><input id="ta3-slug" class="kit-mono" name="slug" value="platform-team" readonly></div>
+      <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost" disabled>Cancel</button><button class="kit-btn primary" type="submit" disabled aria-busy="true">Creating…</button></footer>
+    </form>
+  </dialog>
+</div>
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

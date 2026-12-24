@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant · CAA explanation</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">tenant pages</a> · <a href="../index.html">uikit proposal</a> · CAA explanation</p>
+<h1>CAA explanation</h1>
+<p class="mock-note">
+  What the CAA dot means: which certificate authority may issue for the name, and whether the record blocks issuance.
+  Source <code>frontend/projects/console/src/app/features/projects/caa-help.modal.ts</code>. Example data only.
+</p>
+
+<h2>What changes from today</h2>
+<ul>
+  <li>The CAA dot is a kit button like the others; its state is in the words and the dot colour, never only in the colour.</li>
+  <li>A blocking CAA set names the fix, and says it is fixed in CAA rather than in the CNAME.</li>
+  <li>An undetermined lookup says plainly that it is not a finding about the reader’s DNS.</li>
+</ul>
+
+<h2 class="mock-state is-first">1 · Blocking: the issuer is not named</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Example shop</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 nodes · 3 domains</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Domains</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Domains"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-mono">shop.example.org</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill warn">waiting for delegation</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="caa-t1" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(34rem,92%)">
+    <h2 id="caa-t1">CAA for “example.org”</h2>
+    <p class="kit-notice bad"><span class="kit-visually-hidden">Error: </span>The CAA set does not name our issuer, so issuance is refused whatever the delegation. Fix it in CAA, not in the CNAME.</p><p class="kit-hint">Entries we look for</p><ul><li><code>issue &quot;example-ca.test&quot;</code></li></ul><p class="kit-hint">Keep the existing entries: adding an issuer withdraws none.</p>
+    <footer class="kit-dialog-actions"><button class="kit-btn ghost" type="button">Copy entry</button><button class="kit-btn primary" type="button">Close</button></footer>
+  </dialog>
+</div>
+
+<h2 class="mock-state">2 · No CAA published: nothing to do</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Example shop</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 nodes · 3 domains</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Domains</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Domains"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-mono">shop.example.org</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill warn">waiting for delegation</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="caa-t2" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(34rem,92%)">
+    <h2 id="caa-t2">CAA for “example.org”</h2>
+    <p>No CAA record, so any authority may issue. Nothing to do; you need not add one.</p>
+    <footer class="kit-dialog-actions"><button class="kit-btn primary" type="button">Close</button></footer>
+  </dialog>
+</div>
+
+<h2 class="mock-state">3 · The lookup itself failed</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Example shop</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 nodes · 3 domains</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Domains</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Domains"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-mono">shop.example.org</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill warn">waiting for delegation</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="caa-t3" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(34rem,92%)">
+    <h2 id="caa-t3">CAA for “example.org”</h2>
+    <p class="kit-notice info">The lookup failed on our side or the resolver’s. Not a finding about your DNS.</p>
+    <footer class="kit-dialog-actions"><button class="kit-btn primary" type="button">Close</button></footer>
+  </dialog>
+</div>
+
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

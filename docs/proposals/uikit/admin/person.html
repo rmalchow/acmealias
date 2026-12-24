@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uikit · staff · Person</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:80rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">staff pages</a> · <a href="../index.html">uikit proposal</a></p>
+<h1>Person</h1>
+<p class="mock-note"><strong>Route</strong> <code>/people/:id</code> · <strong>Source</strong> <code>frontend/projects/admin/src/app/person.component.ts (changes: changes-table.component.ts)</code>. Every screen is read-only. The staff app has no account guard: the service decides who is staff and filters and pages every list. Example data only (example.org).</p>
+<h3>What changes from today</h3>
+<ul class="mock-note" style="list-style:disc;padding-left:2rem"><li>The page head carries the name, the address and the last sign-in on its line, with three tabs: Accounts, Domains, Changes (kit section 15).</li><li>Each tab's table drops the column its page already names: Domains has no Added by, and Changes has no Person column but an Account column (kit section 8).</li><li>The owner role is a pill, and a role not named by the service reads as the service sends it, in its tooltip.</li><li>The staff-reads eye is a link to the staff log filtered to this person. The page itself is read only.</li></ul>
+<h2 class="mock-state">1 · Accounts tab, populated (the owner role is marked)</h2>
+<div class="mock-frame" style="--accent:#5b3fb5;--accent-text:#5b3fb5">
+  <kit-top-bar><header class="kit-top kit-bar-accent">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="#" aria-label="acmealias, Staff">
+        <span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+        <span class="kit-sub">Staff</span>
+      </a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search domains, accounts and people" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <span class="kit-pill info">Staff</span>
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">SE</span><span>Sam Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:32rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections"><a href="domains.html"><span class="mock-ph">▦</span> Domains</a><a href="accounts.html"><span class="mock-ph">▤</span> Accounts</a><a href="people.html" class="is-current"><span class="mock-ph">☺</span> People</a><a href="log.html"><span class="mock-ph">◉</span> Staff log</a></nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><nav class="kit-crumbs" aria-label="Breadcrumb"><ol><li><a href="people.html">People</a></li><li><span aria-current="page">Ada Example</span></li></ol></nav><div class="kit-page-heading"><h1>Ada Example</h1><div class="kit-ph-actions"><a class="kit-btn icon" href="log.html?user=1" aria-label="Staff reads about this person" title="Staff reads about this person"><span class="mock-ph">◉</span></a></div></div><p class="kit-page-sub">ada@example.org · last sign-in 2 h ago</p><nav class="kit-tabs" aria-label="Page sections"><a href="person.html" class="is-active" aria-current="page">Accounts <span class="kit-pill">2</span></a><a href="person.html?tab=domains">Domains <span class="kit-pill">3</span></a><a href="person.html?tab=changes">Changes</a></nav><div class="kit-ph-notice"></div></div><section class="kit-card flush">
+  <div class="kit-toolbar">
+    
+    <div class="kit-bar-end"><span class="mock-pager" style="display:inline-flex;align-items:center;gap:.25rem"><select class="size" aria-label="Rows per page"><option>25</option></select><button type="button" class="slot nav kit-btn icon ghost" aria-label="Previous page" disabled>‹</button><button type="button" class="slot nav kit-btn icon ghost" aria-label="Next page" disabled>›</button></span></div>
+  </div>
+  
+  <div class="kit-card-body">
+    <div class="kit-data-list" role="table" aria-label="List" aria-busy="false" style="--kit-cols: minmax(14rem,1.6fr) 12rem 8.5rem">
+      <kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader" class="kit-col-head">Account</span><span role="columnheader" class="kit-col-head">Role</span><span role="columnheader" class="kit-col-head">Joined</span></kit-column-head>
+      <div><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-cell-label">Account</span><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><a class="kit-chip-name" href="account.html">Harbor Example Ltd</a></span></span></span> <span class="kit-pill">team</span></div><div class="kit-data-cell" role="cell"><span class="kit-cell-label">Role</span><span class="kit-pill info">owner</span></div><div class="kit-data-cell" role="cell"><span class="kit-cell-label">Joined</span>12 Mar 2026</div></div><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-cell-label">Account</span><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><a class="kit-chip-name" href="account.html">Example Tools</a></span></span></span> <span class="kit-pill">team</span></div><div class="kit-data-cell" role="cell"><span class="kit-cell-label">Role</span><span class="kit-pill">editor</span></div><div class="kit-data-cell" role="cell"><span class="kit-cell-label">Joined</span>1 Jul 2026</div></div></div>
+      
+    </div>
+    <div class="kit-list-foot"><span>2 accounts</span></div>
+  </div>
+</section>
+    </main>
+  </div>
+</div>
+<h2 class="mock-state">2 · Accounts tab, empty</h2>
+<div class="mock-frame" style="--accent:#5b3fb5;--accent-text:#5b3fb5">
+  <kit-top-bar><header class="kit-top kit-bar-accent">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="#" aria-label="acmealias, Staff">
+        <span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+        <span class="kit-sub">Staff</span>
+      </a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search domains, accounts and people" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <span class="kit-pill info">Staff</span>
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">SE</span><span>Sam Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:28rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections"><a href="domains.html"><span class="mock-ph">▦</span> Domains</a><a href="accounts.html"><span class="mock-ph">▤</span> Accounts</a><a href="people.html" class="is-current"><span class="mock-ph">☺</span> People</a><a href="log.html"><span class="mock-ph">◉</span> Staff log</a></nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><nav class="kit-crumbs" aria-label="Breadcrumb"><ol><li><a href="people.html">People</a></li><li><span aria-current="page">Ada Example</span></li></ol></nav><div class="kit-page-heading"><h1>Ada Example</h1><div class="kit-ph-actions"><a class="kit-btn icon" href="log.html?user=1" aria-label="Staff reads about this person" title="Staff reads about this person"><span class="mock-ph">◉</span></a></div></div><p class="kit-page-sub">chloe@example.org</p><nav class="kit-tabs" aria-label="Page sections"><a href="person.html" class="is-active" aria-current="page">Accounts <span class="kit-pill">0</span></a><a href="person.html?tab=domains">Domains <span class="kit-pill">0</span></a><a href="person.html?tab=changes">Changes</a></nav><div class="kit-ph-notice"></div></div><section class="kit-card flush">
+  <div class="kit-toolbar">
+    
+    <div class="kit-bar-end"><span class="mock-pager" style="display:inline-flex;align-items:center;gap:.25rem"><select class="size" aria-label="Rows per page"><option>25</option></select><button type="button" class="slot nav kit-btn icon ghost" aria-label="Previous page" disabled>‹</button><button type="button" class="slot nav kit-btn icon ghost" aria-label="Next page" disabled>›</button></span></div>
+  </div>
+  
+  <div class="kit-card-body">
+    <div class="kit-data-list" role="table" aria-label="List" aria-busy="false" style="--kit-cols: minmax(14rem,1.6fr) 12rem 8.5rem">
+      <kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader" class="kit-col-head">Account</span><span role="columnheader" class="kit-col-head">Role</span><span role="columnheader" class="kit-col-head">Joined</span></kit-column-head>
+      <div></div>
+      <div class="kit-empty sm"><p>In no account.</p></div>
+    </div>
+    <div class="kit-list-foot"><span>0 accounts</span></div>
+  </div>
+</section>
+    </main>
+  </div>
+</div>
+<h2 class="mock-state">3 · Domains tab, populated: no Added by column (the person is the page)</h2>
+<div class="mock-frame" style="--accent:#5b3fb5;--accent-text:#5b3fb5">
+  <kit-top-bar><header class="kit-top kit-bar-accent">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="#" aria-label="acmealias, Staff">
+        <span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+        <span class="kit-sub">Staff</span>
+      </a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search domains, accounts and people" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <span class="kit-pill info">Staff</span>
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">SE</span><span>Sam Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:34rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections"><a href="domains.html"><span class="mock-ph">▦</span> Domains</a><a href="accounts.html"><span class="mock-ph">▤</span> Accounts</a><a href="people.html" class="is-current"><span class="mock-ph">☺</span> People</a><a href="log.html"><span class="mock-ph">◉</span> Staff log</a></nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><nav class="kit-crumbs" aria-label="Breadcrumb"><ol><li><a href="people.html">People</a></li><li><span aria-current="page">Ada Example</span></li></ol></nav><div class="kit-page-heading"><h1>Ada Example</h1><div class="kit-ph-actions"><a class="kit-btn icon" href="log.html?user=1" aria-label="Staff reads about this person" title="Staff reads about this person"><span class="mock-ph">◉</span></a></div></div><p class="kit-page-sub">ada@example.org · last sign-in 2 h ago</p><nav class="kit-tabs" aria-label="Page sections"><a href="person.html">Accounts <span class="kit-pill">2</span></a><a href="person.html?tab=domains" class="is-active" aria-current="page">Domains <span class="kit-pill">3</span></a><a href="person.html?tab=changes">Changes</a></nav><div class="kit-ph-notice"></div></div><section class="kit-card flush">
+  <div class="kit-toolbar">
+    <label class="kit-search grow"><span class="mock-ph">⌕</span><input type="search" name="q" aria-label="Filter" placeholder="Filter" autocomplete="off" value=""></label> <span class="kit-period" role="group" aria-label="Period" style="display:inline-flex;gap:.25rem"><button type="button" class="kit-btn" aria-pressed="false">7d</button><button type="button" class="kit-btn primary" aria-pressed="true">30d</button><button type="button" class="kit-btn" aria-pressed="false">90d</button></span>
+    <div class="kit-bar-end"><span class="mock-pager" style="display:inline-flex;align-items:center;gap:.25rem"><select class="size" aria-label="Rows per page"><option>25</option></select><button type="button" class="slot nav kit-btn icon ghost" aria-label="Previous page" disabled>‹</button><button type="button" class="slot nav kit-btn icon ghost" aria-label="Next page" disabled>›</button></span></div>
+  </div>
+  
+  <div class="kit-card-body">
+    <div class="kit-data-list" role="table" aria-label="List" aria-busy="false" style="--kit-cols: minmax(14rem,1.6fr) minmax(10rem,1.2fr) 8.5rem 7rem 7.5rem">
+      <kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader" class="kit-col-head"><button type="button" class="kit-sort">Domain <span aria-hidden="true">↕</span></button></span><span role="columnheader" class="kit-col-head">Account</span><span role="columnheader" class="kit-col-head end"><button type="button" class="kit-sort">Challenges <span aria-hidden="true">↕</span></button></span><span role="columnheader" class="kit-col-head"><button type="button" class="kit-sort">Last use <span aria-hidden="true">↕</span></button></span><span role="columnheader" class="kit-col-head">State</span></kit-column-head>
+      <div><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-cell-label">Domain</span><span class="kit-chip kit-chip-list kit-k-client"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">◎</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><a class="kit-chip-name" href="domain.html">shop.example.org</a></span></span></span> <span class="kit-pill">+1</span></div><div class="kit-data-cell" role="cell"><span class="kit-cell-label">Account</span><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><a class="kit-chip-name" href="account.html">Harbor Example Ltd</a> <span class="kit-pill">team</span></span></span></span></div><div class="kit-data-cell end" role="cell"><span class="kit-cell-label">Challenges</span><span class="mock-bars" aria-hidden="true" style="display:inline-flex;align-items:flex-end;height:1.6rem;vertical-align:middle"><span style="display:inline-block;width:4px;height:14%;background:currentColor;opacity:.55;margin-right:1px"></span><span style="display:inline-block;width:4px;height:4%;background:currentColor;opacity:.55;margin-right:1px"></span><span style="display:inline-block;width:4px;height:42%;background:currentColor;opacity:.55;margin-right:1px"></span><span style="display:inline-block;width:4px;height:28%;background:currentColor;opacity:.55;margin-right:1px"></span><span style="display:inline-block;width:4px;height:57%;background:currentColor;opacity:.55;margin-right:1px"></span><span style="display:inline-block;width:4px;height:85%;background:currentColor;opacity:.55;margin-right:1px"></span><span style="display:inline-block;width:4px;height:28%;background:currentColor;opacity:.55;margin-right:1px"></span><span style="display:inline-block;width:4px;height:4%;background:currentColor;opacity:.55;margin-right:1px"></span><span style="display:inline-block;width:4px;height:71%;background:currentColor;opacity:.55;margin-right:1px"></span><span style="display:inline-block;width:4px;height:100%;background:currentColor;opacity:.55;margin-right:1px"></span><span style="display:inline-block;width:4px;height:42%;background:currentColor;opacity:.55;margin-right:1px"></span><span style="display:inline-block;width:4px;height:28%;background:currentColor;opacity:.55;margin-right:1px"></span><span style="display:inline-block;width:4px;height:14%;background:currentColor;opacity:.55;margin-right:1px"></span><span style="display:inline-block;width:4px;height:57%;background:currentColor;opacity:.55;margin-right:1px"></span></span> <strong>42</strong> <span class="kit-hint">+6</span></div><div class="kit-data-cell" role="cell"><span class="kit-cell-label">Last use</span>2 h ago</div><div class="kit-data-cell" role="cell"><span class="kit-cell-label">State</span><span class="kit-pill ok">active</span></div></div></div>
+      
+    </div>
+    <div class="kit-list-foot"><span>1 domain · last 30 days</span></div>
+  </div>
+</section>
+    </main>
+  </div>
+</div>
+<h2 class="mock-state">4 · Changes tab, populated: the Account column, no Person column</h2>
+<div class="mock-frame" style="--accent:#5b3fb5;--accent-text:#5b3fb5">
+  <kit-top-bar><header class="kit-top kit-bar-accent">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="#" aria-label="acmealias, Staff">
+        <span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+        <span class="kit-sub">Staff</span>
+      </a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search domains, accounts and people" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <span class="kit-pill info">Staff</span>
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">SE</span><span>Sam Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:32rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections"><a href="domains.html"><span class="mock-ph">▦</span> Domains</a><a href="accounts.html"><span class="mock-ph">▤</span> Accounts</a><a href="people.html" class="is-current"><span class="mock-ph">☺</span> People</a><a href="log.html"><span class="mock-ph">◉</span> Staff log</a></nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><nav class="kit-crumbs" aria-label="Breadcrumb"><ol><li><a href="people.html">People</a></li><li><span aria-current="page">Ada Example</span></li></ol></nav><div class="kit-page-heading"><h1>Ada Example</h1><div class="kit-ph-actions"><a class="kit-btn icon" href="log.html?user=1" aria-label="Staff reads about this person" title="Staff reads about this person"><span class="mock-ph">◉</span></a></div></div><p class="kit-page-sub">ada@example.org · last sign-in 2 h ago</p><nav class="kit-tabs" aria-label="Page sections"><a href="person.html">Accounts <span class="kit-pill">2</span></a><a href="person.html?tab=domains">Domains <span class="kit-pill">3</span></a><a href="person.html?tab=changes" class="is-active" aria-current="page">Changes</a></nav><div class="kit-ph-notice"></div></div><section class="kit-card flush">
+  <div class="kit-toolbar">
+    <span class="kit-hint">Recorded changes</span>
+    <div class="kit-bar-end"><span class="mock-pager" style="display:inline-flex;align-items:center;gap:.25rem"><select class="size" aria-label="Rows per page"><option>25</option></select><button type="button" class="slot nav kit-btn icon ghost" aria-label="Previous page" disabled>‹</button><button type="button" class="slot nav kit-btn icon ghost" aria-label="Next page" disabled>›</button></span></div>
+  </div>
+  
+  <div class="kit-card-body">
+    <div class="kit-data-list" role="table" aria-label="List" aria-busy="false" style="--kit-cols: 8rem minmax(14rem,1fr) 12rem">
+      <kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader" class="kit-col-head">When</span><span role="columnheader" class="kit-col-head">What</span><span role="columnheader" class="kit-col-head">Account</span></kit-column-head>
+      <div><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-cell-label">When</span>2 h ago</div><div class="kit-data-cell" role="cell"><span class="kit-cell-label">What</span><span class="kit-pill ok">added</span> <a href="domain.html">shop.example.org</a> <span class="kit-hint">domain</span></div><div class="kit-data-cell" role="cell"><span class="kit-cell-label">Account</span><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><a class="kit-chip-name" href="account.html">Harbor Example Ltd</a></span></span></span></div></div></div>
+      
+    </div>
+    <div class="kit-list-foot"><span>1 change</span></div>
+  </div>
+</section>
+    </main>
+  </div>
+</div>
+<h2 class="mock-state">5 · Changes tab, empty</h2>
+<div class="mock-frame" style="--accent:#5b3fb5;--accent-text:#5b3fb5">
+  <kit-top-bar><header class="kit-top kit-bar-accent">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="#" aria-label="acmealias, Staff">
+        <span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+        <span class="kit-sub">Staff</span>
+      </a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search domains, accounts and people" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <span class="kit-pill info">Staff</span>
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">SE</span><span>Sam Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections"><a href="domains.html"><span class="mock-ph">▦</span> Domains</a><a href="accounts.html"><span class="mock-ph">▤</span> Accounts</a><a href="people.html" class="is-current"><span class="mock-ph">☺</span> People</a><a href="log.html"><span class="mock-ph">◉</span> Staff log</a></nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><nav class="kit-crumbs" aria-label="Breadcrumb"><ol><li><a href="people.html">People</a></li><li><span aria-current="page">Ada Example</span></li></ol></nav><div class="kit-page-heading"><h1>Ada Example</h1><div class="kit-ph-actions"><a class="kit-btn icon" href="log.html?user=1" aria-label="Staff reads about this person" title="Staff reads about this person"><span class="mock-ph">◉</span></a></div></div><p class="kit-page-sub">ada@example.org · last sign-in 2 h ago</p><nav class="kit-tabs" aria-label="Page sections"><a href="person.html">Accounts <span class="kit-pill">2</span></a><a href="person.html?tab=domains">Domains <span class="kit-pill">3</span></a><a href="person.html?tab=changes" class="is-active" aria-current="page">Changes</a></nav><div class="kit-ph-notice"></div></div><section class="kit-card flush">
+  <div class="kit-toolbar">
+    <span class="kit-hint">Recorded changes</span>
+    <div class="kit-bar-end"><span class="mock-pager" style="display:inline-flex;align-items:center;gap:.25rem"><select class="size" aria-label="Rows per page"><option>25</option></select><button type="button" class="slot nav kit-btn icon ghost" aria-label="Previous page" disabled>‹</button><button type="button" class="slot nav kit-btn icon ghost" aria-label="Next page" disabled>›</button></span></div>
+  </div>
+  
+  <div class="kit-card-body">
+    <div class="kit-data-list" role="table" aria-label="List" aria-busy="false" style="--kit-cols: 8rem minmax(14rem,1fr) 12rem">
+      <kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader" class="kit-col-head">When</span><span role="columnheader" class="kit-col-head">What</span><span role="columnheader" class="kit-col-head">Account</span></kit-column-head>
+      <div></div>
+      <div class="kit-empty sm"><p>No changes recorded.</p></div>
+    </div>
+    <div class="kit-list-foot"><span>0 changes</span></div>
+  </div>
+</section>
+    </main>
+  </div>
+</div>
+<h2 class="mock-state">6 · Error: unknown person, the service's reason in the page head</h2>
+<div class="mock-frame" style="--accent:#5b3fb5;--accent-text:#5b3fb5">
+  <kit-top-bar><header class="kit-top kit-bar-accent">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="#" aria-label="acmealias, Staff">
+        <span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+        <span class="kit-sub">Staff</span>
+      </a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search domains, accounts and people" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <span class="kit-pill info">Staff</span>
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">SE</span><span>Sam Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:26rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections"><a href="domains.html"><span class="mock-ph">▦</span> Domains</a><a href="accounts.html"><span class="mock-ph">▤</span> Accounts</a><a href="people.html" class="is-current"><span class="mock-ph">☺</span> People</a><a href="log.html"><span class="mock-ph">◉</span> Staff log</a></nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><nav class="kit-crumbs" aria-label="Breadcrumb"><ol><li><a href="people.html">People</a></li><li><span aria-current="page">Person</span></li></ol></nav><div class="kit-page-heading"><h1>Person</h1><div class="kit-ph-actions"></div></div><nav class="kit-tabs" aria-label="Page sections"><a href="person.html" class="is-active" aria-current="page">Accounts <span class="kit-pill">0</span></a><a href="person.html?tab=domains">Domains <span class="kit-pill">0</span></a><a href="person.html?tab=changes">Changes</a></nav><div class="kit-ph-notice"><p class="kit-notice bad" role="alert"><span class="kit-visually-hidden">Error: </span>404 Not Found</p></div></div>
+    </main>
+  </div>
+</div>
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

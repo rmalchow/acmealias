@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant · Projects</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">tenant pages</a> · <a href="../index.html">uikit proposal</a> · Projects</p>
+<h1>Projects</h1>
+<p class="mock-note">
+  Route <code>/projects</code> (guards: account, usable account). Source
+  <code>frontend/projects/console/src/app/features/projects/project-list.component.ts</code>.
+  The create dialog is the shared name-and-slug dialog (<code>shared/src/lib/ui/name-slug.modal.ts</code>).
+  Example data only.
+</p>
+
+<h2>What changes from today</h2>
+<ul>
+  <li>The rows become the kit's list: a <code>kit-data-list</code> with <code>kit-data-row</code> cells, the project name as the row's link, and the counts as pills (USAGE section 8).</li>
+  <li>The page has no card headline, because the list is the page. Its filter and pager share the card's title bar (USAGE section 3, Case D). <code>New project</code> moves to the page head's action slot (section 15).</li>
+  <li>The kit pages by cursor (<code>Paging</code>, section 20). The service today answers limit and offset with a total, so the app adapts the fetch; the pager shows no page numbers either way.</li>
+  <li>The create action opens the same two-field dialog. The form uses the kit's split rows and the kit's dialog footer (section 9, section 18).</li>
+  <li>A waiting domain stays an amber pill that opens the project's Domains tab. A count of zero keeps its amber dot.</li>
+</ul>
+
+<h2 class="mock-state is-first">1 · Populated, projects needing attention first</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console">
+        <span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+        <span class="kit-sub">Console</span>
+      </a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+        <a href="projects.html" class="is-current"><span class="mock-ph">▦</span> Projects</a>
+        <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+        <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+      <div class="kit-page-head">
+        <div class="kit-ph-title"><div class="kit-page-heading"><h1>Projects</h1>
+          <div class="kit-ph-actions"><button class="kit-btn primary" type="button"><span class="mock-ph">+</span> New project</button></div>
+        </div></div>
+        <div class="kit-ph-sub"><p class="kit-page-sub">One deployment: its nodes, domains and keys. Keys only work for their own project’s domains.</p></div>
+      </div>
+      <section class="kit-card">
+        <div class="kit-card-head">
+          <div class="kit-bar-start"><div class="kit-search kit-search-field"><input type="search" aria-label="Filter projects" placeholder="Filter by slug or name"></div></div>
+          <div class="kit-bar-end"><span class="kit-pager"><select class="size" aria-label="Rows per page"><option>25</option></select><button class="slot nav" type="button" aria-label="Previous page" disabled><span class="mock-ph">‹</span></button><button class="slot nav" type="button" aria-label="Next page"><span class="mock-ph">›</span></button></span></div>
+        </div>
+        <div class="kit-card-body">
+          <div class="kit-data-list" role="table" aria-label="Projects" style="--kit-cols: minmax(12rem,1.6fr) minmax(7rem,1fr) minmax(7rem,1fr)">
+            <kit-column-head class="kit-column-head kit-data-head" role="row">
+              <span role="columnheader">Project</span><span role="columnheader">Contents</span><span role="columnheader">Created</span>
+            </kit-column-head>
+            <div class="kit-row kit-data-row" role="row">
+              <div class="kit-data-cell" role="cell"><span class="kit-chip kit-chip-list kit-k-folder"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">▤</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><a class="kit-chip-name" href="project-detail.html">Example shop</a></span><span class="kit-chip-l3">example-shop</span></span></span></div>
+              <div class="kit-data-cell" role="cell"><span class="kit-pill">2 nodes</span> <span class="kit-pill">3 domains</span> <a class="kit-pill warn" href="project-detail.html?tab=domains" title="Domains without a working CNAME">1 waiting</a></div>
+              <div class="kit-data-cell" role="cell">Oct 3, 2026</div>
+            </div>
+            <div class="kit-row kit-data-row" role="row">
+              <div class="kit-data-cell" role="cell"><span class="kit-chip kit-chip-list kit-k-folder"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">▤</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><a class="kit-chip-name" href="project-detail.html">Mail relay</a></span><span class="kit-chip-l3">mail-relay</span></span></span></div>
+              <div class="kit-data-cell" role="cell"><span class="kit-pill"><span class="kit-dot warn"></span>0 nodes</span> <span class="kit-pill">1 domain</span></div>
+              <div class="kit-data-cell" role="cell">Jan 12, 2026</div>
+            </div>
+          </div>
+          <div class="kit-list-foot"><span>2 projects in all</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">2 · Loading the first page</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html" class="is-current">Projects</a><a href="audit.html">Audit</a><a href="settings.html">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Projects</h1><div class="kit-ph-actions"><button class="kit-btn primary" type="button" disabled><span class="mock-ph">+</span> New project</button></div></div></div></div>
+      <section class="kit-card">
+        <div class="kit-card-head">
+          <div class="kit-bar-start"><div class="kit-search kit-search-field"><input type="search" aria-label="Filter projects" placeholder="Filter by slug or name"></div></div>
+          <div class="kit-bar-end"><span class="kit-pager"><select class="size" aria-label="Rows per page"><option>25</option></select></span></div>
+        </div>
+        <div class="kit-card-body">
+          <div class="kit-data-list" role="table" aria-label="Projects" aria-busy="true" style="--kit-cols: minmax(12rem,1.6fr) minmax(7rem,1fr) minmax(7rem,1fr)">
+            <kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader">Project</span><span role="columnheader">Contents</span><span role="columnheader">Created</span></kit-column-head>
+            <div class="kit-empty"><span class="kit-skeleton" aria-hidden="true"><span></span><span></span><span></span></span><p class="kit-state-text">Loading…</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">3 · Empty account: say what a project is, and offer the first one</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html" class="is-current">Projects</a><a href="audit.html">Audit</a><a href="settings.html">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Projects</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">0 projects</p></div></div>
+      <section class="kit-card">
+        <div class="kit-card-body-padded">
+          <div class="kit-state" role="status">
+            <span class="kit-big-ico kit-plain" aria-hidden="true"><span class="mock-ph">▤</span></span>
+            <h2>No projects yet</h2>
+            <p class="kit-state-text">One deployment: its nodes, domains and keys. Keys only work for their own project’s domains.</p>
+            <button class="kit-btn primary" type="button"><span class="mock-ph">+</span> New project</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">4 · A filter that matches nothing</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html" class="is-current">Projects</a><a href="audit.html">Audit</a><a href="settings.html">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Projects</h1><div class="kit-ph-actions"><button class="kit-btn primary" type="button"><span class="mock-ph">+</span> New project</button></div></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 projects matching “shop”</p></div></div>
+      <section class="kit-card">
+        <div class="kit-card-head">
+          <div class="kit-bar-start"><div class="kit-search kit-search-field"><input type="search" aria-label="Filter projects" value="shop"></div></div>
+          <div class="kit-bar-end"><span class="kit-pager"><select class="size" aria-label="Rows per page"><option>25</option></select><button class="slot nav" type="button" aria-label="Previous page" disabled><span class="mock-ph">‹</span></button><button class="slot nav" type="button" aria-label="Next page" disabled><span class="mock-ph">›</span></button></span></div>
+        </div>
+        <div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Projects" style="--kit-cols: minmax(12rem,1.6fr) minmax(7rem,1fr) minmax(7rem,1fr)"><kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader">Project</span><span role="columnheader">Contents</span><span role="columnheader">Created</span></kit-column-head>
+          <div class="kit-empty"><p class="kit-state-text">No project matches “shop”.</p></div></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">5 · Member who may not create projects: the button is disabled and says why</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html" class="is-current">Projects</a><a href="audit.html">Audit</a><a href="settings.html">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Projects</h1><div class="kit-ph-actions"><span title="Only an unrestricted member of this account can create projects."><button class="kit-btn primary" type="button" disabled><span class="mock-ph">+</span> New project</button></span></div></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 projects</p></div></div>
+      <section class="kit-card">
+        <div class="kit-card-head">
+          <div class="kit-bar-start"><div class="kit-search kit-search-field"><input type="search" aria-label="Filter projects" placeholder="Filter by slug or name"></div></div>
+          <div class="kit-bar-end"><span class="kit-pager"><select class="size" aria-label="Rows per page"><option>25</option></select></span></div>
+        </div>
+        <div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Projects" style="--kit-cols: minmax(12rem,1.6fr) minmax(7rem,1fr) minmax(7rem,1fr)">
+          <kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader">Project</span><span role="columnheader">Contents</span><span role="columnheader">Created</span></kit-column-head>
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-chip kit-chip-list kit-k-folder"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">▤</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><a class="kit-chip-name" href="project-detail.html">Example shop</a></span><span class="kit-chip-l3">example-shop</span></span></span></div><div class="kit-data-cell" role="cell"><span class="kit-pill">2 nodes</span> <span class="kit-pill">3 domains</span></div><div class="kit-data-cell" role="cell">Oct 3, 2026</div></div>
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-chip kit-chip-list kit-k-folder"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">▤</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><a class="kit-chip-name" href="project-detail.html">Mail relay</a></span><span class="kit-chip-l3">mail-relay</span></span></span></div><div class="kit-data-cell" role="cell"><span class="kit-pill">1 node</span> <span class="kit-pill">1 domain</span></div><div class="kit-data-cell" role="cell">Jan 12, 2026</div></div>
+        </div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">6 · Member without a role in this account: the shell says so, and the lists are empty</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <p class="kit-notice info banner"><span class="mock-ph">🔒</span> <span>No role in Platform team yet, so there is nothing to see. An administrator can assign you one.</span></p>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html" class="is-current">Projects</a><a href="audit.html">Audit</a><a href="settings.html">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Projects</h1><div class="kit-ph-actions"><span title="Only an unrestricted member of this account can create projects."><button class="kit-btn primary" type="button" disabled><span class="mock-ph">+</span> New project</button></span></div></div></div></div>
+      <section class="kit-card">
+        <div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Projects" style="--kit-cols: minmax(12rem,1.6fr) minmax(7rem,1fr) minmax(7rem,1fr)"><kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader">Project</span><span role="columnheader">Contents</span><span role="columnheader">Created</span></kit-column-head>
+          <div class="kit-empty"><p class="kit-state-text">No projects yet</p></div></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">7 · Dialog open: new project, with the service refusing the slug</h2>
+<div class="mock-frame mock-open">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html" class="is-current">Projects</a><a href="audit.html">Audit</a><a href="settings.html">Settings</a></nav></aside>
+    <main class="kit-shell-main"><div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Projects</h1></div></div></div>
+      <section class="kit-card"><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Projects" style="--kit-cols: minmax(12rem,1.6fr) minmax(7rem,1fr) minmax(7rem,1fr)"><kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader">Project</span><span role="columnheader">Contents</span><span role="columnheader">Created</span></kit-column-head></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="np-title" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(32rem,92%)">
+    <h2 id="np-title">New project</h2>
+    <form class="kit-form" onsubmit="return false">
+      <div class="kit-form-row split"><label class="kit-label" for="np-name">Name <span class="kit-required" aria-hidden="true">*</span></label><input id="np-name" name="name" value="Example shop" required></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="np-slug">Slug <span class="kit-required" aria-hidden="true">*</span></label><p class="kit-field-hint">Lower case, digits and hyphens. Appears in URLs and CLI arguments.</p></div><div><input id="np-slug" class="kit-mono" name="slug" value="example-shop" required aria-invalid="true" aria-describedby="np-slug-err"><p class="kit-field-error" id="np-slug-err" role="alert">A project with this slug already exists in this account.</p></div></div>
+      <p class="kit-hint">The message is the service’s reason, shown as it sent it. The example text above is a stand-in for the real one.</p>
+      <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit">Create</button></footer>
+    </form>
+  </dialog>
+</div>
+
+<h2 class="mock-state">8 · Error loading the list: the service’s reason, shown verbatim</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html" class="is-current">Projects</a><a href="audit.html">Audit</a><a href="settings.html">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Projects</h1><div class="kit-ph-actions"><button class="kit-btn primary" type="button"><span class="mock-ph">+</span> New project</button></div></div></div></div>
+      <div class="kit-ph-notice"><p class="kit-notice bad" role="alert"><span class="kit-visually-hidden">Error: </span>503 Service Unavailable</p></div>
+      <section class="kit-card"><div class="kit-card-body">
+        <div class="kit-state is-error" role="alert"><span class="kit-big-ico kit-plain" aria-hidden="true"><span class="mock-ph">!</span></span><p class="kit-state-text">The service could not be reached.</p><button class="kit-btn" type="button"><span class="mock-ph">↻</span> Try again</button></div>
+      </div></section>
+    </main>
+  </div>
+</div>
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

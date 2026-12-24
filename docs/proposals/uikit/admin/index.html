@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uikit · staff pages</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="../index.html">uikit proposal</a> · staff console</p>
+<h1>Staff console: every page</h1>
+<p class="mock-note">Mocks of the staff application (<code>frontend/projects/admin</code>) in the new UI, built on pico-uikit 0.11.2. Each page lists its states, one frame each, with the whole shell. Example data only. The staff app has no account guard: every screen is read-only and the service filters and pages each list.</p>
+<table class="kit-table">
+<thead><tr><th scope="col">Page</th><th scope="col">Route</th><th scope="col">Purpose</th></tr></thead>
+<tbody><tr><td><a href="domains.html">domains.html</a></td><td><code>/domains</code></td><td>The start screen: every challenge name across accounts, filtered and paged.</td></tr><tr><td><a href="domain.html">domain.html</a></td><td><code>/domains/:id</code></td><td>One challenge name: its use, its publications and its recorded changes.</td></tr><tr><td><a href="accounts.html">accounts.html</a></td><td><code>/accounts</code></td><td>Every account with its owner, people, domains and use.</td></tr><tr><td><span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><a class="kit-chip-name" href="account.html">account.html</a></span></span></span></td><td><code>/accounts/:id</code></td><td>One account: its domains, its people and its recorded changes.</td></tr><tr><td><a href="people.html">people.html</a></td><td><code>/people</code></td><td>Every person known to the service, with their accounts and changes.</td></tr><tr><td><span class="kit-chip kit-chip-list kit-k-user"><span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">◉</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><a class="kit-chip-name" href="person.html">person.html</a></span></span></span></td><td><code>/people/:id</code></td><td>One person: their accounts, the domains they added and their changes.</td></tr><tr><td><a href="log.html">log.html</a></td><td><code>/log</code></td><td>The staff log: every look staff took at the data, newest first.</td></tr><tr><td><a href="refused.html">refused.html</a></td><td><code>any route, not staff</code></td><td>Signed in but not staff: the bar and the refusal screen only.</td></tr><tr><td><a href="signed-out.html">signed-out.html</a></td><td><code>any route, no session</code></td><td>Signed out: the sign-in screen, which starts the staff sign-in.</td></tr></tbody>
+</table>
+<p class="mock-note">Not mapped: there is no dialog and no separate filter panel in the staff app. Its filters are the toolbar of each list. The top-bar search and the language menu are shell mocks from <code>../shell.html</code>; the staff app has no search provider and no language menu in code today.</p>
+<p><a href="../index.html">Back to the uikit proposal</a></p>
+</main>
+</body>
+</html>

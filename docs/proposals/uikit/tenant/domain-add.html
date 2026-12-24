@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant · Add domain</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">tenant pages</a> · <a href="../index.html">uikit proposal</a> · Add domain</p>
+<h1>Add domain</h1>
+<p class="mock-note">
+  The dialog that adds one domain name to a project, with an optional wildcard.
+  Source <code>frontend/projects/console/src/app/features/domains/domain-editor.component.ts</code>. Example data only.
+</p>
+
+<h2>What changes from today</h2>
+<ul>
+  <li>The name is a kit split row: label in the left column, the field on the right, the error under the field (section 9).</li>
+  <li>Pasting <code>*.shop.example.org</code> moves the asterisk into the wildcard checkbox, as it does today.</li>
+  <li>The client check is the same as the service’s rule, so an invalid name is refused before a request is made.</li>
+  <li>Warnings from the service stay in the dialog and the reader presses Close, rather than the dialog closing unread.</li>
+</ul>
+
+<h2 class="mock-state is-first">1 · Empty: Add domain waits for a name</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Example shop</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 nodes · 3 domains</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Domains</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Domains"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-mono">shop.example.org</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill warn">waiting for delegation</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="da-t1" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(34rem,92%)">
+    <h2 id="da-t1">Add domain</h2>
+    <form class="kit-form" onsubmit="return false">
+<div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="da-name">Domain name <span class="kit-required" aria-hidden="true">*</span></label></div><div><input id="da-name" name="name" value="" placeholder="shop.example.com" required autocomplete="off"></div></div>
+      <p class="kit-field-hint">Example: shop.example.com</p>
+      <div><label class="kit-check"><input type="checkbox" name="includeWildcard"> Also add the wildcard <span class="kit-mono">*.shop.example.org</span></label> <span class="kit-hint">Wildcards: a wildcard covers every host exactly one label under the domain, and needs its own address records in the DNS plan.</span></div>
+    </form>
+    <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit" disabled>Add domain</button></footer>
+  </dialog>
+</div>
+
+<h2 class="mock-state">2 · A name the client refuses</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Example shop</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 nodes · 3 domains</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Domains</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Domains"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-mono">shop.example.org</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill warn">waiting for delegation</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="da-t2" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(34rem,92%)">
+    <h2 id="da-t2">Add domain</h2>
+    <form class="kit-form" onsubmit="return false">
+<div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="da-name2">Domain name <span class="kit-required" aria-hidden="true">*</span></label></div><div><input id="da-name" name="name" value="shop_example" placeholder="shop.example.com" required autocomplete="off" aria-invalid="true" aria-describedby="da-name-err"><p class="kit-field-error" id="da-name-err" role="alert">Enter a fully qualified domain name, for example example.com.</p></div></div>
+      <div><label class="kit-check"><input type="checkbox" name="includeWildcard"> Also add the wildcard <span class="kit-mono">*.shop.example.org</span></label> <span class="kit-hint">Wildcards: a wildcard covers every host exactly one label under the domain, and needs its own address records in the DNS plan.</span></div>
+    </form>
+    <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit" disabled>Add domain</button></footer>
+  </dialog>
+</div>
+
+<h2 class="mock-state">3 · The service refuses it, the dialog stays open</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Example shop</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 nodes · 3 domains</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Domains</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Domains"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-mono">shop.example.org</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill warn">waiting for delegation</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="da-t3" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(34rem,92%)">
+    <h2 id="da-t3">Add domain</h2>
+    <form class="kit-form" onsubmit="return false">
+<div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="da-name3">Domain name <span class="kit-required" aria-hidden="true">*</span></label></div><div><input id="da-name" name="name" value="shop.example.org" placeholder="shop.example.com" required autocomplete="off"></div></div>
+      <p class="kit-notice bad" role="alert"><span class="kit-visually-hidden">Error: </span>409 Conflict: this name is already in this account</p>
+      <div><label class="kit-check"><input type="checkbox" name="includeWildcard"> Also add the wildcard <span class="kit-mono">*.shop.example.org</span></label> <span class="kit-hint">Wildcards: a wildcard covers every host exactly one label under the domain, and needs its own address records in the DNS plan.</span></div>
+    </form>
+    <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit">Add domain</button></footer>
+  </dialog>
+</div>
+
+<h2 class="mock-state">4 · Added, with a warning to read</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Example shop</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 nodes · 3 domains</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Domains</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Domains"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-mono">shop.example.org</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill warn">waiting for delegation</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="da-t4" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(34rem,92%)">
+    <h2 id="da-t4">Add domain</h2>
+    <div class="kit-notice warn"><ul class="warnings"><li>The wildcard needs an address record in your DNS plan before it can be validated.</li></ul></div>
+    <footer class="kit-dialog-actions"><button class="kit-btn primary" type="button">Close</button></footer>
+  </dialog>
+</div>
+
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposal · UI on pico-uikit</title>
+<link rel="stylesheet" href="../proposal.css">
+</head>
+<body>
+<main>
+<p class="back"><a href="../index.html">← Proposals in shaping</a></p>
+<h1>UI on pico-uikit</h1>
+<p class="status">acmealias · both apps · started 2026-12-24 · shaping, no code changed</p>
+
+<div class="banner">
+  Working material without authority. Nothing in this folder is a requirement. The behaviour that exists today is in
+  <code>openspec/specs/</code>. The mocks show what the screens would look like, not how the code will be written.
+  The split into OpenSpec changes is in <a href="changes.html">changes.html</a>, and nothing in it has been applied.
+</div>
+
+<h2>Goal</h2>
+<ul>
+  <li><strong>Replace all UI in acmealias</strong> (the customer console, the staff console, and the shared shell under both)
+    with <strong>@pico/pico-uikit</strong>, the shared UI kit the owner maintains in <code>../pico-uikit</code>. A "kit" is a
+    package of Angular components and CSS classes that every app draws its screens with.</li>
+  <li><strong>Take the route the sibling application picoidp already took.</strong> Its admin and profile apps depend on the
+    published package at <code>^0.11.2</code>. They draw their shell from it and translate through its message tool.</li>
+  <li><strong>Get the shell right in one place:</strong> a top bar with a global search, a language menu, a user menu that holds
+    the light and dark choice, a side navigation, and a footer. Every page of both apps gets it from the kit.</li>
+</ul>
+
+<h2>Where the code stands today</h2>
+<p>
+  The migration this proposal continues is already half done. Commit <code>12d0d20</code> took both consoles off
+  ng-zorro-antd, the Angular port of Ant Design, and onto a kit the owner wrote for the idp. That kit is copied into
+  <code>frontend/projects/shared/src/kit</code> (about 2,900 lines with its stylesheets) and adapted, not depended on. The
+  tenant console is <code>frontend/projects/console</code>, the staff console is <code>frontend/projects/admin</code>, and
+  the shared frame is <code>frontend/projects/shared/src/lib/ui/shell.component.ts</code>.
+</p>
+<p>
+  Angular is already on 22, Vitest runs the tests, and both apps use the same Roboto Condensed faces that the kit's tokens
+  name. The OpenSpec change <code>redesign-ui-idp-kit</code> made that happen: 64 of its 67 tasks are checked. Still open
+  there are removing <code>zone.js</code> (its tasks 10.2 and 10.3, deferred to a follow-up) and the final validation
+  (11.4). This proposal <strong>supersedes</strong> the earlier <a href="../redesign-ui/index.html">redesign-ui</a> proposal,
+  the "ui rewrite" that chose the copied kit. Its look and its sketches are not carried over unless a page here repeats them.
+</p>
+<p>
+  So the change this proposal makes is narrow: the copied kit goes, and the package replaces it. The screens, their
+  behaviour and their routes stay. A map of the screens, routes, navigation and guards is in
+  <a href="current-ia.html">current-ia.html</a>. Three findings there shape this proposal: there is no global search today (each
+  list has its own filter); the side nav is the same for personal and team accounts, and the team-only guard is defined
+  but attached to no route; the theme menu only switches light and dark, and the "follow the system" choice is stored
+  but not offered. The mocks are split by application, then by page:
+  <a href="tenant/index.html">tenant/</a> for the customer console and <a href="admin/index.html">admin/</a> for the staff
+  console. Each page shows its states in one file.
+</p>
+
+<h2>The decisions</h2>
+<ol>
+  <li>
+    <strong>Depend on the package; stop copying the kit.</strong> The kit's adoption rules
+    (<code>../pico-uikit/.claude/adopting-apps.md</code>) say an app installs <code>@pico/pico-uikit</code> from the Forgejo npm
+    registry and pins its version. It does not copy kit files. The copy in <code>shared/src/kit</code> is a fork that has
+    already drifted from the source (its header says "adapted from the idp's kit"), and a fork misses every fix the
+    changelog announces.
+    <br><em>Example.</em> The kit's 0.11.0 entry says a single-choice combobox must now set its own text in its
+    <code>(picked)</code> handler. An app on the package reads that entry and applies it. The copy never sees it.
+    <br><em>Rejected:</em> keeping the copy as the long-term kit. The idp copy was the right step while the package did
+    not exist; now that it does, keeping the copy makes acmealias a second maintainer of the kit.
+  </li>
+  <li>
+    <strong>Replace the copy in one move, per app, not per screen.</strong> A half-kit is not offered: while the copy and the
+    package are both in one app, two button systems, two focus rings and two dialog models sit on the same page. The move
+    happens behind the same routes, in the order in <a href="changes.html">changes.html</a>.
+  </li>
+  <li>
+    <strong>The shell is the kit's shell.</strong> The top bar is <code>kit-top-bar</code>. Its middle slot holds
+    <code>kit-global-search</code>, with one search provider per kind of thing a user can find. Its <code>end</code> slot
+    holds <code>kit-lang-menu</code> and <code>kit-user-menu</code>. The side navigation is <code>kit-sidenav</code> inside
+    <code>kit-shell</code>, and the footer is <code>kit-footer</code>. The app draws none of these itself.
+    <br><em>Why a provider per kind.</em> The kit calls every provider in parallel and groups the answers under each provider's
+    heading. Picking a result is the app's job. The mock in <a href="shell.html">shell.html</a> shows a search for
+    <code>example.org</code> with three groups, one of which fails with its own line while the other two still show.
+  </li>
+  <li>
+    <strong>Light and dark, with the system as the default.</strong> The kit's <code>Theme</code> service applies the reader's
+    pick and follows the system until a pick is stored. The pick is in the user menu. The kit's storage key is
+    <code>kit.theme</code>. The staff console's bar takes the kit's accent look (<code>topbar: accent</code>), so the two
+    consoles cannot be mistaken for each other.
+    <br><em>Rejected:</em> a dark-only theme. The idp copy already has both themes, and the owner's other apps do too.
+  </li>
+  <li>
+    <strong>Languages through the kit's message tool.</strong> <code>pico-uikit-i18n</code> reads an app's <code>i18n/</code>
+    folder and writes typed modules, one per area. A key a language lacks is a compile error. The kit's own words come from a
+    catalogue the app supplies, and <code>KIT_LANGUAGE</code> is the one setting the kit's parts read for the language.
+    <br><em>Today:</em> acmealias ships English only (<code>frontend/projects/shared/src/kit/languages.generated.ts</code>), so
+    the language menu in the mocks shows English, and two languages marked "planned, not shipped". The shell is built for
+    several languages, but adding one is not part of this proposal.
+    <br><em>Rejected:</em> keeping the repo's <code>frontend/scripts/i18n.mjs</code>. It generates the app's catalogue only, so
+    the kit's words would need a second one, and picoidp already runs the kit's tool.
+  </li>
+  <li>
+    <strong>Icons from the kit.</strong> <code>kit-icon</code> is a named set of line icons. The mocks use a text stand-in
+    (<code>mock-ph</code>) for every icon, so the icon choice is left to the build.
+  </li>
+  <li>
+    <strong>Fonts.</strong> The kit loads no font files. The app provides the faces its tokens name (Roboto Condensed Variable),
+    as it does today through <code>@fontsource-variable/roboto-condensed</code>. The redesign-ui requirement "loads nothing
+    from the network at runtime" still holds.
+  </li>
+</ol>
+
+<h2>Prerequisites and facts that bind the plan</h2>
+<ul>
+  <li><strong>Angular 22.</strong> Already met. The package's peer dependency is <code>@angular/core</code> 22.3 (the kit's
+    <code>package.json</code> says <code>^22.3.0</code>), and both apps are on it.</li>
+  <li><strong>Zone.js.</strong> The package does not need zone.js. Both apps still load it, and the tests still use
+    <code>fakeAsync</code>. Removing zone.js is redesign-ui-idp-kit's deferred task 10.2. This proposal does not depend on
+    it, but it is the cheaper moment to finish it, since the screens are being rewritten anyway.</li>
+  <li><strong>A registry token.</strong> The package comes from <code>https://git.rand0m.me/api/packages/share/npm/</code>, through
+    one line in <code>.npmrc</code> (<code>@pico:registry=…</code>). Only the <code>@pico</code> scope comes from there.</li>
+  <li><strong>The kit's own words.</strong> Pager texts, the language menu's label and the user menu's labels come from the app.
+    Nothing in the kit is translated for the app.</li>
+</ul>
+
+<h2>Rejected, in one place</h2>
+<table>
+  <tr><th>Option</th><th>Why it was rejected</th></tr>
+  <tr><td>Keep the idp copy in <code>shared/src/kit</code> as the long-term kit</td><td>Already drifted from its source. Misses the changelog and its "Apps must" steps. Makes acmealias a second maintainer.</td></tr>
+  <tr><td>Move screen by screen, copy and package side by side</td><td>Two focus rings, two dialogs and two buttons on one page for as long as the move takes.</td></tr>
+  <tr><td>Patch the idp copy to track the package by hand</td><td>Same as keeping the copy, with a manual sync that nobody will run.</td></tr>
+  <tr><td>Restyle ng-zorro to look like the kit (the path before 12d0d20)</td><td>Overrides of library internals that broke on upgrade. Already removed; not reopened.</td></tr>
+  <tr><td>Keep <code>frontend/scripts/i18n.mjs</code></td><td>Generates the app's catalogue only. The kit tool covers the same ground and picoidp uses it.</td></tr>
+</table>
+
+<h2>Open questions for the owner</h2>
+<ol>
+  <li><strong>What happens to <code>redesign-ui-idp-kit</code>?</strong> Its 64 finished tasks stay. Its remaining tasks (zoneless,
+    final validation) can finish in its own change first, or fold into this one. The plan assumes it finishes first, so this
+    proposal starts from a clean Angular 22 and Vitest base.</li>
+  <li><strong>Which languages, and when?</strong> The mocks assume English only, with the menu ready for more.</li>
+  <li><strong>The staff accent.</strong> The mocks use a violet, the colour the idp copy already carries for the staff console. The
+    package takes the accent from the app as <code>--accent</code>. Confirm the colour.</li>
+  <li><strong>The calm sibling.</strong> The marketing site and the sign-in brand are out of this proposal, and stay in
+    <code>calm-outward-surfaces</code>.</li>
+</ol>
+
+<h2>Where to read next</h2>
+<ul>
+  <li><a href="current-ia.html">The current information architecture</a>: every route, nav item, guard and state today.</li>
+  <li><a href="shell.html">The new shell</a>: search, languages, the theme choice, and the narrow window.</li>
+  <li><a href="chips.html">Chips</a>: every entity the apps name, its kind and colour, and what a chip holds. The mocks use chips
+    wherever an entity is named.</li>
+  <li><a href="tenant/index.html">Customer console, page by page</a>, and <a href="admin/index.html">staff console, page by page</a>.</li>
+  <li><a href="changes.html">The split into OpenSpec changes</a>, the spec text that moves, and the order.</li>
+</ul>
+</main>
+</body>
+</html>

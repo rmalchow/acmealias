@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant · Signed out</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">tenant pages</a> · <a href="../index.html">uikit proposal</a> · Signed out</p>
+<h1>Signed out</h1>
+<p class="mock-note">
+  The app-level screen when nobody is signed in (<code>app.component.html</code>, <code>app-signed-out</code>, from
+  <code>frontend/projects/shared/src/lib/ui/signed-out.component.ts</code>). No chrome: no top bar, no navigation.
+  The frame is the full window, so there is no shell to copy here. Example data only.
+</p>
+
+<h2>What changes from today</h2>
+<ul>
+  <li>The screen stays one page with no top bar and no navigation, so an unknown visitor sees no controls that cannot work.</li>
+  <li>The single action is a kit primary button, large, with the sign-in icon. Log in and sign up stay one button, because the identity provider decides which form shows.</li>
+  <li>The page names the host it hands off to, in a muted line under the button, so the hand-off is a step the reader chose.</li>
+  <li>Theme and language follow the visitor’s browser until they pick one; the kit’s theme applies here too (section 14).</li>
+</ul>
+
+<h2 class="mock-state is-first">1 · The only state: one screen, one button</h2>
+<div class="mock-frame" style="min-height:28rem">
+  <main style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;min-height:28rem;padding:2rem;text-align:center">
+    <span class="kit-logo-box" aria-hidden="true"><span class="mock-ph">◆</span></span>
+    <h1 style="margin:0">AcmeAlias</h1>
+    <p class="kit-hint" style="margin:0;max-width:24rem">Certificates for domains whose DNS stays where it is.</p>
+    <button class="kit-btn primary large" type="button"><span class="mock-ph">⇥</span> Log in or sign up</button>
+    <p class="kit-hint" style="margin:0">You will continue at <span class="kit-mono">sign-in.example.org</span>.</p>
+  </main>
+</div>
+<p class="kit-hint">The host name is an example. The page names the real one from configuration.</p>
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

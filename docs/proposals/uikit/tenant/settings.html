@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant · Settings</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">tenant pages</a> · <a href="../index.html">uikit proposal</a> · Settings</p>
+<h1>Settings</h1>
+<p class="mock-note">
+  Route <code>/settings</code>, with <code>?tab=</code>: <code>account</code> (default), <code>members</code>, <code>roles</code>, <code>keys</code>.
+  <code>/roles</code> redirects here. Source <code>frontend/projects/console/src/app/features/settings/settings.component.ts</code>,
+  with <code>roles/roles.component.ts</code> and <code>apikeys/system-keys-panel.component.ts</code>. Example data only.
+</p>
+
+<h2>What changes from today</h2>
+<ul>
+  <li>The four sections are kit tabs in the page head. A personal account sees only the Account tab, as today (section 15).</li>
+  <li>Members and roles are kit data lists. The role matrix keeps one column per area, with the levels as pills (section 8).</li>
+  <li>A role is read as text until somebody presses the pencil. Save and Cancel then appear in the row’s place, as the kit’s form foot does (section 9, rule 3).</li>
+  <li>Removing a member, cancelling an invitation and deleting a role are kit confirms. Changing a member’s role asks first only when it would leave the account without an administrator.</li>
+  <li>Inviting asks for an address only, in the card’s foot, with a real label. The rare “add by subject” path stays in a disclosure (section 9).</li>
+</ul>
+
+<h2 class="mock-state is-first">1 · Account tab, team account: owner named, the reader’s own row marked</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console">
+        <span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+        <span class="kit-sub">Console</span>
+      </a>
+    </div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav" aria-label="Sections"><nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html" class="is-current"><span class="mock-ph">⚙</span> Settings</a>
+    </nav></aside>
+    <main class="kit-shell-main" id="main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Settings</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">Platform team</p></div>
+        <nav class="kit-tabs" aria-label="Settings sections"><a href="settings.html" class="is-active" aria-current="page">Account</a><a href="settings.html?tab=members">Members</a><a href="settings.html?tab=roles">Roles</a><a href="settings.html?tab=keys">System keys</a></nav></div>
+      <section class="kit-card">
+        <div class="kit-card-head"><div class="kit-bar-start"><h2>Account</h2></div></div>
+        <div class="kit-card-body-padded"><dl class="kit-kv">
+          <dt>Name</dt><dd>Platform team</dd>
+          <dt>Slug</dt><dd><code>platform-team</code></dd>
+          <dt>Created</dt><dd>Mar 4, 2026, 10:12</dd>
+          <dt>Owner</dt><dd>Kim Example</dd>
+        </dl></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">2 · Account tab, personal account: a pointer to team accounts, and no roster</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html">Projects</a><a href="audit.html">Audit</a><a href="settings.html" class="is-current">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Settings</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">Personal</p></div></div>
+      <section class="kit-card">
+        <div class="kit-card-head"><div class="kit-bar-start"><h2>Account</h2></div></div>
+        <div class="kit-card-body-padded"><dl class="kit-kv"><dt>Name</dt><dd>Personal</dd><dt>Slug</dt><dd><code>morgan-example</code></dd><dt>Created</dt><dd>Jan 2, 2026, 08:00</dd><dt>Owner</dt><dd>You</dd></dl></div>
+      </section>
+      <section class="kit-card" style="margin-top:1rem">
+        <div class="kit-card-head"><div class="kit-bar-start"><h2>Working with others</h2></div></div>
+        <div class="kit-card-body-padded"><p class="kit-hint">A team account holds people, each in a role you define. It is separate; this one stays as it is.</p>
+          <p><a class="kit-btn primary" href="account-new.html"><span class="mock-ph">+</span> Add a team account</a></p></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">3 · Members: each person’s role, the locks that say why, and the invite form</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html">Projects</a><a href="audit.html">Audit</a><a href="settings.html" class="is-current">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Settings</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">Platform team</p></div>
+        <nav class="kit-tabs"><a href="settings.html">Account</a><a href="settings.html?tab=members" class="is-active" aria-current="page">Members</a><a href="settings.html?tab=roles">Roles</a><a href="settings.html?tab=keys">System keys</a></nav></div>
+      <section class="kit-card flush">
+        <div class="kit-card-head"><div class="kit-bar-start"><h2>Members</h2><p class="kit-hint">Each person holds one role.</p></div></div>
+        <div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Members" style="--kit-cols: minmax(12rem,1.6fr) minmax(7rem,1fr) minmax(7rem,1fr)">
+          <kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader">Person</span><span role="columnheader">Role</span><span role="columnheader"><span class="visually-hidden">Actions</span></span></kit-column-head>
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><strong>Kim Example</strong> <span class="kit-pill">account owner</span><br><span class="kit-hint">kim@example-mail.test</span></div><div class="kit-data-cell" role="cell">Admin <span class="mock-ph" title="The owner always administers the account">🔒</span></div><div class="kit-data-cell kit-row-actions" role="cell"></div></div>
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><strong>Morgan Example</strong> <span class="kit-pill">last administrator</span><br><span class="kit-hint">morgan@example-mail.test</span></div><div class="kit-data-cell" role="cell">Admin <span class="mock-ph" title="Your own role: another administrator can change it">🔒</span></div><div class="kit-data-cell kit-row-actions" role="cell"></div></div>
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><strong>Sam Example</strong><br><span class="kit-hint">sam@example-mail.test</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill info">no role yet</span> <button class="kit-btn icon" type="button" aria-label="Change role of Sam Example"><span class="mock-ph">✎</span></button></div><div class="kit-data-cell kit-row-actions" role="cell"><button class="kit-btn icon danger" type="button" aria-label="Remove Sam Example"><span class="mock-ph">🗑</span></button></div></div>
+        </div></div>
+        <form class="kit-card-foot" onsubmit="return false" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:.75rem 1rem">
+          <label class="invite-label" for="inv">Email</label>
+          <input id="inv" class="email" type="email" placeholder="name@company.example" autocomplete="off">
+          <button class="kit-btn primary" type="submit"><span class="mock-ph">✉</span> Invite</button>
+        </form>
+        <details class="kit-details band"><summary>Add by identity-provider subject</summary><p class="kit-hint" style="padding:.5rem 1rem">For somebody the identity provider knows and this service has not seen. Out of the way of the common case.</p></details>
+      </section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">4 · Changing a role: Save and Cancel take the pencil’s place, and the last-admin move asks first</h2>
+<div class="mock-frame mock-open">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:32rem">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html">Projects</a><a href="audit.html">Audit</a><a href="settings.html" class="is-current">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Settings</h1></div></div>
+        <nav class="kit-tabs"><a href="settings.html">Account</a><a href="settings.html?tab=members" class="is-active" aria-current="page">Members</a><a href="settings.html?tab=roles">Roles</a><a href="settings.html?tab=keys">System keys</a></nav></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Members</h2></div></div>
+        <div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Members">
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><strong>Sam Example</strong><br><span class="kit-hint">sam@example-mail.test</span></div>
+            <div class="kit-data-cell" role="cell"><span class="assign"><select aria-label="Role of Sam Example"><option>Choose a role</option><option selected>Viewers</option><option>Operators</option></select> <button class="kit-btn primary" type="button">Save</button> <button class="kit-btn ghost" type="button">Cancel</button></span></div>
+            <div class="kit-data-cell kit-row-actions" role="cell"></div></div>
+        </div></div></section>
+      <div class="kit-confirm-row" style="margin-top:1rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+        <span class="kit-hint">Move Sam Example out of Admin? Nobody else administers this account.</span>
+        <button class="kit-btn ghost" type="button">Cancel</button><button class="kit-btn primary" type="button">Change role</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">5 · Members empty, and the service’s reason when a change is refused</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html">Projects</a><a href="audit.html">Audit</a><a href="settings.html" class="is-current">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Settings</h1></div></div>
+        <nav class="kit-tabs"><a href="settings.html">Account</a><a href="settings.html?tab=members" class="is-active" aria-current="page">Members</a><a href="settings.html?tab=roles">Roles</a><a href="settings.html?tab=keys">System keys</a></nav>
+        <div class="kit-ph-notice"><p class="kit-notice bad" role="alert"><span class="kit-visually-hidden">Error: </span>409 Conflict: an account must keep at least one administrator</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Members</h2></div></div>
+        <div class="kit-card-body"><div class="kit-empty"><p class="kit-state-text">Nobody yet. Invite someone below.</p></div></div>
+        <form class="kit-card-foot" onsubmit="return false" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:.75rem 1rem"><label class="invite-label" for="inv2">Email</label><input id="inv2" class="email" type="email" placeholder="name@company.example"><button class="kit-btn primary" type="submit" disabled><span class="mock-ph">✉</span> Invite</button></form>
+      </section>
+      <section class="kit-card flush" style="margin-top:1rem"><div class="kit-card-head"><div class="kit-bar-start"><h2>Pending invitations</h2></div></div>
+        <div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Pending invitations">
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span>ada@example-mail.test</span><br><span class="kit-hint">invited by Kim Example</span></div><div class="kit-data-cell" role="cell">Last sent Dec 10, 2026<br>Expires Dec 24, 2026</div><div class="kit-data-cell kit-row-actions" role="cell"><button class="kit-btn icon" type="button" aria-label="Re-send to ada@example-mail.test"><span class="mock-ph">↻</span></button><button class="kit-btn icon danger" type="button" aria-label="Cancel invitation to ada@example-mail.test"><span class="mock-ph">✕</span></button></div></div>
+        </div></div></section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">6 · Roles: the matrix, the unrestricted role marked Everything, and the edit and delete controls</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html">Projects</a><a href="audit.html">Audit</a><a href="settings.html" class="is-current">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Settings</h1></div></div>
+        <nav class="kit-tabs"><a href="settings.html">Account</a><a href="settings.html?tab=members">Members</a><a href="settings.html?tab=roles" class="is-active" aria-current="page">Roles</a><a href="settings.html?tab=keys">System keys</a></nav></div>
+      <section class="kit-card flush">
+        <div class="kit-card-head"><div class="kit-bar-start"><h2>Roles</h2><p class="kit-hint">What a member or system key may do.</p></div><div class="kit-bar-end"><button class="kit-btn primary" type="button"><span class="mock-ph">+</span> New role</button></div></div>
+        <div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Roles" style="--kit-cols: minmax(12rem,1.6fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(7rem,1fr)">
+          <kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader">Role</span><span role="columnheader">Projects</span><span role="columnheader">Inventory</span><span role="columnheader">Keys</span><span role="columnheader">Challenges</span><span role="columnheader">DNS checks</span><span role="columnheader"><span class="visually-hidden">Actions</span></span></kit-column-head>
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><strong>Admin</strong><br><span class="kit-hint">Full control of the account</span></div><div class="kit-data-cell" role="cell" style="grid-column:span 5"><span class="kit-pill span" title="Every action on every object in this account. Not editable.">Everything</span></div><div class="kit-data-cell" role="cell"></div></div>
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><strong>Operators</strong><br><span class="kit-hint">Manage inventory in staging</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill" title="Create and delete projects">admin</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill">edit</span> <span class="kit-pill">view</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill">edit</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill">publish</span> <span class="kit-pill">withdraw</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill">run</span></div><div class="kit-data-cell kit-row-actions" role="cell"><button class="kit-btn icon" type="button" aria-label="Edit Operators"><span class="mock-ph">✎</span></button><button class="kit-btn icon danger" type="button" aria-label="Delete Operators"><span class="mock-ph">🗑</span></button></div></div>
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><strong>Viewers</strong><br><span class="kit-hint">Read only</span></div><div class="kit-data-cell" role="cell"><span class="kit-hint">—</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill scoped" title="Projects · example-shop">view</span></div><div class="kit-data-cell" role="cell"><span class="kit-hint">—</span></div><div class="kit-data-cell" role="cell"><span class="kit-hint">—</span></div><div class="kit-data-cell" role="cell"><span class="kit-hint">—</span></div><div class="kit-data-cell kit-row-actions" role="cell"><button class="kit-btn icon" type="button" aria-label="Edit Viewers"><span class="mock-ph">✎</span></button><button class="kit-btn icon danger" type="button" aria-label="Delete Viewers"><span class="mock-ph">🗑</span></button></div></div>
+        </div></div>
+      </section>
+      <div class="kit-confirm-row" style="margin-top:1rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><span class="kit-hint">Delete Viewers? Refused while a member or system key holds it.</span><button class="kit-btn ghost" type="button">Cancel</button><button class="kit-btn danger" type="button">Delete</button></div>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">7 · No roles yet</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html">Projects</a><a href="audit.html">Audit</a><a href="settings.html" class="is-current">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Settings</h1></div></div>
+        <nav class="kit-tabs"><a href="settings.html">Account</a><a href="settings.html?tab=members">Members</a><a href="settings.html?tab=roles" class="is-active" aria-current="page">Roles</a><a href="settings.html?tab=keys">System keys</a></nav></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Roles</h2></div><div class="kit-bar-end"><button class="kit-btn primary" type="button"><span class="mock-ph">+</span> New role</button></div></div>
+        <div class="kit-card-body"><div class="kit-empty"><p class="kit-state-text">No roles yet.</p></div></div></section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">8 · System keys tab: keys that are not people, each holding a role</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html">Projects</a><a href="audit.html">Audit</a><a href="settings.html" class="is-current">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Settings</h1></div></div>
+        <nav class="kit-tabs"><a href="settings.html">Account</a><a href="settings.html?tab=members">Members</a><a href="settings.html?tab=roles">Roles</a><a href="settings.html?tab=keys" class="is-active" aria-current="page">System keys</a></nav></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>System keys</h2><p class="kit-hint">For pipelines and scripts. Each holds a role.</p></div><div class="kit-bar-end"><button class="kit-btn primary" type="button"><span class="mock-ph">+</span> New system key</button></div></div>
+        <div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="System keys">
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span>CI deploy</span><br><span class="kit-mono kit-hint">sys_4d1e0a</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill role-pill">Operators</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill ok">active</span><br><span class="kit-hint">Used Dec 23 · expires never</span></div><div class="kit-data-cell kit-row-actions" role="cell"><button class="kit-btn icon" type="button" aria-label="Rotate key sys_4d1e0a"><span class="mock-ph">↻</span></button><button class="kit-btn icon danger" type="button" aria-label="Revoke key sys_4d1e0a"><span class="mock-ph">🗑</span></button></div></div>
+        </div></div></section>
+      <p class="kit-hint" style="margin-top:1rem">A key for one project’s challenges is made on that project’s page, not here.</p>
+    </main>
+  </div>
+</div>
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

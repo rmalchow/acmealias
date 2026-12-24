@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uikit · current information architecture</title>
+<link rel="stylesheet" href="assets/pico-uikit.css">
+<link rel="stylesheet" href="assets/mock.css">
+<style>
+  .ia h2 { margin-top: var(--space-6); }
+  .ia h3 { margin-top: var(--space-5); font-size: var(--font-size-m); }
+  .ia table { font-size: var(--font-size-s); }
+  .ia td, .ia th { vertical-align: top; }
+  .ia code { font-size: 0.9em; }
+  .ia .obs { font-size: var(--font-size-s); }
+  .ia ul, .ia ol { padding-left: var(--space-5); }
+  .ia li { margin: var(--space-1) 0; }
+</style>
+</head>
+<body class="mock">
+<main class="ia mock-pad" style="max-width:72rem;margin:0 auto;padding:var(--space-5)">
+
+<p class="mock-nav-tag"><a href="index.html">uikit proposal</a> · <a href="shell.html">the new shell</a> · current IA</p>
+
+<h1>Current information architecture</h1>
+
+<p>
+  This page describes what acmealias does <strong>today</strong>, extracted from the code, before any mock of the
+  replacement is drawn. It contains no proposal. There are two Angular applications: the <strong>tenant console</strong>
+  (the customer's app, <code>frontend/projects/console</code>) and the <strong>staff console</strong> (the operator's app,
+  <code>frontend/projects/admin</code>). Both are built on one shared shell and shared components in
+  <code>frontend/projects/shared/src/lib</code>. The English labels quoted here are taken from the generated message files,
+  <code>frontend/projects/console/src/app/messages.generated.ts</code>, <code>frontend/projects/admin/src/app/messages.generated.ts</code>
+  and <code>frontend/projects/shared/src/lib/messages.generated.ts</code>.
+</p>
+<p class="obs">
+  <strong>Authority.</strong> The <code>openspec/</code> directory is the authority for intended behaviour. Where this page
+  says what the code does and an openspec file says something different, both are facts worth noting, and this page does not
+  decide which one is right.
+</p>
+
+<p>Terms used below:</p>
+<ul>
+  <li><strong>Route</strong>: a URL path mapped to a screen, declared in an <code>app.routes.ts</code> file.</li>
+  <li><strong>Guard</strong>: an Angular route check that runs before a screen opens. It either lets the navigation through or sends the person elsewhere (a redirect). A guard is a convenience for the person; the service enforces access again on every request.</li>
+  <li><strong>Redirect</strong>: a route that exists only to forward to another route, usually to keep an old bookmark working.</li>
+  <li><strong>Outlet</strong>: the place in the shell where the routed screen is drawn (Angular's <code>router-outlet</code>).</li>
+  <li><strong>Deep link</strong>: a URL that opens a specific screen and state directly, such as a filtered list or a particular tab.</li>
+  <li><strong>Query string</strong>: the part after <code>?</code> in a URL, for example <code>?tab=domains</code>.</li>
+  <li><strong>Challenge</strong>: in the ACME protocol (the one certificate authorities use), the value a client must publish so the authority can confirm control of a domain. A <strong>live challenge</strong> is one that can be answered right now, during a renewal.</li>
+  <li><strong>Node</strong>: a named address pair (IPv4 and/or IPv6) under a project from which challenges are answered.</li>
+  <li><strong>CNAME, CAA, TLS</strong>: DNS checks shown per domain. CNAME is the DNS alias record the domain needs; CAA is the record that says which authority may issue; TLS is the certificate check.</li>
+  <li><strong>Account kind</strong>: every account is either <strong>personal</strong> (one per user, created at first sign-in, with no roles and no members) or <strong>team</strong> (has members and roles).</li>
+  <li><strong>Suspended</strong>: an account the service operator has stopped. It is listed but cannot be selected.</li>
+  <li><strong>Drill-down</strong>: a detail screen reached by clicking a row in a list.</li>
+  <li><strong>HTTP 403 / 409</strong>: 403 means "you may not"; 409 used for the team-only roster routes means "this does not exist in a personal account". The code relies on that difference.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="console">1 · Tenant console (customer app)</h2>
+<p>
+  The customer works <em>inside one account at a time</em>. Everything they see (projects, audit, settings) belongs to the
+  selected account. An account must be selected before any of those screens open. Source root:
+  <code>frontend/projects/console/src/app/</code>.
+</p>
+
+<h3>1a · Site map</h3>
+<table class="kit-table">
+  <thead>
+    <tr><th>Route</th><th>Page name (English)</th><th>Who can open it (guard)</th><th>Purpose, in one line</th><th>Source file</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>/</code></td><td>(redirect)</td><td>none; sends on to <code>/projects</code></td><td>Empty path. Then the account guard applies to <code>/projects</code>.</td><td><code>app.routes.ts</code></td></tr>
+    <tr><td><code>/accounts</code></td><td>Choose an account (the picker)</td><td>none. Deliberately outside the account guard</td><td>Chooses which account to work in. Shows pending invitations above the accounts.</td><td><code>features/accounts/select-account.component.ts</code></td></tr>
+    <tr><td><code>/accounts/new</code></td><td>Add a team account</td><td>none. Outside the account guard because it needs no account</td><td>Explains a team account in three rows, then creates one through a name-and-slug dialog.</td><td><code>features/accounts/new-team-account.component.ts</code></td></tr>
+    <tr><td><code>/upgrade</code></td><td>(redirect to <code>/accounts/new</code>)</td><td>none</td><td>Old address, kept so existing links and the <code>?from</code> query still work.</td><td><code>app.routes.ts</code></td></tr>
+    <tr><td><code>/suspended</code></td><td>Suspended notice (no page title; the account name is the heading)</td><td>accountGuard (an account must be selected), but not usableAccountGuard</td><td>The only screen a suspended account has. Says the operator suspended it, with a link back to the picker.</td><td><code>features/accounts/suspended.component.ts</code></td></tr>
+    <tr><td><code>/projects</code></td><td>Projects</td><td>accountGuard + usableAccountGuard (selected and not suspended)</td><td>List of the account's projects with filter, paging and create.</td><td><code>features/projects/project-list.component.ts</code></td></tr>
+    <tr><td><code>/projects/:id</code></td><td>Project (page title is the project name; tabs below)</td><td>accountGuard + usableAccountGuard</td><td>One project: its setup checklist, nodes, domains and DNS records, keys, activity, and deletion.</td><td><code>features/projects/project-detail.component.ts</code></td></tr>
+    <tr><td><code>/challenges</code></td><td>Live challenges</td><td>accountGuard + usableAccountGuard</td><td>Shows challenges that can be answered right now. <strong>Not in the navigation</strong> (see §1e).</td><td><code>features/challenges/challenges.component.ts</code></td></tr>
+    <tr><td><code>/audit</code></td><td>Audit log</td><td>accountGuard + usableAccountGuard</td><td>Who changed what in the account, with filters kept in the URL.</td><td><code>features/audit/audit.component.ts</code></td></tr>
+    <tr><td><code>/settings</code></td><td>Settings (tabs: Account, Members, Roles, System keys)</td><td>accountGuard + usableAccountGuard. Members, Roles and System keys are team-only tabs</td><td>Administers the account: its name and owner, who is in it and with which role, and its system keys.</td><td><code>features/settings/settings.component.ts</code></td></tr>
+    <tr><td><code>/roles</code></td><td>(redirect to <code>/settings</code>)</td><td>none</td><td>Old top-level Roles screen, now a Settings tab.</td><td><code>app.routes.ts</code></td></tr>
+    <tr><td><code>/invitations/accept</code></td><td>Accept invitation (the offer "Join {account}?")</td><td><strong>No guards, on purpose.</strong> The visitor belongs to no account yet</td><td>Landing page for the link in an invitation email. Reads <code>?token=</code>, then removes it from the address bar.</td><td><code>features/invitations/accept-invitation.component.ts</code></td></tr>
+    <tr><td><code>/forbidden</code></td><td>Not available with your permissions</td><td>none. The role guard that would send people here is used by no route</td><td>Static message: a grant would lift the refusal. Reachable only by typing or following the URL.</td><td><code>app.routes.ts</code>; <code>shared/src/lib/core/role.guard.ts</code></td></tr>
+    <tr><td><code>**</code></td><td>Not found ("That page does not exist.")</td><td>none</td><td>Any unknown path, including the old <code>/loadbalancers/:id</code>, which was removed rather than redirected.</td><td><code>app.routes.ts</code></td></tr>
+  </tbody>
+</table>
+
+<h3>1b · Navigation (the side menu)</h3>
+<p>
+  The side menu lists places <em>inside the selected account</em>. The code defines two lists, <code>PERSONAL_NAV</code> and
+  <code>TEAM_NAV</code>, and they are <strong>identical</strong>. The difference between account kinds shows only inside Settings.
+  Source: <code>frontend/projects/console/src/app/app.component.ts</code>.
+</p>
+<table class="kit-table">
+  <thead><tr><th>#</th><th>Label</th><th>Path</th><th>Icon name</th><th>Shows when</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Projects</td><td><code>/projects</code></td><td><code>projects</code></td><td>An account is selected, it is not suspended, and the current page is not the picker. Both account kinds.</td></tr>
+    <tr><td>2</td><td>Audit</td><td><code>/audit</code></td><td><code>history</code></td><td>Same condition. Both account kinds.</td></tr>
+    <tr><td>3</td><td>Settings</td><td><code>/settings</code></td><td><code>settings</code></td><td>Same condition. Personal accounts see only the Account tab; team accounts see four.</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li><strong>No side menu at all</strong> on the picker (<code>/accounts</code>), when no account is selected, and when the selected account is suspended. The code's comment gives the reason: a row of links that all redirect back to the picker is worse than none.</li>
+  <li><strong>Below 48rem</strong> (narrow screens), the side menu becomes a drawer behind a menu button, with a scrim (a dimmed layer behind it). It closes on navigation, on a tap outside and on Escape.</li>
+  <li><strong>Icons have no words of their own.</strong> The icon sits beside its label; the label is the only text the person reads.</li>
+  <li><strong>Live challenges is not in the menu.</strong> The code comment says it was "deferred, not dropped" (task 6.2d).</li>
+  <li><strong>Second level.</strong> The only second level is the tab row inside a page (project: 4 tabs, settings: up to 4). It is part of the page, not the side menu.</li>
+</ul>
+
+<h3>1c · The shell (frame around every screen)</h3>
+<p>
+  The shell is the shared <code>app-shell</code> component (<code>frontend/projects/shared/src/lib/ui/shell.component.ts</code>), used by both applications.
+  Its slots are: the top bar, a banner strip under the bar, the side menu, and the page. The console fills the top bar's right-hand
+  slot (<code>shellIdentity</code>) and the banner slot (<code>shellBanner</code>). Source: <code>frontend/projects/console/src/app/app.component.html</code>.
+</p>
+<h4>Top bar, left to right</h4>
+<ol>
+  <li>Menu button (appears only when there is a side menu, and only useful below 48rem).</li>
+  <li>Mark and wordmark "AcmeAlias" (the light part of the word is "Acme"). It links to <code>/accounts</code>, <strong>the picker, not <code>/projects</code></strong>, per the code comment.</li>
+  <li>No badge on the customer console.</li>
+  <li>Right-hand group: <strong>account switcher</strong>, then <strong>user menu</strong>.</li>
+</ol>
+
+<h4>Account switcher (a menu in the top bar)</h4>
+<ul>
+  <li>Always rendered, including for a person with only a personal account, so the bar does not change shape later.</li>
+  <li>Trigger shows the current account (a personal account is shown as the word "Personal", not its generated name). With no account selected it reads "Choose an account".</li>
+  <li><strong>Filter field</strong> appears only with five or more accounts (the code's threshold).</li>
+  <li>List of accounts, each with its kind icon and a check on the current one. A suspended account is listed, marked "Suspended" and disabled.</li>
+  <li>Footer items: <strong>All accounts</strong> (goes to <code>/accounts</code>), <strong>Add a team account</strong> (goes to <code>/accounts/new</code>), and for staff only, <strong>Staff console</strong> (opens the staff app in a new tab).</li>
+  <li>A refused switch (for example, a membership removed since the list loaded) shows the service's message inside the menu.</li>
+</ul>
+
+<h4>User menu</h4>
+<ol>
+  <li>Trigger: avatar and display name.</li>
+  <li>Header (not an action): the person's name, then the <strong>roles they hold in the selected account</strong> as pills. On a team account with no roles it reads "No role in this account". Personal accounts show no roles.</li>
+  <li>Staff only: <strong>Staff console</strong> (new tab), absent for everyone else rather than disabled.</li>
+  <li>One theme item that offers the other mode: "Dark mode" or "Light mode". There is no "follow the system" option in the menu, although the theme service can store one.</li>
+  <li><strong>Sign out</strong>.</li>
+</ol>
+
+<h4>Banners</h4>
+<ul>
+  <li>One banner, under the bar: on a <strong>team account where the person holds no role</strong>, an info notice reads "No role in {account} yet, so there is nothing to see. An administrator can assign you one." Every list in that account is empty, and the banner is what distinguishes "empty" from "forbidden".</li>
+  <li>No other banners exist in the console.</li>
+</ul>
+
+<h4>Signed-out screen</h4>
+<p>
+  Shown with <strong>no chrome at all</strong> (no bar, no side menu) when nobody is signed in. It shows the mark, "AcmeAlias", the line "Certificates for domains whose DNS stays where it is.", one button <strong>Log in or sign up</strong>, and the line "You will continue at our sign-in page." The code comment explains why this is a page and not an automatic redirect: a silent redirect to a different host looks like phishing.
+</p>
+
+<h4>Session-expired dialog</h4>
+<p>
+  Opens over the screen when the session expires: "Your session has expired" with a single button <strong>Sign in again</strong>. It cannot be dismissed (no close button, no Escape, no click outside), because every action would fail the same way.
+</p>
+
+<h4>Refused and blocked screens</h4>
+<ul>
+  <li><strong>Forbidden</strong>: <code>/forbidden</code> (see §1a). Not reached by any guard today.</li>
+  <li><strong>Suspended</strong>: <code>/suspended</code>. The usable-account guard sends every screen of a suspended account here.</li>
+  <li><strong>No account selected</strong>: the account guard sends the person to <code>/accounts</code>.</li>
+  <li><strong>No role</strong>: the banner above, with empty lists.</li>
+  <li><strong>Not found</strong>: "That page does not exist." (<code>**</code>).</li>
+  <li><strong>Team-only screen for a personal account</strong>: the design intends a guard (<code>teamAccountGuard</code>) that sends the person to <code>/accounts/new?from=…</code>. <strong>That guard is defined but not attached to any route</strong> (see §1e). Today the Settings component silently shows the Account tab for a personal account, whatever <code>?tab=</code> says.</li>
+</ul>
+
+<h3>1d · Cross-cutting patterns (console)</h3>
+<table class="kit-table">
+  <thead><tr><th>Pattern</th><th>What the code does</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td>Lists: filter</td><td>A search field at the top of the card (<code>kit-search</code>). Filtering runs on the server. Projects and Live challenges wait 250 ms after typing before fetching. Audit filters apply when a field changes. Project filter matches slug or name; challenge filter matches alias, name or key; picker and switcher filter match account name.</td><td>project-list, challenges, audit, select-account, account-switcher</td></tr>
+    <tr><td>Lists: paging</td><td>Server-side, limit and offset, with the total in a response header. The pager appears only when there is more than one page. Page sizes offered: 10, 25, 50, 100. Default 25. Audit keeps its page number in the URL.</td><td><code>shared/src/kit/paging.ts</code>; <code>shared/src/kit/pager.ts</code></td></tr>
+    <tr><td>Lists: sort</td><td>No user sort control in the console. Projects are sorted by the service with the projects that need attention first. Audit is newest first.</td><td>project-list; audit</td></tr>
+    <tr><td>Lists: other toggles</td><td>Interactions panel has a "never queried only" toggle. Audit has a "More" button that shows the object and class filters, and a "Clear" button.</td><td>interactions-panel; audit</td></tr>
+    <tr><td>Create in a modal</td><td>New project, Add a team account and (inside a project) nodes, domains, project keys and roles all open a dialog. Project and team-account creation use the shared name-and-slug dialog and then navigate to the new object. <strong>Exception:</strong> inviting a member is an inline email field on the Members tab, and "Add by subject" is a collapsed inline form.</td><td>project-list, new-team-account, node-create.modal, domain-editor, apikey-create.modal, role-editor.modal, roles.component</td></tr>
+    <tr><td>Destructive confirm</td><td>A confirm dialog with a red action button for: delete project, delete node, delete domain, revoke key, rotate key, delete role, remove member, change a member's role, cancel an invitation. The project delete button is <strong>disabled while the project still holds domains</strong> (the service refuses it), and the hint under it names the remedy.</td><td>project-detail; key-actions.ts; roles.component</td></tr>
+    <tr><td>Where errors appear</td><td>Inline notice (red) under the page header or at the top of a card, with <code>role="alert"</code> on some. Beside its own action when it concerns one control (project delete error sits in the danger card). Inside the account switcher menu for a refused switch. On the invitation screen, which replaces the content with "This invitation cannot be used". Success messages are short toasts (for example, "Invitation sent").</td><td>various; shell toasts</td></tr>
+    <tr><td>Disabled, not hidden</td><td>Controls the person may not use are <strong>disabled with a tooltip</strong> saying why ("Your permissions do not allow this."), so they learn where the capability lives. A team-only capability on a personal account gets a different tooltip: "A personal account does not have this. A team account does."</td><td><code>shared/src/lib/models.ts</code> (<code>NOT_PERMITTED</code>, <code>NOT_IN_PERSONAL_ACCOUNT</code>)</td></tr>
+    <tr><td>Empty states</td><td>An empty account shows one explanation and one primary button (the projects list: "One deployment: its nodes, domains and keys…" with "New project"). A filter that matches nothing shows a line such as "No project matches “x”." without the explanation. Loading shows "Loading…" only before the first answer. The picker shows "No account matches" when a filter finds nothing.</td><td>project-list; select-account</td></tr>
+    <tr><td>Deep-link rules</td><td>
+      <code>?tab=</code> on a project (<code>overview</code> is default and has no parameter) and on Settings (<code>account</code> is default). Project tab links keep the tab in the URL, so they survive reload.<br>
+      <code>?record=</code> on a project opens its Domains tab with a given DNS row marked.<br>
+      <code>?project=</code> on <code>/audit</code> pre-filters by project (the Activity tab links here).<br>
+      Audit filters all live in the URL: <code>from</code>, <code>to</code>, <code>project</code>, <code>action</code>, <code>actor</code>, <code>object</code>, <code>class</code>, <code>page</code>. Changes replace the history entry, so Back leaves the screen.<br>
+      <code>/accounts/new?from=&lt;path&gt;</code> names the screen the person was sent away from.<br>
+      <code>/invitations/accept?token=…</code>: the token is removed from the address bar at once, so it does not stay in history.<br>
+      Switching the account re-mounts the open screen, so data never belongs to the previous account. The URL does not change.
+    </td><td>project-detail; settings; audit; new-team-account; accept-invitation</td></tr>
+  </tbody>
+</table>
+
+<h3>1e · Problems noticed in the console IA</h3>
+<p class="obs">Observations, not verdicts. Each is stated as what the code shows.</p>
+<ol>
+  <li><strong>Two different "home" targets.</strong> The mark goes to <code>/accounts</code> (the picker). The first side-menu item, Projects, goes to <code>/projects</code>. The code comments explain the choice; the person sees two destinations for "home".</li>
+  <li><strong>"Add a team account" appears in three places</strong>: the switcher, the picker's footer, and the Settings Account tab of a personal account. The switcher also has <strong>All accounts</strong>, which duplicates the picker. The code comments say the three doors are one room on purpose.</li>
+  <li><strong>"Keys" means two things.</strong> The project's <strong>Keys</strong> tab holds project keys (credentials for the ACME client's DNS-01 resolver, scoped to the project). Settings' <strong>System keys</strong> tab holds keys that hold a role at account level. Both have a "New key" button. A third "Create a project key" step appears in the project checklist.</li>
+  <li><strong>A screen reachable only by URL.</strong> <code>/challenges</code> (Live challenges) has a route, filters and paging, but no menu item. The code says it is kept for "what the service is doing right now". Nothing in the UI links to it except the page itself.</li>
+  <li><strong>Route with no caller.</strong> <code>/forbidden</code> is reached only by a guard that no route uses (<code>roleGuard</code> has a unit test but no route calls it). Its copy talks about grants, which the code says no longer exist in the identity-provider mapping.</li>
+  <li><strong>Guard defined, not attached.</strong> <code>teamAccountGuard</code> (in <code>features/accounts/account-kind.guard.ts</code>) is written to keep team-only screens away from personal accounts and to send people to <code>/accounts/new?from=…</code>. No route uses it. Settings handles the same case inside the component instead, and an unknown <code>?tab=</code> on a personal account falls back to Account without a notice.</li>
+  <li><strong>Team-only roster routes depend on a server 409 for personal accounts.</strong> The comment in the guard file says the service answers 409 (not 403) so a client can tell "does not exist here" from "not allowed". The console does not render that difference; the Settings tabs are hidden instead.</li>
+  <li><strong>Two words for one thing, and words that drift.</strong> The console calls the same concept "Domains" (project tab "Domains &amp; DNS") and "domain" (project card "Domains"), while audit calls the same object "Challenge record" and the staff app's "Domains" list counts challenge names. Usage is titled "Attempts over time", not "Usage".</li>
+  <li><strong>Labels differ by kind.</strong> "Members" and "Roles" are one Settings screen with two tabs; the page heading is "Settings" with the account name as its subtitle.</li>
+  <li><strong>Language and theme.</strong> The only offered language is English (<code>i18n/languages.json</code> lists <code>en</code>). There is no language control. The theme item in the user menu flips between light and dark; the system-follow choice is stored by the theme service but no screen offers it.</li>
+  <li><strong>Filter vocabulary is typed in one place and chosen in another.</strong> Audit's event and object fields are fixed lists (a typo would return an empty page, per the code comment), but the actor field is free text with the placeholder "e.g. kim".</li>
+  <li><strong>Search is per-list only.</strong> There is no global search. Each list searches its own fields, and a list shows nothing about matches in other lists.</li>
+  <li><strong>The side menu is the same for both account kinds.</strong> Only the Settings tabs differ, so the "what a team account adds" explanation lives on a personal account's Settings page, not in navigation.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="staff">2 · Staff console (operator app)</h2>
+<p>
+  A member of staff does not act <em>inside</em> an account; they look <em>across</em> accounts. The staff app has <strong>no account guard</strong>.
+  What gates every screen is being staff, decided by the service on every request. The shell renders no outlet at all for a session that is not
+  staff (it shows the refusal screen instead), so no screen asks for data then. Source root: <code>frontend/projects/admin/src/app/</code>.
+  The app's API root is <code>/api/admin</code> (<code>app.config.ts</code>).
+</p>
+
+<h3>2a · Site map</h3>
+<table class="kit-table">
+  <thead>
+    <tr><th>Route</th><th>Page name (English)</th><th>Who can open it (guard)</th><th>Purpose, in one line</th><th>Source file</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>/</code></td><td>(redirect to <code>/domains</code>)</td><td>none; the shell's staff check applies</td><td>Empty path.</td><td><code>app.routes.ts</code></td></tr>
+    <tr><td><code>/domains</code></td><td>Domains (page title is "Domains")</td><td>Staff only (service decides; shell refuses non-staff)</td><td>Every challenge name across every account, for a period of 7, 30 or 90 days.</td><td><code>domains.component.ts</code>; <code>shared/src/lib/staff/staff-domains-table.ts</code></td></tr>
+    <tr><td><code>/domains/:id</code></td><td>Domain (page title is the first challenge name)</td><td>Staff only</td><td>One challenge name: its use in the period, where it lives, and two tabs (Publications, Changes).</td><td><code>domain.component.ts</code></td></tr>
+    <tr><td><code>/accounts</code></td><td>Accounts</td><td>Staff only</td><td>Every account, with kind, owner, people and domains counts, use and last use.</td><td><code>accounts.component.ts</code></td></tr>
+    <tr><td><code>/accounts/:id</code></td><td>Account</td><td>Staff only</td><td>One account, with three tabs: Domains (default), People, Changes.</td><td><code>account.component.ts</code></td></tr>
+    <tr><td><code>/people</code></td><td>People</td><td>Staff only</td><td>Every person the service knows, with accounts, domains added, changes and last activity.</td><td><code>people.component.ts</code></td></tr>
+    <tr><td><code>/people/:id</code></td><td>Person</td><td>Staff only</td><td>One person, with three tabs: Accounts (default), Domains, Changes.</td><td><code>person.component.ts</code></td></tr>
+    <tr><td><code>/log</code></td><td>Staff log</td><td>Staff only</td><td>Every look a staff member took at any screen, newest first, so staff see each other's reads.</td><td><code>staff-log.component.ts</code></td></tr>
+    <tr><td><code>**</code></td><td>(redirect to <code>/domains</code>)</td><td>none</td><td>Any unknown path silently goes to Domains. No "not found" screen.</td><td><code>app.routes.ts</code></td></tr>
+  </tbody>
+</table>
+<p class="obs">
+  There is no route for the refusal screen. A non-staff session sees it at <em>every</em> URL, because the shell replaces the outlet.
+</p>
+
+<h3>2b · Navigation (the side menu)</h3>
+<p>Source: <code>staffNav()</code> in <code>frontend/projects/admin/src/app/app.component.ts</code>. The list is shown only to staff.</p>
+<table class="kit-table">
+  <thead><tr><th>#</th><th>Label</th><th>Path</th><th>Icon name</th><th>Shows when</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Domains</td><td><code>/domains</code></td><td><code>globe</code></td><td>Staff only.</td></tr>
+    <tr><td>2</td><td>Accounts</td><td><code>/accounts</code></td><td><code>building</code></td><td>Staff only.</td></tr>
+    <tr><td>3</td><td>People</td><td><code>/people</code></td><td><code>team</code></td><td>Staff only.</td></tr>
+    <tr><td>4</td><td>Staff log</td><td><code>/log</code></td><td><code>eye</code></td><td>Staff only.</td></tr>
+  </tbody>
+</table>
+<p>No side menu for a non-staff session (the refusal screen shows the bar alone). The second level is the tab row inside each drill-down page.</p>
+
+<h3>2c · The shell</h3>
+<h4>Top bar</h4>
+<ol>
+  <li>The mark and "AcmeAlias", linking to <code>/</code> (which redirects to Domains).</li>
+  <li>Badge "Staff", in a violet accent that tells the two consoles apart.</li>
+  <li>Right-hand group: the user menu only. <strong>There is no account switcher</strong> in the staff app.</li>
+</ol>
+<h4>User menu</h4>
+<ol>
+  <li>Trigger: avatar and display name.</li>
+  <li>Header: name, and a pill reading "staff" or "not staff".</li>
+  <li>One theme item (Dark mode or Light mode).</li>
+  <li>Sign out.</li>
+</ol>
+<h4>Banners and dialogs</h4>
+<p>None. The staff shell has no banner strip content and no session-expired dialog of its own (the shared shell's toasts still apply).</p>
+<h4>Signed-out screen</h4>
+<p>Shown with no chrome. The blurb reads "Staff console", the button reads "Sign in" (nobody signs up to be staff), and the screen names the sign-in host (<code>auth.localhost</code> in code).</p>
+<h4>Refusal screen (signed in, not staff)</h4>
+<p>
+  Heading "Not a staff account". Two rows of pills: the groups the identity provider sent for this person (or "no groups"), and the groups that are needed (or "no admin group configured"). Then a single Sign out button. No navigation and no screen, so no data request is made. The code comment calls the two rows "the whole diagnosis of a wrong groups claim".
+</p>
+
+<h3>2d · Cross-cutting patterns (staff)</h3>
+<table class="kit-table">
+  <thead><tr><th>Pattern</th><th>What the code does</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td>Lists: filter</td><td>A filter field at the top of each list (Domains, Accounts, People). The Staff log filters by staff member (a select) and by "Targeted only" (a toggle).</td><td>staff-domains-table; accounts; people; staff-log</td></tr>
+    <tr><td>Lists: sort</td><td><strong>Two sort controls on the same list</strong>: a sort select in the toolbar and sort buttons in the column headers. The choices differ by list (Domains: most used, recently used, name A–Z, newest; Accounts: most used, recently used, most domains, most people, name, newest; People: active lately, most changes, most domains, name).</td><td>accounts.component.ts; people.component.ts; staff-domains-table.ts</td></tr>
+    <tr><td>Lists: period</td><td>7, 30 or 90 days, default 30, chosen by a segmented control. Applies to counts and sparklines, not to the set of rows.</td><td><code>shared/src/lib/staff/staff-controls.ts</code></td></tr>
+    <tr><td>Lists: paging and URL</td><td>Server-side paging, the same as the console. Filter, state, period, sort and page are all written to the URL (replace, not push), so a filtered list can be linked and Back returns to the list as it was left.</td><td><code>shared/src/lib/staff/staff-url-state.ts</code></td></tr>
+    <tr><td>Domain state filter</td><td>Choices: active, waiting, not resolving, suspended, unqueried. Unqueried means a challenge the certificate authority never asked for in the period.</td><td>staff-domains-table.ts</td></tr>
+    <tr><td>Drill-down tabs</td><td>Tabs are in the query string (<code>?tab=</code>). Default tab omits the parameter. A domain's tabs keep <code>days</code> too.</td><td>domain; account; person</td></tr>
+    <tr><td>Create, edit, delete</td><td><strong>None.</strong> Every staff screen is read-only. The changes tab shows what others did; it is not an action surface.</td><td>all screens</td></tr>
+    <tr><td>Destructive confirm</td><td>None in the staff app.</td><td>—</td></tr>
+    <tr><td>Where errors appear</td><td>Inline red notice at the top of the card (<code>in-card</code>) or the page, with <code>role="alert"</code>.</td><td>all lists</td></tr>
+    <tr><td>Empty states</td><td>A short line in the table body: "No domains yet.", "No domain matches.", "No accounts yet.", "Nobody yet.", "No members.", "In no account.", "No changes recorded.", "Nothing recorded.", "No read matches."</td><td>various</td></tr>
+    <tr><td>Deep-link rules</td><td>Domain: <code>?tab=publications|changes</code>, <code>?days=</code>. Account: <code>?tab=</code>. Person: <code>?tab=</code>. Staff log: <code>?account=</code> and <code>?user=</code> (from the "staff reads" eye icon on an account or person page), plus <code>actor</code>. Lists: <code>q</code>, <code>state</code>, <code>days</code>, sort, <code>page</code>.</td><td>domain; account; person; staff-log; staff-url-state</td></tr>
+    <tr><td>Every look is recorded</td><td>Every request in the staff app writes a record of the look, and the service folds repeated looks at one screen into one entry. The Staff log is the place to read these records.</td><td>staff-log.component.ts (comment)</td></tr>
+  </tbody>
+</table>
+
+<h3>2e · Problems noticed in the staff IA</h3>
+<p class="obs">Observations, not verdicts.</p>
+<ol>
+  <li><strong>No "not found" screen.</strong> The console answers an unknown path with "That page does not exist."; the staff app silently redirects to Domains.</li>
+  <li><strong>Refusal is a state, not a route.</strong> A non-staff person cannot reach a refusal URL; every URL shows it, which the code says is deliberate.</li>
+  <li><strong>"Domains" means challenge names.</strong> The first staff list is called Domains, and each row is a challenge name, not a domain. The drill-down page title is the first challenge name, and the console calls the same thing "domain".</li>
+  <li><strong>Two sort controls per list</strong>, as described in §2d.</li>
+  <li><strong>"People" versus "Person".</strong> The list is People, the drill-down is Person, and the audit log in the console calls the same thing "Actor".</li>
+  <li><strong>The staff log's path (<code>/log</code>) does not match its label</strong> ("Staff log").</li>
+  <li><strong>The sign-in button label differs from the console.</strong> The console says "Log in or sign up"; the staff app says "Sign in", as the code comment explains.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="closing">3 · What the new kit forces to change</h2>
+<p>
+  The list below states only what the code above already does, and the kit's own features as described in its
+  usage guide (<code>../pico-uikit/projects/kit/src/USAGE.md</code>). It does not propose an information architecture.
+</p>
+<ul>
+  <li><strong>Global search.</strong> The kit's top bar searches providers per kind. Today there is no global search; each list has its own filter. Searchable things today: projects (slug, name), live challenges (alias, name, key), accounts in the switcher and picker (name), staff domains (challenge name), staff accounts and people (name), audit (actor, typed). The kit's per-kind search needs a kind for each of these.</li>
+  <li><strong>Language menu.</strong> Only English exists. Every label is looked up through the generated message files, and the locale is chosen by <code>provideLocale</code> (which also sets <code>&lt;html lang&gt;</code>). The menu would be new.</li>
+  <li><strong>User menu with theme pick.</strong> Today: one toggle item ("Dark mode" or "Light mode"), with the system-follow choice stored but not offered. The staff app has the same toggle. The console's user menu also has a roles header and, for staff, a link to the staff app.</li>
+  <li><strong>Side navigation with a second level.</strong> Today the side menu is flat: three items in the console (identical for both account kinds), four in the staff app. Second levels exist only as tab rows inside pages (project 4 tabs, settings up to 4, staff account 3, staff person 3, staff domain 2). The kit's second level has no current equivalent in the sidebar.</li>
+  <li><strong>No side menu in some states.</strong> The console has none on the picker, when no account is selected, and when the account is suspended, while the top bar (with the account switcher) stays. The kit must express "bar without menu".</li>
+  <li><strong>An account switcher in the top bar</strong>, always rendered, with a filter at five or more accounts, a disabled suspended state, and footer actions (All accounts, Add a team account, and a staff-only link). The staff app has none.</li>
+  <li><strong>A banner slot</strong> under the bar, used once today (no role in this account). Nothing else occupies that slot.</li>
+  <li><strong>A badge beside the mark</strong> ("Staff") and a violet accent. The customer console has neither.</li>
+  <li><strong>Three shell states with different chrome:</strong> signed-out (no bar, no menu), refused (bar only, no menu, no screen), and normal. The kit's frame must support all three.</li>
+  <li><strong>A non-dismissible dialog</strong> for session expiry, with one action.</li>
+  <li><strong>Page header parts in use:</strong> breadcrumbs, a title with a subtitle, a badge slot, an actions slot, and a tab slot. Both apps use them.</li>
+  <li><strong>Mobile drawer.</strong> Below 48rem the side menu is a drawer behind a button, with a scrim, closing on navigation and Escape.</li>
+  <li><strong>Disabled controls with tooltips</strong> are the rule for permission refusals in the console. Two different tooltip texts exist (permission versus account kind).</li>
+  <li><strong>Toasts</strong> for short success messages (for example invitation sent), and <strong>inline notices</strong> for errors, in several positions.</li>
+  <li><strong>Confirm dialogs with a danger action</strong> for every destructive console action. None in the staff app.</li>
+  <li><strong>Create-in-a-modal</strong> for projects, team accounts, nodes, domains, keys and roles. The exception is the inline member-invite field.</li>
+  <li><strong>Query-string state</strong> for tabs, filters, periods, sort and page, in both apps. Back and reload depend on it.</li>
+  <li><strong>Lists are server-paged</strong> with page sizes 10, 25, 50, 100, and the pager hidden for a single page.</li>
+  <li><strong>Read-only staff app</strong> with no action controls and no confirm dialogs.</li>
+</ul>
+
+</main>
+</body>
+</html>

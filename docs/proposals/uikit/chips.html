@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uikit · chips overview</title>
+<link rel="stylesheet" href="assets/pico-uikit.css">
+<link rel="stylesheet" href="assets/mock.css">
+<script src="assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">uikit proposal</a> · chips</p>
+<h1>Chips: what the entities are, and what a chip holds</h1>
+<p class="mock-note">
+  A <strong>chip</strong> is one named thing drawn the same way everywhere: a small icon in a tinted circle, the name, and
+  up to two lines beneath it. The kit draws it with its chip classes (<code>kit-chip</code>, <code>kit-chip-ico</code>,
+  <code>kit-chip-body</code>, <code>kit-chip-l1</code>, <code>kit-chip-path</code>, <code>kit-chip-l3</code>). The colour
+  comes from the entity's <strong>kind</strong> (<code>kit-k-user</code>, <code>kit-k-group</code>,
+  <code>kit-k-folder</code>, <code>kit-k-client</code>), so a reader can tell what they are looking at before they read the name.
+  The kit has no chip component to import; the demo app builds its chips from these same classes, and this page does too.
+</p>
+
+<h2 class="mock-state is-first">1 · Anatomy</h2>
+<div class="mock-frame" style="padding:var(--space-5)">
+  <span class="kit-chip kit-chip-list kit-k-user">
+    <span class="kit-chip-ico" aria-hidden="true"><span class="mock-ph">◉</span></span>
+    <span class="kit-chip-body">
+      <span class="kit-chip-l1"><a class="kit-chip-name" href="#">Ada Example</a> <span class="kit-pill">owner</span></span>
+      <span class="kit-chip-path"><span>Harbor Example Ltd</span></span>
+      <span class="kit-chip-l3">ada@example.org</span>
+    </span>
+  </span>
+</div>
+<ol class="mock-note" style="list-style:none;padding:0">
+  <li><strong>1 · Icon</strong>: the kind's icon, in the kind's tint. Decorative; the name says what it is.</li>
+  <li><strong>2 · Name</strong>: bold. A link when the entity has its own page, plain text when it does not.</li>
+  <li><strong>3 · Pills (optional, on the name line)</strong>: one short state or type, e.g. <code>team</code>, <code>suspended</code>,
+    <code>owner</code>. At most two; more belong on the entity's page.</li>
+  <li><strong>4 · Path (optional)</strong>: where the entity sits, separated by <code>›</code>, e.g. <code>Harbor Example Ltd › shop</code>.</li>
+  <li><strong>5 · Explain line (optional)</strong>: one muted line that says the thing the name does not, e.g. an email or a count.
+    A list that already says what a kind is once above its rows leaves it out.</li>
+</ol>
+
+<h2 class="mock-state">2 · The entities, their kind, and what each chip holds</h2>
+<table style="width:100%;border-collapse:collapse;font-size:var(--font-size-s)">
+  <tr><th style="text-align:left">Entity</th><th style="text-align:left">Kind (colour)</th><th style="text-align:left">Icon</th><th style="text-align:left">Name</th><th style="text-align:left">Path</th><th style="text-align:left">Explain line</th><th style="text-align:left">Pills</th><th style="text-align:left">Where it lives</th></tr>
+  <tr><td>Person</td><td>user</td><td>user</td><td>display name</td><td>—</td><td>email</td><td>role here, <code>suspended</code></td><td>Settings members, people list, audit actor, invitation</td></tr>
+  <tr><td>Personal account</td><td>user</td><td>user</td><td>display name</td><td>—</td><td>email</td><td><code>personal</code></td><td>account lists, staff accounts, domain's account</td></tr>
+  <tr><td>Team account</td><td>group</td><td>users</td><td>account name</td><td>—</td><td>member count, e.g. "3 members"</td><td><code>team</code>, <code>suspended</code></td><td>account picker, switcher, staff accounts, domain's account</td></tr>
+  <tr><td>Project</td><td>folder</td><td>folders</td><td>project name</td><td>account › project</td><td>slug, e.g. <code>shop</code></td><td>—</td><td>projects list, search, audit subject</td></tr>
+  <tr><td>Domain (a challenge name)</td><td>client</td><td>globe</td><td>the DNS name</td><td>project</td><td>domains behind it, e.g. "+1 more"</td><td><code>not resolving</code>, <code>unqueried</code></td><td>staff domains, project detail, search</td></tr>
+  <tr><td>Live challenge</td><td>client</td><td>refresh</td><td>the alias</td><td>domain</td><td>the key name, e.g. "_acme-challenge"</td><td><code>waiting</code>, <code>active</code></td><td>challenges screen, search, audit subject</td></tr>
+  <tr><td>API key</td><td>client</td><td>key</td><td>key name</td><td>project</td><td>the grants, e.g. "DNS-01 for 2 domains"</td><td><code>revoked</code></td><td>project keys, settings</td></tr>
+  <tr><td>Invitation</td><td>user</td><td>mail</td><td>address invited</td><td>account</td><td>role offered</td><td><code>pending</code>, <code>expired</code></td><td>settings members</td></tr>
+</table>
+<p class="mock-note">
+  The explain lines and pills are the values the mock pages show, not an inventory checked against the code; a state
+  named here that the code does not have is a mistake to fix in the table, before any chip is built.<br>
+  Not chips: a <strong>staff log entry</strong> and an <strong>audit entry</strong> are rows of text with a time, an actor and a
+  verb; the actor is a person or account chip, the object is the entity's own chip. Identifiers (ids, serials) and timestamps stay text.
+</p>
+
+<h2 class="mock-state">3 · Every kind, the way it looks in a list</h2>
+<div class="mock-frame" style="padding:var(--space-5);display:grid;gap:var(--space-4)">
+  <span class="kit-chip kit-chip-list kit-k-user"><span class="kit-chip-ico"><span class="mock-ph">◉</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><a class="kit-chip-name" href="#">Ada Example</a> <span class="kit-pill">owner</span></span><span class="kit-chip-l3">ada@example.org</span></span></span>
+  <span class="kit-chip kit-chip-list kit-k-group"><span class="kit-chip-ico"><span class="mock-ph">⚇</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><a class="kit-chip-name" href="#">Harbor Example Ltd</a> <span class="kit-pill">team</span></span><span class="kit-chip-l3">3 members</span></span></span>
+  <span class="kit-chip kit-chip-list kit-k-folder"><span class="kit-chip-ico"><span class="mock-ph">▤</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><a class="kit-chip-name" href="#">shop</a></span><span class="kit-chip-path"><span>Harbor Example Ltd</span></span></span></span>
+  <span class="kit-chip kit-chip-list kit-k-client"><span class="kit-chip-ico"><span class="mock-ph">◎</span></span><span class="kit-chip-body"><span class="kit-chip-l1"><span class="kit-chip-name">shop.example.org</span> <span class="kit-pill warn">not resolving</span></span><span class="kit-chip-path"><span>Harbor Example Ltd</span><span class="kit-sep" aria-hidden="true"> › </span><span>shop</span></span></span></span>
+</div>
+
+<h2 class="mock-state">4 · Rules for using chips</h2>
+<ol class="mock-note" style="list-style:decimal;padding-left:var(--space-5)">
+  <li><strong>One kind, one colour.</strong> A person is always blue, a team is always violet-grey, a project is always amber, a
+    domain, challenge or key is always teal. The colour never names a state; state is a pill.</li>
+  <li><strong>The name is a link only when the entity has a page.</strong> A chip for an entity with no page is plain text, and
+    it does not underline on hover.</li>
+  <li><strong>At most two pills and one path.</strong> More is the entity's page, not the chip.</li>
+  <li><strong>Use the chip wherever a named entity is shown</strong>: in a list cell, a table, a search result, a picker, the top
+    of a detail page, an audit row, a notice that names one. Use plain text only for a value that is not an entity
+    (a count, a date, an identifier).</li>
+  <li><strong>The same chip everywhere.</strong> A search result, a list row and a detail header draw the same chip; only the
+    explain line changes with the place.</li>
+</ol>
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

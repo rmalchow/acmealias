@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant · Account switcher</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">tenant pages</a> · <a href="../index.html">uikit proposal</a> · Account switcher</p>
+<h1>Account switcher</h1>
+<p class="mock-note">
+  The account this session is acting in, and the menu that changes it. It sits in the top bar and is always shown, even with one account.
+  Source <code>frontend/projects/console/src/app/features/accounts/account-switcher.component.ts</code>. Example data only.
+</p>
+
+<h2>What changes from today</h2>
+<ul>
+  <li>The switcher is a kit menu (section 12): a trigger button, the items as <code>role="menuitem"</code>, and the arrow keys and Escape as the kit provides.</li>
+  <li>Items are buttons, with the kit’s icons for personal and team accounts. The ticked item is the current one; suspended items are disabled and marked, never removed.</li>
+  <li>The filter appears at five accounts and takes focus on open, as a kit search field in the menu.</li>
+  <li>A refused switch shows the service’s reason in the menu it was picked from. The mock shows the reason as an example.</li>
+  <li>The end slot holds the switcher beside the language and user menus. The canonical shell in <code>shell.html</code> has no switcher slot; this page adds one for the menu to hang from.</li>
+</ul>
+
+<h2 class="mock-state is-first">1 · Open: personal, team and the way to add one</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu" aria-expanded="true"><span class="mock-ph">◉</span> <span class="name">Platform team</span> <span class="mock-ph">⌄</span></button>
+      <div class="kit-menu" role="menu" aria-label="Account: Platform team" style="right:6rem;top:3.2rem;min-width:16rem">
+    <button role="menuitem" type="button" aria-checked="false"><span class="mock-ph">◉</span> <span class="item-name">Personal</span></button>
+    <button role="menuitem" type="button" aria-checked="true"><span class="mock-ph">◎</span> <span class="item-name">Platform team</span> <span class="mock-ph">✓</span></button>
+    <button role="menuitem" type="button" aria-checked="false" disabled><span class="mock-ph">◎</span> <span class="item-name">Sandbox</span> <span class="kit-pill warn">Suspended</span></button>
+    <hr role="separator">
+    <a role="menuitem" href="accounts-picker.html"><span class="mock-ph">▤</span> All accounts</a>
+    <a role="menuitem" href="account-new.html"><span class="mock-ph">+</span> Add a team account</a>
+  </div>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:26rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Projects</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 projects</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-body"><div class="kit-empty"><p class="kit-state-text">Behind the menu.</p></div></div></section>
+    </main>
+  </div>
+  
+</div>
+
+<h2 class="mock-state">2 · Filtered: five or more accounts</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu" aria-expanded="true"><span class="mock-ph">◉</span> <span class="name">Platform team</span> <span class="mock-ph">⌄</span></button>
+      <div class="kit-menu" role="menu" aria-label="Account: Platform team" style="right:6rem;top:3.2rem;min-width:16rem">
+    <label class="kit-search filter"><span class="mock-ph">⌕</span><input type="search" aria-label="Filter accounts" value="pla" autofocus></label>
+    <button role="menuitem" type="button" aria-checked="false"><span class="mock-ph">◎</span> <span class="item-name">Platform staging</span></button>
+    <button role="menuitem" type="button" aria-checked="true"><span class="mock-ph">◎</span> <span class="item-name">Platform team</span><span class="mock-ph">✓</span></button>
+    <button role="menuitem" type="button" aria-checked="false"><span class="mock-ph">◎</span> <span class="item-name">Platform sandbox</span></button>
+    <hr role="separator">
+    <a role="menuitem" href="accounts-picker.html"><span class="mock-ph">▤</span> All accounts</a>
+    <a role="menuitem" href="account-new.html"><span class="mock-ph">+</span> Add a team account</a>
+  </div>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:26rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Projects</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 projects</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-body"><div class="kit-empty"><p class="kit-state-text">Behind the menu.</p></div></div></section>
+    </main>
+  </div>
+  
+</div>
+
+<h2 class="mock-state">3 · A refused switch: the service’s reason in the menu</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu" aria-expanded="true"><span class="mock-ph">◉</span> <span class="name">Platform team</span> <span class="mock-ph">⌄</span></button>
+      <div class="kit-menu" role="menu" aria-label="Account: Platform team" style="right:6rem;top:3.2rem;min-width:16rem">
+    <p class="kit-notice bad" role="alert" style="margin:.5rem"><span class="kit-visually-hidden">Error: </span>Your membership in Sandbox was removed. Choose another account.</p>
+    <button role="menuitem" type="button" aria-checked="false"><span class="mock-ph">◉</span> <span class="item-name">Personal</span></button>
+    <button role="menuitem" type="button" aria-checked="true"><span class="mock-ph">◎</span> <span class="item-name">Platform team</span><span class="mock-ph">✓</span></button>
+    <hr role="separator">
+    <a role="menuitem" href="accounts-picker.html"><span class="mock-ph">▤</span> All accounts</a>
+    <a role="menuitem" href="account-new.html"><span class="mock-ph">+</span> Add a team account</a>
+  </div>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:26rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Projects</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 projects</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-body"><div class="kit-empty"><p class="kit-state-text">Behind the menu.</p></div></div></section>
+    </main>
+  </div>
+  
+</div>
+
+<h2 class="mock-state">4 · Staff only: the staff console entry, in a new tab</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu" aria-expanded="true"><span class="mock-ph">◉</span> <span class="name">Platform team</span> <span class="mock-ph">⌄</span></button>
+      <div class="kit-menu" role="menu" aria-label="Account: Platform team" style="right:6rem;top:3.2rem;min-width:16rem">
+    <button role="menuitem" type="button" aria-checked="false"><span class="mock-ph">◉</span> <span class="item-name">Personal</span></button>
+    <button role="menuitem" type="button" aria-checked="true"><span class="mock-ph">◎</span> <span class="item-name">Platform team</span><span class="mock-ph">✓</span></button>
+    <hr role="separator">
+    <a role="menuitem" href="accounts-picker.html"><span class="mock-ph">▤</span> All accounts</a>
+    <a role="menuitem" href="account-new.html"><span class="mock-ph">+</span> Add a team account</a>
+    <hr role="separator">
+    <a role="menuitem" class="staff" href="#" target="_blank" rel="noopener"><span class="mock-ph">⛨</span> Staff console <span class="mock-ph">↗</span></a>
+  </div>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:26rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Projects</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 projects</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-body"><div class="kit-empty"><p class="kit-state-text">Behind the menu.</p></div></div></section>
+    </main>
+  </div>
+  
+</div>
+
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

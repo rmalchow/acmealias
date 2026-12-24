@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant · Role editor</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">tenant pages</a> · <a href="../index.html">uikit proposal</a> · Role editor</p>
+<h1>Role editor</h1>
+<p class="mock-note">
+  The dialog that creates or edits a role: its name, its description, and the grants it confers.
+  Source <code>frontend/projects/console/src/app/features/roles/role-editor.modal.ts, grant-composer.component.ts</code>. Example data only.
+</p>
+
+<h2>What changes from today</h2>
+<ul>
+  <li>The name and description are kit split rows. The grants are a list the reader builds row by row, with the composer below it.</li>
+  <li>A grant that reaches what it contains is labelled “and what it contains”, in words, not in an icon.</li>
+  <li>The unrestricted role is not editable and has no pencil, so it cannot appear here (the roles table shows it as “Everything”, with no pencil).</li>
+</ul>
+
+<h2 class="mock-state is-first">1 · New role: the name is required before Create</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Settings</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">Platform team</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Nodes</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Nodes"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span>fra-1</span><br><span class="kit-mono kit-hint">203.0.113.10</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="re-t1" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(44rem,92%)">
+    <h2 id="re-t1">New role</h2>
+    <form class="kit-form" onsubmit="return false">
+<div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="re-name">Name <span class="kit-required" aria-hidden="true">*</span></label><p class="kit-field-hint">Unique in this account; shown in the audit log.</p></div><div><input id="re-name" name="name" value="" placeholder="operators" required autocomplete="off"></div></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="re-desc">Description</label></div><div><input id="re-desc" name="description" value="" placeholder="Manage inventory in staging" autocomplete="off"></div></div>
+      <h3>Grants</h3><p class="kit-hint">Each row is one permission: what it applies to, which object, and what may be done.</p>
+      <div class="kit-form-row group"><select aria-label="Applies to"><option>Project</option><option>Node</option><option>Domain</option><option>Anything in this account</option></select> <input placeholder="Object id (blank = any)" aria-label="Object id"> <select aria-label="Action"><option>Action…</option><option>Write inventory</option><option>Read inventory</option></select> <label class="kit-check"><input type="checkbox"> and what it contains</label> <button type="button" disabled>Add grant</button></div>
+    </form>
+    <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit" disabled>Create role</button></footer>
+  </dialog>
+</div>
+
+<h2 class="mock-state">2 · Edit: the existing grants, one per row</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Settings</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">Platform team</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Nodes</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Nodes"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span>fra-1</span><br><span class="kit-mono kit-hint">203.0.113.10</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="re-t2" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(44rem,92%)">
+    <h2 id="re-t2">Edit Operators</h2>
+    <form class="kit-form" onsubmit="return false">
+<div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="re-name">Name <span class="kit-required" aria-hidden="true">*</span></label><p class="kit-field-hint">Unique in this account; shown in the audit log.</p></div><div><input id="re-name" name="name" value="operators" placeholder="operators" required autocomplete="off"></div></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="re-desc">Description</label></div><div><input id="re-desc" name="description" value="Manage inventory in staging" placeholder="Manage inventory in staging" autocomplete="off"></div></div>
+      <h3>Grants</h3><div class="kit-data-list" role="table" aria-label="Grants" style="--kit-cols: minmax(12rem,1.6fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(7rem,1fr)"><kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader">Applies to</span><span role="columnheader">Object id</span><span role="columnheader">Action</span><span role="columnheader">Reaches</span><span role="columnheader"></span></kit-column-head><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell">Project</div><div class="kit-data-cell kit-mono" role="cell">example-shop</div><div class="kit-data-cell" role="cell">Write inventory</div><div class="kit-data-cell" role="cell"><span class="kit-hint">and what it contains</span></div><div class="kit-data-cell" role="cell"></div></div></div><p class="kit-hint">Each row is one permission: what it applies to, which object, and what may be done.</p>
+      <div class="kit-form-row group"><select aria-label="Applies to"><option>Project</option><option>Node</option><option>Domain</option><option>Anything in this account</option></select> <input placeholder="Object id (blank = any)" aria-label="Object id"> <select aria-label="Action"><option>Action…</option><option>Write inventory</option><option>Read inventory</option></select> <label class="kit-check"><input type="checkbox"> and what it contains</label> <button type="button" disabled>Add grant</button></div>
+    </form>
+    <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit">Save role</button></footer>
+  </dialog>
+</div>
+
+<h2 class="mock-state">3 · Refused: the service’s reason under the form</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Settings</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">Platform team</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Nodes</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Nodes"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span>fra-1</span><br><span class="kit-mono kit-hint">203.0.113.10</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="re-t3" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(44rem,92%)">
+    <h2 id="re-t3">New role</h2>
+    <form class="kit-form" onsubmit="return false">
+<div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="re-name">Name <span class="kit-required" aria-hidden="true">*</span></label><p class="kit-field-hint">Unique in this account; shown in the audit log.</p></div><div><input id="re-name" name="name" value="operators" placeholder="operators" required autocomplete="off"></div></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="re-desc">Description</label></div><div><input id="re-desc" name="description" value="" placeholder="Manage inventory in staging" autocomplete="off"></div></div>
+      <h3>Grants</h3><p class="kit-hint">Each row is one permission: what it applies to, which object, and what may be done.</p>
+      <div class="kit-form-row group"><select aria-label="Applies to"><option>Project</option><option>Node</option><option>Domain</option><option>Anything in this account</option></select> <input placeholder="Object id (blank = any)" aria-label="Object id"> <select aria-label="Action"><option>Action…</option><option>Write inventory</option><option>Read inventory</option></select> <label class="kit-check"><input type="checkbox"> and what it contains</label> <button type="button" disabled>Add grant</button></div>
+      <p class="kit-notice bad" role="alert"><span class="kit-visually-hidden">Error: </span>A role named “operators” already exists in this account.</p>
+    </form>
+    <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit">Create role</button></footer>
+  </dialog>
+</div>
+
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

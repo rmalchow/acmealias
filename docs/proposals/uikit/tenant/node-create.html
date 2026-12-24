@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant · Add node</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">tenant pages</a> · <a href="../index.html">uikit proposal</a> · Add node</p>
+<h1>Add node</h1>
+<p class="mock-note">
+  The dialog that adds a node, the machine that answers challenges, with at least one address.
+  Source <code>frontend/projects/console/src/app/features/projects/node-create.modal.ts</code>. Example data only.
+</p>
+
+<h2>What changes from today</h2>
+<ul>
+  <li>Name is the label the table uses; the API field is still <code>label</code>. Both IPv4 and IPv6 are optional, but one of them is required.</li>
+  <li>The Add node button stays disabled until the name and one address are filled, so the reader is not told afterwards.</li>
+  <li>A failed save keeps what was typed and shows the service’s reason under the field it concerns.</li>
+</ul>
+
+<h2 class="mock-state is-first">1 · Empty: the button waits for a name and an address</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Example shop</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 nodes</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Nodes</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Nodes"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span>fra-1</span><br><span class="kit-mono kit-hint">203.0.113.10</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="nc-t1" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(34rem,92%)">
+    <h2 id="nc-t1">Add node</h2>
+    <form class="kit-form" onsubmit="return false">
+<div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="nc-name">Name <span class="kit-required" aria-hidden="true">*</span></label></div><div><input id="nc-name" name="label" value="" placeholder="e.g. fra-1" required autocomplete="off"></div></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="nc-v4">IPv4</label></div><div><input id="nc-v4" class="kit-mono" name="nc-v4" value="" placeholder="203.0.113.10" autocomplete="off"></div></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="nc-v6">IPv6</label><p class="kit-field-hint">At least one address.</p></div><div><input id="nc-v6" class="kit-mono" name="ipv6" value="" placeholder="2001:db8::10" autocomplete="off"></div></div>
+    </form>
+    <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit" disabled>Add node</button></footer>
+  </dialog>
+</div>
+
+<h2 class="mock-state">2 · Filled, ready to add</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Example shop</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 nodes</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Nodes</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Nodes"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span>fra-1</span><br><span class="kit-mono kit-hint">203.0.113.10</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="nc-t2" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(34rem,92%)">
+    <h2 id="nc-t2">Add node</h2>
+    <form class="kit-form" onsubmit="return false">
+<div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="nc-name">Name <span class="kit-required" aria-hidden="true">*</span></label></div><div><input id="nc-name" name="label" value="fra-2" placeholder="e.g. fra-1" required autocomplete="off"></div></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="nc-v4">IPv4</label></div><div><input id="nc-v4" class="kit-mono" name="nc-v4" value="203.0.113.11" placeholder="203.0.113.10" autocomplete="off"></div></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="nc-v6">IPv6</label><p class="kit-field-hint">At least one address.</p></div><div><input id="nc-v6" class="kit-mono" name="ipv6" value="" placeholder="2001:db8::10" autocomplete="off"></div></div>
+    </form>
+    <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit">Add node</button></footer>
+  </dialog>
+</div>
+
+<h2 class="mock-state">3 · Refused: the service’s reason, typed values kept</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Example shop</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 nodes</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Nodes</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Nodes"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span>fra-1</span><br><span class="kit-mono kit-hint">203.0.113.10</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="nc-t3" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(34rem,92%)">
+    <h2 id="nc-t3">Add node</h2>
+    <form class="kit-form" onsubmit="return false">
+<div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="nc-name">Name <span class="kit-required" aria-hidden="true">*</span></label></div><div><input id="nc-name" name="label" value="fra-1" placeholder="e.g. fra-1" required autocomplete="off"></div></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="nc-v4">IPv4</label></div><div><input id="nc-v4" class="kit-mono" name="nc-v4" value="203.0.113.10" placeholder="203.0.113.10" autocomplete="off"></div></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="nc-v6">IPv6</label><p class="kit-field-hint">At least one address.</p></div><div><input id="nc-v6" class="kit-mono" name="ipv6" value="" placeholder="2001:db8::10" autocomplete="off"><p class="kit-field-error" id="nc-v6-err" role="alert">The service could not be reached.</p></div></div>
+    </form>
+    <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit">Add node</button></footer>
+  </dialog>
+</div>
+
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

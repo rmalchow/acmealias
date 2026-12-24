@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant · New key</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">tenant pages</a> · <a href="../index.html">uikit proposal</a> · New key</p>
+<h1>New key</h1>
+<p class="mock-note">
+  The dialog that makes a key. A project key is for one project’s challenges; a system key holds a role and is for a pipeline or a script.
+  Source <code>frontend/projects/console/src/app/features/apikeys/apikey-create.modal.ts</code>. Example data only.
+</p>
+
+<h2>What changes from today</h2>
+<ul>
+  <li>Both kinds share one dialog: a system key adds a role, and a project key adds the node restriction.</li>
+  <li>The restriction is a kit toggle with its help beside it, and it says the nodes it currently names.</li>
+  <li>Expiry is a short list of the periods people pick, not a typed duration.</li>
+</ul>
+
+<h2 class="mock-state is-first">1 · A project key: note, expiry, node restriction</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Example shop</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 nodes · 3 domains</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Domains</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Domains"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-mono">shop.example.org</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill warn">waiting for delegation</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="ak-t1" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(34rem,92%)">
+    <h2 id="ak-t1">New project key</h2>
+    <form class="kit-form" onsubmit="return false">
+<div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="ak-note">Note</label></div><div><input id="ak-note" name="note" placeholder="e.g. gateway renewals" autocomplete="off"></div></div>
+      
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="ak-exp">Expires</label></div><div><select id="ak-exp" name="expiresIn"><option>30 days</option><option selected>90 days</option><option>1 year</option><option>Never</option></select></div></div>
+      <div><label class="kit-check"><input type="checkbox" checked> Only from this project’s nodes</label><p class="kit-field-hint">Now: 203.0.113.10, 198.51.100.7. Add a node and the new node works, with no change here.</p></div>
+    </form>
+    <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit">Create key</button></footer>
+  </dialog>
+</div>
+
+<h2 class="mock-state">2 · A system key: a role is required before Create</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Example shop</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 nodes · 3 domains</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Domains</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Domains"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-mono">shop.example.org</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill warn">waiting for delegation</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="ak-t2" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(34rem,92%)">
+    <h2 id="ak-t2">New system key</h2>
+    <form class="kit-form" onsubmit="return false">
+<div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="ak-note">Note</label></div><div><input id="ak-note" name="note" placeholder="e.g. gateway renewals" autocomplete="off"></div></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="ak-role">Role <span class="kit-required" aria-hidden="true">*</span></label></div><div><select id="ak-role" name="roleId" required><option disabled selected>Choose a role</option><option>Operators</option><option>Viewers</option></select></div></div>
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="ak-exp">Expires</label></div><div><select id="ak-exp" name="expiresIn"><option>30 days</option><option selected>90 days</option><option>1 year</option><option>Never</option></select></div></div>
+    </form>
+    <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit" disabled>Create key</button></footer>
+  </dialog>
+</div>
+
+<h2 class="mock-state">3 · Refused: the service’s reason; the key is not made</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:30rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Example shop</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 nodes · 3 domains</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Domains</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Domains"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-mono">shop.example.org</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill warn">waiting for delegation</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="ak-t3" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(34rem,92%)">
+    <h2 id="ak-t3">New project key</h2>
+    <form class="kit-form" onsubmit="return false">
+<div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="ak-note">Note</label></div><div><input id="ak-note" name="note" placeholder="e.g. gateway renewals" autocomplete="off"></div></div>
+      
+      <div class="kit-form-row split"><div class="kit-form-label"><label class="kit-label" for="ak-exp">Expires</label></div><div><select id="ak-exp" name="expiresIn"><option>30 days</option><option selected>90 days</option><option>1 year</option><option>Never</option></select></div></div>
+      <div><label class="kit-check"><input type="checkbox" checked> Only from this project’s nodes</label><p class="kit-field-hint">Now: 203.0.113.10, 198.51.100.7. Add a node and the new node works, with no change here.</p></div>
+    </form>
+    <p class="kit-notice bad" role="alert"><span class="kit-visually-hidden">Error: </span>403 Forbidden: your permissions do not allow this</p>
+    <footer class="kit-dialog-actions"><button type="button" class="kit-btn ghost">Cancel</button><button class="kit-btn primary" type="submit">Create key</button></footer>
+  </dialog>
+</div>
+
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

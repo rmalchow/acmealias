@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uikit · staff · Signed out</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:80rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">staff pages</a> · <a href="../index.html">uikit proposal</a></p>
+<h1>Signed out</h1>
+<p class="mock-note"><strong>Route</strong> <code>any route, when there is no session</code> · <strong>Source</strong> <code>frontend/projects/admin/src/app/app.component.ts (shared screen: frontend/projects/shared/src/lib/ui/signed-out.component.ts)</code>. Every screen is read-only. The staff app has no account guard: the service decides who is staff and filters and pages every list. Example data only (example.org).</p>
+<h3>What changes from today</h3>
+<ul class="mock-note" style="list-style:disc;padding-left:2rem"><li>The screen is the shared signed-out block in the kit's centred form: one primary large button, "Sign in", which starts the staff application's own sign-in.</li><li>It is served from the address typed, and it says where the next step goes ("You will continue at auth.localhost."), as before.</li><li>No frame, no navigation and no accent: the staff chrome appears only after a session exists, so the signed-out page cannot be mistaken for a session.</li><li>No search, language or theme control on this page (the shell mock's search applies once signed in).</li></ul>
+<h2 class="mock-state">1 · Signed out</h2>
+<div class="mock-frame" style="min-height:22rem"><main class="out" style="display:grid;place-items:center;text-align:center;padding:var(--space-6);min-height:22rem;align-content:center"><div><span class="mock-ph" style="font-size:2.5rem">◆</span><h1 style="margin:.5rem 0 0">acmealias</h1><p class="kit-hint">Staff console</p><button type="button" class="kit-btn primary large" style="margin:1rem 0">Sign in</button><p class="kit-hint">You will continue at auth.localhost.</p></div></main></div>
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

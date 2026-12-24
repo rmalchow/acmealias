@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant · Audit log</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">tenant pages</a> · <a href="../index.html">uikit proposal</a> · Audit</p>
+<h1>Audit log</h1>
+<p class="mock-note">
+  Route <code>/audit</code>, with optional <code>?project=</code>, <code>from</code>, <code>to</code>, <code>action</code>, <code>actor</code>, <code>object</code>, <code>class</code>.
+  Source <code>frontend/projects/console/src/app/features/audit/audit.component.ts</code> and <code>audit-vocab.ts</code>.
+  Example data only.
+</p>
+
+<h2>What changes from today</h2>
+<ul>
+  <li>The log is a kit data list of four columns (when, actor, event, details). Below 64rem each row stacks, with the event as its title (section 8).</li>
+  <li>The filters are a kit toolbar. On a narrow screen they fold behind one Filters button; “More” reveals object type and class (section 3, Case F).</li>
+  <li>Each row’s details open inline, with the changed fields and their former values. The row’s expand control is a kit icon button with its name in the aria-label.</li>
+  <li>The pager is the kit’s, at the toolbar’s end (section 20). The count sits in the list footer, not in the heading (section 10, rule 4).</li>
+</ul>
+
+<h2 class="mock-state is-first">1 · Populated, collapsed rows</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console">
+        <span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span>
+        <span class="kit-sub">Console</span>
+      </a>
+    </div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav" aria-label="Sections"><nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html" class="is-current"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+    </nav></aside>
+    <main class="kit-shell-main" id="main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Audit log</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">Who changed what, and when.</p></div></div>
+      <section class="kit-card flush">
+        <div class="kit-toolbar">
+          <div class="kit-bar-start">
+            <button class="kit-btn ghost" type="button" aria-expanded="false"><span class="mock-ph">⛛</span> Filters <span class="mock-ph">⌄</span></button>
+          </div>
+          <div class="kit-bar-end"><span class="kit-pager"><select class="size" aria-label="Rows per page"><option>25</option></select><button class="slot nav" type="button" aria-label="Previous page" disabled><span class="mock-ph">‹</span></button><button class="slot nav" type="button" aria-label="Next page"><span class="mock-ph">›</span></button></span></div>
+        </div>
+        <div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Audit entries" style="--kit-cols: minmax(12rem,1.6fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(7rem,1fr)">
+          <kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader">When</span><span role="columnheader">Actor</span><span role="columnheader">Event</span><span role="columnheader"><span class="visually-hidden">Details</span></span></kit-column-head>
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell">Dec 23, 16:40</div><div class="kit-data-cell" role="cell">Kim · Admin</div><div class="kit-data-cell" role="cell"><strong>Key created</strong><br><span class="kit-mono kit-hint">k_7f3a9c</span> <span class="kit-hint">in example-shop</span></div><div class="kit-data-cell kit-row-actions" role="cell"><button class="kit-btn icon" type="button" aria-expanded="false" aria-label="Details of Key created"><span class="mock-ph">⌄</span></button></div></div>
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell">Dec 23, 09:02</div><div class="kit-data-cell" role="cell">Command line</div><div class="kit-data-cell" role="cell"><strong>Domain added</strong><br><span class="kit-mono kit-hint">mail.example.org</span> <span class="kit-hint">in example-shop</span></div><div class="kit-data-cell kit-row-actions" role="cell"><button class="kit-btn icon" type="button" aria-expanded="false" aria-label="Details of Domain added"><span class="mock-ph">⌄</span></button></div></div>
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell">Dec 21, 11:18</div><div class="kit-data-cell" role="cell">System</div><div class="kit-data-cell" role="cell"><strong>Key expired</strong><br><span class="kit-mono kit-hint">k_2b8e41</span> <span class="kit-pill">System</span></div><div class="kit-data-cell kit-row-actions" role="cell"><button class="kit-btn icon" type="button" aria-expanded="false" aria-label="Details of Key expired"><span class="mock-ph">⌄</span></button></div></div>
+        </div>
+        <div class="kit-list-foot"><span>3 entries</span></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">2 · A change, expanded: the changed fields with their former value</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html">Projects</a><a href="audit.html" class="is-current">Audit</a><a href="settings.html">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Audit log</h1></div></div></div>
+      <section class="kit-card flush"><div class="kit-toolbar"><div class="kit-bar-start"><button class="kit-btn ghost" type="button" aria-expanded="false"><span class="mock-ph">⛛</span> Filters</button></div></div>
+        <div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Audit entries">
+          <div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell">Dec 22, 18:30</div><div class="kit-data-cell" role="cell">Kim · Admin</div><div class="kit-data-cell" role="cell"><strong>Domain changed</strong><br><span class="kit-mono kit-hint">shop.example.org</span></div><div class="kit-data-cell kit-row-actions" role="cell"><button class="kit-btn icon" type="button" aria-expanded="true" aria-label="Details of Domain changed"><span class="mock-ph">⌃</span></button></div></div>
+          <div class="kit-row kit-data-row" role="row" style="display:block"><div class="kit-card-body-padded">
+            <dl class="kit-kv"><dt>Observe TLS</dt><dd>yes <span class="kit-hint">was no</span></dd><dt>Hostname to test</dt><dd class="kit-mono">a.shop.example.org</dd><dt>Request</dt><dd class="kit-mono">req_91c2</dd></dl>
+            <p class="kit-hint">Client IP 198.51.100.20. Internal fields are hidden. <button class="kit-btn ghost small" type="button" aria-pressed="false">All fields</button></p>
+          </div></div>
+        </div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">3 · Filters open, narrow screen: the project filter from the Activity tab</h2>
+<div class="mock-frame" style="max-width:24rem">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span></span></a></div>
+    <div class="kit-middle"><button class="kit-btn icon ghost" type="button" aria-label="Search"><span class="mock-ph">⌕</span></button></div>
+    <div class="end"><button class="kit-btn ghost icon" type="button" aria-label="Morgan Example"><span class="kit-avatar">ME</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html">Projects</a><a href="audit.html" class="is-current">Audit</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Audit log</h1></div></div></div>
+      <section class="kit-card flush"><div class="kit-toolbar" style="flex-wrap:wrap">
+        <button class="kit-btn ghost" type="button" aria-expanded="true"><span class="mock-ph">⛛</span> Filters (1) <span class="mock-ph">⌃</span></button>
+        <form class="kit-form" style="width:100%" onsubmit="return false">
+          <div class="kit-form-row split"><label class="kit-label" for="au-p">Project</label><select id="au-p"><option>Only example-shop</option></select></div>
+          <div class="kit-form-row split"><label class="kit-label" for="au-e">Event</label><select id="au-e"><option>Any</option></select></div>
+          <div class="kit-form-row split"><label class="kit-label" for="au-a">Actor</label><input id="au-a" placeholder="e.g. kim" autocomplete="off"></div>
+          <div class="kit-form-row split"><label class="kit-label" for="au-f">From</label><input id="au-f" type="date" value="2026-12-01"></div>
+          <button class="kit-btn ghost" type="button" aria-hidden="false">More</button> <button class="kit-btn ghost" type="button">Clear</button>
+        </form>
+      </div>
+        <div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Audit entries"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><strong>Key created</strong><br><span class="kit-hint">Dec 23 · Kim</span></div></div></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">4 · No entry matches these filters</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html">Projects</a><a href="audit.html" class="is-current">Audit</a><a href="settings.html">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Audit log</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">0 entries matching</p></div></div>
+      <section class="kit-card flush"><div class="kit-toolbar"><div class="kit-bar-start"><button class="kit-btn ghost" type="button" aria-expanded="true">Filters (2) <span class="mock-ph">⌃</span></button></div><div class="kit-bar-end"><button class="kit-btn ghost" type="button">Clear</button></div></div>
+        <div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Audit entries" style="--kit-cols: minmax(12rem,1.6fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(7rem,1fr)"><kit-column-head class="kit-column-head kit-data-head" role="row"><span role="columnheader">When</span><span role="columnheader">Actor</span><span role="columnheader">Event</span><span role="columnheader"><span class="visually-hidden">Details</span></span></kit-column-head>
+          <div class="kit-empty"><p class="kit-state-text">No entry matches these filters.</p></div></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<h2 class="mock-state">5 · Could not load: the service’s reason, in the card</h2>
+<div class="mock-frame">
+  <kit-top-bar><header class="kit-top">
+    <div class="start"><a class="brand" href="accounts-picker.html"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a></div>
+    <div class="kit-middle"><div class="kit-search kit-search-field"><input type="search" aria-label="Search" placeholder="Search projects, domains and challenges"><kbd class="kit-key" aria-hidden="true">/</kbd></div></div>
+    <div class="end"><button class="kit-btn ghost" type="button"><span class="kit-avatar">ME</span><span>Morgan Example</span></button></div>
+  </header></kit-top-bar>
+  <div class="kit-shell">
+    <aside class="kit-sidenav"><nav class="kit-nav"><a href="projects.html">Projects</a><a href="audit.html" class="is-current">Audit</a><a href="settings.html">Settings</a></nav></aside>
+    <main class="kit-shell-main">
+      <div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Audit log</h1></div></div></div>
+      <section class="kit-card flush"><p class="kit-notice bad in-card" role="alert"><span class="kit-visually-hidden">Error: </span>400 Bad Request: unknown action “keyy_create”</p>
+        <div class="kit-card-body"><div class="kit-empty"><p class="kit-state-text">The page could not be loaded.</p></div></div></section>
+    </main>
+  </div>
+</div>
+<p class="kit-hint">The 400 text is an example of a service reason, shown verbatim. The action filter is chosen from a list, so a typo cannot reach the service.</p>
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>

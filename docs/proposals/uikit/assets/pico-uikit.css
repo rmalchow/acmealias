@@ -1,0 +1,3579 @@
+/* Snapshot of @pico/pico-uikit 0.11.2 styles (projects/kit/src/styles, concatenated). Mock use only. */
+/* ---- tokens.css ---- */
+/*
+ * Design tokens: the one token file of the apps. Plain CSS, no build.
+ * The names and values here are canonical. Every semantic token is written once with
+ * light-dark(<light>, <dark>); the theme is chosen by color-scheme, set from data-theme on <html>.
+ * Components read semantic tokens only; the palette (--white, --gray-*, --blue-*, ...) is
+ * read only here. Literal values are allowed in this file and nowhere else.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Palette. Read only by this file. */
+  --white: #ffffff;
+  --gray-25: #fbfcfd;
+  --gray-50: #f6f7f9;
+  --gray-100: #eceef2;
+  --gray-200: #dde1e7;
+  --gray-450: #868f9c;
+  --gray-600: #525b68;
+  --gray-900: #161a20;
+  --blue-50: #eaf2fb;
+  --blue-100: #d3e4f7;
+  --blue-600: #0b5cad;
+  --blue-700: #094a8c;
+  --green-50: #ecf7ef;
+  --green-600: #1e7d3a;
+  --red-50: #fdeeee;
+  --red-600: #c22f2f;
+  --red-700: #9e2424;
+
+  /* Surfaces and text */
+  --color-bg: light-dark(var(--gray-50), #0e1116);
+  --color-surface: light-dark(var(--white), #161a20);
+  --color-surface-sunken: light-dark(var(--gray-25), #1b2027);
+  --color-surface-hover: light-dark(var(--gray-100), #232932);
+  --color-surface-raised: light-dark(var(--white), #1b2028);
+  /* The sidenav's background (sidenav.css): the sunken surface, a step lighter than the page in dark mode. */
+  --color-sidenav-bg: var(--color-surface-sunken);
+  --color-border: light-dark(var(--gray-200), #2c333d);
+  --color-border-strong: light-dark(var(--gray-450), #626c79);
+  --color-text: light-dark(var(--gray-900), #e6e9ee);
+  --color-text-muted: light-dark(var(--gray-600), #9aa3b0);
+  --color-text-inverse: light-dark(var(--white), #0e1116);
+  --color-topbar-bg: light-dark(var(--white), #161a20);
+  --card-border: light-dark(transparent, var(--color-border));
+  --color-scrim: rgb(14 17 22 / 0.45);
+  /* The text of the menus a top bar opens, whatever the bar's own text is. */
+  --page-text: var(--color-text);
+  --page-text-muted: var(--color-text-muted);
+
+  /* Disabled (inert controls only; operable ones use --color-text-muted) */
+  --color-disabled-text: color-mix(in srgb, var(--color-text-muted) 65%, var(--color-surface));
+  --color-disabled-border: color-mix(in srgb, var(--color-border) 55%, var(--color-surface));
+  --color-disabled-bg: color-mix(in srgb, var(--color-surface-sunken) 70%, transparent);
+
+  /* Accent family. The app's accent arrives as --accent, --accent-text, ... on :root; the blue
+     fallbacks are the default accent. --color-primary is the text shade: drawn on surfaces. */
+  --color-primary: light-dark(var(--accent-text, var(--blue-600)), var(--accent-text-dark, #7ab4ff));
+  --color-primary-hover: light-dark(
+    color-mix(in srgb, var(--accent-text, var(--blue-600)), black 20%),
+    color-mix(in srgb, var(--accent-text-dark, #7ab4ff), white 30%));
+  --color-primary-text: var(--color-primary);
+  /* Links and focus share one colour; --color-link is an alias of --color-primary. */
+  --color-link: var(--color-primary);
+  --color-primary-fill: light-dark(var(--accent, var(--blue-600)), var(--color-primary));
+  --color-primary-fill-hover: light-dark(var(--accent-hover, var(--blue-700)), var(--color-primary-hover));
+  --color-on-primary: light-dark(var(--accent-on, var(--white)), var(--color-text-inverse));
+  --color-primary-subtle: light-dark(
+    color-mix(in srgb, var(--accent, var(--blue-600)) 10%, white),
+    color-mix(in srgb, var(--accent, var(--blue-600)) 22%, #161a20));
+  --color-primary-selected: light-dark(var(--blue-100), #1d3556);
+
+  /* Danger */
+  --color-danger: light-dark(var(--red-600), #f07070);
+  --color-danger-hover: light-dark(var(--red-700), #f59a9a);
+  --color-danger-subtle: light-dark(var(--red-50), #3a1c1c);
+
+  /* Tones: a text colour and its tint. Light text on its tint keeps 4.5:1. */
+  --tone-ok: light-dark(var(--green-600), #5cc47a);
+  --tone-ok-bg: light-dark(var(--green-50), #15301f);
+  --tone-bad: light-dark(var(--red-600), #f07070);
+  --tone-bad-bg: light-dark(var(--red-50), #3a1c1c);
+  --tone-info: light-dark(var(--blue-600), #7ab4ff);
+  --tone-info-bg: light-dark(var(--blue-50), #16243a);
+  --tone-warn: light-dark(#8a5a00, #f0b45a);
+  --tone-warn-bg: light-dark(#fdf3e1, #33260f);
+  --tone-neutral: light-dark(var(--gray-600), #9aa3b0);
+  --tone-neutral-bg: light-dark(var(--gray-100), #232932);
+
+  /* Kind colours: icons only; as text they fail */
+  --kind-folder: light-dark(#b26a00, #f0b45a);
+  --kind-folder-bg: light-dark(#fdf3e1, #3d2e12);
+  --kind-user: light-dark(var(--blue-600), #7ab4ff);
+  --kind-user-bg: light-dark(var(--blue-50), #1d3556);
+  --kind-group: light-dark(#6b3fb5, #b79cf0);
+  --kind-group-bg: light-dark(#f1ebfb, #33255a);
+  --kind-client: light-dark(#0f7c74, #5cc8bc);
+  --kind-client-bg: light-dark(#e3f5f2, #173d39);
+
+  /* Bars: fixed in both themes (the top bar's dark and accent palettes) */
+  --bar-dark-surface: #161a20;
+  --bar-dark-text: #e6e9ee;
+  --bar-dark-text-muted: #aab2bf;
+  --bar-dark-input-bg: #262c36;
+  --bar-dark-input-border: #3a414d;
+  --bar-accent-ink: #161a20;
+
+  /* Shadows. Each colour is light-dark() on its own: a shadow list cannot sit inside light-dark()
+     because its commas would split the arguments. A dark value of transparent removes the shadow. */
+  --shadow-1: 0 1px 2px light-dark(rgb(22 26 32 / 0.08), rgb(0 0 0 / 0.4));
+  --shadow-section: 0 1px 2px light-dark(rgb(22 26 32 / 0.04), rgb(0 0 0 / 0.3)),
+    0 1px 3px light-dark(rgb(22 26 32 / 0.06), rgb(0 0 0 / 0.3));
+  --shadow-card: 0 1px 2px light-dark(rgb(22 26 32 / 0.04), rgb(0 0 0 / 0.3)),
+    0 4px 12px light-dark(rgb(22 26 32 / 0.04), rgb(0 0 0 / 0.3));
+  --shadow-pop: 0 4px 8px light-dark(rgb(22 26 32 / 0.06), rgb(0 0 0 / 0.5)),
+    0 12px 32px light-dark(rgb(22 26 32 / 0.12), rgb(0 0 0 / 0.5));
+  --shadow-topbar: 0 1px 2px light-dark(rgb(22 26 32 / 0.05), transparent),
+    0 2px 10px light-dark(rgb(22 26 32 / 0.06), transparent);
+
+  /* Focus and logo */
+  /* A small, soft glow in the accent (box-shadow, so it can blur); every focus ring uses it. */
+  --focus-ring: 0 0 0 1px color-mix(in srgb, var(--color-primary) 55%, transparent),
+    0 0 6px 1px color-mix(in srgb, var(--color-primary) 35%, transparent);
+
+  /* Type. The kit loads no font files: the app provides the faces named here. */
+  --font-sans: 'Roboto Condensed Variable', 'Roboto Condensed', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-size-xs: 0.8125rem;
+  --font-size-s: 0.875rem;
+  --font-size-m: 0.9375rem;
+  --font-size-l: 1.0625rem;
+  --font-size-xl: 1.3125rem;
+  --font-size-2xl: 1.625rem;
+
+  /* Space, radius, layout, motion */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --radius-s: 3px;
+  --radius-m: 6px;
+  --border-width: 1px;
+  --icon-size: 1.25rem;
+  --radius-l: 10px;
+  --radius-xl: 14px;
+  --radius-pill: 999px;
+  --control-height: 2rem;
+  --topbar-height: 3.25rem;
+  /* The width of the side nav's column in kit-shell. An app that needs another width sets it on its shell. */
+  --kit-sidenav-width: 14rem;
+  --card-head-height: 3.25rem;
+  /* The vertical padding of a bar (a card's title bar, a toolbar row): what is left of the minimum height around a control,
+     split evenly, with the 1px divider inside the minimum. (52 - 32 - 1) / 2 = 9.5px. */
+  --bar-padding-block: calc((var(--card-head-height) - var(--control-height) - 1px) / 2);
+  --topbar-logo-max-height: 2rem;
+  --topbar-logo-max-width: 10rem;
+  --sidebar-width: 15rem;
+  --aside-width: 17rem;
+  --page-max: 72rem;
+  --content-max-width: 52rem;
+  --card-narrow: 28rem;
+  --form-width: 48rem;
+  --measure: 72ch;
+  --section-padding: var(--space-4);
+  --section-gap: var(--space-5);
+  --row-py: 0.875rem;
+  --row-line: 1.375rem;
+  --row-line-2: 1.25rem;
+  --row-h1: 3.125rem;
+  --row-h2: 4.375rem;
+  --dialog-width-sm: 28rem;
+  --dialog-width-md: 40rem;
+  --dialog-width-lg: 56rem;
+  --transition-fast: 120ms ease-out;
+  --loading-delay: 200ms;
+
+  /* Stacking: every z-index comes from here */
+  --z-scrim: 24;
+  --z-drawer: 25;
+  --z-bar: 30;
+  --z-menu: 40;
+  --z-skip: 70;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* ---- base.css ---- */
+/*
+ * Base element rules and the shared layout pieces of the kit. Plain CSS, loaded after
+ * tokens.css. Every rule is inside the `kit` cascade layer, so an app's own unlayered CSS always wins
+ * without !important. Element rules use :where() (zero specificity).
+ */
+@layer kit {
+  /* A page's content keeps its place when a scrollbar appears: the gutter is always there (every app). */
+  :where(html) {
+    scrollbar-gutter: stable;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  :where(body) {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans, system-ui, sans-serif);
+    font-size: var(--font-size-m);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Korean breaks lines between words (at spaces), never inside one; Chinese and Japanese break anywhere. */
+  :where(:lang(ko)) {
+    word-break: keep-all;
+  }
+
+  :where(h1, h2, h3, h4) {
+    margin: 0 0 var(--space-3);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  :where(h1) {
+    font-size: var(--font-size-2xl);
+    letter-spacing: -0.01em;
+  }
+  :where(h2) {
+    font-size: var(--font-size-xl);
+  }
+  :where(h3) {
+    font-size: var(--font-size-l);
+  }
+  :where(p, ul, ol) {
+    margin: 0 0 var(--space-4);
+  }
+  :where(img, svg) {
+    max-width: 100%;
+  }
+  :where(code) {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+
+  :where(a) {
+    color: var(--color-link);
+    text-underline-offset: 0.15em;
+  }
+  :where(a:hover) {
+    color: var(--color-primary-hover);
+  }
+
+  /* The one focus ring: drawn on every focusable element, never removed except on main. */
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+  :where(h1:focus, main:focus) {
+    outline: none;
+  }
+
+  .muted {
+    color: var(--color-text-muted);
+  }
+  .kit-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+    min-width: 0;
+  }
+  /* A page's one headline, first in its kit-stack, above the page's cards. */
+  .kit-page-title {
+    margin: 0;
+    font-size: var(--font-size-2xl);
+    letter-spacing: -0.01em;
+  }
+
+  /* What sits in the top bar's middle slot (an app's search) fills it: the 26rem column on a wide window, the free space
+     on a narrow one. A global rule, because projected content is outside the bar's own style encapsulation. */
+  kit-top-bar > .kit-top > .kit-middle > * {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* A logo fills the brand's logo area (the square the height of the bar); the spacing is inside the svg. */
+  kit-brand .kit-logo-box > * {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The top bar's menu button (the sidebar's drawer): shown on a narrow window only. */
+  kit-top-bar .kit-top-menu {
+    display: none;
+    margin-inline-start: calc(-1 * var(--space-2));
+  }
+  @media (max-width: 48rem) {
+    kit-top-bar .kit-top-menu {
+      display: inline-flex;
+    }
+  }
+
+  /* kit-card: the one card. No padding of its own: its head and its body wrapper carry all inset. A card of forms and
+     detail content puts its body in kit-card-body-padded (usage: projects/kit/src/USAGE.md, section 5); a list card keeps kit-card-body (flush). */
+  .kit-card {
+    container: kit-card / inline-size;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-card);
+    min-width: 0;
+    > :last-child {
+      margin-bottom: 0;
+    }
+    > :last-child,
+    > :last-child .kit-row:last-child {
+      border-bottom-left-radius: var(--radius-l);
+      border-bottom-right-radius: var(--radius-l);
+    }
+  }
+  /* A card's body is always one of two wrappers (usage: projects/kit/src/USAGE.md, section 5). kit-card-body is flush: no inset of its own,
+     the content insets itself (a list's rows carry the side inset). kit-card-body-padded is the section inset: the
+     section padding above and below, the head's side inset on the sides. The card element itself takes no inset. */
+  .kit-card-body-padded {
+    padding: var(--section-padding) var(--space-5);
+  }
+  /* An inline notice inside a card keeps its own side inset. */
+  .kit-card > .kit-card-pad {
+    padding-inline: var(--space-5);
+  }
+
+  /* A card's header: its title, and its actions (Edit, Save / Cancel) on the right. */
+  .kit-card-head {
+    display: flex;
+    /* Every header slot is top aligned: the title, the pager, the actions. A slot sits at the top of the head's content
+       box, whatever its height. */
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    margin-bottom: 0;
+    /* One height for every head, whatever it holds (a headline, an Edit button, filters): the content is centred in it.
+       The minimum is 52px (--card-head-height), the tallest control is 32px (--control-height), and the 1px divider sits
+       inside the 52px. The vertical padding is what is left over, split evenly: (52 - 32 - 1) / 2 = 9.5px. Because the
+       padding is always there, a head that wraps (a headline above an Edit button) grows by it too, so its title and
+       buttons keep their room above and below. A head with a taller control than 32px grows by the padding as well. */
+    box-sizing: border-box;
+    min-height: var(--card-head-height);
+    padding-block: var(--bar-padding-block);
+    padding-inline: var(--space-5);
+    /* The divider between header and body: the default; `no-divider` is the escape for a header that is not one. Its
+       padding stays symmetrical, so its content stays centred in the minimum height. */
+    border-bottom: 1px solid var(--color-border);
+    &.no-divider {
+      border-bottom: 0;
+    }
+    /* The header's action slot (Edit, or Save and Cancel while editing): one place, the wider pair sets its width,
+       so the buttons do not move when the card switches modes. Below 40rem the reserve is dropped (see below). */
+    > .kit-form-actions {
+      flex: none;
+      margin-inline-start: auto;
+      min-width: 12rem;
+      min-height: var(--control-height);
+      justify-content: flex-end;
+      align-items: flex-start;
+    }
+    /* The head's two slots (kit-bar-start, kit-bar-end) are top aligned too, so a headline sits at the top with the buttons. */
+    > .kit-bar-start,
+    > .kit-bar-end {
+      align-items: flex-start;
+    }
+    > h2 {
+      margin: 0;
+      font-size: var(--font-size-l);
+    }
+  }
+  /* Below 40rem a card is too narrow to keep the title on one line with a reserved Save and Cancel pair, so the reserve
+     is dropped: Edit stays beside the title, and the buttons move left when the card switches to Save and Cancel. The
+     move is accepted; the buttons never wrap onto their own line at this width. */
+  @media (max-width: 40rem) {
+    .kit-card-head > .kit-form-actions {
+      min-width: 0;
+    }
+  }
+
+  /* A keyboard shortcut's key, shown in a field it focuses ("/" for search); hidden where there is no keyboard. */
+  .kit-key {
+    display: inline-block;
+    min-width: 1.25rem;
+    padding: 0 var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-s);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-s);
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+  }
+  @media (hover: none) {
+    .kit-key {
+      display: none;
+    }
+  }
+
+  /* Notices: the outcome of an action, an error, a note. Stays until dismissed. */
+  .kit-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-m);
+    font-size: var(--font-size-s);
+    color: var(--tone-neutral);
+    background: var(--tone-neutral-bg);
+    &.bad {
+      color: var(--tone-bad);
+      background: var(--tone-bad-bg);
+      border-color: var(--tone-bad);
+    }
+    &.ok {
+      color: var(--tone-ok);
+      background: var(--tone-ok-bg);
+      border-color: var(--tone-ok);
+    }
+    &.info {
+      color: var(--tone-info);
+      background: var(--tone-info-bg);
+      border-color: var(--tone-info);
+    }
+    &.warn {
+      color: var(--tone-warn);
+      background: var(--tone-warn-bg);
+      border-color: var(--tone-warn);
+    }
+    /* The icon sits on the first line's centre, not above the text. */
+    & > kit-icon {
+      margin-block-start: calc((1lh - var(--icon-size)) / 2);
+    }
+  }
+  .kit-notice-body {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .kit-notice-body > :first-child {
+    margin-block-start: 0;
+  }
+  .kit-notice-body p {
+    margin: 0;
+  }
+  .kit-notice-actions {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* The top bar's style. A dark or accent bar takes its own tokens,
+     and only the bar does; the menus a bar opens read the page's text back. */
+  .kit-bar-dark {
+    --color-topbar-bg: var(--bar-dark-surface);
+    --color-text: var(--bar-dark-text);
+    --color-text-muted: var(--bar-dark-text-muted);
+  }
+  .kit-bar-accent {
+    --color-topbar-bg: var(--accent, var(--blue-600));
+    --color-text: var(--accent-on, var(--white));
+    --color-text-muted: var(--accent-on, var(--white));
+  }
+  .kit-bar-accent kit-brand-mark {
+    color: var(--bar-accent-ink);
+  }
+  .kit-top .kit-menu {
+    --color-text: var(--page-text);
+    --color-text-muted: var(--page-text-muted);
+  }
+  /* The search field on a dark bar: a field slightly lighter than the bar, still readable. */
+  .kit-bar-dark input {
+    background: var(--bar-dark-input-bg);
+    color: var(--bar-dark-text);
+    border-color: var(--bar-dark-input-border);
+  }
+  /* On an accent bar the field is the page's own field, whatever the accent. */
+  .kit-bar-accent input {
+    background: var(--color-surface-raised);
+    color: var(--page-text);
+    border-color: var(--color-border);
+  }
+  .kit-bar-accent input::placeholder {
+    color: var(--page-text-muted);
+  }
+
+  /* The search in a top bar: a square box, no magnifier, and the "/" key while it is empty and unfocused. The template
+     renders no magnifier there: a rule in this layer cannot hide a component's own host display (unlayered), so the
+     icon is left out of the markup instead. */
+  .kit-top .kit-search > kit-icon {
+    display: none;
+  }
+  .kit-top .kit-search > input {
+    padding-left: var(--space-3);
+    border-radius: 0;
+  }
+  .kit-top .kit-key {
+    color: var(--page-text-muted);
+    border-color: var(--color-border-strong);
+  }
+  .kit-top [role='listbox'] {
+    --color-text: var(--page-text);
+    --color-text-muted: var(--page-text-muted);
+  }
+  /* On a narrow window the top bar's search list is fixed under the bar, the full width of the window less a margin. */
+  @media (max-width: 48rem) {
+    .kit-top .kit-listbox {
+      min-width: 0;
+      position: fixed;
+      left: var(--space-3);
+      right: var(--space-3);
+      top: calc(var(--topbar-height) - var(--space-1));
+    }
+  }
+
+  .kit-visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer kit {
+  /* ---- states: the loading skeleton, and the error line (kit-state; the empty state is .kit-empty in lists.css) ---- */
+  .kit-state .kit-state-text {
+    margin: 0;
+    max-width: 32rem;
+  }
+  .kit-state.is-error {
+    color: var(--color-text);
+  }
+  .kit-state.is-error .kit-big-ico {
+    color: var(--color-danger);
+  }
+  .kit-state.is-loading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5);
+  }
+  .kit-state .kit-btn {
+    margin-top: var(--space-1);
+  }
+  .kit-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: min(100%, 24rem);
+  }
+  .kit-skeleton > span {
+    display: block;
+    height: 0.9rem;
+    border-radius: var(--radius-s);
+    background: linear-gradient(90deg, var(--color-surface-sunken) 25%, var(--color-surface-hover) 50%, var(--color-surface-sunken) 75%);
+    background-size: 200% 100%;
+    animation: kit-shimmer 1.4s linear infinite;
+  }
+  .kit-skeleton > span:nth-child(2) {
+    width: 75%;
+  }
+  .kit-skeleton > span:nth-child(3) {
+    width: 50%;
+  }
+  @keyframes kit-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+
+  /* ---- flash messages: the host sits in a corner and is hidden while empty (kit-flash-host) ---- */
+  .kit-flash-host {
+    position: fixed;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: min(24rem, calc(100vw - 2rem));
+  }
+  .kit-flash-host:empty {
+    display: none;
+  }
+
+  /* ---- code block: a value in the code font, kept as typed (pre.kit-code) ---- */
+  .kit-code {
+    margin: 0;
+    padding: var(--space-3);
+    overflow-x: auto;
+    white-space: pre;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-s);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface-sunken);
+  }
+
+  /* ---- centred card page: a card alone in the middle of the window, with no side nav (.kit-page-centre > .kit-card) ---- */
+  .kit-page-centre {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: var(--space-5);
+    box-sizing: border-box;
+  }
+  .kit-page-centre > .kit-card {
+    width: min(100%, var(--card-narrow));
+  }
+}
+
+@layer kit {
+
+  /* The error summary: a bad notice that names every error and links to each field (kit-error-summary). It is focused on a
+     failed submit, so it takes a focus ring when focused by keyboard, and no outline of its own. */
+  .kit-error-summary:focus {
+    outline: none;
+  }
+  .kit-error-summary:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+  .kit-error-summary-title {
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-size-m);
+  }
+  .kit-error-summary-list {
+    margin: 0;
+    padding-left: var(--space-5);
+  }
+  .kit-error-summary-list li {
+    margin: 0;
+  }
+}
+
+/* ---- forms.css ---- */
+/*
+ * Native form controls, buttons and form layout of the kit (one definition per component).
+ * Element rules sit in :where() inside the kit layer; a component's own classes win over them.
+ */
+@layer kit {
+  :where(label) {
+    display: block;
+    margin-bottom: var(--space-1);
+    font-size: var(--font-size-s);
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  :where(input:not([type='checkbox'], [type='radio'], [type='file'])) {
+    display: block;
+    width: 100%;
+    height: var(--control-height);
+    margin: 0;
+    padding: 0 var(--space-3);
+    font: inherit;
+    font-size: var(--font-size-m);
+    line-height: calc(var(--control-height) - 2px);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-m);
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+  :where(label > input, label > textarea) {
+    margin-top: var(--space-1);
+  }
+  /* Placeholders: full colour, no opacity. */
+  :where(input, textarea)::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+  }
+  /* Selects and native date inputs differ in intrinsic height: every control gets the same explicit one. */
+  :where(select) {
+    box-sizing: border-box;
+    height: var(--control-height);
+    margin: 0;
+    padding: 0 var(--space-2);
+    font: inherit;
+    font-size: var(--font-size-m);
+    line-height: 1;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-m);
+  }
+  /* A textarea: the input's border, radius, padding and font, several lines, resizable downwards only. */
+  :where(textarea) {
+    display: block;
+    width: 100%;
+    min-height: 5.5rem;
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    font: inherit;
+    font-size: var(--font-size-m);
+    line-height: 1.5;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-m);
+    resize: vertical;
+  }
+  :where(input, select, textarea):focus-visible {
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-ring);
+  }
+  :where(input, textarea):read-only {
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-muted);
+  }
+  /* Disabled: "off", plainly apart from enabled and from read-only values (which keep full-strength text). */
+  :where(input:disabled, select:disabled, textarea:disabled) {
+    color: var(--color-disabled-text);
+    -webkit-text-fill-color: var(--color-disabled-text);
+    background-color: var(--color-disabled-bg);
+    border-color: var(--color-disabled-border);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  :where([aria-invalid='true']) {
+    border-color: var(--color-danger);
+  }
+
+  /* Buttons: the element default, then the kit's modifiers. */
+  :where(button),
+  .kit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    padding: 0 var(--space-3);
+    font: inherit;
+    font-size: var(--font-size-m);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-m);
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+  :where(button:hover),
+  .kit-btn:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+  :where(button:disabled),
+  .kit-btn:disabled {
+    color: var(--color-disabled-text);
+    border-color: var(--color-disabled-border);
+    cursor: not-allowed;
+  }
+  /* Operable-disabled (aria-disabled, focusable): its text stays readable. */
+  .kit-btn[aria-disabled='true'] {
+    color: var(--color-text-muted);
+    border-color: var(--color-disabled-border);
+    cursor: not-allowed;
+  }
+  .kit-btn.primary {
+    color: var(--color-on-primary);
+    background: var(--color-primary-fill);
+    border-color: var(--color-primary-fill);
+  }
+  .kit-btn.primary:hover {
+    color: var(--color-on-primary);
+    background: var(--color-primary-fill-hover);
+    border-color: var(--color-primary-fill-hover);
+  }
+  .kit-btn.primary:is(:disabled, [aria-disabled='true']) {
+    color: var(--color-disabled-text);
+    background: var(--color-disabled-bg);
+    border-color: var(--color-disabled-border);
+  }
+  .kit-btn.danger {
+    color: var(--color-danger);
+  }
+  .kit-btn.danger:hover {
+    background: var(--color-danger-subtle);
+  }
+  /* A confirm: the question inline and a red outlined button (the one confirm pattern). */
+  .kit-btn.danger.kit-confirm-btn {
+    border-color: var(--color-danger);
+    background: transparent;
+  }
+  .kit-btn.ghost {
+    border-color: transparent;
+    background: transparent;
+  }
+  .kit-btn.ghost:hover:not(:disabled) {
+    background: var(--color-surface-hover);
+  }
+  /* A quiet icon button: square, one size, at least 24px. */
+  .kit-btn.icon {
+    width: var(--control-height);
+    min-height: var(--control-height);
+    padding: 0;
+    flex: none;
+    color: var(--color-text-muted);
+    background: transparent;
+    border-color: transparent;
+    border-radius: var(--radius-m);
+  }
+  .kit-btn.icon:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+  .kit-btn.icon.danger:hover {
+    color: var(--color-danger);
+    background: var(--color-danger-subtle);
+  }
+  /* A text button in a link's look (an action that is not navigation). */
+  .kit-btn.link {
+    min-height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-link);
+    font-weight: 500;
+  }
+  .kit-btn.link:hover {
+    background: transparent;
+    text-decoration: underline;
+  }
+  /* A file picker as a button: a label around a visually hidden file input. */
+  label.kit-btn {
+    display: inline-flex;
+    margin: 0;
+    cursor: pointer;
+  }
+  label.kit-btn:has(input:focus-visible) {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 30%, transparent);
+  }
+  label.kit-btn:has(input:disabled) {
+    color: var(--color-disabled-text);
+    border-color: var(--color-disabled-border);
+    cursor: not-allowed;
+  }
+
+  /* A search field: the magnifier (its first kit-icon) at the start and a key hint at the end, in the kit's rectangular field
+     shape (a search is a field, not a pill). A combobox (kit-combobox) is a kit-search without a magnifier. */
+  .kit-search {
+    position: relative;
+    > kit-icon {
+      position: absolute;
+      left: var(--space-3);
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-text-muted);
+      pointer-events: none;
+    }
+    &:has(> kit-icon) > input {
+      padding-left: 2.25rem;
+      border-radius: var(--radius-m);
+      background: var(--color-surface-sunken);
+      border-color: var(--color-border);
+    }
+    > .kit-key {
+      position: absolute;
+      right: var(--space-3);
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    > input:focus ~ .kit-key,
+    > input:not(:placeholder-shown) ~ .kit-key {
+      display: none;
+    }
+  }
+
+  /* The browser's own clear mark on a search input appears only on hover: hidden. A field with a value shows the kit's
+     clear control instead (.kit-clear), the same everywhere. */
+  :where(input[type='search'])::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+  /* The clear control of a field: a 24px box inside the field's border (its hover background does not reach the outline or
+     the focus ring), at full text colour so it reads at rest. The field (position: relative) sets nothing else. */
+  .kit-clear {
+    position: absolute;
+    top: 50%;
+    right: var(--space-2);
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 1.5rem;
+    height: 1.5rem;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    border-radius: var(--radius-m);
+  }
+  .kit-clear:hover {
+    background: var(--color-surface-hover);
+  }
+  .kit-clear:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+  .kit-clear svg,
+  .kit-clear kit-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* The "/" hint of a search field, and the room it needs in the input (the key is shown when the field is empty and unfocused). */
+  @media (hover: hover) and (min-width: 30.0625rem) {
+    .kit-search > input:placeholder-shown:not(:focus) {
+      padding-right: 2.5rem;
+    }
+  }
+  @media (max-width: 30rem) {
+    .kit-search > .kit-key {
+      display: none;
+    }
+  }
+
+  /* A combobox's list (kit-combobox): under its field, one row per match, the active row shaded. The host has position: relative. */
+  .kit-listbox {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: 0;
+    right: 0;
+    z-index: var(--z-menu);
+    min-width: 20rem;
+    max-height: 28rem;
+    overflow: auto;
+    margin: 0;
+    padding: var(--space-1);
+    list-style: none;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-pop);
+  }
+  .kit-listbox > li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-m);
+    cursor: pointer;
+  }
+  .kit-listbox > li.is-active {
+    background: var(--color-surface-hover);
+  }
+  .kit-listbox > .kit-listbox-footer {
+    border-top: 1px solid var(--color-border);
+    color: var(--color-link);
+  }
+  .kit-listbox > .kit-listbox-empty,
+  .kit-listbox > .kit-listbox-error {
+    font-size: var(--font-size-s);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: default;
+  }
+  .kit-listbox > .kit-listbox-error {
+    color: var(--tone-bad);
+  }
+
+  .kit-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  /* An error line: under its field, with no bottom margin (the p reset would add one). */
+  .kit-field-error {
+    margin: var(--space-1) 0 0;
+    font-size: var(--font-size-s);
+    color: var(--color-danger);
+  }
+  .kit-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  /* A search field or combobox directly in a column form keeps its own height, not the row's 16rem flex basis. */
+  .kit-form > .kit-search-field,
+  .kit-add-row > .kit-search-field {
+    flex: none;
+  }
+
+  /* The confirm pattern: the question inline; its danger button is outlined, not filled. */
+  .kit-ask .kit-btn.danger {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+    background: transparent;
+  }
+  .kit-ask .kit-btn.danger:hover {
+    background: var(--color-danger-subtle);
+  }
+
+  /* A note under a value or a chart: small, muted, in italics. A hint (kit-field-hint) in a form has the same look: it sits
+     under its label in a split row, and under its control or its group otherwise. */
+  .kit-note,
+  .kit-field-hint {
+    margin: 0;
+    font-size: var(--font-size-s);
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+  :where(input, select, textarea, kit-combobox, .kit-form-row) + .kit-note {
+    margin-top: var(--space-1);
+  }
+  /* A hint always follows something (its label, its control or its group), so it has the gap above it. */
+  .kit-field-hint {
+    margin-top: var(--space-1);
+  }
+
+  /* ---- a group of choices: kit-fieldset, its legend in the label style, and kit-choice, a checkbox or a radio
+     with its label and an optional description (a small line under the label). The inputs are native: keyboard, form and
+     screen reader behaviour come from them. The box is drawn here; a radio is round so that it reads apart from a checkbox. */
+  .kit-fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .kit-fieldset > legend {
+    margin-bottom: var(--space-1);
+    padding: 0;
+  }
+  .kit-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-height: 2rem;
+    /* The inner padding is on every side, so the hover highlight has room; the negative inline margin takes the box back to
+       the field column. */
+    margin: 0 calc(var(--space-2) * -1);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-m);
+    font-size: var(--font-size-m);
+    font-weight: 400;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+  .kit-choice:hover:not(:has(> input:disabled)) {
+    background: var(--color-surface-hover);
+  }
+  .kit-choice > span {
+    min-width: 0;
+  }
+  .kit-choice small {
+    display: block;
+    font-size: var(--font-size-s);
+    color: var(--color-text-muted);
+  }
+  .kit-choice > input {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0.1875rem 0 0;
+    padding: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-s);
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+  .kit-choice > input[type='radio'] {
+    border-radius: 50%;
+  }
+  .kit-choice > input:checked {
+    background: var(--color-primary-fill);
+    border-color: var(--color-primary-fill);
+  }
+  /* The mark: a tick in a checkbox, a dot in a radio, drawn on the box (no image). */
+  .kit-choice > input::before {
+    content: '';
+    width: 0.3125rem;
+    height: 0.5625rem;
+    margin-top: -0.0625rem;
+    border: solid var(--color-on-primary);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) scale(0);
+    transition: transform var(--transition-fast);
+  }
+  .kit-choice > input:checked::before {
+    transform: rotate(45deg) scale(1);
+  }
+  .kit-choice > input[type='radio']::before {
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-on-primary);
+    transform: scale(0);
+  }
+  .kit-choice > input[type='radio']:checked::before {
+    transform: scale(1);
+  }
+  .kit-choice > input[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+  /* Disabled: the state stays readable. An off box keeps its outline in the strong border colour, so it is still a box; an on box
+     is a solid muted fill with the mark on it. The label of an on box stays in muted text, the label of an off box is faded. The
+     description stays in muted text, so it reads. */
+  .kit-choice > input:disabled {
+    background: transparent;
+    border-color: var(--color-border-strong);
+    cursor: not-allowed;
+  }
+  .kit-choice > input:disabled:checked {
+    background: color-mix(in srgb, var(--color-text-muted) 80%, var(--color-surface));
+    border-color: color-mix(in srgb, var(--color-text-muted) 80%, var(--color-surface));
+  }
+  .kit-choice:has(> input:disabled) {
+    color: var(--color-disabled-text);
+    cursor: not-allowed;
+  }
+  .kit-choice:has(> input:disabled:checked) {
+    color: var(--color-text-muted);
+  }
+
+  /* ---- the upload drop area (kit-dropzone): one label around a visually hidden file input, so the whole dashed box is the
+     picker. The state is drawn from the input (focus, invalid, disabled) and from the drag (is-dragging). */
+  kit-dropzone,
+  kit-color-picker {
+    display: block;
+  }
+  .kit-dropzone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-5) var(--space-4);
+    text-align: center;
+    font-size: var(--font-size-m);
+    font-weight: 400;
+    color: var(--color-text);
+    background: var(--color-surface-sunken);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-m);
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+  .kit-dropzone > small {
+    font-size: var(--font-size-s);
+    color: var(--color-text-muted);
+  }
+  .kit-dropzone:hover {
+    background: var(--color-surface-hover);
+  }
+  .kit-dropzone:has(input:focus-visible) {
+    box-shadow: var(--focus-ring);
+  }
+  /* A drag over the zone: a solid primary border and a tint; the prompt also changes (colour is not the only cue). */
+  .kit-dropzone.is-dragging {
+    background: var(--color-primary-subtle);
+    border: 1px solid var(--color-primary);
+  }
+  .kit-dropzone:has(input[aria-invalid='true']) {
+    border-color: var(--color-danger);
+  }
+  .kit-dropzone:has(input:disabled) {
+    color: var(--color-disabled-text);
+    background: var(--color-disabled-bg);
+    border-color: var(--color-disabled-border);
+    cursor: not-allowed;
+  }
+  .kit-dropzone-errors > .kit-field-error {
+    margin: var(--space-1) 0 0;
+  }
+  .kit-dropzone-list {
+    margin-top: var(--space-4);
+  }
+  .kit-dropzone-list > .kit-rows {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+  }
+  .kit-dropzone-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- the colour picker (kit-color-picker): a native swatch and a hex text field on one line, under one label. */
+  .kit-color {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .kit-color-swatch {
+    flex: none;
+    width: var(--control-height);
+    height: var(--control-height);
+    margin: 0;
+    padding: var(--space-1);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-m);
+    cursor: pointer;
+  }
+  .kit-color-swatch::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .kit-color-swatch::-webkit-color-swatch,
+  .kit-color-swatch::-moz-color-swatch {
+    border: 0;
+    border-radius: var(--radius-s);
+  }
+  .kit-color-swatch:disabled {
+    background: var(--color-disabled-bg);
+    border-color: var(--color-disabled-border);
+    cursor: not-allowed;
+  }
+  .kit-color-hex {
+    flex: 0 1 8rem;
+    width: 8rem;
+    font-family: var(--font-mono);
+  }
+  kit-color-picker > .kit-field-error {
+    margin: var(--space-1) 0 0;
+  }
+}
+
+/* ---- attribute grid ------------------------------------------------------------------------------- */
+.kit-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+}
+.kit-fields > .wide,
+.kit-fields > .split {
+  grid-column: 1 / -1;
+}
+/* Lists, links and choices: the label on the left, the values on the right, one row each. */
+.kit-fields > .split {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  column-gap: var(--space-5);
+  align-items: start;
+}
+.kit-fields > .split > .kit-label {
+  margin: 0;
+  line-height: var(--control-height);
+}
+@media (max-width: 40rem) {
+  .kit-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kit-fields > .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.kit-group {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.kit-label {
+  display: block;
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-s);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--color-text-muted);
+}
+/* A state of the value beside its label (an email not verified): no taller than the label's line. */
+.kit-label .kit-pill.kit-mark {
+  margin-left: var(--space-2);
+  padding-block: 0;
+  line-height: inherit;
+  letter-spacing: normal;
+}
+/* A value shown where its input goes when editing: the same box, borderless, one line. */
+.kit-box {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-m);
+  font-size: var(--font-size-m);
+}
+.kit-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A read-only value: a faint outline where its input sits when editing (a 1px hairline). */
+.kit-box.kit-out {
+  border-color: color-mix(in srgb, var(--color-border) 60%, transparent);
+}
+/* The required marker: a red asterisk after a label's text. It is a shape, so the mark does not rely on colour, and it is
+   hidden from screen readers (aria-hidden): the control carries `required`, which they announce. Leave it out in display
+   mode, where nothing is required of the reader. */
+.kit-required {
+  margin-left: 0.15rem;
+  color: var(--color-danger);
+}
+/* A picture (kit-image). In display: the picture at its own proportions, never cropped, capped at 24rem wide and 16rem high. */
+.kit-image-img {
+  display: block;
+  max-width: 24rem;
+  max-height: 16rem;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-m);
+}
+/* size="compact": a small picture such as an app icon, at most 4rem square, its proportions kept. */
+.kit-image-compact .kit-image-img {
+  max-width: 4rem;
+  max-height: 4rem;
+}
+/* In edit: the picture and the drop area side by side, both as tall as the row. Stacked, the picture above, in a column
+   narrower than 32rem. The picture is shown whole on a sunken background, so an unknown proportion is fine. The column
+   is the container, so the choice follows the column's width, not the window's. */
+.kit-image-edit {
+  container: kit-image / inline-size;
+}
+.kit-image-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-4);
+  align-items: stretch;
+}
+.kit-image-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 12rem;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: var(--color-surface-sunken);
+}
+.kit-image-edit .kit-image-img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 0;
+}
+.kit-image-drop {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.kit-image-drop > kit-dropzone {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.kit-image-drop > kit-dropzone > .kit-dropzone {
+  flex: 1;
+  min-height: 12rem;
+  box-sizing: border-box;
+  justify-content: center;
+}
+.kit-image-remove {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: rgb(20 20 24 / 0.7);
+  color: #fff;
+  cursor: pointer;
+}
+.kit-image-remove:hover {
+  background: var(--color-danger);
+}
+.kit-image-remove:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+.kit-image-remove > kit-icon,
+.kit-image-remove > svg {
+  width: 1rem;
+  height: 1rem;
+}
+.kit-dropzone-browse {
+  margin-top: var(--space-1);
+}
+@container kit-image (max-width: 32rem) {
+  .kit-image-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kit-image-frame,
+  .kit-image-drop > kit-dropzone > .kit-dropzone {
+    min-height: 9rem;
+  }
+}
+.kit-image-empty {
+  margin: 0;
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+.kit-nowrap {
+  white-space: nowrap;
+}
+/* A form row is one field, stacked: its label, then its control, then its hint and its error, in that order. The hint sits
+   under the control because it follows it, so every field of a row starts on the same line. Not layered: .kit-label is not,
+   and the split label below has to beat its margin. */
+.kit-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.kit-form-row > *,
+.kit-form-row > .kit-form-label > * {
+  min-width: 0;
+}
+/* Split: the label at about a quarter of the row, the field at about three quarters. The label takes column 1 on the first
+   line; the control and its error stack in column 2. Stacks below 40rem. A split row's hint sits under its label, in column 1:
+   the label and the hint are wrapped in kit-form-label, which takes column 1 and row 1 and stacks them. Outside a split row
+   kit-form-label has no box (display: contents), so a stacked row lays out as if the wrapper were not there. */
+.kit-form-row.split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  column-gap: var(--space-5);
+}
+.kit-form-label {
+  display: contents;
+}
+.kit-form-row.split > .kit-label,
+.kit-form-row.split > .kit-form-label {
+  grid-column: 1;
+  grid-row: 1;
+}
+.kit-form-row.split > .kit-form-label {
+  display: block;
+}
+/* The label keeps its control-height line, so it stays level with the control; its hint follows it. */
+.kit-form-row.split > .kit-label,
+.kit-form-row.split > .kit-form-label > .kit-label {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  margin: 0;
+}
+/* A split row's hint sits close under its label. The label's text stays centred on the control's first line (the padding
+   brings it down to that line), and the hint follows the label with no gap of its own. */
+.kit-form-row.split > .kit-form-label > .kit-label {
+  min-height: 0;
+  padding-top: calc((var(--control-height) - 1.25rem) / 2);
+  line-height: 1.25rem;
+}
+.kit-form-row.split > .kit-form-label > .kit-field-hint {
+  margin-top: 0;
+}
+.kit-form-row.split > :not(.kit-label, .kit-form-label) {
+  grid-column: 2;
+}
+/* Shared label: one legend (the label, above) over a row of fields that share it, side by side, with the hint below the row
+   (not inside it). Each .kit-field takes --kit-ratio parts of the row: 3 and 9 make 3 of 12 and 9 of 12 columns. A field's own
+   label is hidden while the row is side by side, and shows when the row stacks (below 40rem). */
+.kit-form-row.group {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.kit-form-row.group > .kit-field {
+  flex: var(--kit-ratio, 1) 1 0;
+  min-width: 0;
+}
+.kit-form-row.group > .kit-field > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* A section of a form: a fieldset whose legend is its heading (the h3 size and weight, the text colour, a rule under it),
+   with more space above it than between its fields. The legend of a choice group is a label, not a heading: only a
+   .kit-form-section legend is styled so. */
+.kit-form-section {
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+.kit-form-section > legend {
+  width: 100%;
+  margin: 0 0 var(--space-3);
+  padding: 0 0 var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-m);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--color-text-muted);
+}
+/* The section's blocks. A regular block sits beside its neighbour when the card is at least 36rem wide (the card is the
+   container, so a sidebar that narrows the card narrows the choice), else it stacks. The wide block fills the row. Each block
+   is a container of its own: a split row inside a block below 30rem stacks, whatever the window's width. */
+.kit-form-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-5);
+  margin: 0;
+}
+.kit-form-block {
+  flex: 1 1 100%;
+  min-width: 0;
+  container: kit-form-block / inline-size;
+  /* The rows of a block are stacked with the same gutter as the rows of a form (.kit-form). */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+@container kit-card (min-width: 36rem) {
+  .kit-form-block:not(.wide) {
+    flex: 1 1 calc(50% - var(--space-5) / 2);
+  }
+}
+@container kit-form-block (max-width: 30rem) {
+  .kit-form-row.split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kit-form-row.split > .kit-form-label {
+    display: contents;
+  }
+  .kit-form-row.split > .kit-label,
+  .kit-form-row.split > .kit-form-label > .kit-label {
+    grid-row: auto;
+    grid-column: 1;
+    display: block;
+    min-height: 0;
+    margin-bottom: var(--space-1);
+  }
+  .kit-form-row.split > :not(.kit-label, .kit-form-label) {
+    grid-column: 1;
+  }
+  .kit-form-row.split > .kit-form-label > .kit-field-hint {
+    order: 1;
+  }
+  .kit-form-row.split > .kit-field-error {
+    order: 2;
+  }
+}
+@media (max-width: 40rem) {
+  .kit-form-row.split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Below 40rem the row stacks, so the wrapper opens up (display: contents) and its label and hint become items of the row.
+     The hint is ordered after the field and before the error, as in a stacked row: it never sits between label and field. */
+  .kit-form-row.split > .kit-form-label {
+    display: contents;
+  }
+  .kit-form-row.split > .kit-label,
+  .kit-form-row.split > .kit-form-label > .kit-label {
+    grid-row: auto;
+    grid-column: 1;
+    display: block;
+    min-height: 0;
+    margin-bottom: var(--space-1);
+  }
+  .kit-form-row.split > :not(.kit-label, .kit-form-label) {
+    grid-column: 1;
+  }
+  .kit-form-row.split > .kit-form-label > .kit-field-hint {
+    order: 1;
+  }
+  .kit-form-row.split > .kit-field-error {
+    order: 2;
+  }
+  .kit-form-row.group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .kit-form-row.group > .kit-field {
+    flex: none;
+  }
+  .kit-form-row.group > .kit-field > label {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 0 var(--space-1);
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+}
+.kit-inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 var(--space-5) var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-l);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border);
+}
+
+/* ---- add rows: the last row of a list. First only the pick; once picked, the rest of the form. ----- */
+.kit-add-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.kit-add-row > .kit-search-field,
+.kit-add-row > select {
+  max-width: var(--card-narrow);
+}
+.kit-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.kit-form-foot > .kit-field-error {
+  flex: 1 1 100%;
+  margin: 0;
+  text-align: right;
+}
+/* The foot's start slot (a line of text, projected as [foot-start]) takes the free space, so the buttons sit at the end.
+   An empty slot takes no room. The element itself is a block; the flex line is its div. */
+.kit-form-foot > .kit-form-foot-start {
+  margin-right: auto;
+  min-width: 0;
+}
+.kit-form-foot > .kit-form-foot-start:empty {
+  display: none;
+}
+kit-form-foot {
+  display: block;
+}
+/* The dirty Cancel is kit-confirm's trigger: drawn as the ghost button that a clean form's Cancel is. */
+.kit-form-foot > kit-confirm > button {
+  border-color: transparent;
+  background: transparent;
+}
+.kit-form-foot > kit-confirm > button:hover {
+  background: var(--color-surface-hover);
+}
+
+/* A form's controls: a control in a row or a field fills its column, and a combobox in a form fills it too (the kit caps a
+   search field at its narrow card, so the form lifts that cap). */
+.kit-form-row > input,
+.kit-form-row > select,
+.kit-form-row > textarea,
+.kit-field > input,
+.kit-field > select {
+  width: 100%;
+}
+.kit-form kit-combobox {
+  max-width: none;
+}
+
+/* ---- display mode: a form's saved values, in the field's column and place. Plain text, not a field: no border, no
+   control, the body text colour. A value that is not set is muted and italic. */
+.kit-value {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--control-height);
+  margin: 0;
+  font-size: var(--font-size-m);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+.kit-value.is-text {
+  justify-content: flex-start;
+  padding-block: var(--space-1);
+  white-space: pre-line;
+}
+.kit-value.is-empty {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+.kit-value > small {
+  display: block;
+  font-size: var(--font-size-s);
+  color: var(--color-text-muted);
+}
+/* The line that says a form has changes that are not saved: beside Save and Cancel, the buttons stay where they are. */
+.kit-unsaved {
+  margin: 0;
+  align-self: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-s);
+}
+
+/* ---- choice layouts: a group of choices in a form's right-hand column. A stack (each choice with its description, one under
+   the other); a row of boxes (a short list, such as the seven days: four to a row, two on a narrow screen). */
+.kit-choice-stack {
+  display: grid;
+  gap: var(--space-1);
+}
+/* Each box has its own gap from the next; the kit's padding stays on each box, so its hover highlight has room on the left. */
+.kit-choice-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-1) var(--space-4);
+}
+@media (max-width: 40rem) {
+  .kit-choice-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 48rem) {
+  .kit-inline-form {
+    margin: 0 var(--space-4) var(--space-4);
+  }
+  .kit-add-row {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+}
+
+@layer kit {
+  /* ---- one-time code: boxes with a dash between groups (kit-code-entry) ---- */
+  .kit-code-entry {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+  .kit-code-box {
+    width: 2.5rem;
+    height: 3rem;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-l);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-m);
+  }
+  .kit-code-box:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+  .kit-code-box:disabled {
+    opacity: 0.6;
+  }
+  .kit-code-sep {
+    padding: 0 var(--space-1);
+    color: var(--color-text-muted);
+  }
+
+  /* A read-only block of label and value pairs (a dl): the label muted on the left, the value beside it. */
+  .kit-details {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+  }
+  .kit-details dt {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-s);
+  }
+  .kit-details dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- copy field: a value in the code font, with a copy button (kit-copy) ---- */
+  /* A several-line value (kit-copy [multiline]): the code block takes the line; the button sits under it. */
+  .kit-copy > pre.kit-code {
+    flex: 1 1 100%;
+  }
+  .kit-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .kit-copy-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-s);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- secret panel: a value shown once, to copy and confirm (kit-secret) ---- */
+  .kit-secret {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .kit-secret-title {
+    margin: 0;
+    font-size: var(--font-size-l);
+  }
+  .kit-secret-note {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+  .kit-secret-values {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    padding: var(--space-3);
+    list-style: none;
+    font-family: var(--font-mono);
+    background: var(--color-surface-sunken);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+  }
+  .kit-secret-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  /* ---- colour swatches: a radio group of presets (kit-swatches) ---- */
+  .kit-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .kit-swatch {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    cursor: pointer;
+    background: var(--swatch);
+    border: 2px solid var(--color-surface);
+    border-radius: var(--radius-pill);
+    box-shadow: 0 0 0 1px var(--color-border-strong);
+  }
+  .kit-swatch.is-on {
+    box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary);
+  }
+  .kit-swatch:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+  .kit-swatch:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* ---- select chips: toggle chips, several on at once (kit-select-chips) ---- */
+  .kit-select-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .kit-select-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--control-height);
+    padding: 0 var(--space-3);
+    font: inherit;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+  .kit-select-chip.is-on {
+    color: var(--color-primary-text);
+    background: var(--color-primary-subtle);
+    border-color: var(--color-primary);
+  }
+  .kit-select-chip:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+  .kit-select-chip:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* ---- a list of values (kit-multi): tags in one box, or one value per line. A value is cut with an ellipsis when it is too
+   long, and its whole text shows on hover (the title). The placeholder and the hint show only while the field has focus;
+   the hint keeps its line, so the form does not move. */
+.kit-multi {
+  display: block;
+  min-width: 0;
+}
+.kit-multi-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-2);
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-m);
+  background: var(--color-surface-raised);
+  cursor: text;
+}
+.kit-multi-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  max-width: 100%;
+  height: 1.6rem;
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  font-size: var(--font-size-s);
+}
+.kit-multi-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kit-multi-tag > .kit-multi-x {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.kit-multi-tag > .kit-multi-x > kit-icon {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.kit-multi-tag > .kit-multi-x:hover {
+  background: var(--color-danger);
+  color: #fff;
+}
+.kit-multi-tag > .kit-multi-x:focus-visible,
+.kit-multi-plus:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+/* The tags box is the field: the focus ring is drawn on the whole box when a focus is inside it. Its text field draws none. */
+.kit-multi-box:focus-within {
+  box-shadow: var(--focus-ring);
+}
+.kit-multi-box > .kit-multi-input,
+.kit-multi-box > .kit-multi-input:focus,
+.kit-multi-box > .kit-multi-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border: 0;
+}
+/* A combobox projected into the tags box is the box's last field: no border or ring of its own, and the rest of the row. */
+.kit-multi-box > kit-combobox {
+  flex: 1 1 8rem;
+  min-width: 6rem;
+  max-width: none;
+}
+.kit-multi-box > kit-combobox input {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  padding: var(--space-1) 0;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+/* The list's add field is a box of its own, so it keeps its ring. */
+.kit-multi-add > .kit-multi-input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.kit-multi-input {
+  flex: 1 1 8rem;
+  min-width: 6rem;
+  padding: var(--space-1) 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.kit-multi-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.kit-multi-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--control-height);
+}
+.kit-multi-row > .kit-multi-text {
+  flex: 1;
+}
+.kit-multi-add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+/* The app's own add control (addControl="none") comes after the rows: it gets the same space above it as the add field. */
+.kit-multi-rows + * {
+  margin-top: var(--space-2);
+}
+/* A combobox projected as the add control spans the whole field, like the rows above it. */
+.kit-multi > kit-combobox,
+.kit-multi > kit-combobox > .kit-search {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+.kit-multi > kit-combobox input {
+  width: 100%;
+  max-width: none;
+}
+.kit-multi-add > .kit-multi-input {
+  height: var(--control-height);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-m);
+  background: var(--color-surface-raised);
+}
+.kit-multi-plus {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-m);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.kit-multi-plus > kit-icon {
+  width: 1rem;
+  height: 1rem;
+}
+.kit-multi:not(:focus-within) .kit-multi-hint {
+  visibility: hidden;
+}
+.kit-multi:not(:focus-within) .kit-multi-input::placeholder {
+  color: transparent;
+}
+.kit-multi-hint {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-s);
+  color: var(--color-text-muted);
+}
+.kit-multi > .kit-field-error {
+  margin: var(--space-1) 0 0;
+}
+
+@layer kit {
+
+  /* A count the reader types or nudges: one number field between a "−" and a "+" button, in one border (kit-stepper). The
+     parent checks the value; .is-invalid draws the error border. */
+  .kit-stepper {
+    display: inline-flex;
+    justify-self: start;
+    width: max-content;
+    align-items: center;
+    gap: var(--space-1);
+    height: var(--control-height);
+    padding: 0 var(--space-1);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-m);
+  }
+  .kit-stepper.is-invalid {
+    border-color: var(--color-danger);
+  }
+  .kit-stepper > input {
+    width: 4.5rem;
+    height: calc(var(--control-height) - 2px);
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .kit-stepper > input::-webkit-inner-spin-button,
+  .kit-stepper > input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .kit-stepper > input:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+  .kit-stepper > .kit-btn.icon {
+    width: calc(var(--control-height) - 4px);
+    min-height: calc(var(--control-height) - 4px);
+    font-size: var(--font-size-l);
+    line-height: 1;
+  }
+}
+
+/* ---- lists.css ---- */
+/*
+ * Lists of directory objects, shared by both apps: the list's rows and row actions, the entity chip, pills,
+ * the toolbar and its search field, the empty state. Kind accents and app-only layout are in the apps'
+ * own stylesheets (app-prefixed). Kit components live in the kit layer.
+ */
+@layer kit {
+  /* ---- pills (kit-pill, with tones) ---------------------------------------------------------- */
+  .kit-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex: none;
+    padding: 0.05rem var(--space-2);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--color-text-muted);
+    background: var(--color-surface-hover);
+    kit-icon {
+      width: 0.9em;
+      height: 0.9em;
+    }
+  }
+  .kit-pill.bad {
+    color: var(--tone-bad);
+    background: var(--tone-bad-bg);
+  }
+  .kit-pill.warn {
+    color: var(--tone-warn);
+    background: var(--tone-warn-bg);
+  }
+  .kit-pill.ok {
+    color: var(--tone-ok);
+    background: var(--tone-ok-bg);
+  }
+  .kit-pill.info {
+    color: var(--tone-info);
+    background: var(--tone-info-bg);
+  }
+
+  /* A permission held (a pill whose revoke button is always visible). */
+.kit-pill > button {
+  display: inline-flex;
+  width: 1.5rem;
+  min-height: 1.5rem;
+  margin: -0.25rem -0.5rem -0.25rem 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+.kit-pill > button kit-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: auto;
+}
+.kit-pill > button:hover {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+  /* ---- the entity chip (chip.ts) -------------------------------------------------------------- */
+  .kit-chip {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-width: 0;
+    max-width: 100%;
+    vertical-align: middle;
+  }
+  /* A list chip with one line (a folder) centres it on its icon, like the two-line rows beside it. */
+  .kit-chip.kit-chip-list {
+    align-items: center;
+  }
+  .kit-chip-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    overflow: hidden;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    color: var(--k);
+    background: var(--k-bg);
+    kit-icon {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+    kit-avatar {
+      width: 100%;
+      height: 100%;
+      color: var(--k);
+      background: var(--k-bg);
+    }
+  }
+  .kit-chip-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.35;
+  }
+  .kit-chip-l1 {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    min-width: 0;
+    min-height: 1.35em;
+  }
+  .kit-chip-name {
+    font-weight: 500;
+    color: var(--color-text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  a.kit-chip-name:hover {
+    color: var(--color-link);
+    text-decoration: underline;
+  }
+  .kit-chip-email {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-s);
+    overflow-wrap: anywhere;
+  }
+  .kit-chip-l1 .kit-pill {
+    align-self: center;
+  }
+  .kit-chip-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.3rem;
+    font-size: var(--font-size-s);
+    color: var(--color-text-muted);
+  }
+  .kit-chip-path a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .kit-chip-path a:hover {
+    color: var(--color-link);
+    text-decoration: underline;
+  }
+  .kit-chip-path .kit-sep {
+    opacity: 0.55;
+  }
+  .kit-chip-l3 {
+    font-size: var(--font-size-s);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+  /* A gone or disabled object: its name and icon read as inactive, the state is also in its text (case 3). */
+  .kit-chip.is-inactive .kit-chip-name {
+    color: var(--color-text-muted);
+  }
+  .kit-chip.is-inactive .kit-chip-ico {
+    opacity: 0.6;
+  }
+  /* Compact: the icon centred against the text; name, kind and email share one baseline. */
+  .kit-chip.kit-chip-compact {
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .kit-chip-compact .kit-chip-ico {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .kit-chip-compact .kit-chip-ico kit-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+  .kit-chip-compact .kit-chip-ico kit-avatar {
+    font-size: 0.7rem;
+  }
+  .kit-chip.kit-chip-inline {
+    align-items: center;
+    gap: var(--space-1);
+  }
+  .kit-chip-inline .kit-chip-ico {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .kit-chip-inline .kit-chip-ico kit-icon {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+
+  /* ---- rows ------------------------------------------------------------------------------------ */
+  .kit-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .kit-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 3rem;
+    padding: var(--space-2) var(--space-5);
+  }
+  .kit-row:hover {
+    background: var(--color-surface-hover);
+  }
+  .kit-row > .kit-row-chip {
+    flex: 1;
+  }
+  /* Separators span the row inside its padding. `~`, not `+`: a row after an inserted item keeps its separator. */
+  .kit-row ~ .kit-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: var(--space-5);
+    left: var(--space-5);
+    border-top: 1px solid var(--color-border);
+  }
+  .kit-row-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-1) var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-s);
+    text-align: right;
+  }
+  /* Row actions are visible at rest in muted text; the hover only adds the colour. */
+  .kit-row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex: none;
+    color: var(--color-text-muted);
+  }
+  /* While a row asks, its other actions step aside. */
+  .kit-row-actions:has(.is-asking) > :not(.is-asking) {
+    display: none;
+  }
+  /* The inline question of a yes/no action (kit-confirm; a menu's delete, written by hand): the question, then the
+     danger button and Cancel on one line that wraps when the space is short. The question's margins are reset, so the
+     gap alone spaces the line. */
+  .kit-ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .kit-ask > span,
+  .kit-ask > p {
+    margin: 0;
+    font-size: var(--font-size-s);
+  }
+  /* The consequences of a confirm: a column of lines on a row of their own, between the question and the buttons. */
+  .kit-ask > .kit-ask-points {
+    flex: 0 0 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    color: var(--color-text-muted);
+  }
+  .kit-ask-points > span {
+    display: block;
+  }
+  /* A row's yes/no actions (approve, apply; reject, withdraw): round, tinted on hover or focus. */
+  .kit-btn.icon.ok {
+    border-radius: 50%;
+  }
+  .kit-btn.icon.danger {
+    border-radius: 50%;
+  }
+  .kit-row:is(:hover, :focus-within) .kit-btn.icon.ok,
+  .kit-btn.icon.ok:hover {
+    color: var(--tone-ok);
+    background: var(--tone-ok-bg);
+  }
+  .kit-row:is(:hover, :focus-within) .kit-btn.icon.danger {
+    color: var(--color-danger);
+    background: var(--color-danger-subtle);
+  }
+  .kit-btn.icon.ok:hover:not(:disabled) {
+    color: var(--color-text-inverse);
+    background: var(--tone-ok);
+  }
+  .kit-btn.icon.danger:hover:not(:disabled) {
+    color: var(--color-text-inverse);
+    background: var(--color-danger);
+  }
+  @media (hover: none) {
+    .kit-btn.icon.ok {
+      color: var(--tone-ok);
+      background: var(--tone-ok-bg);
+    }
+    .kit-btn.icon.danger {
+      color: var(--color-danger);
+      background: var(--color-danger-subtle);
+    }
+  }
+  .kit-list-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-s);
+  }
+  .kit-row-error {
+    padding: 0 var(--space-5) var(--space-3);
+  }
+
+  /* ---- bars: a card head and a toolbar share one pattern. Left: a headline or the filters; right: the pager, action
+     buttons or nothing. One band of at least --card-head-height; content that wraps or expands makes the bar grow (a minimum,
+     never a fixed height). ----------- */
+  /* A toolbar row is a bar like the title bar: the same padding above and below, the same top alignment of its slots. */
+  .kit-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-2) var(--space-4);
+    box-sizing: border-box;
+    min-height: var(--card-head-height);
+    padding-block: var(--bar-padding-block);
+    padding-inline: var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .kit-toolbar > .kit-bar-start,
+  .kit-toolbar > .kit-bar-end {
+    align-items: flex-start;
+  }
+  /* The filters: always visible; `[ Filters ]` and `[ Clear ]` belong to the box, which takes the bar's left slot. */
+  .kit-filters {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-width: 0;
+  }
+  /* Every child of the row centres on its line, a label wrapper around a native select included (it sat 2 px high). */
+  .kit-filters > * {
+    align-self: center;
+  }
+  .kit-filters-title {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  /* The slots of a bar (a card head, or a toolbar row). The start slot (kit-bar-start: a headline, the filters, the search
+     field) takes the rest of the line and wraps its own items; the end slot (kit-bar-end: the pager, action buttons) takes
+     only the width its content needs and is pushed to the end. When both do not fit, the end slot moves to a line of its own,
+     aligned to the end. Usage: projects/kit/src/USAGE.md, section 2. */
+  .kit-bar-start {
+    flex: 1 1 16rem;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+  .kit-bar-end {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+  /* A card head's headline is the card's title, one step under the page's h2 size, so it does not outweigh the body. The bar
+     is top aligned, so the headline gets a top margin in place of centring: half of the space a control's line leaves over
+     its own line height. Its first line then sits on the row of the controls, and a headline that wraps keeps that line there. */
+  .kit-bar-start > h2 {
+    margin: 0;
+    margin-block-start: calc((var(--control-height) - 1lh) / 2);
+    min-width: 0;
+    font-size: var(--font-size-l);
+  }
+  /* One height for every control in a bar: inputs (dates included), selects, buttons, the pager's. */
+  .kit-card-head :is(input, select, button):not(.kit-clear),
+  .kit-toolbar :is(input, select, button):not(.kit-clear) {
+    box-sizing: border-box;
+    height: var(--control-height);
+    min-height: var(--control-height);
+  }
+  .kit-search-field {
+    flex: 1 1 16rem;
+    min-width: 0;
+    max-width: var(--card-narrow);
+  }
+
+  /* ---- empty states --------------------------------------------------------------------------- */
+  .kit-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    text-align: center;
+    padding: var(--space-7) var(--space-5);
+    color: var(--color-text-muted);
+  }
+  .kit-empty p {
+    margin: 0;
+    max-width: 32rem;
+  }
+  .kit-empty .kit-big-ico {
+    width: 3rem;
+    height: 3rem;
+  }
+  .kit-empty .kit-big-ico kit-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .kit-empty.sm {
+    padding: var(--space-5);
+    gap: var(--space-2);
+  }
+
+  /* ---- narrow: the page padding ---------------------------------------------------------------- */
+  @media (max-width: 48rem) {
+    .kit-row,
+    .kit-toolbar,
+    .kit-list-foot {
+      padding-left: var(--space-4);
+      padding-right: var(--space-4);
+    }
+    .kit-row ~ .kit-row::before {
+      left: var(--space-4);
+      right: var(--space-4);
+    }
+    .kit-card-head,
+    .kit-toolbar,
+    .kit-card > .kit-card-pad,
+    .kit-card-body-padded {
+      padding-inline: var(--space-4);
+    }
+    .kit-row {
+      flex-wrap: wrap;
+    }
+    .kit-row > .kit-row-chip {
+      flex: 1 1 0;
+    }
+    .kit-row-meta {
+      order: 3;
+      flex-basis: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      padding-left: 2.5rem;
+    }
+  }
+}
+
+/* Kind accents: the colour of a directory object's kind (the icon and its tint). Shared by both apps. */
+@layer kit {
+  .kit-k-folder {
+    --k: var(--kind-folder);
+    --k-bg: var(--kind-folder-bg);
+  }
+  .kit-k-user {
+    --k: var(--kind-user);
+    --k-bg: var(--kind-user-bg);
+  }
+  .kit-k-group {
+    --k: var(--kind-group);
+    --k-bg: var(--kind-group-bg);
+  }
+  .kit-k-client {
+    --k: var(--kind-client);
+    --k-bg: var(--kind-client-bg);
+  }
+  /* A page that is no kind of object (Audit log, Search): the same circle, neutral. */
+  .kit-big-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    color: var(--k);
+    background: var(--k-bg);
+  }
+  .kit-big-ico kit-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .kit-big-ico kit-avatar {
+    width: 100%;
+    height: 100%;
+    font-size: var(--font-size-m);
+    color: var(--k);
+    background: var(--k-bg);
+  }
+  .kit-big-ico.kit-plain {
+    --k: var(--color-text-muted);
+    --k-bg: var(--color-surface-hover);
+  }
+
+  /* One line between a card's head and its rows: the head's divider. A toolbar right under the head draws none of its
+     own, and a table right under a toolbar draws no top line of its header. */
+  .kit-card-head + .kit-toolbar {
+    border-bottom: 0;
+  }
+  .kit-toolbar + .kit-table th {
+    border-top: 0;
+  }
+  /* A data table's header cells: the list header's words (font, weight, case, colour, padding), on any table of .kit-table. */
+  .kit-table th {
+    padding: var(--space-3) var(--space-5) var(--space-2);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    text-align: start;
+  }
+
+/* ---- list pages: the grid of a list row at 64rem and up (object-list.ts) ----------------------- */
+  /* A row's icon cell, and its end control column (a select, a button): each keeps its size; the end column stays last. */
+  .kit-row-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    color: var(--color-text-muted);
+  }
+  .kit-row-end {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    margin-left: auto;
+  }
+  /* A row: flex by default (icon | main | end); a row that uses the kit-list-* cells gets the grid at 64rem. */
+  .kit-list-row {
+    display: flex; align-items: flex-start; gap: var(--space-2) var(--space-3); min-width: 0; padding-block: var(--row-py);
+  }
+  .kit-list-row > .kit-list-name {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .kit-list-row > .kit-list-path,
+  .kit-list-row > .kit-list-state {
+    padding-left: 2.75rem;
+    font-size: var(--font-size-s);
+    color: var(--color-text-muted);
+  }
+  .kit-list-row > .kit-list-path:empty,
+  .kit-list-row > .kit-list-state:empty {
+    display: none;
+  }
+  .kit-list-row > .kit-list-act {
+    display: none;
+  }
+  .kit-list-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.3rem;
+    min-width: 0;
+  }
+  .kit-list-path a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+  .kit-list-path a:hover {
+    color: var(--color-link);
+    text-decoration: underline;
+  }
+  .kit-list-path .kit-sep {
+    opacity: 0.55;
+  }
+  .kit-list-state {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+  /* Narrow: the last sign-in under the state, labelled, as the column head is not shown. */
+  .kit-list-row > .kit-list-seen {
+    padding-left: 2.75rem;
+    font-size: var(--font-size-s);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  @media (min-width: 64rem) {
+    /* Only rows that use the columns (the name cell); a row of other content keeps its own layout. */
+    .kit-list-row:has(> .kit-list-name) {
+      display: grid;
+      grid-template-columns: minmax(16rem, 1.4fr) minmax(12rem, 1fr) minmax(10rem, 0.8fr) auto;
+      column-gap: var(--space-4);
+      min-block-size: 3rem;
+    }
+    .kit-list-row > .kit-list-name {
+      flex: none;
+    }
+    .kit-list-row > .kit-list-path,
+    .kit-list-row > .kit-list-state,
+    .kit-list-row > .kit-list-seen {
+      padding-left: 0;
+    }
+    .kit-list-row > .kit-list-path:empty,
+    .kit-list-row > .kit-list-state:empty {
+      display: block;
+    }
+    .kit-list-row > .kit-list-act {
+      display: flex;
+    }
+    .kit-list-head {
+      display: grid;
+      grid-template-columns: minmax(16rem, 1.4fr) minmax(12rem, 1fr) minmax(10rem, 0.8fr) 2.5rem;
+      column-gap: var(--space-4);
+      padding: var(--space-3) var(--space-5) var(--space-2);
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+    /* Users: a Last sign-in column before the action. */
+    .kit-list-row.kit-list-users {
+      grid-template-columns: minmax(16rem, 1.4fr) minmax(12rem, 1fr) minmax(10rem, 0.8fr) 7rem auto;
+    }
+    .kit-list-head.kit-list-users {
+      grid-template-columns: minmax(16rem, 1.4fr) minmax(12rem, 1fr) minmax(10rem, 0.8fr) 7rem 2.5rem;
+    }
+    .kit-list-seen .kit-list-label {
+      display: none;
+    }
+  }
+  .kit-list-head {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .kit-list-head {
+      display: grid;
+    }
+  }
+}
+
+/* ---- data lists: a list with columns (data-list.ts). From 64rem the head and every row share the list's grid (subgrid),
+   each row one track per column; below, each row stacks, every cell a label beside its value, and the head is hidden.
+   A row is a .kit-row, so its hover, separators and padding are the object lists'. The track sizes come from the
+   columns (--kit-cols, set by kit-data-list). ----------------------------------------------------------------------- */
+@layer kit {
+  .kit-data-list {
+    display: block;
+  }
+  /* The footer and the empty state span the grid, as the rows and the head do. */
+  .kit-data-list > * {
+    grid-column: 1 / -1;
+  }
+  /* Narrow: a row is a column of cells. */
+  .kit-data-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+  }
+  .kit-data-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-3);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .kit-cell-label {
+    flex: 0 0 7rem;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  @media (min-width: 64rem) {
+    .kit-data-list {
+      display: grid;
+      grid-template-columns: var(--kit-cols);
+      column-gap: var(--space-4);
+    }
+    /* A row takes the list's gutters (gap: normal), so its cells line up under the head. */
+    .kit-data-row {
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: center;
+      gap: normal;
+    }
+    .kit-data-cell {
+      display: block;
+    }
+    .kit-data-cell.end {
+      text-align: end;
+    }
+    .kit-cell-label {
+      display: none;
+    }
+  }
+}
+
+@layer kit {
+
+  /* The room for the clear button at the end of a search field, only where there is one. */
+  .kit-search-field > input:has(+ .kit-clear) {
+    padding-right: 2.25rem;
+  }
+  /* A count-free note above a list's rows: one explanation, for every row (the list's own words, muted). */
+  .kit-list-note {
+    margin: 0;
+    padding: var(--space-3) var(--space-5);
+    color: var(--color-text-muted);
+  }
+  /* The line that says an empty list is empty: in the text colour; the rest of .kit-empty is muted. */
+  .kit-empty-title {
+    margin: 0;
+    color: var(--color-text);
+    font-weight: 600;
+  }
+}
+
+/* ---- menu.css ---- */
+/*
+ * Popover menus and the segmented control. One menu look for the three menus of the apps (the account
+ * menu, the language menu, a page's New and more menus), with one z-index token.
+ */
+@layer kit {
+  .kit-menu {
+    position: absolute;
+    top: calc(100% + var(--space-1));
+    inset-inline-end: 0;
+    z-index: var(--z-menu);
+    min-width: 12rem;
+    max-width: calc(100vw - 2 * var(--space-3));
+    padding: var(--space-1);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-pop);
+  }
+  .kit-menu a,
+  .kit-menu button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-m);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 400;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  /* Hover and keyboard focus both take the background; the focus ring stays. */
+  .kit-menu a:hover,
+  .kit-menu button:hover,
+  .kit-menu a:focus-visible,
+  .kit-menu button:focus-visible {
+    background: var(--color-surface-hover);
+  }
+  .kit-menu .danger {
+    color: var(--color-danger);
+  }
+  .kit-menu kit-icon {
+    flex: none;
+    color: var(--color-text-muted);
+  }
+  .kit-menu form {
+    margin: 0;
+  }
+  .kit-menu hr {
+    height: 1px;
+    margin: var(--space-1) var(--space-2);
+    border: 0;
+    background: var(--color-border);
+  }
+  /* A pop: the wrapper of a row's menu button and its menu. The menu hangs from the button, at the row's end. */
+  .kit-pop {
+    position: relative;
+    margin-left: auto;
+    flex: none;
+  }
+  /* A confirm inside a menu (kit-confirm, or a .kit-ask written by hand): the question is one row of the menu. The menu's
+     button rule would stretch its buttons, so they keep the kit's button size here; the danger and ghost looks stay as they are. */
+  .kit-menu > kit-confirm {
+    display: flex;
+  }
+  .kit-menu .kit-ask > button {
+    width: auto;
+    min-height: var(--control-height);
+    padding: 0 var(--space-3);
+    border: 1px solid transparent;
+  }
+
+  /* Segmented control: one choice of a few, shown as pills in a track. */
+  .kit-seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-hover);
+  }
+  .kit-seg > a,
+  .kit-seg > button {
+    padding: 0.3rem 0.9rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-weight: 500;
+    font-size: var(--font-size-s);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .kit-seg > a:hover,
+  .kit-seg > button:hover {
+    color: var(--color-text);
+  }
+  .kit-seg > a.is-active,
+  .kit-seg > button.is-active {
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    box-shadow: var(--shadow-1);
+  }
+}
+
+/* A modal dialog (opened by showDialog, projects/kit/src/lib/angular/dialog.ts): the native dialog with the width and scrim tokens. */
+dialog.kit-dialog {
+  width: min(var(--dialog-width-md), calc(100vw - 2 * var(--space-4)));
+  max-width: 100%;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-l);
+  background: var(--color-surface-raised);
+  color: inherit;
+  box-shadow: var(--shadow-pop);
+}
+
+dialog.kit-dialog::backdrop {
+  background: var(--color-scrim);
+}
+
+.kit-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* ---- page.css ---- */
+/*
+ * The page head and its title row, shared by every app's pages.
+ * Rows of a minimum height: a page's content starts at about the same height on every page, loading or not, with or
+ * without tabs; a row grows only when its content needs more room. Names are kit-: the rules carry no app's vocabulary.
+ */
+
+/* ---- page head: breadcrumb, title row ------------------------------------------------------------ */
+/* <kit-page-head>: four rows of a minimum height, kept when empty, so a page's
+   content starts at about the same height on every page, before its data arrives and with or without tabs; a row grows
+   only when its content needs more room (a very long title). The notice row follows. */
+.kit-page-head {
+  display: grid;
+  grid-template-rows: minmax(1.5rem, auto) minmax(2.5rem, auto) minmax(1.5rem, auto) minmax(2.5rem, auto) auto;
+  row-gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.kit-page-head > div {
+  min-width: 0;
+  overflow: hidden;
+}
+.kit-page-head > .kit-ph-crumbs,
+.kit-page-head > .kit-ph-sub {
+  display: flex;
+  align-items: center;
+}
+.kit-page-head > .kit-ph-crumbs .kit-crumbs {
+  min-width: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+/* The container of the @container rule at the end of this file: the breadcrumb row's width decides the crumbs. Its
+   width comes from the page head's grid track, not from its content, so inline-size containment does not shrink it. */
+.kit-page-head > .kit-ph-crumbs {
+  container-type: inline-size;
+}
+/* The title row holds the more menu and its move/delete dialogs: they must overflow it, not be clipped. */
+.kit-page-head > .kit-ph-title {
+  display: flex;
+  align-items: center;
+  overflow: visible;
+}
+/* The notice row: the in-flow notice of the last action, between the tabs and the content.
+   Hidden when empty, so no gap is left; with a notice it takes a space above. */
+.kit-page-head > .kit-ph-notice {
+  overflow: visible;
+}
+.kit-page-head > .kit-ph-notice:not(:has(*)) {
+  display: none;
+}
+.kit-ph-notice:not(:empty) {
+  margin-top: var(--space-4);
+}
+/* The bottom line drawn as an inset shadow, under the active tab's underline, also without tabs. */
+.kit-page-head > .kit-ph-tabs {
+  display: flex;
+  align-items: stretch;
+  box-shadow: inset 0 -1px 0 var(--color-border);
+}
+.kit-page-head > .kit-ph-tabs .kit-tabs {
+  flex: 1;
+  margin: 0;
+  border-bottom: 0;
+  flex-wrap: nowrap;
+}
+.kit-page-head > .kit-ph-tabs .kit-tabs > a {
+  margin-bottom: 0;
+  margin-right: var(--space-4);
+  padding: var(--space-2) var(--space-1);
+}
+.kit-page-heading {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+.kit-page-heading h1 {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--font-size-2xl);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kit-page-heading .kit-pill {
+  flex: none;
+}
+/* The actions of the headline, on its right (a "New" button): the headline row's second slot. */
+.kit-ph-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  margin-inline-start: auto;
+}
+.kit-page-heading .kit-grow {
+  flex: 1;
+}
+.kit-page-sub {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.kit-crumbs ol {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.kit-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  white-space: nowrap;
+}
+.kit-crumbs li + li::before {
+  content: '›';
+  opacity: 1;
+}
+.kit-crumbs a {
+  color: var(--color-link);
+}
+.kit-crumbs a:hover {
+  text-decoration: underline;
+}
+.kit-crumbs [aria-current='page'] {
+  color: var(--color-text);
+}
+.kit-crumbs a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-s);
+}
+@container (max-width: 40rem) {
+  .kit-crumbs li:not(:first-child):not(:last-child) {
+    display: none;
+  }
+}
+
+/* ---- the shell's main column: the page's content beside the side nav (kit-sidenav) ----------------
+   The column is the shell's second grid column. It is capped at 80rem (the width a page's content reads best at), starts at
+   the column's left edge, and keeps space-5 of padding on every side. min-width 0 lets a wide child shrink instead of
+   pushing the shell wider. An app that has no side nav may use it for its one column too. */
+.kit-shell-main {
+  min-width: 0;
+  max-width: 80rem;
+  padding: var(--space-5);
+}
+/* Narrow (40rem and below, where the side nav becomes a drawer): the column takes the window's full width, with no padding. */
+@media (max-width: 40rem) {
+  .kit-shell-main {
+    padding: 0;
+  }
+}
+
+/* ---- sidenav.css ---- */
+/*
+ * The sidenav: the navigation column beside a page (the shell's left column). Its colours come from the kit, so every app
+ * shows the same column. The app positions it (grid column, sticky, drawer on a narrow screen); this file sets only the
+ * colours and the edge. Loaded after tokens.css and base.css.
+ */
+@layer kit {
+  .kit-sidenav {
+    background: var(--color-sidenav-bg);
+    border-right: var(--border-width) solid var(--color-border);
+    /* The space above the first item and below the last, so the list does not touch the bar or the window's edge. No
+       horizontal padding: the items keep their own inset. */
+    padding: var(--space-3) 0;
+  }
+
+  /* The navigation list: items are links with an icon; the current one is marked is-current (aria-current="page" too).
+     Group labels are .kit-nav-label; a count badge is .kit-count; second-level items sit in .kit-sub, indented. */
+  .kit-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  /* The second level: a list under an item, bulletless; its links take the indent (.kit-sub a below). */
+  .kit-nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kit-nav-label {
+    margin: var(--space-5) var(--space-3) var(--space-2);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .kit-nav a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 2.25rem;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-m);
+    color: var(--color-text);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .kit-nav a kit-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--color-text-muted);
+  }
+  .kit-nav a:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+  .kit-nav a.is-current {
+    background: var(--color-primary-subtle);
+    color: var(--color-primary-text);
+  }
+  .kit-nav a.is-current kit-icon {
+    color: var(--color-primary);
+  }
+  .kit-nav .kit-count {
+    margin-left: auto;
+    min-width: 1.5rem;
+    padding: 0 0.4rem;
+    border-radius: var(--radius-pill);
+    text-align: center;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--color-primary-text);
+    background: var(--color-primary-subtle);
+  }
+  .kit-nav a.is-current .kit-count {
+    background: var(--color-surface-raised);
+  }
+  .kit-nav .kit-sub a {
+    padding-left: 2rem;
+    font-weight: 400;
+  }
+  .kit-nav .kit-sub a.is-current {
+    background: none;
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+  /* A second-level item the reader may not open (locked): still listed, in muted text, with a lock icon after it, so the
+     reader sees that the page exists. The app decides the lock; this file only draws it. */
+  .kit-nav .kit-sub a.is-denied {
+    color: var(--color-text-muted);
+  }
+  .kit-nav .kit-sub a.is-denied kit-icon {
+    margin-left: auto;
+  }
+}
+
+/* The shell: the side nav's column beside the page's column (kit-shell-main). The app puts its top bar above it. The kit sets
+   the columns, the nav's sticky position and its height. Below 40rem the nav stacks above the page; an app with a drawer on a
+   narrow window sets its own rule for that. */
+@layer kit {
+  .kit-shell {
+    display: grid;
+    grid-template-columns: var(--kit-sidenav-width) minmax(0, 1fr);
+    min-height: calc(100vh - var(--topbar-height));
+  }
+  .kit-shell > .kit-sidenav {
+    position: sticky;
+    top: var(--topbar-height);
+    align-self: start;
+    height: calc(100vh - var(--topbar-height));
+    overflow-y: auto;
+  }
+  @media (max-width: 40rem) {
+    .kit-shell {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .kit-shell > .kit-sidenav {
+      position: static;
+      height: auto;
+    }
+  }
+}
+
+/* ---- tabs.css ---- */
+/*
+ * Tabs: a row of router links, the active one underlined. The row wraps on a narrow screen.
+ */
+@layer kit {
+  .kit-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0 0 var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+    > a {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      margin-bottom: -1px;
+      color: var(--color-text-muted);
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+    > a:hover {
+      color: var(--color-text);
+    }
+    > a.is-active,
+    > a[aria-current='page'] {
+      color: var(--color-primary-text);
+      border-bottom-color: var(--color-primary);
+    }
+  }
+  /* Tabs at the top of a list card (kit-card-body, flush): the rule under the tabs runs edge to edge, as the list's dividers do,
+     and the tab labels take the same side inset as the rows. A padded body (kit-card-body-padded) already insets them: no rule. */
+  .kit-card-body > .kit-tabs {
+    padding-inline: var(--space-5);
+  }
+}
+
+@layer kit {
+
+  /* The tabs of a whole page sit on a heavier rule than a card's tabs: the active tab's line covers the rule's lower part. */
+  .kit-tabs.kit-tabs-page {
+    border-bottom: 3px solid var(--color-border-strong);
+  }
+  .kit-tabs.kit-tabs-page > a {
+    margin-bottom: -3px;
+  }
+}
+
+/* ---- tiles.css ---- */
+/*
+ * Tiles (kit-tiles, kit-tile): a choice drawn as a bordered block with a title and a line of note, in place of a radio button
+ * or a checkbox. The native input sits inside the tile's label, visually hidden, so the keyboard and the screen reader use the
+ * input itself. The chosen tile is drawn from the input (:has(> input:checked)), and so is the focus ring
+ * (:has(input:focus-visible)). A disabled input draws the tiles disabled (display mode): the chosen one stays emphasised,
+ * the others are muted. Plain CSS, loaded after tokens.css, base.css and forms.css.
+ */
+@layer kit {
+  /* A grid of tiles across the card: as many columns as fit, each at least 10rem wide. */
+  .kit-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .kit-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--font-size-m);
+    font-weight: 400;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-m);
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+  /* The native input: out of the flow and out of sight, still focusable and announced. */
+  .kit-tile > input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+    opacity: 0;
+  }
+  .kit-tile-title {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .kit-tile-note {
+    font-size: var(--font-size-s);
+    line-height: 1.4;
+    color: var(--color-text-muted);
+  }
+
+  /* Hover lightens an enabled tile that is not chosen; the chosen one keeps its fill. */
+  .kit-tile:has(> input:not(:disabled, :checked)):hover {
+    background: var(--color-surface-hover);
+  }
+  /* The chosen tile: the primary border and a subtle fill. */
+  .kit-tile:has(> input:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-subtle);
+    box-shadow: inset 0 0 0 1px var(--color-primary);
+  }
+  /* Keyboard focus: the kit's focus ring, drawn on the tile the input is in. */
+  .kit-tile:has(> input:focus-visible) {
+    box-shadow: var(--focus-ring);
+  }
+
+  /* Disabled (display mode): not a control, so no pointer and no hover. The chosen tile keeps its emphasis; the others are
+     muted in the disabled tokens. */
+  .kit-tile:has(> input:disabled) {
+    cursor: default;
+  }
+  .kit-tile:has(> input:disabled:not(:checked)) {
+    color: var(--color-disabled-text);
+    border-color: var(--color-disabled-border);
+    background: transparent;
+  }
+  .kit-tile:has(> input:disabled:not(:checked)) .kit-tile-note {
+    color: var(--color-disabled-text);
+  }
+}
+
+@layer kit {
+  /* ---- stat tile: one figure with its label and a note; a link tile is the same, as a link (kit-stat, kit-link-tile) ---- */
+  .kit-stat,
+  .kit-link-tile {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    color: inherit;
+    text-decoration: none;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+  }
+  .kit-stat-label,
+  .kit-stat-note {
+    font-size: var(--font-size-s);
+    color: var(--color-text-muted);
+  }
+  .kit-stat-value {
+    font-size: var(--font-size-2xl);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .kit-link-tile:hover {
+    background: var(--color-surface-hover);
+  }
+  .kit-link-tile:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+  .kit-link-tile-title {
+    font-weight: 600;
+    color: var(--color-link);
+  }
+}
+
+@layer kit {
+  /* ---- a row of stat and link tiles (kit-stat-grid) ---- */
+  .kit-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--space-3);
+  }
+}
+
+/* ---- global-search.css ---- */
+/*
+ * The kit's global search (kit-global-search, global-search.ts): the host's width, and the list of results grouped by provider.
+ * The field is a kit search and the list a kit listbox (forms.css: .kit-search, .kit-listbox, .kit-listbox-footer), which
+ * places the list under the field; a top bar narrows the list to the window (base.css). This file draws what those do not:
+ * the group heads, the two-line rows and the state lines. Plain CSS, loaded after tokens.css, base.css and forms.css.
+ */
+@layer kit {
+  /* The host takes the width of its place (a top bar's middle slot, or a page's column), and no more than a search's 26rem. */
+  .kit-global-search {
+    display: block;
+    width: 100%;
+    max-width: 26rem;
+    min-width: 0;
+  }
+
+  /* A group is a list item of the listbox: the listbox's own row rules are reset here, and the group holds its rows. */
+  .kit-listbox > .kit-global-group {
+    display: block;
+    padding: 0;
+    border-radius: 0;
+    cursor: default;
+  }
+  /* The provider's label, the heading of its group. */
+  .kit-global-head {
+    margin: 0;
+    padding: var(--space-2) var(--space-3) var(--space-1);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+  /* A row: its title, and under it the detail. Each line is cut short with an ellipsis rather than wrapped. */
+  .kit-global-option {
+    display: block;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-m);
+    cursor: pointer;
+  }
+  .kit-global-option.is-active {
+    background: var(--color-surface-hover);
+  }
+  .kit-global-title,
+  .kit-global-detail {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kit-global-detail {
+    font-size: var(--font-size-s);
+    color: var(--color-text-muted);
+  }
+  /* A group's line when its provider is still searching, has no match, or failed. */
+  .kit-global-state {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-s);
+    color: var(--color-text-muted);
+  }
+  .kit-global-state.is-failed {
+    color: var(--tone-bad);
+  }
+}
+

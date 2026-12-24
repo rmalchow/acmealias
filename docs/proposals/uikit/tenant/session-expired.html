@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant · Session expired</title>
+<link rel="stylesheet" href="../assets/pico-uikit.css">
+<link rel="stylesheet" href="../assets/mock.css">
+<script src="../assets/mock.js"></script>
+</head>
+<body class="mock">
+<main class="mock-pad" style="max-width:72rem;margin:0 auto">
+<p class="mock-nav-tag"><a href="index.html">tenant pages</a> · <a href="../index.html">uikit proposal</a> · Session expired</p>
+<h1>Session expired</h1>
+<p class="mock-note">
+  A prompt with no close control: no ×, no Escape, no click outside. The only way on is signing in again.
+  Source <code>frontend/projects/console/src/app/app.component.ts (SessionExpiredComponent)</code>. Example data only.
+</p>
+
+<h2>What changes from today</h2>
+<ul>
+  <li>It is a kit dialog (section 18) that cannot be dismissed, because the request that failed was not carried out and every action on the page would fail the same way.</li>
+  <li>The one button is the kit’s primary button. There is no secondary choice to make.</li>
+  <li>The page behind it is not changed; it is simply inert until the reader signs in.</li>
+</ul>
+
+<h2 class="mock-state is-first">1 · The prompt over the page it was on</h2>
+<div class="mock-frame mock-open" style="">
+  <kit-top-bar><header class="kit-top">
+    <div class="start">
+      <button class="kit-btn icon kit-top-menu ghost" type="button" aria-label="Open navigation"><span class="mock-ph">≡</span></button>
+      <a class="brand" href="accounts-picker.html" aria-label="acmealias, Console"><span style="display:contents"><span class="kit-logo-box"><span class="mock-ph">◆</span></span><span class="wordmark">acmealias</span></span><span class="kit-sub">Console</span></a>
+    </div>
+    <div class="kit-middle">
+      <div class="kit-search kit-search-field">
+        <input type="search" role="combobox" aria-label="Search" placeholder="Search projects, domains and challenges" aria-autocomplete="list" autocomplete="off">
+        <kbd class="kit-key" aria-hidden="true">/</kbd>
+      </div>
+    </div>
+    <div class="end">
+      <button class="kit-btn ghost icon" type="button" aria-label="Language: English"><span class="mock-ph">EN</span></button>
+      
+      <button class="kit-btn ghost" type="button" aria-haspopup="menu"><span class="kit-avatar">ME</span><span>Morgan Example</span></button>
+    </div>
+  </header></kit-top-bar>
+  <div class="kit-shell" style="min-height:26rem">
+    <aside class="kit-sidenav" aria-label="Sections">
+      <nav class="kit-nav" aria-label="Sections">
+      <a href="projects.html"><span class="mock-ph">▦</span> Projects</a>
+      <a href="audit.html"><span class="mock-ph">◷</span> Audit</a>
+      <a href="settings.html"><span class="mock-ph">⚙</span> Settings</a>
+      </nav>
+    </aside>
+    <main class="kit-shell-main" id="main">
+<div class="kit-page-head"><div class="kit-ph-title"><div class="kit-page-heading"><h1>Example shop</h1></div></div><div class="kit-ph-sub"><p class="kit-page-sub">2 nodes · 3 domains</p></div></div>
+      <section class="kit-card flush"><div class="kit-card-head"><div class="kit-bar-start"><h2>Domains</h2></div></div><div class="kit-card-body"><div class="kit-data-list" role="table" aria-label="Domains"><div class="kit-row kit-data-row" role="row"><div class="kit-data-cell" role="cell"><span class="kit-mono">shop.example.org</span></div><div class="kit-data-cell" role="cell"><span class="kit-pill warn">waiting for delegation</span></div></div></div></div></section>
+    </main>
+  </div>
+  <dialog class="kit-dialog" open aria-labelledby="se-title" style="position:absolute;top:4.5rem;left:50%;transform:translateX(-50%);margin:0;z-index:40;width:min(28rem,92%)">
+    <h2 id="se-title">Your session has expired</h2>
+    <p>The last request was not carried out. Sign in to continue where you were.</p>
+    <footer class="kit-dialog-actions"><button class="kit-btn primary" type="button">Sign in again</button></footer>
+  </dialog>
+</div>
+
+
+<div class="mock-review">
+  <button class="kit-btn" type="button" onclick="mockToggleTheme()">Toggle light / dark</button>
+</div>
+</main>
+</body>
+</html>
