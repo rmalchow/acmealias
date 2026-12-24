@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnChanges, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { apiErrorMessage, ApiService, HelpHintComponent, Interaction, OffsetPaging, Pager, t, Toggle, Tooltip, TranslatePipe } from '@acme/shared';
-import { Icon } from '@pico/pico-uikit';
+import { apiErrorMessage, ApiService, EntityChip, HelpHintComponent, Interaction, OffsetPaging, Pager, t, Toggle, Tooltip, TranslatePipe } from '@acme/shared';
+import { DataCell, DataList, Icon } from '@pico/pico-uikit';
+import type { KitColumn } from '@pico/pico-uikit';
 import type { Tone } from '@acme/shared';
 /**
  * Recent interactions: every challenge this project published, who published it and from where, and
@@ -17,7 +18,7 @@ import type { Tone } from '@acme/shared';
  */
 @Component({
   selector: 'app-interactions-panel',
-  imports: [DatePipe, FormsModule, HelpHintComponent, Icon, Pager, Toggle, Tooltip, TranslatePipe],
+  imports: [DatePipe, FormsModule, HelpHintComponent, Icon, Pager, Toggle, Tooltip, TranslatePipe, DataList, DataCell, EntityChip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="kit-card flush">
@@ -56,64 +57,51 @@ import type { Tone } from '@acme/shared';
         <p class="kit-notice bad">{{ msg }}</p>
       }
 
-      <div class="kit-table-scroll">
-        <table class="kit-table kit-table-stack interactions" [attr.aria-busy]="paging.loading()">
-          <colgroup><col class="datetime" /><col /><col class="acme-interactions-col-13rem" /><col class="acme-interactions-col-11rem" /></colgroup>
-          <thead>
-            <tr>
-              <th scope="col">{{ 'console.interactions.col_when' | t }}</th>
-              <th scope="col">{{ 'console.interactions.col_domains' | t }}</th>
-              <th scope="col">{{ 'console.interactions.col_source' | t }}</th>
-              <th scope="col">{{ 'console.interactions.col_outcome' | t }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (i of paging.items(); track i.id) {
-              <tr>
-                <!-- Labelled cells hold ONE child: stacked on a phone (kit-table-stack) each becomes a
-                     label/value grid, and a second child would fall into the label column. -->
-                <td [attr.data-label]="'console.interactions.col_when' | t">
-                  <div class="kit-clip-lines">
-                    <span [title]="i.publishedAt | date: 'medium'">{{ i.publishedAt | date: 'short' }}</span>
-                    <span class="kit-hint">{{ lifetime(i) }}</span>
-                  </div>
-                </td>
-                <td>
-                  @for (d of i.domainNames; track d) {
-                    <div>{{ d }}</div>
-                  } @empty {
-                    <span class="kit-hint">{{ 'console.interactions.no_domains' | t }}</span>
+      <!-- One row per challenge the project published. The domains are client chips; the
+           source and outcome cells keep their two-line shape. -->
+      <kit-data-list class="interactions" [columns]="columns" [label]="'console.interactions.heading' | t" [attr.aria-busy]="paging.loading()">
+        @for (i of paging.items(); track i.id) {
+          <div class="kit-row kit-data-row" role="row">
+            <kit-data-cell [column]="cols.when">
+              <div class="kit-clip-lines">
+                <span [title]="i.publishedAt | date: 'medium'">{{ i.publishedAt | date: 'short' }}</span>
+                <span class="kit-hint">{{ lifetime(i) }}</span>
+              </div>
+            </kit-data-cell>
+            <kit-data-cell [column]="cols.domains">
+              @for (d of i.domainNames; track d) {
+                <app-chip kind="client" [name]="d" />
+              } @empty {
+                <span class="kit-hint">{{ 'console.interactions.no_domains' | t }}</span>
+              }
+              <div class="kit-hint kit-mono">{{ i.aliasLabel }}</div>
+            </kit-data-cell>
+            <!-- Who published, from where, and how they named us: one source, one cell. -->
+            <kit-data-cell [column]="cols.source">
+              <div class="kit-clip-lines">
+                <span class="kit-mono" [appTooltip]="i.clientIp">{{ i.clientIp ?? '—' }}</span>
+                <span class="kit-hint">
+                  <span class="kit-mono" [appTooltip]="'console.interactions.key_tip' | t: { id: i.keyId ?? ('console.interactions.unknown' | t) }">{{ i.keyId ?? ('console.interactions.no_key' | t) }}</span>
+                  · <span [appTooltip]="formHint(i)" tabindex="0">{{ i.fqdnForm }}</span>
+                </span>
+              </div>
+            </kit-data-cell>
+            <!-- The verdict, and the queries it rests on. -->
+            <kit-data-cell [column]="cols.outcome">
+              <div class="kit-clip-lines">
+                <span><span class="kit-pill" [class]="outcomeTone(i.outcome)" [appTooltip]="outcomeHint(i.outcome)" tabindex="0">{{ i.outcome }}</span></span>
+                <span class="kit-hint">
+                  @if (i.queryCount) {
+                    {{ 'console.interactions.queries' | t: { n: i.queryCount, time: (i.firstQueriedAt | date: 'shortTime') ?? '' } }}
+                  } @else {
+                    {{ 'console.interactions.never_queried' | t }}
                   }
-                  <div class="kit-hint kit-mono">{{ i.aliasLabel }}</div>
-                </td>
-                <!-- Who published, from where, and how they named us: one source, one cell. -->
-                <td [attr.data-label]="'console.interactions.col_source' | t">
-                  <div class="kit-clip-lines">
-                    <span class="kit-mono" [appTooltip]="i.clientIp">{{ i.clientIp ?? '—' }}</span>
-                    <span class="kit-hint">
-                      <span class="kit-mono" [appTooltip]="'console.interactions.key_tip' | t: { id: i.keyId ?? ('console.interactions.unknown' | t) }">{{ i.keyId ?? ('console.interactions.no_key' | t) }}</span>
-                      · <span [appTooltip]="formHint(i)" tabindex="0">{{ i.fqdnForm }}</span>
-                    </span>
-                  </div>
-                </td>
-                <!-- The verdict, and the queries it rests on. -->
-                <td [attr.data-label]="'console.interactions.col_outcome' | t">
-                  <div class="kit-clip-lines">
-                    <span><span class="kit-pill" [class]="outcomeTone(i.outcome)" [appTooltip]="outcomeHint(i.outcome)" tabindex="0">{{ i.outcome }}</span></span>
-                    <span class="kit-hint">
-                      @if (i.queryCount) {
-                        {{ 'console.interactions.queries' | t: { n: i.queryCount, time: (i.firstQueriedAt | date: 'shortTime') ?? '' } }}
-                      } @else {
-                        {{ 'console.interactions.never_queried' | t }}
-                      }
-                    </span>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+                </span>
+              </div>
+            </kit-data-cell>
+          </div>
+        }
+      </kit-data-list>
       <!-- The empty line sits under the table rather than in a row of it: the table may be wider than
            a phone, and a message centred across it would start off-screen. -->
       @if (!paging.items().length) {
@@ -198,6 +186,15 @@ export class InteractionsPanelComponent implements OnChanges {
       ? t('console.interactions.withdrawn_seconds', { n: s })
       : t('console.interactions.withdrawn_minutes', { n: Math.round(s / 60) });
   }
+
+  /** The four columns, declared once: the list's head and every row's cell read the same objects. */
+  protected readonly cols = {
+    when: { key: 'when', label: t('console.interactions.col_when'), width: 'minmax(9rem, 0.8fr)' },
+    domains: { key: 'domains', label: t('console.interactions.col_domains'), width: 'minmax(0, 1.6fr)' },
+    source: { key: 'source', label: t('console.interactions.col_source'), width: 'minmax(11rem, 1fr)' },
+    outcome: { key: 'outcome', label: t('console.interactions.col_outcome'), width: 'minmax(10rem, 0.9fr)' },
+  } satisfies Record<string, KitColumn>;
+  protected readonly columns = Object.values(this.cols);
 
   formHint(i: Interaction): string {
     switch (i.fqdnForm) {
