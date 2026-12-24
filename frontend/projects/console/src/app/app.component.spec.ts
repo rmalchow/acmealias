@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { Account, type Me, SessionService, Theme } from '@acme/shared';
+import { Account, type Me, SessionService } from '@acme/shared';
+import { Theme } from '@pico/pico-uikit';
 import { AppComponent } from './app.component';
 import { AccountsService } from './features/accounts/accounts.service';
 import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
@@ -164,7 +165,7 @@ describe('AppComponent', () => {
     it('offers the other theme as one item, and switches to it', () => {
       signedIn({ staff: false, staffConsoleUrl: null });
       const theme = TestBed.inject(Theme);
-      theme.set('light');
+      theme.choice.set('light');
       const menu = userMenu();
       expect(menu.querySelector('[role="menuitemradio"]')).toBeNull();
       const item = [...menu.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]')].find((b) => b.textContent?.includes('Dark mode'));
@@ -172,7 +173,7 @@ describe('AppComponent', () => {
       expect(menu.textContent).not.toContain('Light mode');
       item!.click();
       expect(theme.mode()).toBe('dark');
-      theme.set('system');
+      theme.choice.set(null);
     });
 
     it('is absent, not disabled, for somebody who is not staff', () => {

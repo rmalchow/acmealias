@@ -1,13 +1,7 @@
 <!--
-  The frame is <app-shell>, shared with the staff console (projects/shared/src/lib/ui/shell).
-  What is written here is only what a CUSTOMER's chrome holds and a member of staff's does not:
-  the account switcher, the user menu, the banners, and the session-expired dialog.
-
-  The two projected wrappers are unconditional and their CONTENTS are what the `@if` guards. A
-  control-flow block placed directly around a projected element is a node the compiler has to
-  match a slot for before it knows whether the block will render, and an empty div costs nothing
-  — where a slot silently falling through to the default one would put the account switcher in
-  the middle of the page.
+  The frame is the kit's shell (pico-uikit USAGE.md, sections 11, 13, 21, 26): the top bar, the side navigation, the page
+  and the footer. What is written here is only what a CUSTOMER's chrome holds and a member of staff's does not: the
+  account switcher, the user menu, the banner, and the session-expired dialog.
 -->
 <!--
   Nobody signed in: one screen, and none of the chrome.
@@ -21,16 +15,15 @@
 } @else {
 
 <!--
-  The mark leads to /accounts, the picker — NOT to /projects.
-
-  The picker is the console's front door: it is where a session with no selection is sent, and it
-  is the one screen that answers "which account am I about to work in" before showing anything that
-  belongs to one. Sending the mark to /projects made it a shortcut to the CURRENT account's work,
-  which is what the nav already is; the mark is the way OUT of wherever you are, and out of an
-  account is the picker.
+  The mark leads to /accounts, the picker: the console's front door, where a session with no selection is
+  sent, and the one screen that answers "which account am I about to work in". The mark is the way out of
+  wherever you are, and out of an account is the picker.
 -->
-<app-shell home="/accounts" [nav]="nav()">
-  <div shellIdentity class="identity">
+<kit-top-bar href="/accounts" name="AcmeAlias" [sub]="'console.shell.sub' | t" [skipLabel]="'shared.shell.skip' | t" skipTarget="main">
+  <kit-global-search [label]="'console.search.label' | t" />
+  <kit-lang-menu end [languages]="languages" [current]="lang" [buttonLabel]="'shared.shell.language' | t"
+    [menuLabel]="'shared.shell.languages' | t" />
+  <div end class="identity">
     @if (session.me(); as me) {
       <!--
         Always rendered, including for the user who has only their personal account, so the bar
@@ -71,32 +64,54 @@
       </app-menu>
     }
   </div>
+</kit-top-bar>
 
-  <div shellBanner>
-    @if (noRoleHere(); as account) {
-      <!--
-        A member with no role. They accepted an invitation and nobody has said what they may do
-        yet, so every listing below is empty — correctly, and in a way that reads as "this account
-        has nothing in it" rather than as "you cannot see into it". This is the only thing on the
-        screen that tells them the difference, and it names the remedy rather than the lack.
-        Info, not warn: a neutral fact about an account somebody has just joined.
-      -->
-      <p class="kit-notice info banner">
-        <app-icon name="lock" />
-        <span>{{ 'console.banner.no_role' | t: { name: account.name } }}</span>
-      </p>
-    }
-  </div>
-
+<!--
+  The banner spans the window under the bar, as a condition of the account rather than a paragraph of the page.
+-->
+@if (noRoleHere(); as account) {
   <!--
-    Keyed on the selected account (task 6.2c). A switch re-mounts the routed screen, so the data
-    on it belongs to the account named in the bar above it — without a page reload, which would
-    throw away the navigation that the switch exists to change.
+    A member with no role. They accepted an invitation and nobody has said what they may do
+    yet, so every listing below is empty: correctly, and in a way that reads as "this account
+    has nothing in it" rather than as "you cannot see into it". This is the only thing on the
+    screen that tells them the difference, and it names the remedy rather than the lack.
+    Info, not warn: a neutral fact about an account somebody has just joined.
   -->
-  @for (key of [accountKey()]; track key) {
-    <router-outlet />
+  <p class="kit-notice info banner">
+    <app-icon name="lock" />
+    <span>{{ 'console.banner.no_role' | t: { name: account.name } }}</span>
+  </p>
+}
+
+<div class="kit-shell" [class.has-nav]="nav().length > 0">
+  @if (nav().length) {
+    <aside class="kit-sidenav" [attr.aria-label]="'shared.shell.main' | t">
+      <nav class="kit-nav" [attr.aria-label]="'shared.shell.main' | t">
+        @for (item of nav(); track item.path) {
+          <a [routerLink]="item.path" routerLinkActive="is-current" ariaCurrentWhenActive="page">
+            @if (item.icon) { <kit-icon [name]="item.icon" /> }
+            {{ item.label }}
+          </a>
+        }
+      </nav>
+    </aside>
   }
-</app-shell>
+
+  <main id="main" class="kit-shell-main">
+    <!--
+      Keyed on the selected account (task 6.2c). A switch re-mounts the routed screen, so the data
+      on it belongs to the account named in the bar above it, without a page reload, which would
+      throw away the navigation that the switch exists to change.
+    -->
+    @for (key of [accountKey()]; track key) {
+      <router-outlet />
+    }
+  </main>
+</div>
+
+<kit-footer name="AcmeAlias" />
+
+<app-toasts />
 
 <!-- The session-expired prompt is a kit dialog opened from the component (see the constructor). -->
 

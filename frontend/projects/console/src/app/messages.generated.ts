@@ -676,6 +676,12 @@ export const CONSOLE_MESSAGES = {
     "console.user.no_role_here": "No role in this account",
     "console.user.sign_out": "Sign out",
     "console.user.staff_console": "Staff console",
+    "console.shell.sub": "Console",
+    "console.search.label": "Search",
+    "console.search.projects": "Projects",
+    "console.search.domains": "Domains",
+    "console.search.challenges": "Challenges",
+    "console.search.accounts": "Accounts",
   },
 } as const;
 

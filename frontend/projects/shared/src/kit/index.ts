@@ -13,7 +13,6 @@ export * from './field';
 export * from './toggle';
 export * from './paging';
 export * from './pager';
-export * from './brand-mark';
 export * from './avatar';
 export * from './copy-button';
 export * from './tone';

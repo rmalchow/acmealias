@@ -39,7 +39,8 @@ export * from './lib/messages.generated';
 
 // The chrome around every screen. Both applications render it as their root component's body;
 // what differs is what they put in it, not the frame itself.
-export * from './lib/ui/shell.component';
+export * from './lib/ui/nav';
+export * from './lib/ui/acme-mark';
 export * from './lib/ui/signed-out.component';
 
 // The staff console's shared pieces (staff-activity D11): its row shapes, and the domains table the

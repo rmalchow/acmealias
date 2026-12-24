@@ -1,11 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
+import {
+  Footer, Icon as KitIcon, KIT_LANGUAGE, KitGlobalSearch, KitLangMenu, Theme, TopBar, type IconName, type LangOption,
+} from '@pico/pico-uikit';
 import { AccountSwitcherComponent } from './features/accounts/account-switcher.component';
 import { AccountsService } from './features/accounts/accounts.service';
 import {
-  DialogRef, Dialogs, Icon, Menu, NavItem, SessionService, ShellComponent, SignedOutComponent, Theme, t, TranslatePipe,
+  DialogRef, Dialogs, Icon, Menu, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, currentLocale, t, TranslatePipe,
+  type NavItem,
 } from '@acme/shared';
 import { Avatar } from '@acme/shared';
 
@@ -21,19 +25,20 @@ import { Avatar } from '@acme/shared';
  */
 // The labels are keys, turned into text when the navigation is computed: a module constant is read before
 // provideLocale has chosen the language.
-type NavEntry = Omit<NavItem, 'label'> & { labelKey: string };
+type NavEntry = Omit<NavItem, 'label' | 'icon'> & { labelKey: string; icon: IconName };
 
 export const PERSONAL_NAV: NavEntry[] = [
-  { path: '/projects', labelKey: 'console.nav.projects', icon: 'projects' },
+  { path: '/projects', labelKey: 'console.nav.projects', icon: 'folders' },
   { path: '/audit', labelKey: 'console.nav.audit', icon: 'history' },
-  { path: '/settings', labelKey: 'console.nav.settings', icon: 'settings' },
+  { path: '/settings', labelKey: 'console.nav.settings', icon: 'cog' },
 ];
 
 export const TEAM_NAV: NavEntry[] = [
-  { path: '/projects', labelKey: 'console.nav.projects', icon: 'projects' },
+  { path: '/projects', labelKey: 'console.nav.projects', icon: 'folders' },
   { path: '/audit', labelKey: 'console.nav.audit', icon: 'history' },
-  { path: '/settings', labelKey: 'console.nav.settings', icon: 'settings' },
+  { path: '/settings', labelKey: 'console.nav.settings', icon: 'cog' },
 ];
+
 
 /**
  * "Your session has expired": a dialog there is nothing to go back from, so it is not dismissible —
@@ -64,9 +69,16 @@ const isPicker = (url: string) => /^\/accounts(?:[?#]|$)/.test(url);
   imports: [
     SignedOutComponent,
     RouterOutlet,
-    ShellComponent,
+    RouterLink,
+    RouterLinkActive,
     Avatar,
     Icon,
+    KitIcon,
+    Footer,
+    KitGlobalSearch,
+    KitLangMenu,
+    TopBar,
+    Toasts,
     Menu,
     AccountSwitcherComponent,
     TranslatePipe,
@@ -82,8 +94,13 @@ export class AppComponent {
   private readonly router = inject(Router);
   private readonly dialogs = inject(Dialogs);
   private expiredRef: DialogRef<void> | null = null;
+  /** The language the console's texts are in: the kit's menus follow it (USAGE.md section 27). */
+  readonly lang = currentLocale();
+  /** English only today; the menu lists what i18n/languages.json offers. */
+  readonly languages: readonly LangOption[] = OFFERED_LANGUAGES.map((l) => ({ tag: l.tag, name: l.name }));
 
   constructor() {
+    inject(KIT_LANGUAGE).set(this.lang);
     // The expiry prompt follows the session's flag: opened once when it turns true, closed if it
     // is ever cleared (a fresh sign-in in another tab).
     effect(() => {

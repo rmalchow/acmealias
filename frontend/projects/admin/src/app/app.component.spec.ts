@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { API_ROOT, KIT_MESSAGES, SHARED_MESSAGES, type Me, SessionService, Theme, provideLocale } from '@acme/shared';
+import { Theme } from '@pico/pico-uikit';
+import { API_ROOT, KIT_MESSAGES, SHARED_MESSAGES, type Me, SessionService, provideLocale } from '@acme/shared';
 import { AppComponent } from './app.component';
 import { ADMIN_MESSAGES } from './messages.generated';
 
@@ -50,8 +51,8 @@ describe('Staff AppComponent', () => {
   it('marks its bar as the staff console and lists the four staff screens', () => {
     TestBed.inject(SessionService).me.set(staffMe(true));
     const el = render();
-    expect(el.querySelector('.badge')?.textContent?.trim()).toBe('Staff');
-    const nav = [...el.querySelectorAll('nav#app-nav a')].map((a) => [a.textContent?.trim(), a.getAttribute('href')]);
+    expect(el.querySelector('kit-top-bar .kit-sub')?.textContent?.trim()).toBe('Staff');
+    const nav = [...el.querySelectorAll('nav.kit-nav a')].map((a) => [a.textContent?.trim(), a.getAttribute('href')]);
     expect(nav).toEqual([
       ['Domains', '/domains'],
       ['Accounts', '/accounts'],
@@ -70,7 +71,7 @@ describe('Staff AppComponent', () => {
     expect(pills('dd:nth-of-type(1) .kit-pill')).toEqual(['acme-admin', 'authentik Admins']);
     expect(pills('dd:nth-of-type(2) .kit-pill')).toEqual(['acmealias-admins']);
     expect([...refusal.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['Sign out']);
-    expect(el.querySelector('nav#app-nav')).toBeNull();
+    expect(el.querySelector('aside.kit-sidenav')).toBeNull();
     expect(el.querySelector('router-outlet')).toBeNull();
     // afterEach's verify(): not one request was made.
   });
@@ -82,24 +83,25 @@ describe('Staff AppComponent', () => {
     await load;
     const el = render();
     expect(el.querySelector('app-signed-out')).not.toBeNull();
-    expect(el.querySelector('app-shell')).toBeNull();
+    expect(el.querySelector('kit-top-bar')).toBeNull();
   });
 
   it('offers the other theme mode and sign-out in the user menu', () => {
     TestBed.inject(SessionService).me.set(staffMe(true));
     const theme = TestBed.inject(Theme);
-    theme.set('light');
+    theme.choice.set('light');
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
-    root.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')!.click();
+    const userButton = () => root.querySelector<HTMLButtonElement>('kit-user-menu button[aria-haspopup="menu"]')!;
+    userButton().click();
     fixture.detectChanges();
     const items = () => [...root.querySelectorAll<HTMLElement>('[role=menu] [role^=menuitem]')];
     expect(items().map((b) => b.textContent?.trim())).toEqual(['Dark mode', 'Sign out']);
     items()[0].click();
     fixture.detectChanges();
     expect(theme.mode()).toBe('dark');
-    root.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')!.click();
+    userButton().click();
     fixture.detectChanges();
     expect(items()[0].textContent?.trim()).toBe('Light mode');
   });

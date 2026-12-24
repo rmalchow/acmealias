@@ -1,78 +1,118 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import {
-  Avatar, Icon, Menu, type NavItem, SessionService, ShellComponent, SignedOutComponent, Theme, TranslatePipe, t,
+  Footer, Icon as KitIcon, KIT_LANGUAGE, KitGlobalSearch, KitLangMenu, Theme, TopBar, UserMenu,
+  type IconName, type KitSearchResult, type LangOption, type ThemeBrand,
+} from '@pico/pico-uikit';
+import {
+  API_ROOT, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, TranslatePipe, currentLocale, logoutUrl, t,
 } from '@acme/shared';
 import { RefusalComponent } from './refusal.component';
+import { searchKinds } from './search-providers';
+
+/** One destination of the staff navigation: its route, its text and its kit icon. */
+export interface StaffNavItem {
+  path: string;
+  label: string;
+  icon: IconName;
+}
 
 /** Where a member of staff can go (staff-activity D11): the four lists. */
-export function staffNav(): NavItem[] {
+export function staffNav(): StaffNavItem[] {
   return [
     { path: '/domains', label: t('admin.nav.domains'), icon: 'globe' },
     { path: '/accounts', label: t('admin.nav.accounts'), icon: 'building' },
-    { path: '/people', label: t('admin.nav.people'), icon: 'team' },
-    { path: '/log', label: t('admin.nav.staff_log'), icon: 'eye' },
+    { path: '/people', label: t('admin.nav.people'), icon: 'users' },
+    { path: '/log', label: t('admin.nav.staff_log'), icon: 'scroll-text' },
   ];
 }
 
+/** The staff console's top bar: the accent of the theme (`topbar: accent`), beside the word Staff. */
+const STAFF_BRAND: ThemeBrand = { wordmark: 'AcmeAlias', logo_url: null, topbar: 'accent' };
+
 /**
- * The staff console's frame: the customer console's shell, told apart by its violet accent and the
- * Staff badge (redesign-ui-idp-kit D7) — a member of staff has both open, and two consoles that look
+ * The staff console's frame: the kit's shell (pico-uikit USAGE.md, sections 11, 13, 21, 26), told apart by its accent
+ * bar and the Staff badge (redesign-ui-idp-kit D7). A member of staff has both open, and two consoles that look
  * identical is how somebody reads the wrong one.
  *
  * Three states, decided by `/api/admin/me`:
  *   - nobody signed in: the shared signed-out screen, whose button starts the STAFF application's
  *     sign-in (/api/admin/auth/login, through API_ROOT);
- *   - signed in, not staff: the bar and the refusal screen, and nothing else — no navigation and no
+ *   - signed in, not staff: the bar and the refusal screen, and nothing else: no navigation and no
  *     router outlet, so not one data request is made (staff-console, "refuses a non-staff session");
  *   - staff: the navigation and the screens.
  */
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, ShellComponent, SignedOutComponent, Avatar, Icon, Menu, RefusalComponent, TranslatePipe],
+  imports: [
+    RouterLink, RouterLinkActive, RouterOutlet, SignedOutComponent, RefusalComponent, TranslatePipe, Toasts,
+    TopBar, KitGlobalSearch, KitLangMenu, UserMenu, KitIcon, Footer,
+  ],
   template: `
     @if (session.signedOut()) {
       <app-signed-out [blurb]="'admin.signed_out.blurb' | t" [action]="'admin.signed_out.action' | t" idpLabel="auth.localhost" />
     } @else if (session.me(); as me) {
-      <app-shell home="/" [badge]="'admin.staff_badge' | t" tone="staff" [nav]="me.staff ? nav : []">
-        <div shellIdentity class="identity">
-          <app-menu class="user-menu" triggerClass="ghost" [label]="'admin.user_menu' | t: { name: me.displayName }">
-            <span trigger class="who">
-              <app-avatar [name]="me.displayName" />
-              <span class="who-name">{{ me.displayName }}</span>
-            </span>
-            <div class="menu-me">
-              <strong>{{ me.displayName }}</strong>
-              <span class="kit-pill" [class.info]="me.staff">{{ me.staff ? ('admin.status.staff' | t) : ('admin.status.not_staff' | t) }}</span>
-            </div>
-            <div role="separator"></div>
-            <!-- One item that offers the other mode; the effective mode includes the system's. -->
-            <button type="button" role="menuitem" (click)="theme.toggle()">
-              <app-icon [name]="theme.mode() === 'dark' ? 'sun' : 'moon'" />{{ theme.mode() === 'dark' ? ('admin.theme.light' | t) : ('admin.theme.dark' | t) }}
-            </button>
-            <div role="separator"></div>
-            <button type="button" role="menuitem" (click)="session.signOut()"><app-icon name="logout" />{{ 'admin.sign_out' | t }}</button>
-          </app-menu>
+      <kit-top-bar href="/" name="AcmeAlias" [brand]="brand" [sub]="'admin.staff_badge' | t" [skipLabel]="'shared.shell.skip' | t" skipTarget="main">
+        <kit-global-search [label]="'admin.search.label' | t" (chosen)="open($event.provider, $event.result)" />
+        <kit-lang-menu end [languages]="languages" [current]="lang" [buttonLabel]="'shared.shell.language' | t"
+          [menuLabel]="'shared.shell.languages' | t" />
+        <kit-user-menu end [user]="{ display_name: me.displayName, avatar_url: null }" [accountLabel]="'admin.user_menu' | t: { name: me.displayName }"
+          [profileHref]="''" [profileLabel]="'admin.menu.profile' | t" [adminHref]="''" [adminLabel]="'admin.menu.administration' | t"
+          [dark]="theme.mode() === 'dark'" [darkLabel]="'admin.theme.dark' | t" [lightLabel]="'admin.theme.light' | t"
+          [signOutHref]="signOutHref" [signOutLabel]="'admin.sign_out' | t" (themeSwitch)="theme.toggle()" />
+      </kit-top-bar>
+
+      @if (me.staff) {
+        <div class="kit-shell">
+          <aside class="kit-sidenav" [attr.aria-label]="'admin.shell.sections' | t">
+            <nav class="kit-nav" [attr.aria-label]="'admin.shell.sections' | t">
+              @for (item of nav; track item.path) {
+                <a [routerLink]="item.path" routerLinkActive="is-current" ariaCurrentWhenActive="page">
+                  <kit-icon [name]="item.icon" /> {{ item.label }}
+                </a>
+              }
+            </nav>
+          </aside>
+          <main id="main" class="kit-shell-main">
+            <router-outlet />
+          </main>
         </div>
-        @if (me.staff) {
-          <router-outlet />
-        } @else {
+      } @else {
+        <main id="main" class="kit-shell-main">
           <app-refusal />
-        }
-      </app-shell>
+        </main>
+      }
+
+      <kit-footer name="AcmeAlias" />
     }
+    <app-toasts />
   `,
   styleUrl: './app.component.css',
 })
 export class AppComponent {
   protected readonly session = inject(SessionService);
   protected readonly theme = inject(Theme);
+  private readonly router = inject(Router);
   protected readonly nav = staffNav();
+  protected readonly brand = STAFF_BRAND;
+  /** The sign-out link: the same address the session's sign-out goes to, which a menu item can link to. */
+  protected readonly signOutHref = logoutUrl(inject(API_ROOT));
+  /** The language the texts are in; the kit's menus follow it (USAGE.md section 27). */
+  protected readonly lang = currentLocale();
+  /** English only today; the menu lists what i18n/languages.json offers. */
+  protected readonly languages: readonly LangOption[] = OFFERED_LANGUAGES.map((l) => ({ tag: l.tag, name: l.name }));
 
   constructor() {
+    inject(KIT_LANGUAGE).set(this.lang);
     // The browser's tab title is a text too (ci-ux 5.1): it is set here, not in index.html.
     inject(Title).setTitle(t('admin.page_title'));
+  }
+
+  /** A search result opens its kind's page. The kit names the provider by its label (USAGE.md section 21, rule 6). */
+  protected open(provider: string, result: KitSearchResult): void {
+    const kind = searchKinds().find((k) => k.label === provider);
+    if (kind) void this.router.navigate([kind.route, result.id]);
   }
 }

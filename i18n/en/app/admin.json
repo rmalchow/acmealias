@@ -11,8 +11,6 @@
   "admin.theme.dark": "Dark mode",
   "admin.page_title": "acmeservice — staff",
   "admin.sign_out": "Sign out",
-  "admin.status.staff": "staff",
-  "admin.status.not_staff": "not staff",
   "admin.status.suspended": "suspended",
   "admin.status.abandoned": "abandoned",
   "admin.status.open": "open",
@@ -189,5 +187,9 @@
   "admin.type.invitation": "invitation",
   "admin.type.grant": "access",
   "admin.person.last_sign_in": "last sign-in {when}",
-  "admin.col.outcome": "Outcome"
+  "admin.col.outcome": "Outcome",
+  "admin.search.label": "Search",
+  "admin.menu.profile": "My profile",
+  "admin.menu.administration": "Administration",
+  "admin.shell.sections": "Sections"
 }

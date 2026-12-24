@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { BrandMark } from '../../kit/brand-mark';
+import { AcmeMark } from './acme-mark';
 import { Icon } from '../../kit/icon';
 import { TranslatePipe, t } from '../../kit/i18n';
 import { SessionService } from '../core/session.service';
@@ -41,10 +41,10 @@ import { SessionService } from '../core/session.service';
 @Component({
   selector: 'app-signed-out',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BrandMark, Icon, TranslatePipe],
+  imports: [AcmeMark, Icon, TranslatePipe],
   template: `
     <main class="out">
-      <app-brand-mark size="3rem" />
+      <app-acme-mark size="3rem" />
       <h1>{{ product() }}</h1>
       <p>{{ blurb() }}</p>
       <button type="button" class="kit-btn primary large" (click)="session.signIn()">

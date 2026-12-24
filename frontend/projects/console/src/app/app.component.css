@@ -75,3 +75,20 @@
     padding-inline: var(--space-3);
   }
 }
+
+/* The kit's shell in the customer console: the top bar, the side navigation and the page, with the footer at the
+ * foot of the window. Without a side navigation (no account, the picker, a suspended account) the page takes the
+ * whole width, so the shell's grid is not used. */
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+app-root > .kit-shell {
+  flex: 1 0 auto;
+}
+
+.kit-shell:not(.has-nav) {
+  display: block;
+}

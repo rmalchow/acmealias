@@ -2,9 +2,7 @@
 export const SHARED_MESSAGES = {
   "en": {
     "shared.shell.skip": "Skip to content",
-    "shared.shell.navigation": "Navigation",
     "shared.shell.main": "Main",
-    "shared.shell.home": "{product}, home",
     "shared.page.breadcrumb": "Breadcrumb",
     "shared.message.not_found": "Not found",
     "shared.message.no_page": "That page does not exist.",
@@ -69,6 +67,8 @@ export const SHARED_MESSAGES = {
     "shared.domain.empty_label": "A domain name may not contain an empty label.",
     "shared.domain.label_long": "The label \"{label}\" is longer than 63 characters.",
     "shared.domain.label_invalid": "The label \"{label}\" is not valid: use a-z, 0-9 and hyphens, not starting or ending with a hyphen.",
+    "shared.shell.language": "Language",
+    "shared.shell.languages": "Languages",
   },
 } as const;
 
