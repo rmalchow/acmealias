@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal, type WritableSignal } from '@angular/core';
 import { Icon } from '@pico/pico-uikit';
+import type { KitSort } from '@pico/pico-uikit';
 
 export type SortDir = 'asc' | 'desc';
 
@@ -43,6 +44,23 @@ export class SortState {
 
   params(): { sort: string; dir: SortDir } {
     return { sort: this.key(), dir: this.dir() };
+  }
+
+  /** The sort in force, for a `kit-data-list`'s `[sort]` (its head draws the arrow from it). */
+  readonly kit = computed<KitSort>(() => ({ key: this.key(), dir: this.dir() }));
+
+  /**
+   * A press on a sortable head of a `kit-data-list`. The kit works out the direction the press asks for
+   * (the same column flips, another starts ascending); a column that is new starts at its own first
+   * direction here, as `toggle` does, so a count still opens largest first.
+   */
+  fromKit(s: KitSort): void {
+    if (s.key === this.key()) this.dir.set(s.dir);
+    else {
+      this.key.set(s.key);
+      this.dir.set(this.first[s.key] ?? 'asc');
+    }
+    this.changed();
   }
 }
 

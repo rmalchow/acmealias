@@ -265,6 +265,25 @@ table.kit-table tr:has(a.kit-row-link) {
     select,
     [tabindex] { position: relative; z-index: 1; }
 }
+/* The same for a kit data row (a div, not a table row): its name link covers the row. */
+.kit-data-row:has(a.kit-row-link) {
+    position: relative;
+    cursor: pointer;
+    a.kit-row-link::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+    
+    a.kit-row-link { text-decoration: none; }
+    &:hover a.kit-row-link,
+    a.kit-row-link:focus-visible { text-decoration: underline; }
+    button,
+    a:not(.kit-row-link),
+    input,
+    select,
+    [tabindex] { position: relative; z-index: 1; }
+}
 :is(table.kit-table, .kit-table-scroll)[aria-busy='true'] > :is(tbody, table.kit-table > tbody) {
     color: var(--color-text-muted);
     transition: color var(--transition-fast) var(--loading-delay);

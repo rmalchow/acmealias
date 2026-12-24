@@ -20,6 +20,7 @@ export * from './lib/ui/confirm';
 export * from './lib/ui/copy-button';
 export * from './lib/ui/date-range';
 export * from './lib/ui/dialog';
+export * from './lib/ui/entity-chip';
 export * from './lib/ui/empty-state';
 export * from './lib/ui/field';
 export * from './lib/ui/menu';
