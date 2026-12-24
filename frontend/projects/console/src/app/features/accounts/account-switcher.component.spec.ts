@@ -92,16 +92,13 @@ describe('AccountSwitcherComponent', () => {
     expect(el.querySelector('a[href="/accounts/new"]')).not.toBeNull();
   });
 
-  // admin-console: the account switcher carries the same "Staff console" item as the user menu, for
-  // staff only (staff-activity D5), after "Add a team account" behind a separator.
-  it('offers the staff console to staff, in a new tab', () => {
+  // The staff console link lives once, in the user menu (app.component.spec.ts), not in the switcher.
+  it('does not repeat the staff console item in the switcher, even for staff', () => {
     TestBed.inject(SessionService).me.set({ staff: true, staffConsoleUrl: 'http://admin.localhost' } as Me);
     const el = open(render(team(1)));
     const items = [...el.querySelectorAll('[role="menuitem"]')].map((i) => i.textContent!.trim());
-    expect(items).toEqual(['Team 0', 'All accounts', 'Add a team account', 'Staff console']);
-    const link = el.querySelector<HTMLAnchorElement>('a[href="http://admin.localhost"]')!;
-    expect(link.getAttribute('target')).toBe('_blank');
-    expect(link.getAttribute('rel')).toBe('noopener');
+    expect(items).toEqual(['Team 0', 'All accounts', 'Add a team account']);
+    expect(el.querySelector('a[href="http://admin.localhost"]')).toBeNull();
   });
 
   it('shows no staff console item, enabled or disabled, to anybody else', () => {
