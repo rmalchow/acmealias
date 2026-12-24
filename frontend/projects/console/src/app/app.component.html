@@ -51,7 +51,7 @@
         <div role="separator"></div>
         <!-- Staff only, and absent rather than disabled for everybody else (staff-activity D5). -->
         @if (me.staffConsoleUrl; as url) {
-          <a role="menuitem" class="staff" [href]="url" target="_blank" rel="noopener"><app-icon name="shield" />{{ 'console.user.staff_console' | t }}<app-icon class="ext" name="external-link" /></a>
+          <a role="menuitem" class="staff" [href]="theme.link(url)" target="_blank" rel="noopener"><app-icon name="shield" />{{ 'console.user.staff_console' | t }}<app-icon class="ext" name="external-link" /></a>
           <div role="separator"></div>
         }
         <!-- One item, offering the other mode (owner): what is on screen needs no naming. -->
