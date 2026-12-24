@@ -2,7 +2,12 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, injec
 import { CAAStatus, DelegationStatus, Domain, DomainCheck, HelpHintComponent, Tooltip, t, TranslatePipe } from '@acme/shared';
 import { CopyButton } from '@acme/shared';
 import { toneOf } from '@acme/shared';
+import { DataCell, DataList } from '@pico/pico-uikit';
+import type { KitColumn } from '@pico/pico-uikit';
 import { StatusChip, activationChip, caaChip, delegationChip, dotTitle } from './domain-status';
+
+/** One DNS list's columns: the three by name, and the list in order. */
+type DnsCols = { name: KitColumn; value: KitColumn; found: KitColumn; all: KitColumn[] };
 
 /** A request to bring one record row into view and mark it: a new object per press, so pressing the
  *  same domain twice scrolls twice. */
@@ -67,7 +72,7 @@ interface RecordRow {
 @Component({
   selector: 'app-dns-records-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HelpHintComponent, Tooltip, CopyButton, TranslatePipe],
+  imports: [HelpHintComponent, Tooltip, CopyButton, TranslatePipe, DataList, DataCell],
   template: `
     <section class="kit-card flush">
       <header class="kit-card-head">
@@ -126,60 +131,50 @@ interface RecordRow {
             <app-copy-button [value]="zoneFile(t.rows)" [label]="'console.dns.copy_zone' | t: { table: t.title }" />
           </span>
         </div>
-        <div class="kit-table-scroll">
-          <!-- The same colgroup on both tables, so Delegation and CAA line up under each other, and
-               fixed widths so a check that fills the Found column moves nothing. -->
-          <table class="kit-table kit-table-stack records" [class.delegation]="t.kind === 'delegation'" [class.caa]="t.kind === 'caa'">
-            <colgroup><col class="acme-dns-col-42pct" /><col /><col class="acme-dns-col-10-5rem" /></colgroup>
-            <thead>
-              <tr>
-                <th scope="col">{{ 'console.dns.col_name' | t }}</th>
-                <th scope="col">{{ t.valueHead }}</th>
-                <th scope="col">{{ 'console.dns.col_found' | t }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (r of t.rows; track r.name) {
-                <tr [attr.data-record]="r.name" [class.flash]="focused() === r.name" tabindex="-1">
-                  <td class="name">
-                    <div class="copyable">
-                      <span class="kit-mono wrap">@for (s of segments(r.name); track $index) {@if (s.trim()) {<span class="seg">{{ s }}</span><wbr />} @else {{{ s }}}}</span>
-                      <app-copy-button [value]="r.name" [label]="'console.dns.copy_name' | t: { name: r.name }" />
-                    </div>
-                    <div class="kit-hint kit-clip covers" [appTooltip]="'console.dns.covers_tip' | t: { list: r.covers.join(', ') }">{{ r.covers.join(', ') }}</div>
-                  </td>
-                  <td [attr.data-label]="t.valueHead">
-                    <div class="values">
-                      <!-- A placeholder in the value (accounturi=YOUR-ACME-ACCOUNT-URL) is marked where it
-                           sits, and one "replace" pill under the values opens how to find the real one
-                           (one per row, and under rather than beside so the value keeps its width): a value copied as printed would be published wrong. -->
-                      @for (v of r.values; track v) {
-                        <div class="copyable">
-                          <span class="kit-mono wrap">@for (s of pieces(v); track $index) {@if (s.parts) {<span class="seg">@for (x of s.parts; track $index) {@if (x.ph) {<mark class="ph">{{ x.t }}</mark>} @else {{{ x.t }}}}</span><wbr />} @else {{{ s.t }}}}</span>
-                          <app-copy-button [value]="v" [label]="'console.dns.copy_value' | t: { what: t.valueHead, name: r.name }" />
-                        </div>
-                      }
-                      @if (hasPlaceholder(r)) {
-                        <button type="button" class="kit-pill warn replace" [appTooltip]="'console.dns.replace_tip' | t" (click)="openCaaHelp($event)">{{ 'console.dns.replace' | t }}</button>
-                      }
-                    </div>
-                  </td>
-                  <td [attr.data-label]="'console.dns.col_found' | t">
-                    <div>
-                      @if (r.chip; as chip) {
-                        <span class="kit-pill" [class]="tone(chip)" [appTooltip]="foundTitle(r, chip)" tabindex="0">{{ chip.label }}</span>
-                      } @else {
-                        <!-- Before anybody has pressed the button: a neutral pill of the same shape as
-                             the verdict that replaces it, so the check changes a colour, not a layout. -->
-                        <span class="kit-pill">{{ 'console.dns.not_checked' | t }}</span>
-                      }
-                    </div>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <!-- The same columns on both lists, so Delegation and CAA line up under each other, and fixed
+             widths so a check that fills the Found column moves nothing. -->
+        @let cols = colsFor(t.valueHead);
+        <kit-data-list class="records" [class.delegation]="t.kind === 'delegation'" [class.caa]="t.kind === 'caa'"
+          [columns]="cols.all" [label]="t.title">
+          @for (r of t.rows; track r.name) {
+            <div class="kit-row kit-data-row" role="row" [attr.data-record]="r.name" [class.flash]="focused() === r.name" tabindex="-1">
+              <kit-data-cell [column]="cols.name" class="name">
+              <div class="copyable">
+                <span class="kit-mono wrap">@for (s of segments(r.name); track $index) {@if (s.trim()) {<span class="seg">{{ s }}</span><wbr />} @else {{{ s }}}}</span>
+                <app-copy-button [value]="r.name" [label]="'console.dns.copy_name' | t: { name: r.name }" />
+              </div>
+              <div class="kit-hint kit-clip covers" [appTooltip]="'console.dns.covers_tip' | t: { list: r.covers.join(', ') }">{{ r.covers.join(', ') }}</div>
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.value">
+              <div class="values">
+                <!-- A placeholder in the value (accounturi=YOUR-ACME-ACCOUNT-URL) is marked where it
+                     sits, and one "replace" pill under the values opens how to find the real one
+                     (one per row, and under rather than beside so the value keeps its width): a value copied as printed would be published wrong. -->
+                @for (v of r.values; track v) {
+                  <div class="copyable">
+                    <span class="kit-mono wrap">@for (s of pieces(v); track $index) {@if (s.parts) {<span class="seg">@for (x of s.parts; track $index) {@if (x.ph) {<mark class="ph">{{ x.t }}</mark>} @else {{{ x.t }}}}</span><wbr />} @else {{{ s.t }}}}</span>
+                    <app-copy-button [value]="v" [label]="'console.dns.copy_value' | t: { what: t.valueHead, name: r.name }" />
+                  </div>
+                }
+                @if (hasPlaceholder(r)) {
+                  <button type="button" class="kit-pill warn replace" [appTooltip]="'console.dns.replace_tip' | t" (click)="openCaaHelp($event)">{{ 'console.dns.replace' | t }}</button>
+                }
+              </div>
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.found">
+              <div>
+                @if (r.chip; as chip) {
+                  <span class="kit-pill" [class]="tone(chip)" [appTooltip]="foundTitle(r, chip)" tabindex="0">{{ chip.label }}</span>
+                } @else {
+                  <!-- Before anybody has pressed the button: a neutral pill of the same shape as
+                       the verdict that replaces it, so the check changes a colour, not a layout. -->
+                  <span class="kit-pill">{{ 'console.dns.not_checked' | t }}</span>
+                }
+              </div>
+              </kit-data-cell>
+            </div>
+          }
+        </kit-data-list>
       }
 
       @if (caa().length) {
@@ -205,6 +200,21 @@ export class DnsRecordsPanelComponent {
   }
 
   /** A shell command, not prose: the same text in every language, so it is code here and not a message. */
+  /** The three columns, declared once per value head: the head and every row read the same objects. */
+  private readonly colCache = new Map<string, DnsCols>();
+  protected colsFor(valueHead: string): DnsCols {
+    let cols = this.colCache.get(valueHead);
+    if (!cols) {
+      const named = {
+        name: { key: 'name', label: t('console.dns.col_name'), width: 'minmax(0, 1fr)' },
+        value: { key: 'value', label: valueHead, width: 'minmax(0, 1.4fr)' },
+        found: { key: 'found', label: t('console.dns.col_found'), width: '10.5rem' },
+      } satisfies Record<string, KitColumn>;
+      cols = { ...named, all: Object.values(named) };
+      this.colCache.set(valueHead, cols);
+    }
+    return cols;
+  }
   protected readonly accountUriCommand = "jq -r '.[].Account.Registration.uri' acme.json";
 
   readonly helpParagraphs = [
@@ -294,7 +304,7 @@ export class DnsRecordsPanelComponent {
       const name = this.focused();
       if (!name) return;
       setTimeout(() => {
-        const row = Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('tr[data-record]')).find(
+        const row = Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.kit-data-row[data-record]')).find(
           (tr) => tr.dataset['record'] === name,
         );
         row?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });

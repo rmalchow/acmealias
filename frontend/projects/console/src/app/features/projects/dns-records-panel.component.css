@@ -1,12 +1,5 @@
-/* The table's min width as a class, not an inline style: an inline --table-min would beat the kit's
- * narrow-screen reset (kit-table-stack sets it to 0), and the stacked rows would stay wide. A bare
- * class, so the kit's table.kit-table.kit-table-stack outranks it. Stacked cells hold one child, which
- * may shrink below its content (min-width: 0) so it wraps. */
-.records {
-  --table-min: 36rem;
-}
-
-table.records td > div {
+/* A cell's own child may shrink below its content, so a long name wraps where segments() allows. */
+.records .kit-data-cell > div {
   min-width: 0;
 }
 
@@ -27,7 +20,7 @@ h3 {
   padding: var(--space-4);
 }
 
-.kit-table-scroll + .kit-toolbar {
+.records + .kit-toolbar {
   border-top: 1px solid var(--color-border);
 }
 
@@ -37,7 +30,7 @@ h3 {
   gap: var(--space-1);
 }
 
-.records td {
+.records .kit-data-cell {
   vertical-align: top;
 }
 
@@ -81,17 +74,17 @@ h3 {
 }
 
 /* The row a "waiting" domain pointed at: a tint that fades, no change of size. */
-.records tr.flash > td {
+.records .kit-data-row.flash > .kit-data-cell {
   background: var(--tone-warn-bg);
 }
 
-.records tr > td {
+.records .kit-data-cell {
   transition: background-color 600ms ease;
 }
 
 /* The focused row (sent here by a waiting pill): an inset ring that outlasts the tint and takes no
  * space. */
-.records tr:focus {
+.records .kit-data-row:focus {
   outline: 2px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
   outline-offset: -2px;
 }
@@ -125,23 +118,3 @@ h3 .optional {
   min-width: 0;
 }
 
-/* Stacked on a phone the value column is narrow. A target wraps as a name does: whole pieces, broken
- * after a dot only where the line ends, and inside a piece only when that piece alone is wider than
- * the cell. A CAA value runs on as text, breaking where the line ends. */
-@media (max-width: 37.5rem) {
-  table.kit-table.kit-table-stack.records > tbody > tr > td[data-label] {
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-  }
-
-  .caa .values .seg {
-    display: inline;
-  }
-
-  .caa .values .wrap {
-    overflow-wrap: anywhere;
-  }
-}
-
-/* Column widths: one class per value, set on the element. */
-.acme-dns-col-42pct { width: 42%; }
-.acme-dns-col-10-5rem { width: 10.5rem; }

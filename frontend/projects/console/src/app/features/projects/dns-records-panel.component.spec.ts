@@ -77,7 +77,7 @@ describe('DnsRecordsPanelComponent', () => {
     const fixture = TestBed.createComponent(DnsRecordsPanelComponent);
     fixture.componentRef.setInput('domains', [domain()]);
     fixture.detectChanges();
-    const name = fixture.nativeElement.querySelector('tr[data-record] td .wrap') as HTMLElement;
+    const name = fixture.nativeElement.querySelector('.kit-data-row[data-record] .kit-data-cell .wrap') as HTMLElement;
     const segs = Array.from(name.querySelectorAll('.seg')).map((e) => e.textContent);
     expect(segs).toEqual(['_acme-challenge.', 'shop.', 'example.', 'com']);
     expect(name.querySelectorAll('wbr').length).toBe(4);
@@ -197,7 +197,7 @@ describe('DnsRecordsPanelComponent', () => {
       fixture.componentRef.setInput('domains', [ok, wrong, missing]);
       fixture.componentRef.setInput('checks', checks);
       fixture.detectChanges();
-      return Array.from(fixture.nativeElement.querySelectorAll('tr[data-record]') as NodeListOf<HTMLElement>)
+      return Array.from(fixture.nativeElement.querySelectorAll('.kit-data-row[data-record]') as NodeListOf<HTMLElement>)
         .map((tr) => tr.dataset['record'])
         .filter((n) => n?.startsWith('_acme'));
     };
@@ -226,14 +226,14 @@ describe('DnsRecordsPanelComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     // CAA is marked optional beside its heading.
     expect(Array.from(el.querySelectorAll('h3 .kit-pill')).map((p) => p.textContent?.trim())).toContain('optional');
-    const caaRow = el.querySelector('tr[data-record="example.com"]')!;
+    const caaRow = el.querySelector('.kit-data-row[data-record="example.com"]')!;
     const marks = caaRow.querySelectorAll('mark.ph');
     expect(marks.length).toBe(2);
     expect(marks[0].textContent).toBe('YOUR-ACME-ACCOUNT-URL');
     // The copied value is still the whole value, placeholder included.
     expect(caaRow.querySelector('.values .wrap')!.textContent).toBe('0 issue "letsencrypt.org; accounturi=YOUR-ACME-ACCOUNT-URL"');
     // The delegation target has no placeholder and no pill.
-    expect(el.querySelector('tr[data-record^="_acme"] button.kit-pill')).toBeNull();
+    expect(el.querySelector('.kit-data-row[data-record^="_acme"] button.kit-pill')).toBeNull();
 
     // How to find the URL lives in the CAA help, not in a box on the page; the pill opens that help.
     expect(el.querySelector('details.accounturi')).toBeNull();
@@ -259,7 +259,7 @@ describe('DnsRecordsPanelComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     vi.runAllTimers();
-    const row = fixture.nativeElement.querySelector('tr[data-record="_acme-challenge.shop.example.com"]');
+    const row = fixture.nativeElement.querySelector('.kit-data-row[data-record="_acme-challenge.shop.example.com"]');
     expect(row.classList).toContain('flash');
     expect(document.activeElement).toBe(row);
     fixture.nativeElement.remove();
