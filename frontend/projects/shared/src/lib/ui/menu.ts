@@ -26,7 +26,7 @@ const ITEMS = '[role=menuitem]:not([disabled]), [role=menuitemradio]:not([disabl
     <button
       #button
       type="button"
-      class="kit-menu-trigger"
+      class="kit-btn kit-menu-trigger"
       [class]="triggerClass()"
       aria-haspopup="menu"
       [attr.aria-expanded]="open()"

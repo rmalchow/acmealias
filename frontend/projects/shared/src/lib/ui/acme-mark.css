@@ -1,9 +1,16 @@
 :host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.tile {
   display: inline-flex;
   align-items: center;
-  flex: none;
-  box-sizing: content-box;
-  padding: var(--space-1) calc(var(--space-1) * 1.5);
+  box-sizing: border-box;
+  padding: 0 calc(var(--space-1) * 1.5);
   border-radius: var(--radius-m);
   background: var(--accent, var(--color-primary-fill));
 }

@@ -3,7 +3,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Menu, SessionService, accountLabel, apiErrorMessage, t, TranslatePipe } from '@acme/shared';
+import { Menu, accountLabel, apiErrorMessage, t, TranslatePipe } from '@acme/shared';
 import { Icon } from '@pico/pico-uikit';
 import { AccountsService } from './accounts.service';
 import { accountIconName, filterAccounts } from './account-view';
@@ -99,11 +99,6 @@ import { accountIconName, filterAccounts } from './account-view';
       <div role="separator"></div>
       <a role="menuitem" routerLink="/accounts"><kit-icon name="layout" />{{ 'console.accounts.all' | t }}</a>
       <a role="menuitem" routerLink="/accounts/new"><kit-icon name="plus" />{{ 'console.accounts.add_team' | t }}</a>
-      <!-- Staff only, absent for everybody else (staff-activity D5); a new tab, as the staff console signs in on its own. -->
-      @if (staffConsoleUrl(); as url) {
-        <div role="separator"></div>
-        <a role="menuitem" class="staff" [href]="url" target="_blank" rel="noopener"><kit-icon name="shield" />{{ 'console.user.staff_console' | t }}<kit-icon class="ext" name="external-link" /></a>
-      }
     </app-menu>
   `,
   styleUrl: './account-switcher.component.css',
@@ -120,9 +115,6 @@ export class AccountSwitcherComponent {
   protected readonly query = signal('');
 
   protected readonly current = computed(() => this.accounts.current());
-  private readonly session = inject(SessionService);
-  /** Where the staff console is, for staff only (staff-activity D5). */
-  protected readonly staffConsoleUrl = computed(() => this.session.me()?.staffConsoleUrl ?? null);
   protected readonly menuLabel = computed(() => {
     const a = this.current();
     return a ? t('console.accounts.switcher_label', { account: accountLabel(a) }) : t('console.accounts.picker_title');
