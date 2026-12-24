@@ -25,10 +25,7 @@
             },
             "index": "projects/console/src/index.html",
             "browser": "projects/console/src/main.ts",
-            "polyfills": [
-              "zone.js"
-            ],
-            "tsConfig": "projects/console/tsconfig.app.json",
+                        "tsConfig": "projects/console/tsconfig.app.json",
             "assets": [
               {
                 "glob": "**/*",
@@ -112,10 +109,7 @@
             },
             "index": "projects/admin/src/index.html",
             "browser": "projects/admin/src/main.ts",
-            "polyfills": [
-              "zone.js"
-            ],
-            "tsConfig": "projects/admin/tsconfig.app.json",
+                        "tsConfig": "projects/admin/tsconfig.app.json",
             "assets": [
               {
                 "glob": "**/*",

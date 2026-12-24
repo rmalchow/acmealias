@@ -1,9 +1,4 @@
-import {
-  ApplicationConfig,
-  inject,
-  provideAppInitializer,
-  provideZoneChangeDetection,
-} from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core';
 import { provideHttpClient, withInterceptors, withXsrfConfiguration, withXhr } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { registerLocaleData } from '@angular/common';
@@ -31,7 +26,6 @@ registerLocaleData(en);
 export const appConfig: ApplicationConfig = {
   providers: [
     ...provideLocale(KIT_MESSAGES, SHARED_MESSAGES, ADMIN_MESSAGES),
-    provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(
       withXhr(),

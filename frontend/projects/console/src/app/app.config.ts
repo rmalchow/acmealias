@@ -1,9 +1,4 @@
-import {
-  ApplicationConfig,
-  inject,
-  provideAppInitializer,
-  provideZoneChangeDetection,
-} from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core';
 import { provideHttpClient, withInterceptors, withXsrfConfiguration, withXhr } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
 import { BUILTIN_BRAND, KIT_SEARCH_PROVIDERS, THEME_KEY, type KitSearchProvider } from '@pico/pico-uikit';
@@ -41,7 +36,6 @@ export const appConfig: ApplicationConfig = {
     { provide: BUILTIN_BRAND, useValue: { mark: AcmeMark } },
     { provide: THEME_KEY, useValue: 'acme.theme' },
     ...provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES),
-    provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withComponentInputBinding(), withRouterConfig({ paramsInheritanceStrategy: 'always' })),
     provideHttpClient(
       withXhr(),
