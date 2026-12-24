@@ -2,57 +2,6 @@
   margin: var(--space-3) var(--space-4) 0;
 }
 
-td {
-  vertical-align: top;
-}
-
-.line {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  line-height: 1.5rem;
-}
-
-.line > .kit-clip {
-  display: block;
-  min-width: 0;
-  flex: 0 1 auto;
-}
-
-.line > .kit-pill {
-  flex: none;
-}
-
-a.line,
-span.line.kit-clip {
-  display: block;
-}
-
-.sub {
-  display: block;
-  line-height: 1.25rem;
-}
-
-.strong {
-  font-weight: 500;
-}
-
-a {
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-a:hover {
-  color: var(--color-primary-text);
-  text-decoration: underline;
-}
-
-a.muted-link {
-  color: var(--color-text-muted);
-}
-
-/* The state pills: a count and a state, pressed when they are the filter. */
 .states {
   display: flex;
   flex-wrap: wrap;
@@ -79,13 +28,6 @@ a.muted-link {
 .state[aria-pressed='true'] {
   outline: calc(var(--space-1) / 2) solid currentColor;
 }
-
-/* The staff table's column widths: classes on the <colgroup>'s <col>s, not inline styles (guideline 2.6). */
-col.acme-col-account { width: 15rem; }
-col.acme-col-added-by { width: 10rem; }
-col.acme-col-use { width: 11.5rem; }
-col.acme-col-last { width: 7.5rem; }
-col.acme-col-state { width: 8.5rem; }
 
 @media (max-width: 37.5rem) {
   .kit-toolbar app-staff-period.end {

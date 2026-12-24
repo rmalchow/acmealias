@@ -64,8 +64,8 @@ describe('Staff drill-downs', () => {
     await settle();
     f.detectChanges();
     const el: HTMLElement = f.nativeElement;
-    expect([...el.querySelectorAll('th')].map((h) => h.textContent?.trim())).toEqual(['When', 'Person', 'What']);
-    const rows = [...el.querySelectorAll('tbody tr')];
+    expect([...el.querySelectorAll('.kit-col-head')].map((h) => h.textContent?.trim())).toEqual(['When', 'Person', 'What']);
+    const rows = [...el.querySelectorAll<HTMLElement>('.kit-data-row')];
     expect(rows[0].querySelector('a')!.getAttribute('href')).toBe('/people/u-ada');
     expect(rows[0].querySelector('.what')!.textContent?.replace(/\s+/g, ' ').trim()).toBe('created ux-f3-node node');
     expect(rows[0].querySelector('.what .kit-pill')!.classList).toContain('ok');
@@ -80,7 +80,7 @@ describe('Staff drill-downs', () => {
     f.detectChanges();
     http.expectOne(at('/changes')).flush([]);
     f.detectChanges();
-    expect([...(f.nativeElement as HTMLElement).querySelectorAll('th')].map((h) => h.textContent?.trim())).toEqual(['When', 'What', 'Account']);
+    expect([...(f.nativeElement as HTMLElement).querySelectorAll('.kit-col-head')].map((h) => h.textContent?.trim())).toEqual(['When', 'What', 'Account']);
   });
 
   it('domain: reads the domain with its period, then the open tab; the period reloads only the domain', async () => {
@@ -99,7 +99,7 @@ describe('Staff drill-downs', () => {
     const el: HTMLElement = f.nativeElement;
     expect(el.querySelector('h1')!.textContent).toBe('demo.example.com');
     expect(el.querySelectorAll('.chart rect').length).toBe(1);
-    expect(el.querySelector('tbody .kit-pill.warn')!.textContent).toBe('unqueried');
+    expect(el.querySelector('.kit-data-row .kit-pill.warn')!.textContent).toBe('unqueried');
     el.querySelector<HTMLInputElement>('.period input[value="7"]')!.click();
     f.detectChanges();
     const again = http.expectOne(at('/domains/alias-1'));
@@ -140,8 +140,8 @@ describe('Staff drill-downs', () => {
     const el: HTMLElement = f.nativeElement;
     expect(el.textContent).not.toContain('personal-01a2');
     expect(el.querySelector('a.owner')!.textContent?.trim()).toBe('ada@example.com');
-    expect([...el.querySelectorAll('th')].map((h) => h.textContent?.trim())).not.toContain('Owner');
-    [...el.querySelectorAll<HTMLButtonElement>('th button.kit-sort')].find((b) => b.textContent?.includes('Domains'))!.click();
+    expect([...el.querySelectorAll('.kit-col-head')].map((h) => h.textContent?.trim())).not.toContain('Owner');
+    [...el.querySelectorAll<HTMLButtonElement>('.kit-column-head button.kit-sort')].find((b) => b.textContent?.includes('Domains'))!.click();
     const req = http.expectOne(at('/accounts'));
     expect([req.request.params.get('sort'), req.request.params.get('dir')]).toEqual(['domains', 'desc']);
     req.flush([]);
@@ -157,7 +157,7 @@ describe('Staff drill-downs', () => {
     ]);
     await settle();
     f.detectChanges();
-    const rows = [...(f.nativeElement as HTMLElement).querySelectorAll('tbody tr')];
+    const rows = [...(f.nativeElement as HTMLElement).querySelectorAll('.kit-data-row')];
     expect(rows[0].querySelector('.what a')!.getAttribute('href')).toBe('/domains/alias-1');
     expect(rows[1].querySelector('.what a')).toBeNull();
   });
@@ -171,13 +171,13 @@ describe('Staff drill-downs', () => {
     await settle();
     f.detectChanges();
     const el: HTMLElement = f.nativeElement;
-    const wide = el.querySelector('td.wide-only .pills')!;
+    const wide = el.querySelector('.kit-data-cell .pills')!;
     expect([...wide.querySelectorAll('.kit-pill')].map((p) => p.textContent)).toEqual(['account', 'domains', 'people']);
     expect(el.querySelector('.times')).toBeNull();
-    expect(el.querySelector('td.num')!.textContent?.trim()).toBe('—');
-    // Stacked: when and who, then the views → what about.
-    const card = el.querySelector('.stack-card')!;
-    expect(card.querySelector('.sub a')!.getAttribute('href')).toBe('/accounts/acct-1');
+    // The rows cell (right-aligned) holds no count for a look through several views: a dash, after its label.
+    expect(el.querySelector('.kit-data-cell.end')!.textContent?.replace('Rows', '').trim()).toBe('—');
+    // What the look was about: the account, a plain link (the read row carries no account kind for a chip).
+    expect(el.querySelector('.kit-data-row a')!.getAttribute('href')).toBe('/accounts/acct-1');
   });
 
   it('domain: the tabs sit under the summary card, right above their table, and no subtitle repeats the card', async () => {
@@ -193,6 +193,6 @@ describe('Staff drill-downs', () => {
     const card = el.querySelector('section.use')!;
     const tabs = el.querySelector('nav.kit-tabs')!;
     expect(card.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(tabs.nextElementSibling!.matches('section.kit-card.flush')).toBe(true);
+    expect(tabs.nextElementSibling!.matches('section.kit-card')).toBe(true);
   });
 });

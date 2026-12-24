@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { ApiService, OffsetPaging, PageHeaderComponent, Pager, SessionService, type StaffRead, Toggle, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, listFields, t, TranslatePipe } from '@acme/shared';
-import { Icon } from '@pico/pico-uikit';
+import { ApiService, type ChipKind, EntityChip, OffsetPaging, PageHeaderComponent, Pager, SessionService, type StaffRead, Toggle, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, listFields, t, TranslatePipe } from '@acme/shared';
+import { DataCell, DataList, Icon } from '@pico/pico-uikit';
+import type { IconName, KitColumn } from '@pico/pico-uikit';
 
 /**
  * What each recorded view was, in the words of the screen it came from. A tab of an account or a
@@ -48,10 +49,10 @@ const SHOWN = ['q', 'state', 'actor'];
 @Component({
   selector: 'app-staff-log',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, Pager, Toggle, Tooltip, TranslatePipe],
+  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, Pager, DataCell, DataList, EntityChip, Toggle, Tooltip, TranslatePipe],
   template: `
     <app-page-header [title]="'admin.nav.staff_log' | t" [subtitle]="subtitle()" />
-    <section class="kit-card flush">
+    <section class="kit-card">
       <div class="kit-toolbar">
         <select name="actor" [attr.aria-label]="'admin.col.staff_member' | t" [ngModel]="actor()" (ngModelChange)="pick($event)">
           <option [ngValue]="null">{{ 'admin.log.everyone' | t }}</option>
@@ -66,70 +67,44 @@ const SHOWN = ['q', 'state', 'actor'];
         }
       </div>
       @if (error(); as e) { <p class="kit-notice bad in-card" role="alert">{{ e }}</p> }
-      <div class="kit-table-scroll" [attr.aria-busy]="paging.loading()">
-        <table class="kit-table kit-table-stack acme-staff-log-min-50rem">
-          <colgroup>
-            <col class="acme-staff-log-col-8rem" />
-            <col class="acme-staff-log-col-12rem" />
-            <col class="acme-staff-log-col-17rem" />
-            <col />
-            <col class="acme-staff-log-col-5rem" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">{{ 'admin.col.when' | t }}</th>
-              <th scope="col">{{ 'admin.col.staff_member' | t }}</th>
-              <th scope="col">{{ 'admin.col.view' | t }}</th>
-              <th scope="col">{{ 'admin.col.about' | t }}</th>
-              <th scope="col" class="num">{{ 'admin.col.rows' | t }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (r of paging.items(); track r.id) {
-              <tr>
-                <td>
-                  <span class="wide-only" [appTooltip]="when(r)" [appTooltipTruncated]="false">{{ ago(r.occurredAt) }}</span>
-                  <div class="m-only stack-card">
-                    <span class="line">
-                      <span class="kit-hint when" [appTooltip]="when(r)" [appTooltipTruncated]="false">{{ ago(r.occurredAt) }}</span>
-                      <button type="button" class="kit-btn link" (click)="pick(r.actor.subject)">{{ r.actor.displayName }}</button>
-                    </span>
-                    <span class="sub">
-                      <!-- One view pill; a look through several names the first and "+3" (all in the tooltip). -->
-                      <span class="kit-pill">{{ view(viewsOf(r)[0]) }}</span>
-                      @if (viewsOf(r).length > 1) { <span class="kit-pill" tabindex="0" [appTooltip]="viewsHint(r)" [appTooltipTruncated]="false">+{{ viewsOf(r).length - 1 }}</span> }
-                      @if (extra(r); as x) { <span class="times">×{{ x }}</span> }
-                      @if (about(r); as a) { <span>→</span><a class="clip" [routerLink]="a.link">{{ a.name }}</a> }
-                      @else if (filters(r); as f) { <span class="clip kit-mono">{{ f }}</span> }
-                      @if (rows(r) !== null) { <span class="rows">{{ 'admin.log.rows' | t: { n: rows(r)! } }}</span> }
-                    </span>
-                  </div>
-                </td>
-                <td class="kit-clip wide-only">
-                  <button type="button" class="kit-btn link" [appTooltip]="'admin.log.only' | t: { name: r.actor.displayName }" [appTooltipTruncated]="false" (click)="pick(r.actor.subject)">{{ r.actor.displayName }}</button>
-                </td>
-                <td class="wide-only">
-                  <span class="pills" [appTooltip]="viewsHint(r)" [appTooltipTruncated]="false">
-                    @for (v of viewsOf(r); track v) { <span class="kit-pill">{{ view(v) }}</span> }
-                    @if (extra(r); as x) { <span class="kit-hint times">×{{ x }}</span> }
-                  </span>
-                </td>
-                <td class="kit-clip wide-only">
-                  @if (about(r); as a) {
-                    <a [routerLink]="a.link" [appTooltip]="a.name">{{ a.name }}</a>
-                  } @else if (filters(r); as f) {
-                    <span class="kit-mono kit-hint" [appTooltip]="f">{{ f }}</span>
+      <div class="kit-card-body" [attr.aria-busy]="paging.loading()">
+        <kit-data-list [columns]="columns" [label]="'admin.nav.staff_log' | t">
+          @for (r of paging.items(); track r.id) {
+            <div class="kit-row kit-data-row" role="row">
+              <kit-data-cell [column]="cols.when">
+                <span [appTooltip]="when(r)" [appTooltipTruncated]="false">{{ ago(r.occurredAt) }}</span>
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.who">
+                <button type="button" class="kit-btn link" [appTooltip]="'admin.log.only' | t: { name: r.actor.displayName }" [appTooltipTruncated]="false" (click)="pick(r.actor.subject)">
+                  <app-chip kind="user" [name]="r.actor.displayName" />
+                </button>
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.view">
+                <!-- One pill per view the look took in; a run of reads of one list says ×N. -->
+                <span class="pills" [appTooltip]="viewsHint(r)" [appTooltipTruncated]="false">
+                  @for (v of viewsOf(r); track v) { <span class="kit-pill">{{ view(v) }}</span> }
+                  @if (extra(r); as x) { <span class="kit-hint times">×{{ x }}</span> }
+                </span>
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.about">
+                @if (about(r); as a) {
+                  @if (a.kind) {
+                    <app-chip [kind]="a.kind" [icon]="a.icon" [name]="a.name" [link]="a.link" />
                   } @else {
-                    <span class="kit-hint">—</span>
+                    <a [routerLink]="a.link">{{ a.name }}</a>
                   }
-                </td>
-                <td class="num wide-only" [class.kit-hint]="rows(r) === null">{{ rows(r) ?? '—' }}</td>
-              </tr>
-            } @empty {
-              <tr><td colspan="5" class="kit-empty">{{ paging.loading() ? '\u00a0' : emptyText() }}</td></tr>
-            }
-          </tbody>
-        </table>
+                } @else if (filters(r); as f) {
+                  <span class="kit-mono kit-hint" [appTooltip]="f">{{ f }}</span>
+                } @else {
+                  <span class="kit-hint">—</span>
+                }
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.rows" [class.kit-hint]="rows(r) === null">{{ rows(r) ?? '—' }}</kit-data-cell>
+            </div>
+          } @empty {
+            <div class="kit-empty">{{ paging.loading() ? '\u00a0' : emptyText() }}</div>
+          }
+        </kit-data-list>
       </div>
       <div class="kit-table-foot"><app-pager [paging]="paging" /></div>
     </section>
@@ -242,11 +217,14 @@ export class StaffLogComponent {
     return dots(this.viewsOf(r).map((v) => this.view(v)).join(', '), r.times > 1 ? t('admin.log.reads', { n: r.times }) : null);
   }
 
-  /** What one look was about: its domain, account or person, linked. */
-  protected about(r: StaffRead): { name: string; link: string[] } | null {
-    if (r.targetDomain) return { name: r.targetDomain.name ?? r.targetDomain.id, link: ['/domains', r.targetDomain.id] };
-    if (r.targetAccount) return { name: r.targetAccount.name ?? r.targetAccount.id, link: ['/accounts', r.targetAccount.id] };
-    if (r.targetUser) return { name: r.targetUser.displayName ?? r.targetUser.id, link: ['/people', r.targetUser.id] };
+  /**
+   * What one look was about: its domain or person, as the chip of its kind. The read row does not say whether
+   * an account is a team or a personal one, so an account has no kind and keeps its plain link.
+   */
+  protected about(r: StaffRead): { kind: ChipKind | null; icon: IconName | null; name: string; link: unknown[] } | null {
+    if (r.targetDomain) return { kind: 'client', icon: 'globe', name: r.targetDomain.name ?? r.targetDomain.id, link: ['/domains', r.targetDomain.id] };
+    if (r.targetAccount) return { kind: null, icon: null, name: r.targetAccount.name ?? r.targetAccount.id, link: ['/accounts', r.targetAccount.id] };
+    if (r.targetUser) return { kind: 'user', icon: null, name: r.targetUser.displayName ?? r.targetUser.id, link: ['/people', r.targetUser.id] };
     return null;
   }
 
@@ -266,6 +244,16 @@ export class StaffLogComponent {
     const p = r.params ?? {};
     return SHOWN.filter((k) => p[k]).map((k) => `${k}=${p[k]}`).join(' · ');
   }
+
+  /** The list's columns, declared once: the head and every row's cell read the same object. */
+  protected readonly cols = {
+    when: { key: 'when', label: t('admin.col.when'), width: '8rem' },
+    who: { key: 'who', label: t('admin.col.staff_member'), width: 'minmax(10rem, 0.9fr)' },
+    view: { key: 'view', label: t('admin.col.view'), width: 'minmax(12rem, 1.2fr)' },
+    about: { key: 'about', label: t('admin.col.about'), width: 'minmax(14rem, 2fr)' },
+    rows: { key: 'rows', label: t('admin.col.rows'), width: '5rem', align: 'end' },
+  } satisfies Record<string, KitColumn>;
+  protected readonly columns = Object.values(this.cols);
 
   protected readonly ago = (iso: string | null) => ago(iso);
 }

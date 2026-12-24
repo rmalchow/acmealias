@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { ApiService, type Crumb, OffsetPaging, PageHeaderComponent, Pager, STAFF_DOMAIN_STATES, Sparkline, type StaffDomain, type StaffPeriod, StaffPeriodSeg, type StaffPublication, type Tone, Tooltip, addedByLabel, ago, apiErrorMessage, bindListToUrl, day, dots, exactTime, listFields, currentLocale, t, TranslatePipe } from '@acme/shared';
-import { Icon } from '@pico/pico-uikit';
+import { ApiService, type Crumb, EntityChip, OffsetPaging, PageHeaderComponent, Pager, STAFF_DOMAIN_STATES, Sparkline, type StaffDomain, type StaffPeriod, StaffPeriodSeg, type StaffPublication, type Tone, Tooltip, addedByLabel, ago, apiErrorMessage, bindListToUrl, day, dots, exactTime, listFields, currentLocale, t, TranslatePipe } from '@acme/shared';
+import { DataCell, DataList, Icon } from '@pico/pico-uikit';
+import type { KitColumn } from '@pico/pico-uikit';
 import { StaffChangesComponent } from './changes-table.component';
 
 type Tab = 'publications' | 'changes';
@@ -27,7 +28,7 @@ const OUTCOMES: Record<StaffPublication['outcome'], { label: string; tone: Tone 
 @Component({
   selector: 'app-staff-domain',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icon, PageHeaderComponent, Pager, Sparkline, StaffChangesComponent, StaffPeriodSeg, Tooltip, TranslatePipe],
+  imports: [RouterLink, Icon, PageHeaderComponent, Pager, DataCell, DataList, EntityChip, Sparkline, StaffChangesComponent, StaffPeriodSeg, Tooltip, TranslatePipe],
   template: `
     <app-page-header [crumbs]="crumbs()" [title]="domain()?.names?.[0] ?? '\u00a0'">
       @if (domain(); as d) {
@@ -87,58 +88,41 @@ const OUTCOMES: Record<StaffPublication['outcome'], { label: string; tone: Tone 
           <app-staff-changes [domain]="id()" />
         }
         @default {
-          <section class="kit-card flush">
-            <div class="kit-table-scroll" [attr.aria-busy]="pubs.loading()">
-              <table class="kit-table kit-table-stack acme-domain-min-40rem">
-                <colgroup>
-                  <col class="acme-domain-col-8-5rem" />
-                  <col />
-                  <col class="acme-domain-col-8rem" />
-                  <col class="acme-domain-col-6rem" />
-                  <col class="acme-domain-col-8-5rem" />
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th scope="col">{{ 'admin.col.published' | t }}</th>
-                    <th scope="col">{{ 'admin.col.for' | t }}</th>
-                    <th scope="col">{{ 'admin.col.outcome' | t }}</th>
-                    <th scope="col" class="num">{{ 'admin.col.queries' | t }}</th>
-                    <th scope="col">{{ 'admin.col.closed' | t }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (p of pubs.items(); track p.id) {
-                    <tr>
-                      <td>
-                        <span class="wide-only" [appTooltip]="exact(p.publishedAt)" [appTooltipTruncated]="false">{{ ago(p.publishedAt) }}</span>
-                        <div class="m-only stack-card">
-                          <span class="line">
-                            <span [appTooltip]="exact(p.publishedAt)" [appTooltipTruncated]="false">{{ ago(p.publishedAt) }}</span>
-                            <span class="end"><span class="kit-pill" [class]="'kit-pill ' + outcome(p).tone">{{ outcome(p).label | t }}</span>
-                              @if (p.abandoned) { <span class="kit-pill warn">{{ 'admin.status.abandoned' | t }}</span> }</span>
-                          </span>
-                          <span class="sub"><span class="clip">{{ p.names.join(', ') || '—' }}</span></span>
-                          <span class="sub">{{ summary(p) }}</span>
-                        </div>
-                      </td>
-                      <td class="kit-clip wide-only"><span [appTooltip]="p.names.join(', ')">{{ p.names.join(', ') || '—' }}</span></td>
-                      <td class="wide-only"><span class="kit-pill" [class]="'kit-pill ' + outcome(p).tone">{{ outcome(p).label | t }}</span></td>
-                      <td class="num wide-only" [class.kit-hint]="!p.queries">{{ p.queries || '—' }}</td>
-                      <td class="wide-only">
-                        @if (p.abandoned) {
-                          <span class="kit-pill warn" [appTooltip]="exact(p.closedAt)" [appTooltipTruncated]="false">{{ 'admin.status.abandoned' | t }}</span>
-                        } @else if (p.closedAt) {
-                          <span [appTooltip]="exact(p.closedAt)" [appTooltipTruncated]="false">{{ ago(p.closedAt) }}</span>
-                        } @else {
+          <section class="kit-card">
+            <div class="kit-card-body" [attr.aria-busy]="pubs.loading()">
+              <kit-data-list [columns]="columns" [label]="'admin.tab.publications' | t">
+                @for (p of pubs.items(); track p.id) {
+                  <div class="kit-row kit-data-row" role="row">
+                    <kit-data-cell [column]="cols.published">
+                      <span [appTooltip]="exact(p.publishedAt)" [appTooltipTruncated]="false">{{ ago(p.publishedAt) }}</span>
+                    </kit-data-cell>
+                    <kit-data-cell [column]="cols.names">
+                      <span class="names">
+                        @for (n of p.names; track n) {
+                          <app-chip kind="client" icon="globe" [name]="n" />
+                        } @empty {
                           <span class="kit-hint">—</span>
                         }
-                      </td>
-                    </tr>
-                  } @empty {
-                    <tr><td colspan="5" class="kit-empty">{{ pubs.loading() ? '\u00a0' : ('admin.domain.never_published' | t) }}</td></tr>
-                  }
-                </tbody>
-              </table>
+                      </span>
+                    </kit-data-cell>
+                    <kit-data-cell [column]="cols.outcome">
+                      <span class="kit-pill" [class]="'kit-pill ' + outcome(p).tone">{{ outcome(p).label | t }}</span>
+                    </kit-data-cell>
+                    <kit-data-cell [column]="cols.queries" [class.kit-hint]="!p.queries">{{ p.queries || '—' }}</kit-data-cell>
+                    <kit-data-cell [column]="cols.closed">
+                      @if (p.abandoned) {
+                        <span class="kit-pill warn" [appTooltip]="exact(p.closedAt)" [appTooltipTruncated]="false">{{ 'admin.status.abandoned' | t }}</span>
+                      } @else if (p.closedAt) {
+                        <span [appTooltip]="exact(p.closedAt)" [appTooltipTruncated]="false">{{ ago(p.closedAt) }}</span>
+                      } @else {
+                        <span class="kit-hint">—</span>
+                      }
+                    </kit-data-cell>
+                  </div>
+                } @empty {
+                  <div class="kit-empty">{{ pubs.loading() ? '\u00a0' : ('admin.domain.never_published' | t) }}</div>
+                }
+              </kit-data-list>
             </div>
             <div class="kit-table-foot"><app-pager [paging]="pubs" /></div>
           </section>
@@ -170,6 +154,16 @@ export class DomainComponent {
   readonly pubs = new OffsetPaging<StaffPublication>((limit, offset) =>
     this.api.rootList<StaffPublication>(`/domains/${this.id()}/publications`, { limit, offset }),
   );
+
+  /** The publications list's columns, declared once: the head and every row's cell read the same object. */
+  protected readonly cols = {
+    published: { key: 'published', label: t('admin.col.published'), width: '8.5rem' },
+    names: { key: 'names', label: t('admin.col.for'), width: 'minmax(14rem, 1.6fr)' },
+    outcome: { key: 'outcome', label: t('admin.col.outcome'), width: '8rem' },
+    queries: { key: 'queries', label: t('admin.col.queries'), width: '6rem', align: 'end' },
+    closed: { key: 'closed', label: t('admin.col.closed'), width: '8.5rem' },
+  } satisfies Record<string, KitColumn>;
+  protected readonly columns = Object.values(this.cols);
 
   protected readonly crumbs = computed<Crumb[]>(() => [
     { label: t('admin.nav.domains'), link: '/domains' },

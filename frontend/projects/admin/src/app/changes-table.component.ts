@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { ApiService, OffsetPaging, Pager, type StaffChange, type Tone, Tooltip, TranslatePipe, ago, bindListToUrl, exactTime, listFields, t } from '@acme/shared';
+import { ApiService, type ChipKind, EntityChip, OffsetPaging, Pager, type StaffChange, type Tone, Tooltip, TranslatePipe, ago, bindListToUrl, exactTime, listFields, t } from '@acme/shared';
+import { DataCell, DataList } from '@pico/pico-uikit';
+import type { KitColumn } from '@pico/pico-uikit';
 
 /** An audit actor as staff read it: a person by name, or which machinery it was. */
 export function actorLabel(c: StaffChange): string {
@@ -66,88 +68,58 @@ export function typeOf(objectType: string): string {
 @Component({
   selector: 'app-staff-changes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, Pager, Tooltip, TranslatePipe],
+  imports: [NgTemplateOutlet, RouterLink, DataCell, DataList, EntityChip, Pager, Tooltip, TranslatePipe],
   template: `
-    <section class="kit-card flush">
-      <div class="kit-table-scroll" [attr.aria-busy]="paging.loading()">
-        <table
-          class="kit-table kit-table-stack"
-          [class.acme-changes-min-40rem]="showPerson()"
-          [class.acme-changes-min-30rem]="!showPerson()"
-        >
-          <colgroup>
-            <col class="acme-changes-col-8rem" />
-            @if (showPerson()) { <col class="acme-changes-col-12rem" /> }
-            <col />
-            @if (showAccount()) { <col class="acme-changes-col-12rem" /> }
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">{{ 'admin.col.when' | t }}</th>
-              @if (showPerson()) { <th scope="col">{{ 'admin.col.person' | t }}</th> }
-              <th scope="col">{{ 'admin.col.what' | t }}</th>
-              @if (showAccount()) { <th scope="col">{{ 'admin.col.account' | t }}</th> }
-            </tr>
-          </thead>
-          <tbody>
-            @for (c of paging.items(); track c.id) {
-              <tr>
-                <td>
-                  <span class="wide-only" [appTooltip]="exact(c.occurredAt)" [appTooltipTruncated]="false">{{ ago(c.occurredAt) }}</span>
-                  <div class="m-only stack-card">
-                    <span class="line">
-                      <span class="kit-pill" [class]="'kit-pill ' + verb(c.action).tone">{{ verb(c.action).verb }}</span>
-                      <ng-container *ngTemplateOutlet="label; context: { $implicit: c }" />
-                      <span class="kit-hint type">{{ type(c.objectType) }}</span>
-                    </span>
-                    <span class="sub">
-                      @if (showPerson()) {
-                        @if (c.actor.userId) { <a [routerLink]="['/people', c.actor.userId]">{{ actor(c) }}</a> } @else { <span>{{ actor(c) }}</span> }
-                        <span>·</span>
-                      }
-                      <span [appTooltip]="exact(c.occurredAt)" [appTooltipTruncated]="false">{{ ago(c.occurredAt) }}</span>
-                      @if (showAccount() && c.account; as a) { <span>·</span><a class="clip" [routerLink]="['/accounts', a.id]">{{ a.name ?? a.id }}</a> }
-                    </span>
-                  </div>
-                </td>
-                @if (showPerson()) {
-                  <td class="kit-clip wide-only">
-                    @if (c.actor.userId) {
-                      <a [routerLink]="['/people', c.actor.userId]" [appTooltip]="actor(c)">{{ actor(c) }}</a>
-                    } @else {
-                      <span [appTooltip]="c.actor.displayName ?? actor(c)" [appTooltipTruncated]="false">{{ actor(c) }}</span>
-                    }
-                  </td>
-                }
-                <td class="wide-only">
-                  <span class="what">
-                    <span class="kit-pill" [class]="'kit-pill ' + verb(c.action).tone">{{ verb(c.action).verb }}</span>&ngsp;
-                    <ng-container *ngTemplateOutlet="label; context: { $implicit: c }" />&ngsp;
-                    <span class="kit-hint type">{{ type(c.objectType) }}</span>
-                  </span>
-                </td>
-                @if (showAccount()) {
-                  <td class="kit-clip wide-only">
-                    @if (c.account; as a) { <a [routerLink]="['/accounts', a.id]" [appTooltip]="a.name ?? a.id">{{ a.name ?? a.id }}</a> } @else { — }
-                  </td>
-                }
-              </tr>
-            } @empty {
-              <tr><td [attr.colspan]="columns()" class="kit-empty">{{ paging.loading() ? '\u00a0' : ('admin.changes.none' | t) }}</td></tr>
-            }
-          </tbody>
-        </table>
+    <section class="kit-card">
+      <div class="kit-card-body" [attr.aria-busy]="paging.loading()">
+        <kit-data-list [columns]="columns()" [label]="'admin.nav.changes' | t">
+          @for (c of paging.items(); track c.id) {
+            <div class="kit-row kit-data-row" role="row">
+              <kit-data-cell [column]="cols.when">
+                <span [appTooltip]="exact(c.occurredAt)" [appTooltipTruncated]="false">{{ ago(c.occurredAt) }}</span>
+              </kit-data-cell>
+              @if (showPerson()) {
+                <kit-data-cell [column]="cols.person">
+                  @if (c.actor.userId) {
+                    <app-chip kind="user" [name]="actor(c)" [link]="['/people', c.actor.userId]" [appTooltip]="c.actor.displayName ?? actor(c)" />
+                  } @else {
+                    <app-chip kind="user" [name]="actor(c)" [appTooltip]="c.actor.displayName ?? actor(c)" />
+                  }
+                </kit-data-cell>
+              }
+              <kit-data-cell [column]="cols.what">
+                <span class="what">
+                  <span class="kit-pill" [class]="'kit-pill ' + verb(c.action).tone">{{ verb(c.action).verb }}</span>&ngsp;
+                  <ng-container *ngTemplateOutlet="label; context: { $implicit: c }" />&ngsp;
+                  <span class="kit-hint type">{{ type(c.objectType) }}</span>
+                </span>
+              </kit-data-cell>
+              @if (showAccount()) {
+                <kit-data-cell [column]="cols.account">
+                  @if (c.account; as a) { <a [routerLink]="['/accounts', a.id]" [appTooltip]="a.name ?? a.id">{{ a.name ?? a.id }}</a> } @else { — }
+                </kit-data-cell>
+              }
+            </div>
+          } @empty {
+            <div class="kit-empty">{{ paging.loading() ? '\u00a0' : ('admin.changes.none' | t) }}</div>
+          }
+        </kit-data-list>
       </div>
       <div class="kit-table-foot"><app-pager [paging]="paging" /></div>
     </section>
 
-    <!-- The object's label: a domain's links to its screen while the domain is known (aliasId). -->
+    <!-- The object's label. A domain or a challenge is a client chip, linked to its screen while the domain is
+         known (aliasId); any other object is named in text. -->
     <ng-template #label let-c>
       @if (c.objectLabel) {
-        @if (c.aliasId && c.aliasId !== domain()) {
-          <a class="kit-clip label" [routerLink]="['/domains', c.aliasId]" [appTooltip]="c.objectLabel">{{ c.objectLabel }}</a>
+        @if (chipKind(c.objectType); as kind) {
+          @if (c.aliasId && c.aliasId !== domain()) {
+            <app-chip [kind]="kind" icon="refresh" [name]="c.objectLabel" [link]="['/domains', c.aliasId]" />
+          } @else {
+            <app-chip [kind]="kind" icon="refresh" [name]="c.objectLabel" />
+          }
         } @else {
-          <span class="kit-clip label" [appTooltip]="c.objectLabel">{{ c.objectLabel }}</span>
+          <span class="label" [appTooltip]="c.objectLabel">{{ c.objectLabel }}</span>
         }
       }
     </ng-template>
@@ -163,7 +135,6 @@ export class StaffChangesComponent {
 
   protected readonly showPerson = computed(() => !this.user());
   protected readonly showAccount = computed(() => !!this.user() && !this.account() && !this.domain());
-  protected readonly columns = computed(() => 2 + (this.showPerson() ? 1 : 0) + (this.showAccount() ? 1 : 0));
 
   readonly paging = new OffsetPaging<StaffChange>((limit, offset) =>
     this.api.rootList<StaffChange>('/changes', {
@@ -187,6 +158,23 @@ export class StaffChangesComponent {
       untracked(() => void (first ? this.paging.load() : this.paging.reset()));
       first = false;
     });
+  }
+
+  /** The list's columns, by the scope: a drill-down never repeats its own subject (see the class comment). */
+  protected readonly cols = {
+    when: { key: 'when', label: t('admin.col.when'), width: '8rem' },
+    person: { key: 'person', label: t('admin.col.person'), width: 'minmax(10rem, 1fr)' },
+    what: { key: 'what', label: t('admin.col.what'), width: 'minmax(16rem, 2fr)' },
+    account: { key: 'account', label: t('admin.col.account'), width: '12rem' },
+  } satisfies Record<string, KitColumn>;
+  protected readonly columns = computed<KitColumn[]>(() => {
+    const c = this.cols;
+    return [c.when, ...(this.showPerson() ? [c.person] : []), c.what, ...(this.showAccount() ? [c.account] : [])];
+  });
+
+  /** The chip kind of an object that is a named entity the kit has a chip for; null for the rest (text). */
+  protected chipKind(objectType: string): ChipKind | null {
+    return objectType === 'domain' || objectType === 'alias' ? 'client' : null;
   }
 
   protected readonly actor = actorLabel;

@@ -83,12 +83,6 @@ a:hover {
   color: var(--color-primary-text);
 }
 
-/* Column widths and table minimums: one class per value, set on the element. */
-.acme-domain-min-40rem { --table-min: 40rem; }
-.acme-domain-col-8-5rem { width: 8.5rem; }
-.acme-domain-col-8rem { width: 8rem; }
-.acme-domain-col-6rem { width: 6rem; }
-
 @media (max-width: 37.5rem) {
   .figures {
     gap: var(--space-3) var(--space-4);
@@ -97,4 +91,11 @@ a:hover {
   .period {
     margin-left: 0;
   }
+}
+
+/* The names a publication was for: chips in a row, wrapping. */
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }

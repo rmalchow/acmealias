@@ -3,17 +3,19 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { tap } from 'rxjs';
-import { Icon } from '@pico/pico-uikit';
+import { DataCell, DataList, Icon } from '@pico/pico-uikit';
+import type { KitColumn } from '@pico/pico-uikit';
 import { Pager } from '../ui/pager';
 import { OffsetPaging } from '../ui/paging';
-import { SortButton, SortState } from '../ui/sort';
+import { SortState } from '../ui/sort';
+import { EntityChip } from '../ui/entity-chip';
 import { Tooltip } from '../ui/tooltip';
 import type { Tone } from '../ui/tone';
 import { ago, day, exactTime } from '../ui/when';
 import { TranslatePipe, t } from '../i18n/i18n';
 import { apiErrorMessage } from '../core/api.service';
 import { API_ROOT } from '../core/api-root';
-import { StaffUseCell, count, dots, trendOf } from './staff-card';
+import { StaffUseCell, trendOf } from './staff-card';
 import { type SortChoice, StaffPeriodSeg, StaffSortSelect, countOf, parseStateCounts, staffListWithHeaders, unfilteredCount } from './staff-controls';
 import { bindListToUrl, listFields } from './staff-url-state';
 import type { StaffDomain, StaffDomainFilterState, StaffDomainState, StaffDomainStateCounts, StaffPeriod } from './staff.models';
@@ -69,10 +71,10 @@ export function trend(d: StaffDomain): string {
  */
 @Component({
   selector: 'app-staff-domains-table',
-  imports: [FormsModule, RouterLink, Icon, Pager, SortButton, StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip, TranslatePipe],
+  imports: [FormsModule, RouterLink, Icon, Pager, DataCell, DataList, EntityChip, StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="kit-card flush">
+    <section class="kit-card">
       <div class="kit-toolbar">
         <label class="kit-search grow">
           <kit-icon name="search" />
@@ -93,82 +95,53 @@ export function trend(d: StaffDomain): string {
 
       @if (error(); as e) { <p class="kit-notice bad in-card" role="alert">{{ e }}</p> }
 
-      <div class="kit-table-scroll" [attr.aria-busy]="paging.loading()">
-        <table class="kit-table kit-table-stack" [style.--table-min]="tableMin()">
-          <colgroup>
-            <col />
-            @if (!account()) { <col class="acme-col-account" /> }
-            @if (!addedBy()) { <col class="acme-col-added-by" /> }
-            <col class="acme-col-use" />
-            <col class="acme-col-last" />
-            <col class="acme-col-state" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col" [attr.aria-sort]="sort.aria('name')"><app-sort [sort]="sort" key="name">{{ 'shared.domains.col_domain' | t }}</app-sort></th>
-              @if (!account()) { <th scope="col">{{ 'shared.domains.col_account' | t }}</th> }
-              @if (!addedBy()) { <th scope="col" [attr.aria-sort]="sort.aria('added')"><app-sort [sort]="sort" key="added">{{ 'shared.domains.col_added_by' | t }}</app-sort></th> }
-              <th scope="col" class="num" [attr.aria-sort]="sort.aria('use')"><app-sort [sort]="sort" key="use">{{ 'shared.domains.col_challenges' | t }}</app-sort></th>
-              <th scope="col" [attr.aria-sort]="sort.aria('last')"><app-sort [sort]="sort" key="last">{{ 'shared.domains.col_last_use' | t }}</app-sort></th>
-              <th scope="col">{{ 'common.state' | t }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (d of paging.items(); track d.id) {
-              <tr>
-                <td>
-                  <div class="stack-card">
-                    <span class="line">
-                      <a class="kit-row-link kit-clip strong" [routerLink]="['/domains', d.id]" [appTooltip]="d.names[0]">{{ d.names[0] }}</a>
-                      @if (d.names.length > 1) {
-                        <span class="kit-pill" tabindex="0" [appTooltip]="d.names.slice(1).join(', ')" [appTooltipTruncated]="false">+{{ d.names.length - 1 }}</span>
-                      }
-                      <span class="end m-only"><span class="kit-pill" [class]="'kit-pill ' + tone(d.state)">{{ label(d.state) }}</span></span>
-                    </span>
-                    <span class="sub wide-only"><span class="clip" [appTooltip]="d.project.slug + ' · ' + d.project.name">{{ d.project.slug }} · {{ d.project.name }}</span></span>
-                    <!-- Stacked: where it lives (not the account on the account's own tab), then how often. -->
-                    <span class="sub m-only"><span class="clip">{{ account() ? d.project.slug + ' · ' + d.project.name : d.account.name + ' · ' + d.project.slug }}</span></span>
-                    <span class="sub m-only">{{ compactUse(d) }}</span>
-                  </div>
-                </td>
-                @if (!account()) {
-                  <td class="wide-only"><div class="cell">
-                    <span class="line">
-                      <a class="kit-clip" [routerLink]="['/accounts', d.account.id]" [appTooltip]="d.account.name">{{ d.account.name }}</a>
-                      <span class="kit-pill">{{ d.account.kind }}</span>
-                      @if (d.account.suspended) { <span class="kit-pill bad">{{ 'shared.state.suspended' | t }}</span> }
-                    </span>
-                    <a class="kit-clip kit-hint sub muted-link" [routerLink]="['/people', d.owner.id]" [appTooltip]="d.owner.displayName">{{ d.owner.email ?? d.owner.displayName }}</a></div>
-                  </td>
-                }
-                @if (!addedBy()) {
-                  <td class="wide-only"><div class="cell">
-                    @if (d.addedBy.source === 'console' && d.addedBy.userId) {
-                      <a class="kit-clip line" [routerLink]="['/people', d.addedBy.userId]" [appTooltip]="adder(d)">{{ adder(d) }}</a>
-                    } @else {
-                      <span class="kit-clip line">{{ adder(d) }}</span>
-                    }
-                    <span class="kit-hint sub" [appTooltip]="exact(d.createdAt)" [appTooltipTruncated]="false">{{ day(d.createdAt) }}</span></div>
-                  </td>
-                }
-                <td class="num wide-only">
-                  <app-staff-use-cell [daily]="d.use.daily" [n]="d.use.challenges" [previous]="d.use.previous" [days]="d.use.days">
-                    @if (d.use.unqueried) { <span class="kit-pill warn">{{ 'shared.domains.unqueried' | t: { n: d.use.unqueried } }}</span> }
-                    @if (d.use.challenges) { <span class="kit-hint">{{ 'shared.domains.queries' | t: { n: d.use.queries } }}</span> }
-                  </app-staff-use-cell>
-                </td>
-                <td class="wide-only">
-                  <span [class.kit-hint]="!d.use.lastPublishedAt" [appTooltip]="exact(d.use.lastPublishedAt)" [appTooltipTruncated]="false">{{ ago(d.use.lastPublishedAt) }}</span>
-                </td>
-                <td class="wide-only">
-                  <span class="kit-pill" [class]="'kit-pill ' + tone(d.state)">{{ label(d.state) }}</span>
-                </td>
-              </tr>
-            } @empty {
-              <tr><td [attr.colspan]="columns()" class="kit-empty">{{ paging.loading() ? '\u00a0' : emptyText() }}</td></tr>
-            }
-          </tbody>
-        </table>
+      <div class="kit-card-body" [attr.aria-busy]="paging.loading()">
+        <kit-data-list [columns]="columns()" [sort]="sort.kit()" (sortChange)="sort.fromKit($event)" [label]="'shared.domains.col_domain' | t">
+          @for (d of paging.items(); track d.id) {
+            <div class="kit-row kit-data-row" role="row">
+              <kit-data-cell [column]="cols.domain">
+                <app-chip kind="client" icon="globe" [name]="d.names[0]" [link]="['/domains', d.id]" [path]="d.project.slug" [stretch]="true">
+                  @if (d.names.length > 1) {
+                    <span class="kit-pill" tabindex="0" [appTooltip]="d.names.slice(1).join(', ')" [appTooltipTruncated]="false">+{{ d.names.length - 1 }}</span>
+                  }
+                </app-chip>
+              </kit-data-cell>
+              @if (!account()) {
+                <kit-data-cell [column]="cols.account">
+                  <app-chip [kind]="d.account.kind === 'team' ? 'group' : 'user'" [name]="d.account.name" [link]="['/accounts', d.account.id]">
+                    <span class="kit-pill">{{ d.account.kind }}</span>
+                    @if (d.account.suspended) { <span class="kit-pill bad">{{ 'shared.state.suspended' | t }}</span> }
+                  </app-chip>
+                  <a class="kit-hint muted-link" [routerLink]="['/people', d.owner.id]" [appTooltip]="d.owner.displayName">{{ d.owner.email ?? d.owner.displayName }}</a>
+                </kit-data-cell>
+              }
+              @if (!addedBy()) {
+                <kit-data-cell [column]="cols.added">
+                  @if (d.addedBy.source === 'console' && d.addedBy.userId) {
+                    <app-chip kind="user" [name]="adder(d)" [link]="['/people', d.addedBy.userId]" />
+                  } @else {
+                    <span>{{ adder(d) }}</span>
+                  }
+                  <span class="kit-hint" [appTooltip]="exact(d.createdAt)" [appTooltipTruncated]="false">{{ day(d.createdAt) }}</span>
+                </kit-data-cell>
+              }
+              <kit-data-cell [column]="cols.use">
+                <app-staff-use-cell [daily]="d.use.daily" [n]="d.use.challenges" [previous]="d.use.previous" [days]="d.use.days">
+                  @if (d.use.unqueried) { <span class="kit-pill warn">{{ 'shared.domains.unqueried' | t: { n: d.use.unqueried } }}</span> }
+                  @if (d.use.challenges) { <span class="kit-hint">{{ 'shared.domains.queries' | t: { n: d.use.queries } }}</span> }
+                </app-staff-use-cell>
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.last">
+                <span [class.kit-hint]="!d.use.lastPublishedAt" [appTooltip]="exact(d.use.lastPublishedAt)" [appTooltipTruncated]="false">{{ ago(d.use.lastPublishedAt) }}</span>
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.state">
+                <span class="kit-pill" [class]="'kit-pill ' + tone(d.state)">{{ label(d.state) }}</span>
+              </kit-data-cell>
+            </div>
+          } @empty {
+            <div class="kit-empty">{{ paging.loading() ? '\u00a0' : emptyText() }}</div>
+          }
+        </kit-data-list>
       </div>
 
       <div class="kit-table-foot"><app-pager [paging]="paging" /></div>
@@ -224,9 +197,19 @@ export class StaffDomainsTable implements OnDestroy {
   /** "13 domains", or "0 of 13 domains" while the filter text or a state narrows the list. */
   readonly countLine = computed(() => countOf(this.paging.total(), this.unfiltered(), !!(this.q().trim() || this.state()), 'domain'));
 
-  protected readonly columns = computed(() => 6 - (this.account() ? 1 : 0) - (this.addedBy() ? 1 : 0));
-  /** Data-driven: the table minimum follows the columns shown. OPEN: inline (guideline 2.6); the spec reads it. */
-  protected readonly tableMin = computed(() => `${62 - (this.account() ? 15 : 0) - (this.addedBy() ? 10 : 0)}rem`);
+  /** The list's columns, declared once: the head and every row's cell read the same object. A drill-down hides the one it is about. */
+  protected readonly cols = {
+    domain: { key: 'name', label: t('shared.domains.col_domain'), width: 'minmax(14rem, 1.6fr)', sortable: true },
+    account: { key: 'account', label: t('shared.domains.col_account'), width: 'minmax(12rem, 1fr)' },
+    added: { key: 'added', label: t('shared.domains.col_added_by'), width: 'minmax(9rem, 0.8fr)', sortable: true },
+    use: { key: 'use', label: t('shared.domains.col_challenges'), width: '11.5rem', align: 'end', sortable: true },
+    last: { key: 'last', label: t('shared.domains.col_last_use'), width: '8.5rem', sortable: true },
+    state: { key: 'state', label: t('common.state'), width: '8.5rem' },
+  } satisfies Record<string, KitColumn>;
+  protected readonly columns = computed<KitColumn[]>(() => {
+    const c = this.cols;
+    return [c.domain, ...(this.account() ? [] : [c.account]), ...(this.addedBy() ? [] : [c.added]), c.use, c.last, c.state];
+  });
 
   protected readonly error = computed(() => {
     const e = this.paging.error();
@@ -288,13 +271,6 @@ export class StaffDomainsTable implements OnDestroy {
 
   ngOnDestroy(): void {
     clearTimeout(this.timer);
-  }
-
-  /** The third line of a stacked card: "2 challenges · 40 min ago". */
-  protected compactUse(d: StaffDomain): string {
-    if (d.use.challenges) return dots(count(d.use.challenges, 'challenge'), d.use.unqueried ? t('shared.domains.unqueried', { n: d.use.unqueried }) : null, ago(d.use.lastPublishedAt));
-    if (d.use.lastPublishedAt) return dots(t('shared.use.none_short', { days: d.use.days }), ago(d.use.lastPublishedAt));
-    return t('shared.use.never');
   }
 
   protected readonly ago = (iso: string | null) => ago(iso);

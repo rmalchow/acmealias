@@ -7,15 +7,13 @@
   min-width: 12rem;
 }
 
+/* The actor is a button (it picks that person's reads): its chip is the one thing it shows. */
 .kit-btn.link {
   justify-self: start;
   text-align: left;
   text-decoration: none;
   color: var(--color-text);
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .kit-btn.link:hover {
@@ -31,24 +29,6 @@
 }
 
 .pills > .kit-pill {
-  flex: none;
-}
-
-.stack-card .kit-btn.link {
-  font-weight: 500;
-}
-
-.stack-card .rows {
-  margin-left: auto;
-  flex: none;
-}
-
-.stack-card .times,
-.stack-card .sub > span:not(.clip) {
-  flex: none;
-}
-
-.stack-card .when {
   flex: none;
 }
 
@@ -91,10 +71,3 @@ a:hover {
   color: var(--color-primary-text);
   text-decoration: underline;
 }
-
-/* Column widths and table minimums: one class per value, set on the element. */
-.acme-staff-log-min-50rem { --table-min: 50rem; }
-.acme-staff-log-col-8rem { width: 8rem; }
-.acme-staff-log-col-12rem { width: 12rem; }
-.acme-staff-log-col-17rem { width: 17rem; }
-.acme-staff-log-col-5rem { width: 5rem; }

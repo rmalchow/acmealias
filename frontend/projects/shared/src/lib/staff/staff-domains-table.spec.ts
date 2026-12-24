@@ -119,7 +119,7 @@ describe('StaffDomainsTable', () => {
     fixture.detectChanges();
 
     const header = (label: string) =>
-      [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('th button.kit-sort')].find((b) => b.textContent?.includes(label))!;
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.kit-column-head button.kit-sort')].find((b) => b.textContent?.includes(label))!;
     header('Challenges').click();
     let req = http.expectOne(DOMAINS);
     expect([req.request.params.get('sort'), req.request.params.get('dir'), req.request.params.get('offset')]).toEqual(['use', 'asc', '0']);
@@ -159,14 +159,13 @@ describe('StaffDomainsTable', () => {
     await settle();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    const widths = () => [...el.querySelectorAll('col')].map((c) => (c as HTMLElement).style.width);
+    const widths = () => el.querySelector<HTMLElement>('.kit-data-list')!.style.getPropertyValue('--kit-cols');
     const before = widths();
     void fixture.componentInstance.paging.forward();
     http.expectOne(DOMAINS).flush([row({ id: 'alias-2', names: ['a-much-longer-name-than-the-first.customer.example.org'] })], { headers: { 'X-Total-Count': '100' } });
     await settle();
     fixture.detectChanges();
     expect(widths()).toEqual(before);
-    expect(el.querySelector('table')!.style.getPropertyValue('--table-min')).toBe('62rem');
   });
 
   it('shows the state counts as pills that filter, and a pressed pill again clears it', async () => {
@@ -197,8 +196,9 @@ describe('StaffDomainsTable', () => {
     http.expectOne(DOMAINS).flush([idle], { headers: { 'X-Total-Count': '1' } });
     await settle();
     fixture.detectChanges();
-    const cell = (fixture.nativeElement as HTMLElement).querySelector('td.num')!;
-    expect(cell.textContent?.trim()).toBe('—');
+    const cell = (fixture.nativeElement as HTMLElement).querySelector('.kit-data-row .kit-data-cell.end')!;
+    // The cell's label (its column name, hidden on a wide screen) comes first; the value is the rest.
+    expect(cell.textContent?.replace('Challenges', '').trim()).toBe('—');
     expect(cell.querySelector('app-sparkline')).toBeNull();
     expect(cell.textContent).not.toContain('queries');
   });
@@ -209,9 +209,8 @@ describe('StaffDomainsTable', () => {
     await settle();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    const heads = [...el.querySelectorAll('th')].map((h) => h.textContent?.trim());
+    const heads = [...el.querySelectorAll('.kit-col-head')].map((h) => h.textContent?.trim());
     expect(heads).toEqual(['Domain', 'Account', 'Challenges', 'Last use', 'State']);
-    expect(el.querySelectorAll('col').length).toBe(5);
     expect(el.querySelector('.kit-empty')!.textContent?.trim()).toBe('Added no domains.');
     expect(el.querySelector('app-pager')!.classList).toContain('kit-pager-empty');
   });
@@ -223,18 +222,18 @@ describe('StaffDomainsTable', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('a.kit-row-link')!.getAttribute('href')).toBe('/domains/alias-1');
-    expect([...el.querySelectorAll('th')].map((h) => h.textContent?.trim())).not.toContain('Account');
+    expect([...el.querySelectorAll('.kit-col-head')].map((h) => h.textContent?.trim())).not.toContain('Account');
   });
 
-  it("on an account's tab, the stacked card does not repeat the account", async () => {
+  it("on an account's tab, a row does not repeat the account", async () => {
     const fixture = render({ account: 'acct-1' });
     http.expectOne(DOMAINS).flush([row()], { headers: { 'X-Total-Count': '1' } });
     await settle();
     fixture.detectChanges();
-    const card = (fixture.nativeElement as HTMLElement).querySelector('.stack-card')!;
-    const subs = [...card.querySelectorAll('.sub.m-only')].map((s) => s.textContent?.trim());
-    expect(subs[0]).toBe('demo · Demo Project');
-    expect(card.textContent).not.toContain('Admin Example');
+    const dataRow = (fixture.nativeElement as HTMLElement).querySelector(".kit-data-row")!;
+    // The domain's chip says where it lives (its project); the account is not in the row at all.
+    expect(dataRow.querySelector(".kit-chip-path")!.textContent?.trim()).toBe("demo");
+    expect(dataRow.textContent).not.toContain("Admin Example");
   });
 
   it('says "0 of 13 domains" while a filter narrows it', async () => {

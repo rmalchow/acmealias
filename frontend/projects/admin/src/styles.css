@@ -18,29 +18,3 @@
   --accent-subtle-dark: var(--acme-staff-subtle-dark);
 }
 
-/*
- * Names in the staff tables are links to the account or the person, read as names first: ink, not
- * underlined, the accent and an underline on hover. Every row holds several, so a page of blue
- * underlines would be all a reader saw.
- * OPEN (guideline 2.3.1): these are global rules on kit table cells. They must move to a kit class
- * (for example kit-name-link) before the app is compliant; left here until the kit owner adds it.
- */
-table.kit-table td a:not(.kit-btn, .kit-hint) {
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-table.kit-table td a:not(.kit-btn, .kit-hint):hover {
-  color: var(--color-primary-text);
-  text-decoration: underline;
-}
-
-table.kit-table td a.kit-hint {
-  color: var(--color-text-muted);
-  text-decoration: none;
-}
-
-table.kit-table td a.kit-hint:hover {
-  color: var(--color-text);
-  text-decoration: underline;
-}

@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { ApiService, type Crumb, OffsetPaging, PageHeaderComponent, Pager, type StaffAccount, StaffDomainsTable, type StaffMember, Tooltip, ago, apiErrorMessage, bindListToUrl, day, dots, exactTime, listFields, roleLabel, t, TranslatePipe } from '@acme/shared';
-import { Icon } from '@pico/pico-uikit';
+import { ApiService, type Crumb, EntityChip, OffsetPaging, PageHeaderComponent, Pager, type StaffAccount, StaffDomainsTable, type StaffMember, Tooltip, ago, apiErrorMessage, bindListToUrl, day, exactTime, listFields, roleLabel, t, TranslatePipe } from '@acme/shared';
+import { DataCell, DataList, Icon } from '@pico/pico-uikit';
+import type { KitColumn } from '@pico/pico-uikit';
 import { StaffChangesComponent } from './changes-table.component';
 
 type Tab = 'domains' | 'people' | 'changes';
@@ -17,7 +18,7 @@ type Tab = 'domains' | 'people' | 'changes';
 @Component({
   selector: 'app-staff-account',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeaderComponent, Pager, StaffDomainsTable, StaffChangesComponent, Tooltip, TranslatePipe],
+  imports: [NgTemplateOutlet, RouterLink, Icon, PageHeaderComponent, Pager, DataCell, DataList, EntityChip, StaffDomainsTable, StaffChangesComponent, Tooltip, TranslatePipe],
   template: `
     <app-page-header [crumbs]="crumbs()" [title]="account()?.name ?? '\u00a0'" [tabs]="true">
       @if (account(); as a) {
@@ -46,45 +47,26 @@ type Tab = 'domains' | 'people' | 'changes';
     } @else {
       @switch (current()) {
         @case ('people') {
-          <section class="kit-card flush">
-            <div class="kit-table-scroll" [attr.aria-busy]="members.loading()">
-              <table class="kit-table kit-table-stack acme-account-min-40rem">
-                <colgroup>
-                  <col />
-                  <col class="acme-account-col-12rem" />
-                  <col class="acme-account-col-8-5rem" />
-                  <col class="acme-account-col-8-5rem" />
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th scope="col">{{ 'admin.col.person' | t }}</th>
-                    <th scope="col">{{ 'admin.col.role' | t }}</th>
-                    <th scope="col">{{ 'admin.col.joined' | t }}</th>
-                    <th scope="col">{{ 'admin.col.last_sign_in' | t }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (m of members.items(); track m.user.id) {
-                    <tr>
-                      <td>
-                        <div class="stack-card">
-                          <span class="line">
-                            <a class="kit-row-link kit-clip strong" [routerLink]="['/people', m.user.id]" [appTooltip]="m.user.displayName">{{ m.user.displayName }}</a>
-                            <span class="end m-only"><ng-container *ngTemplateOutlet="rolePills; context: { $implicit: m }" /></span>
-                          </span>
-                          <span class="sub"><span class="clip">{{ m.user.email ?? '—' }}</span></span>
-                          <span class="sub m-only">{{ dots(tr('admin.joined', { when: day(m.joinedAt) }), m.lastSignedInAt ? tr('admin.account.signed_in', { when: ago(m.lastSignedInAt) }) : tr('admin.account.never_signed_in')) }}</span>
-                        </div>
-                      </td>
-                      <td class="wide-only"><ng-container *ngTemplateOutlet="rolePills; context: { $implicit: m }" /></td>
-                      <td class="wide-only"><span [appTooltip]="exact(m.joinedAt)" [appTooltipTruncated]="false">{{ day(m.joinedAt) }}</span></td>
-                      <td class="wide-only"><span [appTooltip]="exact(m.lastSignedInAt)" [appTooltipTruncated]="false">{{ ago(m.lastSignedInAt) }}</span></td>
-                    </tr>
-                  } @empty {
-                    <tr><td colspan="4" class="kit-empty">{{ members.loading() ? '\u00a0' : ('admin.account.no_members' | t) }}</td></tr>
-                  }
-                </tbody>
-              </table>
+          <section class="kit-card">
+            <div class="kit-card-body" [attr.aria-busy]="members.loading()">
+              <kit-data-list [columns]="columns" [label]="'admin.tab.people' | t">
+                @for (m of members.items(); track m.user.id) {
+                  <div class="kit-row kit-data-row" role="row">
+                    <kit-data-cell [column]="cols.person">
+                      <app-chip kind="user" [name]="m.user.displayName" [link]="['/people', m.user.id]" [explain]="m.user.email ?? '—'" [stretch]="true" />
+                    </kit-data-cell>
+                    <kit-data-cell [column]="cols.role"><ng-container *ngTemplateOutlet="rolePills; context: { $implicit: m }" /></kit-data-cell>
+                    <kit-data-cell [column]="cols.joined">
+                      <span [appTooltip]="exact(m.joinedAt)" [appTooltipTruncated]="false">{{ day(m.joinedAt) }}</span>
+                    </kit-data-cell>
+                    <kit-data-cell [column]="cols.signedIn">
+                      <span [appTooltip]="exact(m.lastSignedInAt)" [appTooltipTruncated]="false">{{ ago(m.lastSignedInAt) }}</span>
+                    </kit-data-cell>
+                  </div>
+                } @empty {
+                  <div class="kit-empty">{{ members.loading() ? '\u00a0' : ('admin.account.no_members' | t) }}</div>
+                }
+              </kit-data-list>
             </div>
             <div class="kit-table-foot"><app-pager [paging]="members" /></div>
           </section>
@@ -134,6 +116,15 @@ export class AccountComponent {
     { label: this.account()?.name ?? '…' },
   ]);
 
+  /** The accounts list's columns, declared once: the head and every row's cell read the same object. */
+  protected readonly cols = {
+    person: { key: 'person', label: t('admin.col.person'), width: 'minmax(14rem, 1.6fr)' },
+    role: { key: 'role', label: t('admin.col.role'), width: 'minmax(10rem, 1fr)' },
+    joined: { key: 'joined', label: t('admin.col.joined'), width: '8.5rem' },
+    signedIn: { key: 'signedIn', label: t('admin.col.last_sign_in'), width: '8.5rem' },
+  } satisfies Record<string, KitColumn>;
+  protected readonly columns = Object.values(this.cols);
+
   protected projects(a: StaffAccount): string {
     return t('admin.count.project', { n: a.projects });
   }
@@ -181,7 +172,6 @@ export class AccountComponent {
   }
 
   protected readonly role = roleLabel;
-  protected readonly dots = dots;
   protected readonly tr = t;
   protected readonly ago = (iso: string | null) => ago(iso);
   protected readonly exact = exactTime;

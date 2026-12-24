@@ -37,8 +37,3 @@ nav.kit-tabs {
     display: none;
   }
 }
-
-/* Column widths and table minimums: one class per value, set on the element. */
-.acme-account-min-40rem { --table-min: 40rem; }
-.acme-account-col-12rem { width: 12rem; }
-.acme-account-col-8-5rem { width: 8.5rem; }

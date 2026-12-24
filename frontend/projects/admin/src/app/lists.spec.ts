@@ -42,7 +42,7 @@ describe('Staff lists', () => {
   afterEach(() => http.verify());
 
   function header(el: HTMLElement, label: string): HTMLButtonElement {
-    return [...el.querySelectorAll<HTMLButtonElement>('th button.kit-sort')].find((b) => b.textContent?.includes(label))!;
+    return [...el.querySelectorAll<HTMLButtonElement>('.kit-column-head button.kit-sort')].find((b) => b.textContent?.includes(label))!;
   }
 
   it('Domains states the total and the period in its page head', async () => {
@@ -127,7 +127,7 @@ describe('Staff lists', () => {
     const options = [...el.querySelectorAll('select[name=actor] option')].map((o) => o.textContent?.trim());
     expect(options).toEqual(['Everyone', 'Me Myself', 'Other Staff']);
 
-    el.querySelector<HTMLButtonElement>('td .kit-btn.link')!.click();
+    el.querySelector<HTMLButtonElement>('.kit-data-cell .kit-btn.link')!.click();
     req = http.expectOne(at('/reads'));
     expect([req.request.params.get('actor'), req.request.params.get('offset')]).toEqual(['idp|other', '0']);
     req.flush([]);
@@ -170,13 +170,9 @@ describe('Staff lists', () => {
     }], { headers: { 'X-Total-Count': '1' } });
     await settle();
     fixture.detectChanges();
-    const cell = (fixture.nativeElement as HTMLElement).querySelector('td.num app-staff-use-cell')!.closest('td')!;
+    const cell = (fixture.nativeElement as HTMLElement).querySelector('.kit-data-cell.end app-staff-use-cell')!.closest<HTMLElement>('.kit-data-cell')!;
     expect(cell.querySelector('app-sparkline')).not.toBeNull();
     expect(cell.textContent).toContain('+5');
     expect([...cell.querySelectorAll('.kit-pill.warn')].map((p) => p.textContent?.trim())).toEqual(['2 not resolving']);
-    // Stacked, the card names the flag and the counts in one line each.
-    const card = (fixture.nativeElement as HTMLElement).querySelector('.stack-card')!;
-    expect(card.querySelector('.end .kit-pill.warn')!.textContent).toBe('2 not resolving');
-    expect(card.textContent).toContain('4 domains · 9 challenges · ');
   });
 });

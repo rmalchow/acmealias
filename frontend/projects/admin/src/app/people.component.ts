@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { tap } from 'rxjs';
-import { API_ROOT, OffsetPaging, PageHeaderComponent, Pager, type SortChoice, SortButton, SortState, type StaffPeriod, StaffPeriodSeg, type StaffUser, StaffSortSelect, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, listFields, staffListWithHeaders, t, TranslatePipe, unfilteredCount } from '@acme/shared';
-import { Icon } from '@pico/pico-uikit';
+import { API_ROOT, EntityChip, OffsetPaging, PageHeaderComponent, Pager, type SortChoice, SortState, type StaffPeriod, StaffPeriodSeg, type StaffUser, StaffSortSelect, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, listFields, staffListWithHeaders, t, TranslatePipe, unfilteredCount } from '@acme/shared';
+import { DataCell, DataList, Icon } from '@pico/pico-uikit';
+import type { KitColumn } from '@pico/pico-uikit';
 
 /**
  * Every person the service knows (staff-activity D11): how many accounts they are in and own, the
@@ -16,10 +16,10 @@ import { Icon } from '@pico/pico-uikit';
 @Component({
   selector: 'app-staff-people',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, Pager, SortButton, StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip, TranslatePipe],
+  imports: [FormsModule, Icon, PageHeaderComponent, Pager, DataCell, DataList, EntityChip, StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip, TranslatePipe],
   template: `
     <app-page-header [title]="'admin.nav.people' | t" [subtitle]="subtitle()" />
-    <section class="kit-card flush">
+    <section class="kit-card">
       <div class="kit-toolbar">
         <label class="kit-search grow">
           <kit-icon name="search" />
@@ -30,49 +30,29 @@ import { Icon } from '@pico/pico-uikit';
         <app-staff-period class="end" [days]="days()" (daysChange)="setDays($event)" />
       </div>
       @if (error(); as e) { <p class="kit-notice bad in-card" role="alert">{{ e }}</p> }
-      <div class="kit-table-scroll" [attr.aria-busy]="paging.loading()">
-        <table class="kit-table kit-table-stack acme-people-min-52rem">
-          <colgroup>
-            <col />
-            <col class="acme-people-col-7rem" />
-            <col class="acme-people-col-7-5rem" />
-            <col class="acme-people-col-11-5rem" />
-            <col class="acme-people-col-8-5rem" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col" [attr.aria-sort]="sort.aria('name')"><app-sort [sort]="sort" key="name">{{ 'admin.col.person' | t }}</app-sort></th>
-              <th scope="col" class="num">{{ 'admin.col.accounts' | t }}</th>
-              <th scope="col" class="num" [attr.aria-sort]="sort.aria('domains')"><app-sort [sort]="sort" key="domains">{{ 'admin.col.domains' | t }}</app-sort></th>
-              <th scope="col" class="num" [attr.aria-sort]="sort.aria('changes')"><app-sort [sort]="sort" key="changes">{{ 'admin.col.changes' | t }}</app-sort></th>
-              <th scope="col" [attr.aria-sort]="sort.aria('active')"><app-sort [sort]="sort" key="active">{{ 'admin.col.last_active' | t }}</app-sort></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (u of paging.items(); track u.id) {
-              <tr>
-                <td>
-                  <div class="stack-card">
-                    <span class="line"><a class="kit-row-link kit-clip strong" [routerLink]="['/people', u.id]" [appTooltip]="u.displayName">{{ u.displayName }}</a></span>
-                    <span class="sub"><span class="clip" [appTooltip]="u.email ?? ''">{{ u.email ?? '—' }}</span></span>
-                    <span class="sub m-only">{{ compact(u) }}</span>
-                  </div>
-                </td>
-                <td class="num wide-only"><div class="cell">
-                  <span class="line">{{ u.accounts }}</span>
-                  <span class="kit-hint sub">{{ 'admin.people.owns' | t: { n: u.owns } }}</span></div>
-                </td>
-                <td class="num wide-only" [class.kit-hint]="!u.domainsAdded">{{ u.domainsAdded || '—' }}</td>
-                <td class="num wide-only">
-                  <app-staff-use-cell [daily]="u.activity?.daily ?? []" [n]="u.activity?.changes ?? 0" [previous]="u.activity?.previous ?? 0" [days]="days()" unit="change" />
-                </td>
-                <td class="wide-only"><span [class.kit-hint]="!u.lastActiveAt" [appTooltip]="activeHint(u)" [appTooltipTruncated]="false">{{ ago(u.lastActiveAt) }}</span></td>
-              </tr>
-            } @empty {
-              <tr><td colspan="5" class="kit-empty">{{ paging.loading() ? '\u00a0' : ((q().trim() ? 'admin.people.none_match' : 'admin.people.none') | t) }}</td></tr>
-            }
-          </tbody>
-        </table>
+      <div class="kit-card-body" [attr.aria-busy]="paging.loading()">
+        <kit-data-list [columns]="columns" [sort]="sort.kit()" (sortChange)="sort.fromKit($event)" [label]="'admin.nav.people' | t">
+          @for (u of paging.items(); track u.id) {
+            <div class="kit-row kit-data-row" role="row">
+              <kit-data-cell [column]="cols.person">
+                <app-chip kind="user" [name]="u.displayName" [link]="['/people', u.id]" [explain]="u.email ?? '—'" [stretch]="true" />
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.accounts">
+                <span>{{ u.accounts }}</span>
+                <span class="kit-hint">{{ 'admin.people.owns' | t: { n: u.owns } }}</span>
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.domains" [class.kit-hint]="!u.domainsAdded">{{ u.domainsAdded || '—' }}</kit-data-cell>
+              <kit-data-cell [column]="cols.changes">
+                <app-staff-use-cell [daily]="u.activity?.daily ?? []" [n]="u.activity?.changes ?? 0" [previous]="u.activity?.previous ?? 0" [days]="days()" unit="change" />
+              </kit-data-cell>
+              <kit-data-cell [column]="cols.active">
+                <span [class.kit-hint]="!u.lastActiveAt" [appTooltip]="activeHint(u)" [appTooltipTruncated]="false">{{ ago(u.lastActiveAt) }}</span>
+              </kit-data-cell>
+            </div>
+          } @empty {
+            <div class="kit-empty">{{ paging.loading() ? '\u00a0' : ((q().trim() ? 'admin.people.none_match' : 'admin.people.none') | t) }}</div>
+          }
+        </kit-data-list>
       </div>
       <div class="kit-table-foot"><app-pager [paging]="paging" /></div>
     </section>
@@ -86,6 +66,15 @@ export class PeopleComponent implements OnDestroy {
   readonly q = signal('');
   readonly days = signal<StaffPeriod>(30);
   readonly unfiltered = signal<number | null>(null);
+  /** The list's columns, declared once: the head and every row's cell read the same object. */
+  protected readonly cols = {
+    person: { key: 'name', label: t('admin.col.person'), width: 'minmax(14rem, 1.6fr)', sortable: true },
+    accounts: { key: 'accounts', label: t('admin.col.accounts'), width: '7rem', align: 'end' },
+    domains: { key: 'domains', label: t('admin.col.domains'), width: '7.5rem', align: 'end', sortable: true },
+    changes: { key: 'changes', label: t('admin.col.changes'), width: '11.5rem', align: 'end', sortable: true },
+    active: { key: 'active', label: t('admin.col.last_active'), width: '8.5rem', sortable: true },
+  } satisfies Record<string, KitColumn>;
+  protected readonly columns = Object.values(this.cols);
   protected readonly sortChoices: SortChoice[] = [
     { key: 'active', dir: 'desc', label: t('admin.sort.active_lately') },
     { key: 'changes', dir: 'desc', label: t('admin.sort.most_changes') },
@@ -147,15 +136,6 @@ export class PeopleComponent implements OnDestroy {
     return dots(
       u.lastSignedInAt ? t('admin.people.signed_in', { when: exactTime(u.lastSignedInAt) }) : t('admin.people.never_signed_in'),
       u.lastChangeAt ? t('admin.people.changed', { when: exactTime(u.lastChangeAt) }) : null,
-    );
-  }
-
-  /** The third line of a stacked card: "3 accounts · 1 domain · active 2 min ago". */
-  protected compact(u: StaffUser): string {
-    return dots(
-      t('admin.count.account', { n: u.accounts }),
-      t('admin.count.domain', { n: u.domainsAdded }),
-      u.lastActiveAt ? t('admin.people.active', { when: ago(u.lastActiveAt) }) : t('admin.people.never_active'),
     );
   }
 
