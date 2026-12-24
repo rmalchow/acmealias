@@ -36,6 +36,8 @@
               }
             ],
             "styles": [
+              "node_modules/@pico/pico-uikit/styles/index.css",
+              "node_modules/@fontsource-variable/roboto-condensed/index.css",
               "projects/console/src/styles.css"
             ],
             "scripts": []
@@ -121,6 +123,8 @@
               }
             ],
             "styles": [
+              "node_modules/@pico/pico-uikit/styles/index.css",
+              "node_modules/@fontsource-variable/roboto-condensed/index.css",
               "projects/admin/src/styles.css"
             ],
             "scripts": []
