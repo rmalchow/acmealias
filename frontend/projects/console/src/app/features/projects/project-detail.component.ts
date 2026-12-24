@@ -1,7 +1,8 @@
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, OnChanges, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ApiKey, ApiService, CAAStatus, CAN_ADMIN_PROJECT, CAN_WRITE, CertificateState, DelegationStatus, Dialogs, Domain, HelpHintComponent, LBNode, NOT_PERMITTED, PageHeaderComponent, Project, RecordCheck, Tooltip, VerificationResult, apiErrorMessage, confirm, exactTime, may, t, TranslatePipe } from '@acme/shared';
-import { Icon } from '@pico/pico-uikit';
+import { ApiKey, ApiService, CAAStatus, CAN_ADMIN_PROJECT, CAN_WRITE, CertificateState, DelegationStatus, Dialogs, Domain, EntityChip, HelpHintComponent, LBNode, NOT_PERMITTED, PageHeaderComponent, Project, RecordCheck, Tooltip, VerificationResult, apiErrorMessage, confirm, exactTime, may, t, TranslatePipe } from '@acme/shared';
+import { DataCell, DataList, Icon } from '@pico/pico-uikit';
+import type { KitColumn } from '@pico/pico-uikit';
 import { toneOf } from '@acme/shared';
 import { openDomainEditor } from '../domains/domain-editor.component';
 import { ApiKeysPanelComponent } from '../apikeys/apikeys-panel.component';
@@ -66,6 +67,9 @@ type TabId = (typeof TABS)[number]['id'];
     InteractionsPanelComponent,
     ProjectUsagePanelComponent,
     TranslatePipe,
+    DataList,
+    DataCell,
+    EntityChip,
   ],
   template: `
     <!-- Two crumbs where there were three. "Projects › my-project › prod" is now
@@ -183,42 +187,30 @@ type TabId = (typeof TABS)[number]['id'];
             </div>
           }
         </header>
-        <div class="kit-table-scroll">
+        <div class="kit-card-body">
           <!-- One column for the node: its name, and its addresses as a muted second line. -->
-          <table class="kit-table kit-table-stack stack-actions-top nodes">
-            <colgroup>
-              <col />
-              <col class="actions" />
-            </colgroup>
-            <thead>
-              <tr>
-                <th scope="col">{{ 'console.common.name' | t }}</th>
-                <th scope="col" [attr.aria-label]="'console.common.actions' | t"></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (n of project()?.nodes ?? []; track n.id) {
-                <tr [attr.data-node]="n.id">
-                  <td class="kit-clip-lines">
-                    <span>{{ n.label }}</span>
-                    <span class="kit-mono kit-hint" [appTooltip]="addresses(n)">{{ addresses(n) }}</span>
-                  </td>
-                  <td class="row-actions">
-                    <button type="button" class="kit-btn icon" [disabled]="!canWrite()"
-                      [appTooltip]="canWrite() ? ('console.project.edit_addresses' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.edit_addresses_of' | t: { label: n.label }" (click)="editNode(n)">
-                      <kit-icon name="edit" />
-                    </button>
-                    <button type="button" class="kit-btn icon danger" [disabled]="!canWrite()"
-                      [appTooltip]="canWrite() ? ('console.project.delete_node' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.delete_node_named' | t: { label: n.label }" (click)="deleteNode(n)">
-                      <kit-icon name="delete" />
-                    </button>
-                  </td>
-                </tr>
-              } @empty {
-                <tr><td class="kit-empty" colspan="2">{{ project() ? ('console.project.no_nodes' | t) : ('console.common.loading' | t) }}</td></tr>
-              }
-            </tbody>
-          </table>
+          <kit-data-list class="nodes" [columns]="nodeColumns" [label]="'console.project.nodes' | t">
+            @for (n of project()?.nodes ?? []; track n.id) {
+              <div class="kit-row kit-data-row" role="row" [attr.data-node]="n.id">
+                <kit-data-cell [column]="nodeCols.name">
+                  <span>{{ n.label }}</span>
+                  <span class="kit-mono kit-hint" [appTooltip]="addresses(n)">{{ addresses(n) }}</span>
+                </kit-data-cell>
+                <kit-data-cell [column]="nodeCols.actions" class="row-actions">
+                  <button type="button" class="kit-btn icon" [disabled]="!canWrite()"
+                    [appTooltip]="canWrite() ? ('console.project.edit_addresses' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.edit_addresses_of' | t: { label: n.label }" (click)="editNode(n)">
+                    <kit-icon name="edit" />
+                  </button>
+                  <button type="button" class="kit-btn icon danger" [disabled]="!canWrite()"
+                    [appTooltip]="canWrite() ? ('console.project.delete_node' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.delete_node_named' | t: { label: n.label }" (click)="deleteNode(n)">
+                    <kit-icon name="delete" />
+                  </button>
+                </kit-data-cell>
+              </div>
+            } @empty {
+              <div class="kit-empty">{{ project() ? ('console.project.no_nodes' | t) : ('console.common.loading' | t) }}</div>
+            }
+          </kit-data-list>
         </div>
       </section>
 
@@ -298,101 +290,87 @@ type TabId = (typeof TABS)[number]['id'];
           <p class="kit-notice bad verify-error">{{ msg }}</p>
         }
 
-        <div class="kit-table-scroll">
-          <!-- Three columns where there were six: the domain, its status with the live check dots
-               beside it, and the actions. The delegation (challenge name → alias) is not repeated
-               here: the records table below prints it whole, and the waiting pill leads to it. -->
-          <table class="kit-table kit-table-stack domains">
-            <colgroup>
-              <col />
-              <col class="acme-project-detail-col-23rem" />
-              <col class="actions" />
-            </colgroup>
-            <thead>
-              <tr>
-                <th scope="col">{{ 'console.project.col_domain' | t }}</th>
-                <th scope="col">{{ 'console.project.col_status' | t }}</th>
-                <th scope="col" [attr.aria-label]="'console.common.actions' | t"></th>
-              </tr>
-            </thead>
-            <tbody>
-              <!-- Waiting and not-resolving domains first: the row that needs somebody is the one they
-                   should not have to look for. Sorted on the stored state only, so a check that has
-                   not changed it moves nothing. -->
-              @for (d of sortedDomains(); track d.id) {
-                <tr>
-                  <td class="kit-clip name" [appTooltip]="d.name">{{ d.name }}</td>
-                  <!-- What the SERVICE will do for this domain, from what it has stored — as opposed
-                       to the live lookup in the next cell, which says what DNS says this second. The
-                       two disagree for a few minutes after somebody publishes the record, and that
-                       gap is what Check DNS is for (task 4.3). The "Last looked / Last seen"
-                       timestamp is in the pill's tooltip, where it answers "how long has this been
-                       true" without spending a line of every row on a date most rows never need. -->
-                  <!-- One cell, one group: the pill and the dots after it, under the one Status
-                       heading. Stacked, it is the card's second line, unlabelled — the pill and the
-                       dots say what they are. -->
-                  <td class="status-cell">
+        <div class="kit-card-body">
+          <!-- The domain, its status with the live check dots beside it, and the actions. The delegation
+               (challenge name → alias) is not repeated here: the records table below prints it whole, and the
+               waiting pill leads to it. -->
+          <kit-data-list class="domains" [columns]="domainColumns" [label]="'console.project.domains' | t">
+            <!-- Waiting and not-resolving domains first: the row that needs somebody is the one they
+                 should not have to look for. Sorted on the stored state only, so a check that has
+                 not changed it moves nothing. -->
+            @for (d of sortedDomains(); track d.id) {
+              <div class="kit-row kit-data-row" role="row">
+                <kit-data-cell [column]="domainCols.name">
+                  <app-chip kind="client" icon="globe" [name]="d.name" />
+                </kit-data-cell>
+                <!-- What the SERVICE will do for this domain, from what it has stored — as opposed
+                     to the live lookup in the next cell, which says what DNS says this second. The
+                     two disagree for a few minutes after somebody publishes the record, and that
+                     gap is what Check DNS is for (task 4.3). The "Last looked / Last seen"
+                     timestamp is in the pill's tooltip, where it answers "how long has this been
+                     true" without spending a line of every row on a date most rows never need.
+                     One cell, one group: the pill and the dots after it, under the one Status heading. -->
+                <kit-data-cell [column]="domainCols.status" class="status-cell">
                     <div class="status">
-                    <span class="pill-slot">
-                      @if (activation(d); as act) {
-                        @if (act.colour === 'green') {
-                          <span class="kit-pill" [class]="'kit-pill ' + tone(act.colour)" tabindex="0" [appTooltip]="act.tooltip + lookedAt(d)">{{ act.label }}</span>
-                        } @else {
-                          <!-- The state that needs somebody is also the way to the fix: it scrolls to
-                               this domain's CNAME in the records table below and marks it. -->
-                          <button type="button" [class]="'kit-pill ' + tone(act.colour)"
-                            [appTooltip]="act.tooltip + lookedAt(d)" [attr.aria-label]="'console.project.show_cname_named' | t: { name: d.name, label: act.label }"
-                            (click)="showRecord(d)">{{ act.label }} <kit-icon name="chevron-down" /></button>
-                        }
+                  <span class="pill-slot">
+                    @if (activation(d); as act) {
+                      @if (act.colour === 'green') {
+                        <span class="kit-pill" [class]="'kit-pill ' + tone(act.colour)" tabindex="0" [appTooltip]="act.tooltip + lookedAt(d)">{{ act.label }}</span>
+                      } @else {
+                        <!-- The state that needs somebody is also the way to the fix: it scrolls to
+                             this domain's CNAME in the records table below and marks it. -->
+                        <button type="button" [class]="'kit-pill ' + tone(act.colour)"
+                          [appTooltip]="act.tooltip + lookedAt(d)" [attr.aria-label]="'console.project.show_cname_named' | t: { name: d.name, label: act.label }"
+                          (click)="showRecord(d)">{{ act.label }} <kit-icon name="chevron-down" /></button>
                       }
-                    </span>
-                  <!-- A dot per record type this domain HAS: the type beside it, the verdict in the
-                       tooltip, and a click that opens the dialog for that type alone (G3). The label
-                       is the record TYPE and never the verdict — a table whose columns move as state
-                       changes is a table nobody can scan.
-
-                       A type this domain does not have gets NO dot rather than a grey one: CAA with
-                       no issuer configured, TLS with the switch off. A grey dot would claim we meant
-                       to look. And every dot is clickable, green included — a control that appears
-                       only when something is wrong teaches people to read its presence as an alarm.
-                       Each is a real <button>, so keyboard and screen reader reach it too. -->
-                    @if (checks(d); as ch) {
-                      <div class="dots">
-                        <button type="button" class="dot-btn" [appTooltip]="title(ch.delegation)" [attr.aria-label]="'console.project.dot_cname_label' | t: { label: ch.delegation.label }" (click)="explainDelegation(d)">
-                          <span class="kit-dot" [class]="'kit-dot ' + tone(ch.delegation.colour)"></span>{{ 'console.project.dot_cname' | t }}
-                        </button>
-                        @if (ch.caa; as caa) {
-                          <button type="button" class="dot-btn" [appTooltip]="title(caa)" [attr.aria-label]="'console.project.dot_caa_label' | t: { label: caa.label }" (click)="explainCaa(d)">
-                            <span class="kit-dot" [class]="'kit-dot ' + tone(caa.colour)"></span>{{ 'console.project.dot_caa' | t }}
-                          </button>
-                        }
-                        @if (ch.tls; as tls) {
-                          <button type="button" class="dot-btn" [appTooltip]="title(tls)" [attr.aria-label]="'console.project.dot_tls_label' | t: { label: tls.label }" (click)="explainCertificate(d)">
-                            <span class="kit-dot" [class]="'kit-dot ' + tone(tls.colour)"></span>{{ 'console.project.dot_tls' | t }}
-                          </button>
-                        }
-                      </div>
                     }
+                  </span>
+                  <!-- A dot per record type this domain HAS: the type beside it, the verdict in the
+                     tooltip, and a click that opens the dialog for that type alone (G3). The label
+                     is the record TYPE and never the verdict — a table whose columns move as state
+                     changes is a table nobody can scan.
+
+                     A type this domain does not have gets NO dot rather than a grey one: CAA with
+                     no issuer configured, TLS with the switch off. A grey dot would claim we meant
+                     to look. And every dot is clickable, green included — a control that appears
+                     only when something is wrong teaches people to read its presence as an alarm.
+                     Each is a real <button>, so keyboard and screen reader reach it too. -->
+                  @if (checks(d); as ch) {
+                    <div class="dots">
+                      <button type="button" class="dot-btn" [appTooltip]="title(ch.delegation)" [attr.aria-label]="'console.project.dot_cname_label' | t: { label: ch.delegation.label }" (click)="explainDelegation(d)">
+                        <span class="kit-dot" [class]="'kit-dot ' + tone(ch.delegation.colour)"></span>{{ 'console.project.dot_cname' | t }}
+                      </button>
+                      @if (ch.caa; as caa) {
+                        <button type="button" class="dot-btn" [appTooltip]="title(caa)" [attr.aria-label]="'console.project.dot_caa_label' | t: { label: caa.label }" (click)="explainCaa(d)">
+                          <span class="kit-dot" [class]="'kit-dot ' + tone(caa.colour)"></span>{{ 'console.project.dot_caa' | t }}
+                        </button>
+                      }
+                      @if (ch.tls; as tls) {
+                        <button type="button" class="dot-btn" [appTooltip]="title(tls)" [attr.aria-label]="'console.project.dot_tls_label' | t: { label: tls.label }" (click)="explainCertificate(d)">
+                          <span class="kit-dot" [class]="'kit-dot ' + tone(tls.colour)"></span>{{ 'console.project.dot_tls' | t }}
+                        </button>
+                      }
                     </div>
-                  </td>
-                  <td class="row-actions">
+                  }
+                  </div>
+                </kit-data-cell>
+                <kit-data-cell [column]="domainCols.actions" class="row-actions">
                     <!-- NO acme-dns CREDENTIALS ACTION HERE. Minting belongs where the other keys are
-                         minted; a domain row is for looking at a domain. -->
-                    <button type="button" class="kit-btn icon" [disabled]="!canWrite()"
-                      [appTooltip]="canWrite() ? ('console.project.observation_settings' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.observation_settings_for' | t: { name: d.name }" (click)="domainSettings(d)">
-                      <kit-icon name="shield" />
-                    </button>
-                    <button type="button" class="kit-btn icon danger" [disabled]="!canWrite()"
-                      [appTooltip]="canWrite() ? ('console.project.delete_domain' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.delete_domain_named' | t: { name: d.name }" (click)="deleteDomain(d)">
-                      <kit-icon name="delete" />
-                    </button>
-                  </td>
-                </tr>
-              } @empty {
-                <tr><td class="kit-empty" colspan="3">{{ project() ? ('console.project.no_domains' | t) : ('console.common.loading' | t) }}</td></tr>
-              }
-            </tbody>
-          </table>
+                       minted; a domain row is for looking at a domain. -->
+                  <button type="button" class="kit-btn icon" [disabled]="!canWrite()"
+                    [appTooltip]="canWrite() ? ('console.project.observation_settings' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.observation_settings_for' | t: { name: d.name }" (click)="domainSettings(d)">
+                    <kit-icon name="shield" />
+                  </button>
+                  <button type="button" class="kit-btn icon danger" [disabled]="!canWrite()"
+                    [appTooltip]="canWrite() ? ('console.project.delete_domain' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.delete_domain_named' | t: { name: d.name }" (click)="deleteDomain(d)">
+                    <kit-icon name="delete" />
+                  </button>
+                </kit-data-cell>
+              </div>
+            } @empty {
+              <div class="kit-empty">{{ project() ? ('console.project.no_domains' | t) : ('console.common.loading' | t) }}</div>
+            }
+          </kit-data-list>
         </div>
       </section>
 
@@ -453,6 +431,18 @@ export class ProjectDetailComponent implements OnChanges {
   /** The help text of the Nodes and Domains cards: resolved here, once the locale is set. */
   protected readonly nodesHelp = t('console.project.nodes_help');
   protected readonly domainsHelp = [t('console.project.domains_help_1'), t('console.project.domains_help_2')];
+  /** The two lists' columns, declared once each: a list's head and every row's cell read the same object. */
+  protected readonly nodeCols = {
+    name: { key: 'name', label: t('console.common.name'), width: 'minmax(0, 1fr)' },
+    actions: { key: 'actions', label: t('console.common.actions'), width: 'auto', align: 'end' },
+  } satisfies Record<string, KitColumn>;
+  protected readonly nodeColumns = Object.values(this.nodeCols);
+  protected readonly domainCols = {
+    name: { key: 'name', label: t('console.project.col_domain'), width: 'minmax(0, 1.4fr)' },
+    status: { key: 'status', label: t('console.project.col_status'), width: 'minmax(0, 1fr)' },
+    actions: { key: 'actions', label: t('console.common.actions'), width: 'auto', align: 'end' },
+  } satisfies Record<string, KitColumn>;
+  protected readonly domainColumns = Object.values(this.domainCols);
 
   protected readonly TABS = TABS;
   protected readonly current = computed<TabId>(() => TABS.find((t) => t.id === this.tab())?.id ?? 'overview');
@@ -910,7 +900,7 @@ export class ProjectDetailComponent implements OnChanges {
   /** The new node's first action, else its row; the Nodes heading when the row is not there. */
   private focusNode(id: string): void {
     const root = this.host.nativeElement;
-    const row = Array.from(root.querySelectorAll<HTMLElement>('tr[data-node]')).find((tr) => tr.dataset['node'] === id);
+    const row = Array.from(root.querySelectorAll<HTMLElement>('.kit-data-row[data-node]')).find((tr) => tr.dataset['node'] === id);
     const target = row?.querySelector<HTMLElement>('button:not([disabled])') ?? row ?? root.querySelector<HTMLElement>('#nodes-h');
     if (!target) return;
     if (!target.matches('button')) target.setAttribute('tabindex', '-1');

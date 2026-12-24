@@ -412,7 +412,7 @@ describe('ProjectDetailComponent', () => {
     http.expectOne(`${BASE}/projects/7`).flush({ ...project(), nodes: [node], permittedActions: [CAN_WRITE] });
     fixture.detectChanges();
     await fixture.whenStable();
-    const row = fixture.nativeElement.querySelector('tr[data-node="n-1"]') as HTMLElement;
+    const row = fixture.nativeElement.querySelector('.kit-data-row[data-node="n-1"]') as HTMLElement;
     expect(row.contains(document.activeElement)).toBe(true);
     fixture.nativeElement.remove();
   });
@@ -522,7 +522,7 @@ describe('ProjectDetailComponent', () => {
     const fixture = open(project([domain(), waiting()]));
     expect(fixture.componentInstance.sortedDomains().map((d) => d.id)).toEqual(['d-2', 'd-1']);
     fixture.detectChanges();
-    const first = fixture.nativeElement.querySelector('tbody tr td');
+    const first = fixture.nativeElement.querySelector('.domains .kit-data-row .kit-data-cell');
     expect(first.textContent).toContain('waiting.example.com');
   });
 
@@ -581,8 +581,8 @@ describe('ProjectDetailComponent', () => {
 
   it('prints the domain alone on its row: the delegation lives in the records table', () => {
     const fixture = open(project([domain()]));
-    const cell = fixture.nativeElement.querySelector('table.domains tbody td') as HTMLElement;
-    expect(cell.textContent?.trim()).toBe(domain().name);
+    const cell = fixture.nativeElement.querySelector('.domains .kit-data-row .kit-data-cell') as HTMLElement;
+    expect(cell.querySelector('.kit-chip-name')!.textContent?.trim()).toBe(domain().name);
     expect(cell.textContent).not.toContain('_acme-challenge');
   });
 

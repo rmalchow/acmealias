@@ -1,19 +1,3 @@
-/* The table's min width as a class, not an inline style: an inline --table-min would beat the kit's
- * narrow-screen reset (kit-table-stack sets it to 0), and the stacked rows would stay wide. A bare
- * class, so the kit's table.kit-table.kit-table-stack outranks it. Stacked cells hold one child, which
- * may shrink below its content (min-width: 0) so it wraps. */
-.nodes {
-  --table-min: 18rem;
-}
-
-.domains {
-  --table-min: 40rem;
-}
-
-table.domains td > div {
-  min-width: 0;
-}
-
 h2 {
   display: flex;
   align-items: center;
@@ -192,11 +176,6 @@ button.kit-btn.danger:disabled {
 }
 
 @media (max-width: 37.5rem) {
-  /* Stacked on a phone: a node's addresses wrap (between the two, at the " · ") rather than clipping. */
-  table.nodes td.kit-clip-lines > .kit-hint {
-    white-space: normal;
-  }
-
   .wide {
     display: none;
   }
@@ -214,34 +193,10 @@ button.kit-btn.danger:disabled {
     display: none;
   }
 
-  /* Stacked on a phone, a domain is two lines: its name with the actions at the end, then the pill
-   * and the dots. */
+  /* Stacked on a phone, the pill and the dots wrap under the domain's name. */
   .status {
     flex-wrap: wrap;
     row-gap: var(--space-1);
-  }
-
-  table.kit-table.kit-table-stack.domains > tbody > tr:not(:has(> td.kit-empty)) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: var(--space-2);
-    padding-block: var(--space-1) var(--space-2);
-  }
-
-  table.kit-table.kit-table-stack.domains > tbody > tr > td.name {
-    grid-area: 1 / 1;
-    padding: 0;
-  }
-
-  table.kit-table.kit-table-stack.domains > tbody > tr > td.row-actions {
-    grid-area: 1 / 2;
-    padding: 0;
-  }
-
-  table.kit-table.kit-table-stack.domains > tbody > tr > td.status-cell {
-    grid-area: 2 / 1 / 3 / 3;
-    padding: 0;
   }
 }
 
@@ -263,4 +218,3 @@ button.kit-btn.danger:disabled {
 }
 
 /* Column widths: one class per value, set on the element. */
-.acme-project-detail-col-23rem { width: 23rem; }
