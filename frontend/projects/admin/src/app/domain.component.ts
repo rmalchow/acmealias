@@ -33,7 +33,7 @@ const OUTCOMES: Record<StaffPublication['outcome'], { label: string; tone: Tone 
     <app-page-header [crumbs]="crumbs()" [title]="domain()?.names?.[0] ?? '\u00a0'">
       @if (domain(); as d) {
         <ng-container pageBadges>
-          <span class="kit-pill" [class]="'kit-pill ' + stateTone(d)">{{ stateLabel(d) }}</span>
+          <span class="kit-pill" [class]="'kit-pill ' + stateTone(d)">{{ stateLabel(d) | t }}</span>
           @if (d.names.length > 1) {
             <span class="kit-pill" tabindex="0" [appTooltip]="d.names.slice(1).join(', ')" [appTooltipTruncated]="false">+{{ d.names.length - 1 }}</span>
           }
@@ -88,8 +88,8 @@ const OUTCOMES: Record<StaffPublication['outcome'], { label: string; tone: Tone 
           <app-staff-changes [domain]="id()" />
         }
         @default {
-          <section class="kit-card">
-            <div class="kit-card-body" [attr.aria-busy]="pubs.loading()">
+          <section class="kit-card flush">
+            <div [attr.aria-busy]="pubs.loading()">
               <kit-data-list [columns]="columns" [label]="'admin.tab.publications' | t">
                 @for (p of pubs.items(); track p.id) {
                   <div class="kit-row kit-data-row" role="row">
