@@ -21,6 +21,7 @@
     "@angular/platform-browser-dynamic": "^22.3.2",
     "@angular/router": "^22.3.2",
     "@fontsource-variable/roboto-condensed": "^5.3.1",
+    "@pico/pico-uikit": "^0.11.2",
     "lucide": "^1.89.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
