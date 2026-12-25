@@ -42,7 +42,7 @@ import { SystemKeysPanelComponent } from '../apikeys/system-keys-panel.component
       <section class="cols">
         <section class="kit-card">
           <div class="kit-card-head"><div class="kit-bar-start"><h2>{{ 'console.settings.account' | t }}</h2></div></div>
-          <div class="kit-card-body-padded"><dl class="kit-kv">
+          <div class="kit-card-body-padded"><dl class="kit-dl account-facts">
             <dt>{{ 'console.settings.name' | t }}</dt>
             <dd>{{ a.name }}</dd>
             <dt>{{ 'console.settings.slug' | t }}</dt>

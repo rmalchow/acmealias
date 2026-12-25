@@ -29,3 +29,8 @@ nav.kit-tabs {
     display: none;
   }
 }
+
+/* Account facts: the label a third of the row, the value two thirds. */
+.account-facts {
+  grid-template-columns: 1fr 2fr;
+}
