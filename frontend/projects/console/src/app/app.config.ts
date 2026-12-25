@@ -2,12 +2,13 @@ import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core'
 import { provideHttpClient, withInterceptors, withXsrfConfiguration, withXhr } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
 import { BUILTIN_BRAND, KIT_SEARCH_PROVIDERS, THEME_KEY, type KitSearchProvider } from '@pico/pico-uikit';
-import { AcmeMark } from '@acme/shared';
+import { AcmeMark, ApiService } from '@acme/shared';
 import { registerLocaleData } from '@angular/common';
 import en from '@angular/common/locales/en';
 import { routes } from './app.routes';
 import { KIT_MESSAGES, SHARED_MESSAGES, SessionService, authInterceptor, provideLocale, t } from '@acme/shared';
 import { AccountsService } from './features/accounts/accounts.service';
+import { projectSearch } from './search-providers';
 import { CONSOLE_MESSAGES } from './messages';
 
 // The language: provideLocale picks it (ci-ux 5.6) and sets LOCALE_ID and <html lang>. The English
@@ -16,8 +17,8 @@ registerLocaleData(en);
 
 /**
  * The top bar's search (pico-uikit USAGE.md, section 21): one provider per kind of thing the console finds, in this
- * order. The console has no search endpoint yet, so each provider returns no results and invents none; it is
- * replaced by a real lookup when the endpoint exists.
+ * order. Projects are searched. The other kinds have no search endpoint yet, so their providers return no results and invent
+ * none; each is replaced by a real lookup when its endpoint exists.
  */
 const searchProvider = (labelKey: string) => (): KitSearchProvider => ({
   label: t(labelKey),
@@ -27,7 +28,7 @@ const searchProvider = (labelKey: string) => (): KitSearchProvider => ({
 export const appConfig: ApplicationConfig = {
   providers: [
     // The top bar's search: one provider per kind, in this order.
-    { provide: KIT_SEARCH_PROVIDERS, multi: true, useFactory: searchProvider('console.search.projects') },
+    { provide: KIT_SEARCH_PROVIDERS, multi: true, useFactory: projectSearch, deps: [ApiService] },
     { provide: KIT_SEARCH_PROVIDERS, multi: true, useFactory: searchProvider('console.search.domains') },
     { provide: KIT_SEARCH_PROVIDERS, multi: true, useFactory: searchProvider('console.search.challenges') },
     { provide: KIT_SEARCH_PROVIDERS, multi: true, useFactory: searchProvider('console.search.accounts') },

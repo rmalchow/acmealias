@@ -1,17 +1,8 @@
 import { type KitSearchProvider, type KitSearchResult } from '@pico/pico-uikit';
-import { ApiService, t, type StaffAccount, type StaffDomain, type StaffUser } from '@acme/shared';
-import { Observable } from 'rxjs';
+import { ApiService, t, until, type StaffAccount, type StaffDomain, type StaffUser } from '@acme/shared';
 
 /** The staff list endpoints take `q` (the filter) and `limit`. A failed request rejects, so its group says so. */
 const SEARCH_LIMIT = '8';
-
-/** Hands the request's observable to the kit's signal: a changed query drops the answer, so the request is dropped too. */
-function until<T>(obs: Observable<T>, signal: AbortSignal): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const sub = obs.subscribe({ next: resolve, error: reject });
-    signal.addEventListener('abort', () => sub.unsubscribe(), { once: true });
-  });
-}
 
 /**
  * The kinds the top-bar search finds, in the order of their groups (pico-uikit USAGE.md, section 21), and the page
