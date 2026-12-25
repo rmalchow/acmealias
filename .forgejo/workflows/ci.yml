@@ -1,8 +1,9 @@
 # CI on git.rand0m.me (Forgejo Actions), in the shape of picoidp's: one job, one container (git.rand0m.me/share/ci-go),
 # one filesystem. Every step runs in order and any failure fails the job, so nothing is handed between jobs.
 #
-#   every push and pull request   scripts/test.sh: the Go tests, the CSS token check, the i18n catalogue check, and the
+#   every push and pull request   scripts/test.sh: the Go tests, the i18n catalogue check, and the
 #                                 frontend tests. Database-backed tests skip without TEST_DATABASE_URL (design D13).
+#                                 The Helm chart is linted and rendered against its example values.
 #   main only                     after all of that: scripts/release/main-build.sh. It builds the two images (acmealias and
 #                                 acmesite, linux/amd64 and linux/arm64), pushes them to Harbor as <sha8>, builds the
 #                                 acmeservice binary tarballs, and stages them with manifest.json in the package registry
@@ -56,6 +57,13 @@ jobs:
         env:
           NG_CLI_ANALYTICS: "false"
         run: scripts/test.sh
+
+      - name: Helm lint and render (deploy/helm/acmealias)
+        run: |
+          set -eu
+          helm lint --strict deploy/helm/acmealias -f deploy/helm/acmealias/examples/values-cnpg.yaml
+          helm template acmealias deploy/helm/acmealias -f deploy/helm/acmealias/examples/values-cnpg.yaml \
+            --api-versions postgresql.cnpg.io/v1 >/dev/null
 
       - name: Images, release files, staging (scripts/release/main-build.sh)
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'

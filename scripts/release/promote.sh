@@ -4,10 +4,11 @@
 #   promote.sh <project> <tag>        e.g. promote.sh acmealias v0.2.0
 #
 # Run from a checkout of the project at the tag, with full history (fetch-depth 0).
-# The tag is the release version: the images get it as a tag (and latest), and the release carries the binary tarballs.
+# The tag is the release version: the images get it as a tag (and latest), the Helm chart is packaged at that version and
+# pushed to Harbor, and the release carries the binary tarballs and the chart.
 # The tag must equal VERSION at the tagged commit, which main-build.sh stamped into the staged build.
 # Env: REG_USER, REG_TOKEN (package + image write), RELEASE_TOKEN (repo write: releases),
-#      HARBOR_USER, HARBOR_PASSWORD (Harbor, where the images are), plus the lib.sh settings.
+#      HARBOR_USER, HARBOR_PASSWORD (Harbor: the images and the chart), plus the lib.sh settings.
 . "$(dirname "$0")/lib.sh"
 
 [ $# -eq 2 ] || die "usage: promote.sh <project> <tag>"
@@ -65,14 +66,20 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -H "$auth_api" "$api/releases/tags
 [ "$code" = 404 ] || die "release $tag already exists (HTTP $code); versions are never overwritten"
 info "free"
 
-step "6/6 promote: images (version tag and latest), the files and checksums, then the release last"
+step "6/6 promote: images (version tag and latest), the chart, the files and checksums, then the release last"
 jq -r '.images[].name' "$tmp/manifest.json" | while read -r name; do
   crane tag "$name:$sha8" "$tag"   # copies the manifest list (both architectures), no daemon
   crane tag "$name:$sha8" latest   # latest follows the newest release
   info "image $name:$tag (and latest)"
 done
-(cd "$tmp" && sha256sum $(jq -r '.files[].name' manifest.json) > SHA256SUMS)
-for name in $(jq -r '.files[].name' "$tmp/manifest.json") SHA256SUMS; do
+# The chart is packaged from the tagged checkout, at the tag's version. Its image defaults to appVersion, the tag.
+helm package "$PWD/deploy/helm/$project" --version "$ver" --app-version "$tag" -d "$tmp" >/dev/null
+chart="$project-$ver.tgz"
+echo "$HARBOR_PASSWORD" | helm registry login harbor.rand0m.me -u "$HARBOR_USER" --password-stdin >/dev/null
+helm push "$tmp/$chart" oci://harbor.rand0m.me/public/charts
+info "chart oci://harbor.rand0m.me/public/charts/$project:$ver"
+(cd "$tmp" && sha256sum $(jq -r '.files[].name' manifest.json) "$chart" > SHA256SUMS)
+for name in $(jq -r '.files[].name' "$tmp/manifest.json") "$chart" SHA256SUMS; do
   pkg_put "$project" "$tag" "$tmp/$name"
   info "package $project/$tag/$name"
 done
@@ -84,7 +91,7 @@ body=$(jq -n --arg tag "$tag" --arg name "$project $tag" --arg sha "$sha8" --arg
   '{tag_name:$tag, name:$name, body:("## " + $tag + "\n\nBuilt from commit " + $sha + " (main).\n\nChanges:\n" + $log + "\n\nVerify with SHA256SUMS."), draft:false, prerelease:false}')
 resp=$(curl -fsS -X POST -H "$auth_api" -H 'Content-Type: application/json' -d "$body" "$api/releases")
 id=$(printf '%s' "$resp" | jq -er .id)
-for name in $(jq -r '.files[].name' "$tmp/manifest.json") SHA256SUMS; do
+for name in $(jq -r '.files[].name' "$tmp/manifest.json") "$chart" SHA256SUMS; do
   curl -fsS -H "$auth_api" -F "attachment=@$tmp/$name" "$api/releases/$id/assets?name=$name" >/dev/null
   info "attached $name"
 done

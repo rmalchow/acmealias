@@ -1,0 +1,131 @@
+# AcmeAlias. Every value is documented here; deploy/helm/acmealias/README.md explains the choices.
+# The chart runs the service (acmeservice) and the marketing site (acmesite). It does NOT run the identity
+# provider: the OIDC issuers below are authentik instances that already exist (see the README).
+
+image:
+  repository: harbor.rand0m.me/public/acmealias
+  tag: ""                 # default: the chart's appVersion (the release it was packaged with)
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Kept at 1. The service runs its schema migrations on start, and more than one replica has not been
+# checked for that. The Deployment is Recreate, never rolling: a migration may change a table the old
+# version still reads.
+replicaCount: 1
+
+# The three public names. Each is a host only (no scheme, no path). TLS is terminated by the ingress
+# controller; the redirect URLs below are https.
+hosts:
+  console: ""             # e.g. console.acmealias.example: the customer console
+  staff: ""               # e.g. admin.acmealias.example: the staff console, its own host (ACME_STAFF_HOST)
+  www: ""                 # e.g. www.acmealias.example: the marketing site (only when site.enabled)
+
+# The DNS zone the service answers for, and the nameservers it publishes. These are the ACME_ZONE and
+# ACME_SOA_*, ACME_NS_NAMES and ACME_CAA_ISSUER settings of production/docker-compose.yml.
+zone:
+  name: ""                # ACME_ZONE, absolute, with the trailing dot: edgedns.example.
+  primaryNS: ""           # ACME_SOA_PRIMARY_NS, absolute: ns1.example.
+  hostmaster: ""          # ACME_SOA_HOSTMASTER: hostmaster@example
+  nsNames: []             # ACME_NS_NAMES, absolute: [ns1.example., ns2.example.]
+  caaIssuer: letsencrypt.org
+
+# The identity provider. Two OIDC applications, as in production: one for the customer console, one for
+# the staff console (authentik issues per application, so the issuers differ). The client IDs are not
+# secret; the client secrets are in secret.values or the secret named by secret.existingSecret.
+oidc:
+  issuer: ""              # ACME_OIDC_ISSUER: https://auth.example/application/o/acmeservice-console/
+  clientID: ""            # ACME_OIDC_CLIENT_ID
+  staffIssuer: ""         # ACME_STAFF_OIDC_ISSUER: https://auth.example/application/o/acmeservice-admin/
+  staffClientID: ""       # ACME_STAFF_OIDC_CLIENT_ID
+  staffAdminGroups: [acmealias-admins]   # ACME_STAFF_ADMIN_GROUPS: who may enter the staff console
+  # Where sign-out lands. Empty: the console's own root. Set it to the marketing site's address to send
+  # sign-outs there instead; the identity provider must have it registered as a logout URI.
+  postLogoutRedirectURL: ""
+
+# The address ranges the ingress controller's requests come from. X-Forwarded-For is believed only from
+# these (ACME_TRUSTED_PROXY_CIDRS): the pod range of the ingress controller, e.g. 10.42.0.0/16.
+trustedProxyCIDRs: []
+
+# Anyone signed in may create a team account. Closed by default; production turns it on.
+allowAccountCreation: false
+
+# A public resolver for checking a customer's delegation (ACME_VERIFY_RESOLVER). It must NOT be this
+# service: asking ourselves whether a customer published a record into our zone answers a different question.
+verifyResolver: 1.1.1.1:53
+
+# Mail the service sends (confirmations, invitations). Non-secret settings here; the SMTP user and password
+# are in the secret. An empty smtpAddr means no mail is sent, which breaks registration and invitations.
+mail:
+  smtpAddr: ""            # ACME_MAIL_SMTP_ADDR: host:port
+  from: ""                # ACME_MAIL_FROM: e.g. support@example
+  sender: AcmeAlias       # ACME_MAIL_SENDER: the display name
+  replyTo: ""             # ACME_MAIL_REPLY_TO
+
+# Any further ACME_* setting, by its name, as strings. See config.yaml for the list and its defaults.
+env: {}
+
+# The secret variables: ACME_OIDC_CLIENT_SECRET, ACME_STAFF_OIDC_CLIENT_SECRET, ACME_MAIL_SMTP_USER and
+# ACME_MAIL_SMTP_PASSWORD. Every key of the Secret becomes a variable.
+secret:
+  # The name of a Secret you created, holding those keys. Preferred.
+  existingSecret: ""
+  # Without existingSecret: the chart creates the Secret from these. No defaults; never commit them.
+  values: {}
+
+database:
+  # The database URL, under the key uri, is read from the Secret the CloudNativePG operator generates for
+  # the cluster below: <release>-acmealias-db-app. The role the service connects as is the cluster's app
+  # role, which is not a superuser and has no BYPASSRLS, as the binary requires (store/isolation.go).
+  cnpg:
+    enabled: true
+    instances: 1
+    imageName: ""         # "": the operator's default PostgreSQL image
+    storage:
+      size: 5Gi
+      storageClass: ""
+  # Without cnpg: an existing PostgreSQL, the connection URL under secretKey in existingSecret. The role
+  # must be a non-superuser without BYPASSRLS, and must own its schema (see production/postgres-init).
+  existingSecret: ""
+  secretKey: uri
+
+service:
+  port: 8080              # the HTTP listener: the console, the staff console, the API, the challenge protocol, /healthz
+
+# The DNS listener. UDP and TCP on port 53, published through a LoadBalancer Service, because a
+# nameserver must be reachable from the whole internet on its public address. TCP is not optional: it is
+# the fallback for answers too big for a UDP packet.
+dns:
+  service:
+    type: LoadBalancer
+    loadBalancerIP: ""    # the public IPv4 address to publish on, when the cluster needs it named
+    annotations: {}
+    # The Service is dual stack only where the cluster is: the IPv6 address needs its own Service
+    # with ipFamilies IPv6 if the NS records carry AAAA records (see the README).
+
+ingress:
+  enabled: true
+  className: ""
+  annotations: {}
+  # TLS, e.g. [{secretName: acmealias-tls, hosts: [console.example, admin.example, www.example]}]
+  tls: []
+
+# The marketing site (acmesite). Off: the www host is not routed and nothing is deployed for it.
+site:
+  enabled: true
+  image:
+    repository: harbor.rand0m.me/public/acmesite
+    tag: ""               # default: the chart's appVersion
+    pullPolicy: IfNotPresent
+  # ACMESITE_CONSOLE_ORIGIN: where the site's sign-in and sign-up buttons go. Scheme and host, no path.
+  # Default: https://<hosts.console>.
+  consoleOrigin: ""
+  service:
+    port: 8080
+
+resources: {}
+  # requests: {cpu: 50m, memory: 64Mi}
+  # limits: {memory: 256Mi}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

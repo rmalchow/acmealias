@@ -1,0 +1,63 @@
+# An example for a cluster with the CloudNativePG operator and Traefik (or any ingress controller that
+# understands the Ingress class below). Placeholders only: real values, and every secret, belong in the
+# release's own values file or a Secret you create, never in this file.
+#
+#   helm upgrade --install acmealias deploy/helm/acmealias -f deploy/helm/acmealias/examples/values-cnpg.yaml
+#
+# The four secret keys below must exist in the Secret named by secret.existingSecret before the first install.
+
+hosts:
+  console: console.acmealias.example
+  staff: admin.acmealias.example
+  www: www.acmealias.example
+
+zone:
+  name: edgedns.example.
+  primaryNS: ns1.acmealias.example.
+  hostmaster: hostmaster@acmealias.example
+  nsNames: [ns1.acmealias.example., ns2.acmealias.example.]
+
+oidc:
+  issuer: https://auth.acmealias.example/application/o/acmeservice-console/
+  clientID: acmeservice-console
+  staffIssuer: https://auth.acmealias.example/application/o/acmeservice-admin/
+  staffClientID: acmeservice-admin
+  staffAdminGroups: [acmealias-admins]
+
+# The ingress controller's pod range. Required behind the ingress: X-Forwarded-For is believed only from here.
+trustedProxyCIDRs: [10.42.0.0/16]
+
+allowAccountCreation: true
+
+mail:
+  smtpAddr: smtp.example:587
+  from: support@acmealias.example
+  sender: AcmeAlias
+  replyTo: support@acmealias.example
+
+# The four secret keys, supplied by secret.existingSecret (preferred) or by secret.values:
+#   ACME_OIDC_CLIENT_SECRET, ACME_STAFF_OIDC_CLIENT_SECRET, ACME_MAIL_SMTP_USER, ACME_MAIL_SMTP_PASSWORD
+secret:
+  existingSecret: acmealias-secrets
+
+database:
+  cnpg:
+    enabled: true
+    instances: 1
+    storage:
+      size: 5Gi
+
+dns:
+  service:
+    type: LoadBalancer
+    loadBalancerIP: 203.0.113.10
+
+ingress:
+  enabled: true
+  className: traefik
+  tls:
+    - secretName: acmealias-tls
+      hosts: [console.acmealias.example, admin.acmealias.example, www.acmealias.example]
+
+site:
+  enabled: true
