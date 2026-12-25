@@ -668,11 +668,6 @@ export const messages: Catalog = {
   "console.user.sign_out": "Abmelden",
   "console.user.staff_console": "Betriebskonsole",
   "console.shell.sub": "Konsole",
-  "console.search.label": "Suche",
-  "console.search.projects": "Projekte",
-  "console.search.domains": "Domains",
-  "console.search.challenges": "Challenges",
-  "console.search.accounts": "Konten",
   "console.dns.zone_section": "Zonendatei",
   "console.dns.copy_zone_all": "Zonendatei kopieren",
 };

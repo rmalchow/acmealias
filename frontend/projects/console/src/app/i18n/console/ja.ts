@@ -668,11 +668,6 @@ export const messages: Catalog = {
   "console.user.sign_out": "サインアウト",
   "console.user.staff_console": "運用コンソール",
   "console.shell.sub": "コンソール",
-  "console.search.label": "検索",
-  "console.search.projects": "プロジェクト",
-  "console.search.domains": "ドメイン",
-  "console.search.challenges": "チャレンジ",
-  "console.search.accounts": "アカウント",
   "console.dns.zone_section": "ゾーンファイル",
   "console.dns.copy_zone_all": "ゾーンファイルをコピー",
 };

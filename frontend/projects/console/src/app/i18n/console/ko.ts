@@ -668,11 +668,6 @@ export const messages: Catalog = {
   "console.user.sign_out": "로그아웃",
   "console.user.staff_console": "운영 콘솔",
   "console.shell.sub": "콘솔",
-  "console.search.label": "검색",
-  "console.search.projects": "프로젝트",
-  "console.search.domains": "도메인",
-  "console.search.challenges": "챌린지",
-  "console.search.accounts": "계정",
   "console.dns.zone_section": "영역 파일",
   "console.dns.copy_zone_all": "영역 파일 복사",
 };

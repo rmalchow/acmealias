@@ -705,11 +705,6 @@
   "console.user.sign_out": "Se déconnecter",
   "console.user.staff_console": "Console d'exploitation",
   "console.shell.sub": "Console",
-  "console.search.label": "Rechercher",
-  "console.search.projects": "Projets",
-  "console.search.domains": "Domaines",
-  "console.search.challenges": "Challenges",
-  "console.search.accounts": "Comptes",
   "console.dns.zone_section": "Fichier de zone",
   "console.dns.copy_zone_all": "Copier le fichier de zone"
 }

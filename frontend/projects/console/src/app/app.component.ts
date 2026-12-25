@@ -3,7 +3,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 import {
-  Footer, Icon as KitIcon, KIT_LANGUAGE, KitGlobalSearch, KitLangMenu, Theme, TopBar, type IconName, type LangOption, type ThemeBrand, type KitSearchResult } from '@pico/pico-uikit';
+  Footer, Icon as KitIcon, KIT_LANGUAGE, KitLangMenu, Theme, TopBar, type IconName, type LangOption, type ThemeBrand } from '@pico/pico-uikit';
 import { AccountSwitcherComponent } from './features/accounts/account-switcher.component';
 import { AccountsService } from './features/accounts/accounts.service';
 import { DialogRef, Dialogs, InstanceTheme, Menu, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, currentLocale, pickLanguage, t, TranslatePipe, type NavItem } from '@acme/shared';
@@ -72,7 +72,6 @@ const isPicker = (url: string) => /^\/accounts(?:[?#]|$)/.test(url);
     Icon,
     KitIcon,
     Footer,
-    KitGlobalSearch,
     KitLangMenu,
     TopBar,
     Toasts,
@@ -91,10 +90,6 @@ export class AppComponent {
   private readonly router = inject(Router);
   private readonly dialogs = inject(Dialogs);
 
-  /** A chosen search result opens its kind's page. Only projects are searched so far; the others return none. */
-  protected open(provider: string, result: KitSearchResult): void {
-    if (provider === t('console.search.projects')) void this.router.navigate(['/projects', result.id]);
-  }
   private expiredRef: DialogRef<void> | null = null;
   /** The language the console's texts are in: the kit's menus follow it (USAGE.md section 27). */
   readonly lang = currentLocale();

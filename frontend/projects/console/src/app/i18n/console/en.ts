@@ -668,11 +668,6 @@ export const en = {
   "console.user.sign_out": "Sign out",
   "console.user.staff_console": "Staff console",
   "console.shell.sub": "Console",
-  "console.search.label": "Search",
-  "console.search.projects": "Projects",
-  "console.search.domains": "Domains",
-  "console.search.challenges": "Challenges",
-  "console.search.accounts": "Accounts",
   "console.dns.zone_section": "Zone file",
   "console.dns.copy_zone_all": "Copy the zone file",
 } as const;

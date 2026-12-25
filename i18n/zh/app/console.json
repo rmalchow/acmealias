@@ -691,11 +691,6 @@
   "console.user.sign_out": "退出登录",
   "console.user.staff_console": "运维控制台",
   "console.shell.sub": "控制台",
-  "console.search.label": "搜索",
-  "console.search.projects": "项目",
-  "console.search.domains": "域名",
-  "console.search.challenges": "挑战",
-  "console.search.accounts": "账户",
   "console.dns.zone_section": "区域文件",
   "console.dns.copy_zone_all": "复制区域文件"
 }
