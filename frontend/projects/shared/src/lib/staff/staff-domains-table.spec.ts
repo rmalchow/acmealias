@@ -147,7 +147,7 @@ describe('StaffDomainsTable', () => {
     http.expectOne(DOMAINS).flush([row()], { headers: { 'X-Total-Count': '100' } });
     await settle();
     fixture.detectChanges();
-    const pill = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('[role=group] button.kit-pill')].find((b) => b.textContent?.includes('waiting'))!;
+    const pill = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button.kit-pill')].find((b) => b.textContent?.includes('waiting'))!;
     pill.click();
     let req = http.expectOne(DOMAINS);
     expect(req.request.params.get('state')).toBe('waiting');
@@ -177,7 +177,7 @@ describe('StaffDomainsTable', () => {
     await settle();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    const pills = () => [...el.querySelectorAll<HTMLButtonElement>('[role=group] button.kit-pill')];
+    const pills = () => [...el.querySelectorAll<HTMLButtonElement>('button.kit-pill')];
     expect(pills().map((b) => b.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['7 active', '5 waiting', '0 not resolving', '1 unqueried']);
     pills()[3].click();
     let req = http.expectOne(DOMAINS);
@@ -243,7 +243,7 @@ describe('StaffDomainsTable', () => {
     http.expectOne(DOMAINS).flush([row()], { headers: { 'X-Total-Count': '13', 'X-Unfiltered-Count': '13' } });
     await settle();
     expect(fixture.componentInstance.countLine()).toBe('13 domains');
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('[role=group] button.kit-pill')!.click();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button.kit-pill')!.click();
     http.expectOne(DOMAINS).flush([], { headers: { 'X-Total-Count': '0', 'X-Unfiltered-Count': '13' } });
     await settle();
     expect(fixture.componentInstance.countLine()).toBe('0 of 13 domains');

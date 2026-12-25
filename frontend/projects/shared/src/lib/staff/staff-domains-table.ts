@@ -75,14 +75,12 @@ export function addedByLabel(d: StaffDomain): string {
             <input type="search" name="q" size="16" [attr.aria-label]="'shared.domains.filter_label' | t" [attr.placeholder]="'shared.domains.filter' | t" autocomplete="off"
               [ngModel]="q()" (ngModelChange)="typed($event)" />
           </label>
-          <div role="group">
-            @for (s of stateFilters; track s.value) {
-              <button type="button" class="kit-pill" [class]="'kit-pill ' + s.tone + (state() === s.value ? ' is-active' : '')"
-                [attr.aria-pressed]="state() === s.value" [appTooltip]="s.hint | t" [appTooltipTruncated]="false" (click)="pickState(s.value)">
-                {{ counts() ? countOf(s.value) : '' }} {{ s.label | t }}
-              </button>
-            }
-          </div>
+          @for (s of stateFilters; track s.value) {
+            <button type="button" class="kit-pill" [class]="'kit-pill ' + s.tone + (state() === s.value ? ' is-active' : '')"
+              [attr.aria-pressed]="state() === s.value" [appTooltip]="s.hint | t" [appTooltipTruncated]="false" (click)="pickState(s.value)">
+              {{ counts() ? countOf(s.value) : '' }} {{ s.label | t }}
+            </button>
+          }
         </div>
         <div class="kit-bar-end"><kit-pager [paging]="paging" /></div>
       </div>
