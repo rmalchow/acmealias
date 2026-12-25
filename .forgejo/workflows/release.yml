@@ -1,0 +1,35 @@
+# Release on a tag: promotes the staged build of the tagged commit; it never builds.
+#
+# The build of main (ci.yml, main-build.sh) pushed the images as <sha8> and staged the files and manifest.json under
+# acmealias/<sha8>/ in the package registry. This job checks the tagged commit and moves that build to its version: the
+# images get the version tag and latest, and the binary tarballs and checksums are attached to the release.
+# The steps are in scripts/release/promote.sh, which prints numbered steps for the log.
+#
+# Pre-release tags (v1.2.3-rc1) start the run too, so they fail at the first check and publish nothing.
+#
+# Secrets and variables (org level on "share"):
+#   vars.REGISTRY_USER, secrets.REGISTRY_TOKEN   packages (share-ci-bot)
+#   secrets.RELEASE_TOKEN                        repo write, to create the release and attach files
+#   vars.HARBOR_USER, secrets.HARBOR_PASSWORD    Harbor (the images)
+name: release
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  promote:
+    name: Promote a tagged build to a release
+    runs-on: ondaire
+    container: { image: "git.rand0m.me/share/ci-go:latest" }   # crane, jq
+    steps:
+      - name: Check out the tag (full history)
+        uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: "Promote ${{ github.ref_name }}"
+        env:
+          REG_USER: ${{ vars.REGISTRY_USER }}
+          REG_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          HARBOR_USER: ${{ vars.HARBOR_USER }}
+          HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
+        run: sh scripts/release/promote.sh acmealias "$GITHUB_REF_NAME"
