@@ -1,6 +1,14 @@
+/* The account list: one centred 720px column on a card, lifting with the pop shadow on hover. */
 .acme-picker {
-  max-width: 44rem;
+  max-width: 45rem;
   margin: 0 auto;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border-radius: var(--radius-m);
+}
+
+.acme-picker:hover {
+  box-shadow: var(--shadow-pop);
 }
 
 .acme-filter {
