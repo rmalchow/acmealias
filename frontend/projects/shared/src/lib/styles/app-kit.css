@@ -320,7 +320,7 @@ th.num .kit-sort { flex-direction: row-reverse;
   font-size: var(--font-size-l);
 }
 
-/* A headline in a card head sits centred in the head's content, as the kit's controls do, not at its top. */
+/* The head's title slot is centred across the head: the kit top-aligns slots, which put a one-line headline above centre. */
 .kit-card-head > .kit-bar-start {
-  align-items: center;
+  align-self: center;
 }
