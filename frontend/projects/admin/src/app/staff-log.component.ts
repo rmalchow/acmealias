@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { firstValueFrom, map } from 'rxjs';
 import { Router, RouterLink } from '@angular/router';
-import { ApiService, type ChipKind, EntityChip, OffsetPaging, PageHeaderComponent, Pager, SessionService, type StaffRead, Toggle, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, listFields, t, TranslatePipe, type Crumb } from '@acme/shared';
-import { DataCell, DataList, Icon } from '@pico/pico-uikit';
-import type { IconName, KitColumn } from '@pico/pico-uikit';
+import { ApiService, type ChipKind, EntityChip, PageHeaderComponent, SessionService, type StaffRead, Toggle, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, t, TranslatePipe, type Crumb } from '@acme/shared';
+import { DataCell, DataList, Icon, Paging, Pager as KitPager } from '@pico/pico-uikit';
+import type { Fetch, IconName, KitColumn } from '@pico/pico-uikit';
 
 /**
  * What each recorded view was, in the words of the screen it came from. A tab of an account or a
@@ -49,22 +50,25 @@ const SHOWN = ['q', 'state', 'actor'];
 @Component({
   selector: 'app-staff-log',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, Pager, DataCell, DataList, EntityChip, Toggle, Tooltip, TranslatePipe],
+  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, KitPager, DataCell, DataList, EntityChip, Toggle, Tooltip, TranslatePipe],
   template: `
     <app-page-header [crumbs]="crumbs()" [title]="'admin.nav.staff_log' | t" [subtitle]="subtitle()" />
-    <section class="kit-card">
+    <section class="kit-card flush">
       <div class="kit-toolbar">
-        <select name="actor" [attr.aria-label]="'admin.col.staff_member' | t" [ngModel]="actor()" (ngModelChange)="pick($event)">
-          <option [ngValue]="null">{{ 'admin.log.everyone' | t }}</option>
-          @for (s of staff(); track s.subject) { <option [ngValue]="s.subject">{{ s.name }}</option> }
-        </select>
-        <app-toggle [checked]="targeted()" (changed)="setTargeted($event)">{{ 'admin.log.targeted' | t }}</app-toggle>
-        @if (account() || user()) {
-          <span class="kit-pill info about">
-            {{ aboutName() }}
-            <button type="button" class="clear" [attr.aria-label]="'admin.log.clear_about' | t" [appTooltip]="'admin.log.clear_about' | t" (click)="clearAbout()"><kit-icon name="x" /></button>
-          </span>
-        }
+        <div class="kit-bar-start">
+          <select name="actor" [attr.aria-label]="'admin.col.staff_member' | t" [ngModel]="actor()" (ngModelChange)="pick($event)">
+            <option [ngValue]="null">{{ 'admin.log.everyone' | t }}</option>
+            @for (s of staff(); track s.subject) { <option [ngValue]="s.subject">{{ s.name }}</option> }
+          </select>
+          <app-toggle [checked]="targeted()" (changed)="setTargeted($event)">{{ 'admin.log.targeted' | t }}</app-toggle>
+          @if (account() || user()) {
+            <span class="kit-pill info about">
+              {{ aboutName() }}
+              <button type="button" class="clear" [attr.aria-label]="'admin.log.clear_about' | t" [appTooltip]="'admin.log.clear_about' | t" (click)="clearAbout()"><kit-icon name="x" /></button>
+            </span>
+          }
+        </div>
+        <div class="kit-bar-end"><kit-pager [paging]="paging" /></div>
       </div>
       @if (error(); as e) { <p class="kit-notice bad in-card" role="alert">{{ e }}</p> }
       <div class="kit-card-body" [attr.aria-busy]="paging.loading()">
@@ -106,7 +110,6 @@ const SHOWN = ['q', 'state', 'actor'];
           }
         </kit-data-list>
       </div>
-      <div class="kit-table-foot"><app-pager [paging]="paging" /></div>
     </section>
   `,
   styleUrl: './staff-log.component.css',
@@ -124,16 +127,28 @@ export class StaffLogComponent {
   readonly actor = signal<string | null>(null);
   readonly targeted = signal(false);
 
-  readonly paging = new OffsetPaging<StaffRead>((limit, offset) =>
-    this.api.rootList<StaffRead>('/reads', {
-      limit,
-      offset,
-      ...(this.actor() ? { actor: this.actor()! } : {}),
-      ...(this.targeted() ? { targeted: true } : {}),
-      ...(this.account() ? { account: this.account()! } : {}),
-      ...(this.user() ? { user: this.user()! } : {}),
-    }),
-  );
+  /** The log pages by cursor, as the kit's Paging does; the API pages by offset, so the cursor is the next offset. */
+  readonly paging = new Paging<StaffRead>();
+  private readonly fetchPage: Fetch<StaffRead> = (cursor, limit) => {
+    const offset = Number(cursor ?? 0) || 0;
+    return firstValueFrom(
+      this.api
+        .rootList<StaffRead>('/reads', {
+          limit,
+          offset,
+          ...(this.actor() ? { actor: this.actor()! } : {}),
+          ...(this.targeted() ? { targeted: true } : {}),
+          ...(this.account() ? { account: this.account()! } : {}),
+          ...(this.user() ? { user: this.user()! } : {}),
+        })
+        .pipe(
+          map((page) => {
+            const next = offset + limit;
+            return { items: page.items, total: page.total, next: next < page.total ? String(next) : null };
+          }),
+        ),
+    );
+  };
 
   /** Everybody seen so far, the signed-in person first. */
   private readonly seen = signal(new Map<string, string>());
@@ -154,7 +169,7 @@ export class StaffLogComponent {
   });
 
   protected readonly subtitle = computed(() => {
-    const n = this.paging.total();
+    const n = this.paging.total() ?? 0;
     return t('admin.log.entries', { n });
   });
   protected readonly emptyText = computed(() =>
@@ -167,7 +182,6 @@ export class StaffLogComponent {
 
   constructor() {
     bindListToUrl([
-      ...listFields(this.paging),
       { key: 'actor', value: () => this.actor(), read: (v) => this.actor.set(v) },
       { key: 'targeted', value: () => this.targeted(), read: (v) => this.targeted.set(v === 'true') },
     ]);
@@ -177,7 +191,7 @@ export class StaffLogComponent {
     effect(() => {
       this.account();
       this.user();
-      untracked(() => void (first ? this.paging.load() : this.paging.reset()));
+      untracked(() => void (first ? this.paging.load(this.fetchPage) : this.paging.load()));
       first = false;
     });
   }
@@ -188,12 +202,12 @@ export class StaffLogComponent {
     for (const s of this.staff()) known.set(s.subject, s.name);
     this.seen.set(known);
     this.actor.set(subject);
-    void this.paging.reset();
+    void this.paging.load();
   }
 
   protected setTargeted(on: boolean): void {
     this.targeted.set(on);
-    void this.paging.reset();
+    void this.paging.load();
   }
 
   protected clearAbout(): void {
