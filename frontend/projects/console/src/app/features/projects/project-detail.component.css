@@ -202,16 +202,3 @@ button.kit-btn.danger:disabled {
 }
 
 /* Column widths: one class per value, set on the element. */
-
-/* The Overview as one centred column, 720px, on a card that lifts with the kit's pop shadow on hover. */
-.acme-column {
-  max-width: 45rem;
-  margin: 0 auto;
-  padding: var(--space-5);
-  background: var(--color-surface);
-  border-radius: var(--radius-m);
-}
-
-.acme-column:hover {
-  box-shadow: var(--shadow-pop);
-}

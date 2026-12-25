@@ -421,7 +421,7 @@ describe('ProjectDetailComponent', () => {
     const fixture = open(adminProject(), 'settings');
     const tabs = Array.from(fixture.nativeElement.querySelectorAll('nav.kit-tabs a') as NodeListOf<HTMLElement>).map((a) => a.textContent?.trim());
     expect(tabs).not.toContain('Settings');
-    const cards = Array.from(fixture.nativeElement.querySelectorAll('.acme-column > section') as NodeListOf<HTMLElement>);
+    const cards = Array.from(fixture.nativeElement.querySelectorAll('.kit-stack > section') as NodeListOf<HTMLElement>);
     expect(cards[cards.length - 1].classList).toContain('acme-danger-zone');
   });
 
