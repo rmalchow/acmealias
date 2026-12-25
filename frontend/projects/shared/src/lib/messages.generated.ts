@@ -30,8 +30,6 @@ export const SHARED_MESSAGES = {
     "shared.noun.domains": "domains",
     "shared.use.hint": "{used} in {days} days, at most {busiest} a day · {before} the {days} days before",
     "shared.use.none": "No {unit} in {days} days",
-    "shared.use.none_short": "none in {days} days",
-    "shared.use.never": "never used",
     "shared.sort.most_used": "Most used",
     "shared.sort.recent": "Recently used",
     "shared.sort.name": "Name A–Z",

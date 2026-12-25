@@ -72,7 +72,7 @@ export function typeOf(objectType: string): string {
   template: `
     <section class="kit-card">
       <div class="kit-card-body" [attr.aria-busy]="paging.loading()">
-        <kit-data-list [columns]="columns()" [label]="'admin.nav.changes' | t">
+        <kit-data-list [columns]="columns()" [label]="'admin.tab.changes' | t">
           @for (c of paging.items(); track c.id) {
             <div class="kit-row kit-data-row" role="row">
               <kit-data-cell [column]="cols.when">

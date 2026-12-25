@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, si
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
-import { apiErrorMessage, ApiService, confirm, Dialogs, EntityChip, NOT_PERMITTED, Notices, roleLabel, SessionService, t, Tooltip, TranslatePipe } from '@acme/shared';
+import { apiErrorMessage, ApiService, confirm, Dialogs, EntityChip, Menu, NOT_PERMITTED, Notices, roleLabel, SessionService, t, Tooltip, TranslatePipe } from '@acme/shared';
 import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
 import { openRoleEditor } from './role-editor.modal';
@@ -33,7 +33,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
 @Component({
   selector: 'app-roles',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, Icon, Tooltip, TranslatePipe, DataList, DataCell, EntityChip],
+  imports: [DatePipe, FormsModule, Icon, Menu, Tooltip, TranslatePipe, DataList, DataCell, EntityChip],
   template: `
     @if (error(); as e) {
       <p class="kit-notice bad" role="alert">{{ e }}</p>
@@ -94,12 +94,11 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                   someone could shorten.
                 -->
                 @if (!r.unrestricted) {
-                  <button type="button" class="kit-btn icon" [attr.aria-label]="'console.roles.edit_named' | t: { name: roleLabel(r.name) }" [appTooltip]="'console.roles.edit_named' | t: { name: roleLabel(r.name) }" (click)="edit(r)">
-                    <kit-icon name="edit" />
-                  </button>
-                  <button type="button" class="kit-btn icon danger" [attr.aria-label]="'console.roles.delete_named' | t: { name: roleLabel(r.name) }" [appTooltip]="'console.roles.delete_named' | t: { name: roleLabel(r.name) }" (click)="remove(r)">
-                    <kit-icon name="delete" />
-                  </button>
+                  <app-menu align="end" triggerClass="ghost icon" [label]="('console.common.actions' | t) + ': ' + roleLabel(r.name)">
+                    <kit-icon trigger name="more" />
+                    <button type="button" role="menuitem" (click)="edit(r)"><kit-icon name="edit" />{{ 'console.common.edit' | t }}</button>
+                    <button type="button" role="menuitem" class="danger" (click)="remove(r)"><kit-icon name="delete" />{{ 'console.common.delete' | t }}</button>
+                  </app-menu>
                 }
               </kit-data-cell>
             </div>

@@ -133,19 +133,18 @@ interface RecordRow {
         </div>
         <!-- The same columns on both lists, so Delegation and CAA line up under each other, and fixed
              widths so a check that fills the Found column moves nothing. -->
-        @let cols = colsFor(t.valueHead);
         <kit-data-list class="records" [class.delegation]="t.kind === 'delegation'" [class.caa]="t.kind === 'caa'"
-          [columns]="cols.all" [label]="t.title">
+          [columns]="colsFor(t.valueHead).all" [label]="t.title">
           @for (r of t.rows; track r.name) {
             <div class="kit-row kit-data-row" role="row" [attr.data-record]="r.name" [class.flash]="focused() === r.name" tabindex="-1">
-              <kit-data-cell [column]="cols.name" class="name">
+              <kit-data-cell [column]="colsFor(t.valueHead).name" class="name">
               <div class="copyable">
                 <span class="kit-mono wrap">@for (s of segments(r.name); track $index) {@if (s.trim()) {<span class="seg">{{ s }}</span><wbr />} @else {{{ s }}}}</span>
                 <app-copy-button [value]="r.name" [label]="'console.dns.copy_name' | t: { name: r.name }" />
               </div>
               <div class="kit-hint kit-clip covers" [appTooltip]="'console.dns.covers_tip' | t: { list: r.covers.join(', ') }">{{ r.covers.join(', ') }}</div>
               </kit-data-cell>
-              <kit-data-cell [column]="cols.value">
+              <kit-data-cell [column]="colsFor(t.valueHead).value">
               <div class="values">
                 <!-- A placeholder in the value (accounturi=YOUR-ACME-ACCOUNT-URL) is marked where it
                      sits, and one "replace" pill under the values opens how to find the real one
@@ -161,7 +160,7 @@ interface RecordRow {
                 }
               </div>
               </kit-data-cell>
-              <kit-data-cell [column]="cols.found">
+              <kit-data-cell [column]="colsFor(t.valueHead).found">
               <div>
                 @if (r.chip; as chip) {
                   <span class="kit-pill" [class]="tone(chip)" [appTooltip]="foundTitle(r, chip)" tabindex="0">{{ chip.label }}</span>
