@@ -248,21 +248,6 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
         }
       }
 
-      <!-- The expert path, for somebody the identity provider knows and this service has not seen:
-           added straight into a role by subject. Out of the way of the common case. -->
-      <details class="kit-details band">
-        <summary>{{ 'console.roles.add_by_subject' | t }}</summary>
-        <form class="add-subject" (ngSubmit)="addMember()">
-          <input class="subject" name="subject" [(ngModel)]="memberSubject" [placeholder]="'console.roles.subject_placeholder' | t" [attr.aria-label]="'console.roles.subject_label' | t" autocomplete="off" />
-          <select [(ngModel)]="memberRole" name="role" [attr.aria-label]="'console.roles.col_role' | t">
-            <option [ngValue]="''" disabled>{{ 'console.roles.role_placeholder' | t }}</option>
-            @for (r of roles(); track r.id) {
-              <option [ngValue]="r.id">{{ roleLabel(r.name) }}</option>
-            }
-          </select>
-          <button type="submit" [disabled]="!memberSubject() || !memberRole()">{{ 'console.roles.add_member' | t }}</button>
-        </form>
-      </details>
     </section>
 
     <!--
@@ -399,8 +384,6 @@ export class RolesComponent implements OnInit {
   protected readonly loaded = signal(false);
 
 
-  protected readonly memberSubject = signal('');
-  protected readonly memberRole = signal('');
 
   private readonly invites = inject(InvitationsService);
   protected readonly invitations = signal<Invitation[]>([]);
@@ -598,19 +581,6 @@ export class RolesComponent implements OnInit {
       await this.load();
     } catch (err) {
       this.rolesError.set(apiErrorMessage(err));
-    }
-  }
-
-  protected async addMember(): Promise<void> {
-    this.membersError.set(null);
-    try {
-      await firstValueFrom(
-        this.api.post<void>('/members', { subject: this.memberSubject(), roleId: this.memberRole() }),
-      );
-      this.memberSubject.set('');
-      await this.load();
-    } catch (err) {
-      this.membersError.set(apiErrorMessage(err));
     }
   }
 
