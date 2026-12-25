@@ -5,7 +5,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ProjectListComponent } from './project-list.component';
 import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
-import { CONSOLE_MESSAGES } from '../../messages.generated';
+import { CONSOLE_MESSAGES } from '../../messages';
 
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 

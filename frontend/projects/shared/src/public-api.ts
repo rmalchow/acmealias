@@ -15,7 +15,7 @@
 // provide, the apps still use, and is kept here as the app's own (lib/ui, lib/i18n); see lib/styles/app-kit.css.
 export * from './lib/i18n/i18n';
 export * from './lib/i18n/languages.generated';
-export * from './lib/i18n/messages.generated';
+export * from './lib/i18n/messages';
 export * from './lib/ui/confirm';
 export * from './lib/ui/copy-button';
 export * from './lib/ui/date-range';
@@ -57,7 +57,7 @@ export * from './lib/ui/info-box.component';
 export * from './lib/ui/name-slug.modal';
 
 // The texts the shared screens show (generated from i18n/en/app/shared.json).
-export * from './lib/messages.generated';
+export * from './lib/messages';
 
 // The chrome around every screen. Both applications render it as their root component's body;
 // what differs is what they put in it, not the frame itself.

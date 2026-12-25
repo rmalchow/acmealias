@@ -2,3 +2,9 @@
 # Brand and product names only, reviewed in the diff. Anything a reader takes as a sentence goes in a catalogue.
 # Product name shown as the console page title (index.html <title>).
 acmeservice
+
+# Templates whose control flow is written inline (`@else` after a tag). The scanner reads that syntax as text.
+# Split lines add whitespace to the rendered text, so these stay as they are until the domains and DNS page is redone.
+file frontend/projects/console/src/app/features/projects/dns-records-panel.component.ts
+file frontend/projects/console/src/app/features/projects/project-detail.component.ts
+file frontend/projects/console/src/app/features/audit/audit.component.ts

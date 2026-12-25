@@ -1,0 +1,19 @@
+{
+  "common.cancel": "Cancelar",
+  "common.confirm": "Confirmar",
+  "common.close": "Cerrar",
+  "common.copy": "Copiar",
+  "common.copied": "Copiado",
+  "common.from": "Desde",
+  "common.to": "Hasta",
+  "common.optional": "(opcional)",
+  "common.sort": "Ordenar",
+  "common.state": "Estado",
+  "api_error.unreachable": "No se pudo contactar con el servicio.",
+  "pager.pages": "Páginas",
+  "pager.rows_per_page": "Filas por página",
+  "pager.per_page": "{n} / página",
+  "pager.previous": "Página anterior",
+  "pager.next": "Página siguiente",
+  "pager.page_of": "Página {page} de {pages}"
+}

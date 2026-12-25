@@ -1,6 +1,6 @@
 import { caaChip, certificateChip, delegationChip, domainCheckFor } from './domain-status';
 import { CAAStatus, CertificateBand, DelegationStatus, DomainCheck, KIT_MESSAGES, SHARED_MESSAGES, VerificationResult, provideLocale } from '@acme/shared';
-import { CONSOLE_MESSAGES } from '../../messages.generated';
+import { CONSOLE_MESSAGES } from '../../messages';
 
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 

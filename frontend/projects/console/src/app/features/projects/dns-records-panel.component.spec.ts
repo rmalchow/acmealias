@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Domain, DomainCheck } from '@acme/shared';
 import { DnsRecordsPanelComponent } from './dns-records-panel.component';
 import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
-import { CONSOLE_MESSAGES } from '../../messages.generated';
+import { CONSOLE_MESSAGES } from '../../messages';
 
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 

@@ -7,7 +7,7 @@ import { Theme } from '@pico/pico-uikit';
 import { AppComponent } from './app.component';
 import { AccountsService } from './features/accounts/accounts.service';
 import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
-import { CONSOLE_MESSAGES } from './messages.generated';
+import { CONSOLE_MESSAGES } from './messages';
 
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 

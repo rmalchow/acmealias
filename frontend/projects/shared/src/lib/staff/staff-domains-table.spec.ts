@@ -5,8 +5,8 @@ import { provideRouter } from '@angular/router';
 import { KIT_PAGER_TEXTS } from '@pico/pico-uikit';
 import { API_ROOT } from '../core/api-root';
 import { provideLocale } from '../i18n/i18n';
-import { KIT_MESSAGES } from '../i18n/messages.generated';
-import { SHARED_MESSAGES } from '../messages.generated';
+import { KIT_MESSAGES } from '../i18n/messages';
+import { SHARED_MESSAGES } from '../messages';
 import { StaffDomainsTable } from './staff-domains-table';
 import type { StaffDomain } from './staff.models';
 

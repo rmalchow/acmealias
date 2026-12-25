@@ -6,7 +6,7 @@ import { ApiService, CAN_ADMIN_PROJECT, CAN_WRITE, DIALOG_DATA, DelegationStatus
 import { DelegationHelpModalComponent } from './delegation-help.modal';
 import { ProjectDetailComponent } from './project-detail.component';
 import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
-import { CONSOLE_MESSAGES } from '../../messages.generated';
+import { CONSOLE_MESSAGES } from '../../messages';
 
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 

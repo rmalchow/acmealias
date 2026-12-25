@@ -6,7 +6,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { AuditComponent } from './audit.component';
 import { ACTION_GROUPS } from './audit-vocab';
 import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
-import { CONSOLE_MESSAGES } from '../../messages.generated';
+import { CONSOLE_MESSAGES } from '../../messages';
 
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 function entry(over: Partial<AuditEntry> = {}): AuditEntry {

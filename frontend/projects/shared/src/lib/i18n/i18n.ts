@@ -1,5 +1,10 @@
-import { LOCALE_ID, Pipe, PipeTransform, Provider } from '@angular/core';
-import { DEFAULT_LANGUAGE, OFFERED_LANGUAGES } from './languages.generated';
+import { EnvironmentProviders, LOCALE_ID, Pipe, PipeTransform, Provider, provideAppInitializer } from '@angular/core';
+import { LANGUAGES } from './languages.generated';
+
+/** The language the apps start in when nothing else says: English, the catalogue every other one is checked against. */
+export const DEFAULT_LANGUAGE = 'en';
+/** The languages the apps offer, English first, each named in itself. */
+export const OFFERED_LANGUAGES = LANGUAGES;
 
 /**
  * The runtime of the texts (picorules ci-ux 5.5 to 5.7).
@@ -18,14 +23,23 @@ import { DEFAULT_LANGUAGE, OFFERED_LANGUAGES } from './languages.generated';
  */
 
 export type MessageEntry = string | { readonly [category: string]: string };
-export type MessageSet = { readonly [tag: string]: { readonly [key: string]: MessageEntry } };
+export type MessageTable = { readonly [key: string]: MessageEntry };
+/**
+ * One app's texts (picoidp's pattern): the English table, always present, and a loader per other language,
+ * each loaded when its language is shown. A set with no loaders (the kit's and the shared words) is all eager.
+ */
+export type MessageSet = {
+  readonly en: MessageTable;
+  readonly loaders?: { readonly [tag: string]: () => Promise<{ readonly messages: MessageTable }> };
+};
 export type MessageParams = Readonly<Record<string, string | number>>;
 
 /** The storage key of the person's pick (5.6.1 step 1). Read only; a language switcher would write it. */
 export const LANGUAGE_KEY = 'acme.lang';
 
 let current = DEFAULT_LANGUAGE;
-const sets: MessageSet[] = [];
+/** Each provided set, with the tables of the languages loaded so far. */
+const sets: { set: MessageSet; loaded: { [tag: string]: MessageTable } }[] = [];
 const formatters = new Map<string, Intl.PluralRules>();
 const numbers = new Map<string, Intl.NumberFormat>();
 
@@ -65,19 +79,31 @@ function readPick(): string | null {
 
 /**
  * Sets the language and the message tables, and `<html lang>` (5.6.2). Call it once, before the first screen,
- * with the message sets of the app. Returns the Angular provider for LOCALE_ID, so that the date, number and
- * plural formatting of Angular follows the same language.
+ * with the message sets of the app. Returns the providers: LOCALE_ID, so that the date, number and plural
+ * formatting of Angular follows the same language, and an initializer that loads the chosen language's texts
+ * before the first screen is drawn.
  */
-export function provideLocale(...messageSets: MessageSet[]): Provider[] {
+export function provideLocale(...messageSets: MessageSet[]): Array<Provider | EnvironmentProviders> {
   const browser = typeof navigator !== 'undefined' ? navigator.languages : [];
   current = resolveLocale(
     OFFERED_LANGUAGES.map((l) => l.tag),
     { pick: readPick(), browser },
     DEFAULT_LANGUAGE,
   );
-  sets.splice(0, sets.length, ...messageSets);
+  sets.splice(0, sets.length, ...messageSets.map((set) => ({ set, loaded: {} })));
   if (typeof document !== 'undefined') document.documentElement.lang = current;
-  return [{ provide: LOCALE_ID, useValue: current }];
+  return [{ provide: LOCALE_ID, useValue: current }, provideAppInitializer(() => loadCurrent())];
+}
+
+/** Loads the chosen language's texts from each set that has them (English needs no load). */
+async function loadCurrent(): Promise<void> {
+  if (current === DEFAULT_LANGUAGE) return;
+  await Promise.all(
+    sets.map(async (entry) => {
+      const load = entry.set.loaders?.[current];
+      if (load && !entry.loaded[current]) entry.loaded[current] = (await load()).messages;
+    }),
+  );
 }
 
 /**
@@ -127,8 +153,9 @@ function formatNumber(n: number): string {
 
 function lookup(key: string): MessageEntry | undefined {
   for (const tag of [current, DEFAULT_LANGUAGE]) {
-    for (const set of sets) {
-      const hit = set[tag]?.[key];
+    for (const entry of sets) {
+      const table = tag === DEFAULT_LANGUAGE ? entry.set.en : entry.loaded[tag];
+      const hit = table?.[key];
       if (hit !== undefined) return hit;
     }
   }

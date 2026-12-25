@@ -7,7 +7,7 @@ import { routes } from './app.routes';
 import { API_ROOT, ApiService, AcmeMark, KIT_MESSAGES, SHARED_MESSAGES, SessionService, authInterceptor, provideLocale, t } from '@acme/shared';
 import { BUILTIN_BRAND, KIT_PAGER_TEXTS, KIT_SEARCH_PROVIDERS, THEME_KEY } from '@pico/pico-uikit';
 import { accountSearch, domainSearch, peopleSearch } from './search-providers';
-import { ADMIN_MESSAGES } from './messages.generated';
+import { ADMIN_MESSAGES } from './messages';
 
 // The language: provideLocale picks it (ci-ux 5.6) and sets LOCALE_ID and <html lang>. The English
 // locale data is the only one registered; a second offered language registers its own here.

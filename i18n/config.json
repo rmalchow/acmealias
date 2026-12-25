@@ -1,24 +1,50 @@
 {
-  "defaultLanguage": "en",
-  "languages": "frontend/projects/shared/src/lib/i18n/languages.generated.ts",
-  "scan": ["frontend/projects"],
-  "areas": {
-    "kit": {
+  "areas": [
+    {
+      "name": "kit",
       "file": "kit.json",
-      "output": "frontend/projects/shared/src/lib/i18n/messages.generated.ts",
-      "firstParts": ["api_error", "api", "state", "pager", "common"]
+      "prefixes": [
+        "api_error",
+        "common",
+        "pager"
+      ],
+      "out": "frontend/projects/shared/src/lib/i18n/kit",
+      "perLanguage": true
     },
-    "shared": {
+    {
+      "name": "shared",
       "file": "app/shared.json",
-      "output": "frontend/projects/shared/src/lib/messages.generated.ts"
+      "prefixes": [
+        "shared"
+      ],
+      "out": "frontend/projects/shared/src/lib/i18n/shared",
+      "perLanguage": true
     },
-    "admin": {
+    {
+      "name": "admin",
       "file": "app/admin.json",
-      "output": "frontend/projects/admin/src/app/messages.generated.ts"
+      "prefixes": [
+        "admin"
+      ],
+      "out": "frontend/projects/admin/src/app/i18n/admin",
+      "perLanguage": true
     },
-    "console": {
+    {
+      "name": "console",
       "file": "app/console.json",
-      "output": "frontend/projects/console/src/app/messages.generated.ts"
+      "prefixes": [
+        "console"
+      ],
+      "out": "frontend/projects/console/src/app/i18n/console",
+      "perLanguage": true
     }
-  }
+  ],
+  "shared": "kit",
+  "languagesOut": "frontend/projects/shared/src/lib/i18n/languages.generated.ts",
+  "templates": [
+    "frontend/projects/admin/src/app",
+    "frontend/projects/console/src/app",
+    "frontend/projects/shared/src/lib"
+  ],
+  "allow": "i18n/allow.txt"
 }

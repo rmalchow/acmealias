@@ -8,7 +8,7 @@ import { StaffChangesComponent, verbOf } from './changes-table.component';
 import { DomainComponent } from './domain.component';
 import { StaffLogComponent } from './staff-log.component';
 import { AccountsComponent } from './accounts.component';
-import { ADMIN_MESSAGES } from './messages.generated';
+import { ADMIN_MESSAGES } from './messages';
 
 // The texts the app shows (app.config.ts loads the same sets): the specs assert the English.
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, ADMIN_MESSAGES);
@@ -122,7 +122,7 @@ describe('Staff drill-downs', () => {
     const el: HTMLElement = f.nativeElement;
     expect(el.querySelector('.times')!.textContent).toBe('×4');
     expect(el.querySelector('.about')!.textContent).toContain('Acme Web');
-    el.querySelector<HTMLInputElement>('app-toggle input')!.click();
+    el.querySelector<HTMLInputElement>('kit-toggle input')!.click();
     req = http.expectOne(at('/reads'));
     expect([req.request.params.get('targeted'), req.request.params.get('offset')]).toEqual(['true', '0']);
     req.flush([]);

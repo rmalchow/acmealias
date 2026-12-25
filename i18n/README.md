@@ -53,14 +53,13 @@ language is offered (D12).
 
 ## The generator (5.3)
 
-`frontend/scripts/i18n.mjs` is vendored: Node built-ins only, no dependencies. The canonical copy named by 5.3.1
-(`picorules/i18n/generate.mjs`) does not exist yet, so the checksum on its first line is `none`, and the vendored compare (C16)
-is open.
+The generator is the kit's: `pico-uikit-i18n` from `@pico/pico-uikit`, run from the repository root (`npx pico-uikit-i18n`).
+It reads `i18n/config.json` (the areas, their output folders and `perLanguage`) and writes the generated modules. Do not edit those by hand.
 
 ```
-node frontend/scripts/i18n.mjs           # check, then write the generated files; writes nothing when a check fails
-node frontend/scripts/i18n.mjs --check   # check only, and fail when a committed generated file differs from the output
-npm --prefix frontend run i18n:check     # the same, through package.json
+npx pico-uikit-i18n           # check, then write the generated modules; writes nothing when a check fails
+npx pico-uikit-i18n --check   # check only, and fail when a committed generated module differs from the output
+npm --prefix frontend run i18n:check   # the same, through package.json
 ```
 
 It fails on: a language missing a file or a key; a key in a language but not in English; a key used in code but not in the

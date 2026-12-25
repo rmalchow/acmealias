@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import { Theme } from '@pico/pico-uikit';
 import { API_ROOT, KIT_MESSAGES, SHARED_MESSAGES, type Me, SessionService, provideLocale } from '@acme/shared';
 import { AppComponent } from './app.component';
-import { ADMIN_MESSAGES } from './messages.generated';
+import { ADMIN_MESSAGES } from './messages';
 
 // The texts the app shows (app.config.ts loads the same sets): the specs assert the English.
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, ADMIN_MESSAGES);

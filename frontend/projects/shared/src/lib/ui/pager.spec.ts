@@ -3,7 +3,7 @@ import { of } from 'rxjs';
 import { Pager } from './pager';
 import { OffsetPaging } from './paging';
 import { provideLocale } from '../i18n/i18n';
-import { KIT_MESSAGES } from '../i18n/messages.generated';
+import { KIT_MESSAGES } from '../i18n/messages';
 
 describe('Pager', () => {
   beforeAll(() => void provideLocale(KIT_MESSAGES));

@@ -8,7 +8,7 @@ import { AccountsComponent } from './accounts.component';
 import { PeopleComponent } from './people.component';
 import { StaffLogComponent } from './staff-log.component';
 import { DomainsComponent } from './domains.component';
-import { ADMIN_MESSAGES } from './messages.generated';
+import { ADMIN_MESSAGES } from './messages';
 
 // The texts the app shows (app.config.ts loads the same sets): the specs assert the English.
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, ADMIN_MESSAGES);

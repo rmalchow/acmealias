@@ -5,7 +5,7 @@ import { ApiService, SessionService } from '@acme/shared';
 import { RolesComponent } from './roles.component';
 import { Member, Role } from './roles.models';
 import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
-import { CONSOLE_MESSAGES } from '../../messages.generated';
+import { CONSOLE_MESSAGES } from '../../messages';
 
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);
 

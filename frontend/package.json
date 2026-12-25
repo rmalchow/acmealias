@@ -4,8 +4,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "i18n": "node scripts/i18n.mjs",
-    "i18n:check": "node scripts/i18n.mjs --check",
+    "i18n": "pico-uikit-i18n --root ..",
+    "i18n:check": "pico-uikit-i18n --root .. --check",
     "build": "ng build console && ng build admin",
     "watch": "ng build --watch --configuration development",
     "test": "ng test console --watch=false && ng test shared --watch=false && ng test admin --watch=false",

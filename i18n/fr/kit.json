@@ -1,0 +1,19 @@
+{
+  "common.cancel": "Annuler",
+  "common.confirm": "Confirmer",
+  "common.close": "Fermer",
+  "common.copy": "Copier",
+  "common.copied": "Copié",
+  "common.from": "De",
+  "common.to": "À",
+  "common.optional": "(facultatif)",
+  "common.sort": "Trier",
+  "common.state": "État",
+  "api_error.unreachable": "Le service est injoignable.",
+  "pager.pages": "Pages",
+  "pager.rows_per_page": "Lignes par page",
+  "pager.per_page": "{n} / page",
+  "pager.previous": "Page précédente",
+  "pager.next": "Page suivante",
+  "pager.page_of": "Page {page} sur {pages}"
+}

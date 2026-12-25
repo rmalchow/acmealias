@@ -1,0 +1,19 @@
+{
+  "common.cancel": "取消",
+  "common.confirm": "确认",
+  "common.close": "关闭",
+  "common.copy": "复制",
+  "common.copied": "已复制",
+  "common.from": "从",
+  "common.to": "至",
+  "common.optional": "（可选）",
+  "common.sort": "排序",
+  "common.state": "状态",
+  "api_error.unreachable": "无法连接到服务。",
+  "pager.pages": "页",
+  "pager.rows_per_page": "每页行数",
+  "pager.per_page": "每页 {n} 条",
+  "pager.previous": "上一页",
+  "pager.next": "下一页",
+  "pager.page_of": "第 {page} 页，共 {pages} 页"
+}
