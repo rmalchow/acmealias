@@ -39,3 +39,9 @@ button.large {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
+
+/* An uploaded logo is scaled to the same 3rem height as the built-in card, its width following its own proportions. */
+.logo {
+  height: 3rem;
+  width: auto;
+}
