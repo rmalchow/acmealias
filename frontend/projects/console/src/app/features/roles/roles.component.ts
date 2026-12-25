@@ -65,8 +65,8 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
             <div class="kit-row kit-data-row" role="row">
               <!-- Name over description, each one line: the role's code is the name's tooltip. -->
               <kit-data-cell [column]="matrixCols.role" class="role-name">
-                <strong [appTooltip]="r.name">{{ roleLabel(r.name) }}</strong>
-                <span class="kit-hint" [appTooltip]="r.description">{{ r.description || '\u00a0' }}</span>
+                <div><strong [appTooltip]="r.name">{{ roleLabel(r.name) }}</strong></div>
+                <div class="kit-hint" [appTooltip]="r.description">{{ r.description || '\u00a0' }}</div>
               </kit-data-cell>
               @if (r.unrestricted) {
                 <kit-data-cell [column]="matrixCols.grants" [style.grid-column]="'span ' + areas().length">
