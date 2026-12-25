@@ -6,10 +6,36 @@ All notable changes to acmealias are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
 ### Added
 
-- A version variable in `backend/internal/version`, the next release's number (`0.1.0`). Image builds stamp
-  it as `<version>+<8-char sha>`; `acmeservice version` prints it, and the server logs it at start.
-- Images on git.rand0m.me: every commit on main as `:<8-char sha>`, checked to report its stamped version
-  before the push. A release tag `vX.Y.Z` checks that the tagged commit's image reports `X.Y.Z+<sha>` and
-  copies it to Harbor as `:X.Y.Z`, `:<sha>` and `:latest`, without rebuilding.
+- The build stamp: the binary and the images report the commit's short hash. `acmeservice version` prints it, and
+  the server logs it at start. The release version is the git tag.
+- A Helm chart at `deploy/helm/acmealias`, for the service and the marketing site, with a CloudNativePG database.
+  It follows picoidp's cluster shape; see the chart's README.
+- An instance-wide theme: a logo, a wordmark and an accent colour, set on the staff console's Theme page. Every
+  console and the sign-in screen use it. The factory default is the AcmeAlias mark, the wordmark `AcmeAlias` and
+  the mint accent `#55ffdd`.
+- Seven interface languages (English, German, French, Spanish, Chinese, Japanese, Korean) with a language menu in
+  the top bar.
+
+### Changed
+
+- Both consoles are built on the pico-uikit kit (0.11.3): the shell, top bar, lists, cards, toggles and pagers.
+  The copied kit is removed.
+- CI runs on Forgejo Actions. Every push runs the tests and the Helm lint. A push to `main` builds the images and
+  stages them under `<sha8>`. A tag `vX.Y.Z` promotes the staged build of the tagged commit to Harbor and creates
+  the release, numbered by the tag.
+- Domains & DNS: the zone file is a closed form section, and its records are top-aligned.
+- The account picker: the headline and the account list sit in a centred 720px column, the list on a card.
+
+### Removed
+
+- The obsolete GitLab pipeline file.
+- The console's top-bar search. Its providers returned nothing, so no search was behind it.
+
+### Fixed
+
+- Logout goes to the console when the marketing site is off.
+- The logos share one size: the factory mark fills its box, and uploads scale to the same height.

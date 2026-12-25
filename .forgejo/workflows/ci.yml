@@ -10,8 +10,8 @@
 #                                 under acmealias/<sha8>/. Staging is the last step: a build that has not passed everything
 #                                 before it is never staged.
 #
-# A tag does not build: release.yml promotes the staged build of the tagged commit. The version is VERSION at the
-# repository root (stamped into the binary and the image by main-build.sh); the tag must equal it.
+# A tag does not build: release.yml promotes the staged build of the tagged commit. The release version is the tag;
+# the staged build is stamped with its commit's short hash by main-build.sh.
 #
 # NO ACCEPTANCE STAGE, AND THAT IS A DECISION (design A10 of openspec/changes/add-acceptance-environment). The
 # acceptance script (scripts/test-acceptance.sh) drives the development stack through a real DNS-01 issuance and is a

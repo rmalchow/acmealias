@@ -5,8 +5,8 @@
 #
 # Run from a checkout of the project at the tag, with full history (fetch-depth 0).
 # The tag is the release version: the images get it as a tag (and latest), the Helm chart is packaged at that version and
-# pushed to Harbor, and the release carries the binary tarballs and the chart.
-# The tag must equal VERSION at the tagged commit, which main-build.sh stamped into the staged build.
+# pushed to Harbor, and the release carries the binary tarballs and the chart. The staged build is found by the commit's
+# short hash, which is what main-build.sh stamped into it.
 # Env: REG_USER, REG_TOKEN (package + image write), RELEASE_TOKEN (repo write: releases),
 #      HARBOR_USER, HARBOR_PASSWORD (Harbor: the images and the chart), plus the lib.sh settings.
 . "$(dirname "$0")/lib.sh"
@@ -22,15 +22,13 @@ printf '%s' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' \
   || die "$tag is not vX.Y.Z; pre-releases are not promoted"
 info "$tag"
 
-step "2/6 commit: built on main, and VERSION says the tag"
+step "2/6 commit: built on main"
 commit=$(git rev-parse "$tag^{commit}")
 sha8=$(printf '%s' "$commit" | cut -c1-8)
 git fetch --quiet origin main
 git merge-base --is-ancestor "$commit" origin/main \
   || die "$tag points at $sha8, which is not on main"
-file=$(git show "$commit:VERSION" | tr -d '[:space:]') || die "no VERSION file at $sha8"
-[ "$file" = "$ver" ] || die "$tag but VERSION at $sha8 says '$file': set VERSION on main, then tag that commit"
-info "$tag -> $sha8 (on main, VERSION $file)"
+info "$tag -> $sha8 (on main)"
 tmp=$(mktemp -d)
 curl -fsS -u "$REG_USER:$REG_TOKEN" -o "$tmp/manifest.json" "$(pkg_url "$project" "$sha8" manifest.json)" \
   || die "no staging build for $sha8: it was not built on main, or it has expired. Push a commit to main and tag that."

@@ -5,9 +5,8 @@
 # Runs in the ci-go image with no docker daemon: buildah builds the images (rootless, vfs storage, chroot isolation),
 # crane and the buildah login read the registry credentials. linux/amd64 and linux/arm64.
 #
-# The version is VERSION (the repository root) with the short hash: 0.1.0+2a054eb6. It is stamped into acmeservice here, and
-# the amd64 binary is asked for it before anything is pushed. A tag then promotes this build to the version of the tag
-# (promote.sh checks that the tag equals VERSION at the tagged commit).
+# The stamp is the short hash of the commit, e.g. 2a054eb6. It is stamped into acmeservice here, and the amd64 binary is
+# asked for it before anything is pushed. The release version is the tag: a tag promotes this build (promote.sh).
 #
 # Env: GITHUB_SHA, REG_USER, REG_TOKEN, HARBOR_USER, HARBOR_PASSWORD.
 . "$(dirname "$0")/lib.sh"
@@ -18,9 +17,7 @@ root=$PWD
 : "${HARBOR_USER:?HARBOR_USER is not set}" "${HARBOR_PASSWORD:?HARBOR_PASSWORD is not set}"
 build_date=$(date -u +%Y-%m-%d)
 
-base=$(tr -d '[:space:]' < VERSION)
-[ -n "$base" ] || die "VERSION at the repository root is empty"
-version=$base+$sha8
+version=$sha8
 
 login_all
 
