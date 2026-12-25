@@ -675,4 +675,6 @@ export const messages: Catalog = {
   "console.search.domains": "域名",
   "console.search.challenges": "挑战",
   "console.search.accounts": "账户",
+  "console.dns.zone_section": "区域文件",
+  "console.dns.copy_zone_all": "复制区域文件",
 };

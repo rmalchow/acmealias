@@ -675,6 +675,8 @@ export const en = {
   "console.search.domains": "Domains",
   "console.search.challenges": "Challenges",
   "console.search.accounts": "Accounts",
+  "console.dns.zone_section": "Zone file",
+  "console.dns.copy_zone_all": "Copy the zone file",
 } as const;
 
 /** A catalogue in another language: the keys of English, each a text (or the plural forms English has). */

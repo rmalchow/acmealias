@@ -63,6 +63,26 @@ describe('DnsRecordsPanelComponent', () => {
     expect(line).toBe('_acme-challenge.shop.example.com.  300  IN  CNAME  k7f2q.edgedns.cloud.');
   });
 
+  it('keeps the zone file closed, and once open shows every line of both lists in one text area', () => {
+    TestBed.configureTestingModule({ imports: [DnsRecordsPanelComponent] });
+    const fixture = TestBed.createComponent(DnsRecordsPanelComponent);
+    fixture.componentRef.setInput('domains', [domain()]);
+    fixture.componentRef.setInput('checks', null);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('textarea.zone-text')).toBeNull();
+    expect(el.querySelector('.zone-toggle')!.getAttribute('aria-expanded')).toBe('false');
+
+    el.querySelector<HTMLButtonElement>('.zone-toggle')!.click();
+    fixture.detectChanges();
+    const area = el.querySelector<HTMLTextAreaElement>('textarea.zone-text')!;
+    expect(area.readOnly).toBe(true);
+    expect(area.rows).toBe(6);
+    const lines = area.value.split('\n');
+    expect(lines[0]).toBe('_acme-challenge.shop.example.com.  300  IN  CNAME  k7f2q.edgedns.cloud.');
+    expect(lines.length).toBe(3);
+  });
+
   it('offers the name and the target as separate values, the way a provider form asks for them', () => {
     const c = build([domain()]);
     const row = c.delegations()[0];

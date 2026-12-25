@@ -675,4 +675,6 @@ export const messages: Catalog = {
   "console.search.domains": "Dominios",
   "console.search.challenges": "Desafíos",
   "console.search.accounts": "Cuentas",
+  "console.dns.zone_section": "Archivo de zona",
+  "console.dns.copy_zone_all": "Copiar el archivo de zona",
 };

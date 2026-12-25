@@ -711,5 +711,7 @@
   "console.search.projects": "Projects",
   "console.search.domains": "Domains",
   "console.search.challenges": "Challenges",
-  "console.search.accounts": "Accounts"
+  "console.search.accounts": "Accounts",
+  "console.dns.zone_section": "Zone file",
+  "console.dns.copy_zone_all": "Copy the zone file"
 }

@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { CAAStatus, DelegationStatus, Domain, DomainCheck, HelpHintComponent, Tooltip, t, TranslatePipe } from '@acme/shared';
 import { CopyButton } from '@acme/shared';
 import { toneOf } from '@acme/shared';
-import { DataCell, DataList } from '@pico/pico-uikit';
+import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
 import { StatusChip, activationChip, caaChip, delegationChip, dotTitle } from './domain-status';
 
@@ -72,7 +72,7 @@ interface RecordRow {
 @Component({
   selector: 'app-dns-records-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HelpHintComponent, Tooltip, CopyButton, TranslatePipe, DataList, DataCell],
+  imports: [HelpHintComponent, Tooltip, CopyButton, TranslatePipe, DataList, DataCell, Icon],
   template: `
     <section class="kit-card flush">
       <header class="kit-card-head">
@@ -176,6 +176,24 @@ interface RecordRow {
         </kit-data-list>
       }
 
+      @if (rowCount()) {
+        <!-- The whole zone file, every line of both lists, CLOSED until somebody wants to read or copy it at once. -->
+        <fieldset class="kit-form-section zone-file">
+          <legend>
+            <span class="zone-head">
+              <button type="button" class="zone-toggle" [attr.aria-expanded]="zoneOpen()" (click)="zoneOpen.set(!zoneOpen())">
+                <kit-icon [name]="zoneOpen() ? 'chevron-down' : 'chevron-right'" />
+                {{ 'console.dns.zone_section' | t }}
+              </button>
+              <app-copy-button [value]="zoneText()" [label]="'console.dns.copy_zone_all' | t" />
+            </span>
+          </legend>
+          @if (zoneOpen()) {
+            <textarea class="zone-text" rows="6" readonly spellcheck="false" [attr.aria-label]="'console.dns.zone_section' | t" [value]="zoneText()"></textarea>
+          }
+        </fieldset>
+      }
+
       @if (caa().length) {
         <!--
           Under the CAA table and CLOSED: "where do I get an account URL" is one answer for the whole
@@ -276,6 +294,10 @@ export class DnsRecordsPanelComponent {
   protected foundTitle(r: RecordRow, chip: StatusChip): string {
     return r.found ? `${dotTitle(chip)}\n${t('console.dns.found_line', { found: r.found })}` : dotTitle(chip);
   }
+  /** Whether the zone file section is open; it starts closed. */
+  protected readonly zoneOpen = signal(false);
+  /** Every line of both lists, as one zone file. */
+  protected readonly zoneText = computed(() => this.tables().flatMap((t) => t.rows.flatMap((r) => r.expected)).join('\n'));
   /** Every line of one table, as a zone file takes them. */
   protected zoneFile(rows: RecordRow[]): string {
     return rows.flatMap((r) => r.expected).join('\n');
