@@ -2,9 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { API_ROOT, KIT_MESSAGES, type Me, SHARED_MESSAGES, SessionService, provideLocale } from '@acme/shared';
+import { API_ROOT, KIT_MESSAGES, type Me, SHARED_MESSAGES, SessionService, provideLocale, type InstanceThemeState } from '@acme/shared';
 import { ThemePage } from './theme.component';
-import { type InstanceThemeState } from './instance-theme';
 import { ADMIN_MESSAGES } from './messages';
 
 // The texts the app shows (app.config.ts loads the same sets): the specs assert the English.

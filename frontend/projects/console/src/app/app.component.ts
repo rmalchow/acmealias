@@ -3,11 +3,11 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 import {
-  Footer, Icon as KitIcon, KIT_LANGUAGE, KitGlobalSearch, KitLangMenu, Theme, TopBar, type IconName, type LangOption,
+  Footer, Icon as KitIcon, KIT_LANGUAGE, KitGlobalSearch, KitLangMenu, Theme, TopBar, type IconName, type LangOption, type ThemeBrand,
 } from '@pico/pico-uikit';
 import { AccountSwitcherComponent } from './features/accounts/account-switcher.component';
 import { AccountsService } from './features/accounts/accounts.service';
-import { DialogRef, Dialogs, Menu, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, currentLocale, pickLanguage, t, TranslatePipe, type NavItem } from '@acme/shared';
+import { DialogRef, Dialogs, InstanceTheme, Menu, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, currentLocale, pickLanguage, t, TranslatePipe, type NavItem } from '@acme/shared';
 import { Icon } from '@pico/pico-uikit';
 import { Avatar } from '@pico/pico-uikit';
 
@@ -101,9 +101,15 @@ export class AppComponent {
   }
   /** English only today; the menu lists what i18n/languages.json offers. */
   readonly languages: readonly LangOption[] = OFFERED_LANGUAGES.map((l) => ({ tag: l.tag, name: l.name }));
+  private readonly instance = inject(InstanceTheme);
+  /** The customer bar: the instance's logo and wordmark on the light or dark bar the scheme picks; the default mark takes the accent. */
+  readonly brand = computed<ThemeBrand>(() => ({ wordmark: this.instance.wordmark(), logo_url: this.instance.logoUrl(), topbar: 'follow' }));
+  readonly accent = this.instance.accent;
 
   constructor() {
     inject(KIT_LANGUAGE).set(this.lang);
+    // The theme is public branding, so it is read for everybody, signed in or not. A failed read keeps the factory default.
+    void this.instance.reload().catch(() => undefined);
     // The expiry prompt follows the session's flag: opened once when it turns true, closed if it
     // is ever cleared (a fresh sign-in in another tab).
     effect(() => {

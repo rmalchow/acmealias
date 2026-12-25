@@ -1,16 +1,15 @@
-import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import {
   Footer, Icon as KitIcon, KIT_LANGUAGE, KitGlobalSearch, KitLangMenu, Theme, TopBar, UserMenu,
-  type IconName, type KitSearchResult, type LangOption,
+  type IconName, type KitSearchResult, type LangOption, type ThemeBrand,
 } from '@pico/pico-uikit';
 import {
-  API_ROOT, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, TranslatePipe, currentLocale, logoutUrl, pickLanguage, t,
+  API_ROOT, InstanceTheme, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, TranslatePipe, currentLocale, logoutUrl, pickLanguage, t,
 } from '@acme/shared';
 import { RefusalComponent } from './refusal.component';
 import { searchKinds } from './search-providers';
-import { InstanceTheme } from './instance-theme';
 
 /** One destination of the staff navigation: its route, its text and its kit icon. */
 export interface StaffNavItem {
@@ -96,8 +95,8 @@ export class AppComponent {
   private readonly router = inject(Router);
   protected readonly nav = staffNav();
   private readonly instance = inject(InstanceTheme);
-  /** The top bar takes the instance's logo, wordmark and accent (the theme page sets them). */
-  protected readonly brand = this.instance.brand;
+  /** The staff bar: the instance's logo and wordmark, on the accent bar. */
+  protected readonly brand = computed<ThemeBrand>(() => ({ wordmark: this.instance.wordmark(), logo_url: this.instance.logoUrl(), topbar: 'accent' }));
   protected readonly accent = this.instance.accent;
 
   /** The sign-out link: the same address the session's sign-out goes to, which a menu item can link to. */

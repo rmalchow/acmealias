@@ -101,8 +101,8 @@ func (a *admin) registerStaff(e *echo.Echo) {
 
 	sess := st.Group("", o.Guard.StaffSession())
 	sess.GET("/me", a.staffMe)
-	sess.GET("/theme", a.staffTheme)
-	sess.GET("/theme/logo", a.staffThemeLogo)
+	sess.GET("/theme", a.instanceTheme)
+	sess.GET("/theme/logo", a.instanceThemeLogo)
 
 	staff := sess.Group("", o.Guard.Staff(a.staffAdminGroups))
 	staff.GET("/domains", a.staffDomains)

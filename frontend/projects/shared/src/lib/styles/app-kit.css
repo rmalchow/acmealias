@@ -320,3 +320,8 @@ button.kit-pill {
   border: 0;
   cursor: pointer;
 }
+
+/* The default mark of a top bar takes the instance's accent (the theme). The staff bar sets its own colour in the kit. */
+kit-top-bar kit-brand-mark {
+  color: var(--accent);
+}

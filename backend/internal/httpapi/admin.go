@@ -184,6 +184,10 @@ func RegisterAdmin(e *echo.Echo, o AdminOptions) error {
 	api.GET("/auth/logout", logout(true))
 	api.POST("/auth/logout", logout(false))
 
+	// The instance theme is branding, so it is public: the console draws it for everybody, signed in or not.
+	api.GET("/theme", a.instanceTheme)
+	api.GET("/theme/logo", a.instanceThemeLogo)
+
 	// CSRF first, so even a 401 carries a fresh XSRF-TOKEN cookie for the
 	// console to send back after signing in. Echo validates the token on
 	// everything except GET/HEAD/OPTIONS/TRACE, so mounting it on the whole

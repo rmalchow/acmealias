@@ -38,6 +38,7 @@ export * from './lib/ui/when';
 
 // Talking to the service.
 export * from './lib/core/api.service';
+export * from './lib/core/instance-theme';
 export * from './lib/core/session.service';
 export * from './lib/core/auth.interceptor';
 

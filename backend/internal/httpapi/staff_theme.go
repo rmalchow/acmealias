@@ -90,8 +90,8 @@ func themeView(t store.StaffTheme) themeOut {
 	return out
 }
 
-// staffTheme answers GET /api/admin/theme.
-func (a *admin) staffTheme(c echo.Context) error {
+// instanceTheme answers GET /api/admin/theme and GET /api/v1/theme: the same public branding for everybody.
+func (a *admin) instanceTheme(c echo.Context) error {
 	t, err := store.GetStaffTheme(c.Request().Context(), a.db())
 	if err != nil {
 		return err
@@ -99,8 +99,8 @@ func (a *admin) staffTheme(c echo.Context) error {
 	return c.JSON(http.StatusOK, themeView(t))
 }
 
-// staffThemeLogo answers GET /api/admin/theme/logo with the stored picture.
-func (a *admin) staffThemeLogo(c echo.Context) error {
+// instanceThemeLogo answers GET /api/admin/theme/logo and GET /api/v1/theme/logo with the stored picture.
+func (a *admin) instanceThemeLogo(c echo.Context) error {
 	t, err := store.GetStaffTheme(c.Request().Context(), a.db())
 	if err != nil {
 		return err

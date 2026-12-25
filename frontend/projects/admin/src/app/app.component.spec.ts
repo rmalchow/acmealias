@@ -3,10 +3,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { Theme } from '@pico/pico-uikit';
-import { API_ROOT, KIT_MESSAGES, SHARED_MESSAGES, type Me, SessionService, provideLocale } from '@acme/shared';
+import { API_ROOT, InstanceTheme, KIT_MESSAGES, SHARED_MESSAGES, type Me, SessionService, provideLocale } from '@acme/shared';
 import { signal } from '@angular/core';
 import { AppComponent } from './app.component';
-import { InstanceTheme } from './instance-theme';
 import { ADMIN_MESSAGES } from './messages';
 
 // The texts the app shows (app.config.ts loads the same sets): the specs assert the English.
@@ -39,7 +38,7 @@ describe('Staff AppComponent', () => {
         provideHttpClientTesting(),
         { provide: API_ROOT, useValue: '/api/admin' },
         // The shell's brand is the instance theme; this spec is about the shell, so the theme is a fixed factory default.
-        { provide: InstanceTheme, useValue: { brand: signal({ wordmark: 'AcmeAlias', logo_url: null, topbar: 'accent' }), accent: signal('#55ffdd'), reload: () => Promise.resolve() } },
+        { provide: InstanceTheme, useValue: { wordmark: signal('AcmeAlias'), logoUrl: signal(null), accent: signal('#55ffdd'), reload: () => Promise.resolve() } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
