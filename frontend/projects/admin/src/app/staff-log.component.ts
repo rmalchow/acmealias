@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { ApiService, type ChipKind, EntityChip, OffsetPaging, PageHeaderComponent, Pager, SessionService, type StaffRead, Toggle, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, listFields, t, TranslatePipe } from '@acme/shared';
+import { ApiService, type ChipKind, EntityChip, OffsetPaging, PageHeaderComponent, Pager, SessionService, type StaffRead, Toggle, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, listFields, t, TranslatePipe, type Crumb } from '@acme/shared';
 import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { IconName, KitColumn } from '@pico/pico-uikit';
 
@@ -51,7 +51,7 @@ const SHOWN = ['q', 'state', 'actor'];
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, Pager, DataCell, DataList, EntityChip, Toggle, Tooltip, TranslatePipe],
   template: `
-    <app-page-header [title]="'admin.nav.staff_log' | t" [subtitle]="subtitle()" />
+    <app-page-header [crumbs]="crumbs()" [title]="'admin.nav.staff_log' | t" [subtitle]="subtitle()" />
     <section class="kit-card">
       <div class="kit-toolbar">
         <select name="actor" [attr.aria-label]="'admin.col.staff_member' | t" [ngModel]="actor()" (ngModelChange)="pick($event)">
@@ -112,6 +112,7 @@ const SHOWN = ['q', 'state', 'actor'];
   styleUrl: './staff-log.component.css',
 })
 export class StaffLogComponent {
+  protected readonly crumbs = computed<Crumb[]>(() => [{ label: t('admin.nav.staff_log') }]);
   private readonly api = inject(ApiService);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);

@@ -29,8 +29,7 @@ export interface Crumb {
     <header class="page-head">
       <nav class="crumbs" [attr.aria-label]="'shared.page.breadcrumb' | t">
         <ol>
-          <!-- A trail of one would repeat the headline under it: the row stays, empty. -->
-          @for (c of crumbs().length > 1 ? crumbs() : []; track $index; let last = $last) {
+          @for (c of crumbs(); track $index; let last = $last) {
             <li>
               @if (c.link && !last) {
                 <a [routerLink]="c.link">{{ c.label }}</a>

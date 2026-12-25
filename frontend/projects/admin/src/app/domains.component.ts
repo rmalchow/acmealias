@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, viewChild } from '@angular/core';
-import { PageHeaderComponent, StaffDomainsTable, TranslatePipe, t } from '@acme/shared';
+import { PageHeaderComponent, StaffDomainsTable, TranslatePipe, t, type Crumb } from '@acme/shared';
 
 /** The start screen (staff-activity D11): every domain, across accounts. */
 @Component({
@@ -7,11 +7,12 @@ import { PageHeaderComponent, StaffDomainsTable, TranslatePipe, t } from '@acme/
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PageHeaderComponent, StaffDomainsTable, TranslatePipe],
   template: `
-    <app-page-header [title]="'admin.nav.domains' | t" [subtitle]="subtitle()" />
+    <app-page-header [crumbs]="crumbs()" [title]="'admin.nav.domains' | t" [subtitle]="subtitle()" />
     <app-staff-domains-table />
   `,
 })
 export class DomainsComponent {
+  protected readonly crumbs = computed<Crumb[]>(() => [{ label: t('admin.nav.domains') }]);
   private readonly table = viewChild(StaffDomainsTable);
 
   /**
