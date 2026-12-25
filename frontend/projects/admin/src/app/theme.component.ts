@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { ApiService, type Crumb, InstanceTheme, PageHeaderComponent, SessionService, TranslatePipe, apiErrorMessage, t } from '@acme/shared';
+import { ApiService, type Crumb, InstanceTheme, accentOn, PageHeaderComponent, SessionService, TranslatePipe, apiErrorMessage, t } from '@acme/shared';
 import { ColorPicker, Icon, ImageField, Notice, TopBar, type ThemeBrand } from '@pico/pico-uikit';
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
@@ -82,7 +82,7 @@ interface Draft {
                   <button type="button" role="radio" [attr.aria-checked]="!previewDark()" [class.is-active]="!previewDark()" (click)="previewDark.set(false)">{{ 'admin.theme.light' | t }}</button>
                   <button type="button" role="radio" [attr.aria-checked]="previewDark()" [class.is-active]="previewDark()" (click)="previewDark.set(true)">{{ 'admin.theme.dark' | t }}</button>
                 </div>
-                <div class="theme-preview" [style.color-scheme]="previewDark() ? 'dark' : 'light'" [style.--accent]="shown()?.accent">
+                <div class="theme-preview" [style.color-scheme]="previewDark() ? 'dark' : 'light'" [style.--accent]="shown()?.accent" [style.--accent-on]="previewOn()">
                   <kit-top-bar href="#" [name]="shown()?.wordmark ?? ''" [brand]="previewBrand()" [sub]="''"
                     [skipLabel]="'shared.shell.skip' | t" skipTarget="theme-preview-stage" />
                   <div class="theme-preview-stage" id="theme-preview-stage">
@@ -115,7 +115,7 @@ interface Draft {
     .theme-preview-stage { min-height: 14rem; display: grid; place-items: center; padding: var(--space-4); }
     .theme-preview-card { display: grid; gap: var(--space-2); width: min(16rem, 100%); padding: var(--space-4); border-radius: var(--radius-m); background: color-mix(in srgb, CanvasText 6%, Canvas); box-shadow: 0 2px 10px rgb(0 0 0 / 0.15); }
     .theme-preview-field { height: 2rem; border-radius: var(--radius-s); border: 1px solid color-mix(in srgb, CanvasText 30%, Canvas); }
-    .theme-preview-button { display: grid; place-items: center; height: 2rem; border-radius: var(--radius-s); background: var(--accent); color: var(--bar-accent-ink, #fff); font-weight: 600; }
+    .theme-preview-button { display: grid; place-items: center; height: 2rem; border-radius: var(--radius-s); background: var(--accent); color: var(--accent-on); font-weight: 600; }
   `,
 })
 export class ThemePage implements OnInit {
@@ -161,10 +161,12 @@ export class ThemePage implements OnInit {
   /** The preview's mode: the kit's light or dark look, for the preview only. */
   protected readonly previewDark = signal(false);
   /** The preview's top bar: the values as they would be saved, and the logo picked or saved. */
+  /** The text on the preview's accent fill, chosen the way the app chooses it. */
+  protected readonly previewOn = computed(() => accentOn(this.shown()?.accent ?? ''));
   protected readonly previewBrand = computed<ThemeBrand>(() => ({
     wordmark: this.shown()?.wordmark ?? '',
     logo_url: this.logoSrc(),
-    topbar: 'accent',
+    topbar: 'follow',
   }));
   protected readonly logoSrc = computed(() => this.pickedUrl() ?? (this.removeLogo() ? null : (this.state()?.logo?.url ?? null)));
   protected readonly dirty = computed(() => {

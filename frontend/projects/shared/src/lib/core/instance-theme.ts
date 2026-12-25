@@ -47,12 +47,13 @@ export class InstanceTheme {
  */
 export function applyAccent(root: HTMLElement, accent: string): void {
   root.style.setProperty('--accent', accent);
-  root.style.setProperty('--accent-on', onColour(accent));
+  root.style.setProperty('--accent-on', accentOn(accent));
 }
 
 const INK = '#0b1220';
 
-function onColour(hex: string): string {
+/** The text colour that reads on an accent fill: white or near-black, by WCAG contrast. */
+export function accentOn(hex: string): string {
   const l = luminance(hex);
   const onWhite = 1.05 / (l + 0.05);
   const onInk = (l + 0.05) / (luminance(INK) + 0.05);
