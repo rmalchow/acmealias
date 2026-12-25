@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
-import { ApiService, PageHeaderComponent, TranslatePipe } from '@acme/shared';
+import { ApiService, HelpHintComponent, PageHeaderComponent, TranslatePipe } from '@acme/shared';
 import { Icon } from '@pico/pico-uikit';
 import { Member } from '../roles/roles.models';
 import { AccountsService } from '../accounts/accounts.service';
@@ -23,7 +23,7 @@ import { SystemKeysPanelComponent } from '../apikeys/system-keys-panel.component
 @Component({
   selector: 'app-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, RouterLink, Icon, PageHeaderComponent, RolesComponent, SystemKeysPanelComponent, TranslatePipe],
+  imports: [DatePipe, RouterLink, HelpHintComponent, Icon, PageHeaderComponent, RolesComponent, SystemKeysPanelComponent, TranslatePipe],
   template: `
     @if (account(); as a) {
       <app-page-header [title]="'console.settings.title' | t" [subtitle]="a.name" [tabs]="tabs().length > 1">
@@ -59,9 +59,8 @@ import { SystemKeysPanelComponent } from '../apikeys/system-keys-panel.component
           <!-- What a team account adds, said once, here (redesign-ui-idp-kit: "A personal account's
                settings say what a team account adds"). Collaboration, not a step up. -->
           <section class="kit-card team">
-            <div class="kit-card-head"><div class="kit-bar-start"><h2>{{ 'console.settings.working_with_others' | t }}</h2></div></div>
+            <div class="kit-card-head"><div class="kit-bar-start"><h2>{{ 'console.settings.working_with_others' | t }}<app-help-hint [heading]="'console.settings.working_with_others' | t" [paragraphs]="[('console.settings.team_explainer' | t)]" /></h2></div></div>
             <div class="kit-card-body-padded">
-            <p class="kit-hint">{{ 'console.settings.team_explainer' | t }}</p>
             <a class="kit-btn primary" routerLink="/accounts/new"><kit-icon name="users" /> {{ 'console.accounts.add_team' | t }}</a>
             </div>
           </section>

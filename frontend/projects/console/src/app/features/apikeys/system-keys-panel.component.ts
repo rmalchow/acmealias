@@ -44,6 +44,7 @@ import { revokeKey, rotateKey } from './key-actions';
             <app-help-hint
               [heading]="'console.keys.system_keys_title' | t"
               [paragraphs]="[
+                'console.keys.system_keys_hint' | t,
                 'console.keys.system_help_what' | t,
                 'console.keys.system_help_role' | t,
                 'console.keys.system_help_account' | t,
@@ -51,7 +52,6 @@ import { revokeKey, rotateKey } from './key-actions';
               ]"
             />
           </h2>
-          <p class="kit-hint">{{ 'console.keys.system_keys_hint' | t }}</p>
         </div>
         <div class="kit-actions">
           <button type="button" class="kit-btn primary" (click)="create()"><kit-icon name="plus" /> {{ 'console.keys.new_key' | t }}</button>

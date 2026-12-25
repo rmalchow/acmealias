@@ -35,13 +35,13 @@ import { revokeKey, rotateKey } from './key-actions';
             <app-help-hint
               [heading]="'console.keys.project_keys_title' | t"
               [paragraphs]="[
+                'console.keys.project_keys_hint' | t,
                 'console.keys.help_resolver' | t,
                 'console.keys.help_scope' | t,
                 'console.keys.help_rotate' | t
               ]"
             />
           </h2>
-          <p class="kit-hint">{{ 'console.keys.project_keys_hint' | t }}</p>
         </div>
         <div class="kit-actions">
           <button type="button" class="kit-btn primary" [disabled]="!canWrite()" [appTooltip]="canWrite() ? null : NOT_PERMITTED" (click)="create()">

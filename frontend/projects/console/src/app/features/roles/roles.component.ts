@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, si
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
-import { apiErrorMessage, ApiService, confirm, Dialogs, EntityChip, Menu, NOT_PERMITTED, Notices, roleLabel, SessionService, t, Tooltip, TranslatePipe } from '@acme/shared';
+import { apiErrorMessage, ApiService, confirm, Dialogs, EntityChip, HelpHintComponent, Menu, NOT_PERMITTED, Notices, roleLabel, SessionService, t, Tooltip, TranslatePipe } from '@acme/shared';
 import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
 import { openRoleEditor } from './role-editor.modal';
@@ -33,7 +33,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
 @Component({
   selector: 'app-roles',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, Icon, Menu, Tooltip, TranslatePipe, DataList, DataCell, EntityChip],
+  imports: [DatePipe, FormsModule, HelpHintComponent, Icon, Menu, Tooltip, TranslatePipe, DataList, DataCell, EntityChip],
   template: `
     @if (error(); as e) {
       <p class="kit-notice bad" role="alert">{{ e }}</p>
@@ -43,8 +43,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
     <section class="kit-card">
       <header class="kit-card-head">
         <div>
-          <h2>{{ 'console.roles.heading_roles' | t }}</h2>
-          <p class="kit-hint">{{ 'console.roles.roles_hint' | t }}</p>
+          <h2>{{ 'console.roles.heading_roles' | t }}<app-help-hint [heading]="'console.roles.heading_roles' | t" [paragraphs]="[('console.roles.roles_hint' | t)]" /></h2>
         </div>
         <div class="kit-actions">
           <button type="button" class="kit-btn primary" (click)="newRole()">
@@ -114,8 +113,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
     <section class="kit-card">
       <header class="kit-card-head">
         <div>
-          <h2>{{ 'console.roles.heading_members' | t }}</h2>
-          <p class="kit-hint">{{ 'console.roles.members_hint' | t }}</p>
+          <h2>{{ 'console.roles.heading_members' | t }}<app-help-hint [heading]="'console.roles.heading_members' | t" [paragraphs]="[('console.roles.members_hint' | t)]" /></h2>
         </div>
       </header>
       @if (membersError(); as e) {
