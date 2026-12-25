@@ -410,7 +410,6 @@
     "other": "{n} domains need their CNAME"
   },
   "console.project.attention_one": "{name} needs its CNAME",
-  "console.project.audit_log": "Audit log for this project",
   "console.project.check_dns": "Check DNS",
   "console.project.check_dns_tip": "Look up every domain's CNAME and CAA now",
   "console.project.col_domain": "Domain",
@@ -426,7 +425,6 @@
   "console.project.delete_hint": "Deletes the project, its nodes and keys. Cannot be undone.",
   "console.project.delete_node": "Delete node",
   "console.project.delete_node_message": "Challenges stop being answered from it, and nothing is observed on it.",
-  "console.project.delete_node_named": "Delete node {label}",
   "console.project.delete_node_title": "Delete node “{label}”?",
   "console.project.delete_project": "Delete project",
   "console.project.delete_project_message": "Deletes the project, its nodes and keys. Clients using those keys stop answering challenges. Cannot be undone.",
@@ -442,7 +440,6 @@
   "console.project.dot_tls": "TLS",
   "console.project.dot_tls_label": "TLS: {label}",
   "console.project.edit_addresses": "Edit addresses",
-  "console.project.edit_addresses_of": "Edit addresses of {label}",
   "console.project.go_to_keys": "Go to keys",
   "console.project.last_looked": "Last looked {time}",
   "console.project.last_seen": "Last seen {time}",

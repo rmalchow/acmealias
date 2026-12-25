@@ -393,11 +393,6 @@ type TabId = (typeof TABS)[number]['id'];
     }
 
     @case ('activity') {
-      <!-- What PEOPLE changed in this project lives in the audit log; this tab is what CLIENTS did.
-           One link across, filtered to this project. -->
-      <p class="audit-link">
-        <a routerLink="/audit" [queryParams]="{ project: id() }"><kit-icon name="history" /> {{ 'console.project.audit_log' | t }}</a>
-      </p>
       @if (project(); as p) {
         <app-interactions-panel [projectId]="p.id" />
       }

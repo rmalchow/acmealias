@@ -35,18 +35,6 @@ button.kit-btn.danger:disabled {
   margin: 0;
 }
 
-.audit-link {
-  display: flex;
-  justify-content: flex-end;
-  margin: 0;
-  font-size: var(--font-size-s);
-}
-
-.audit-link a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
 
 /* The check's progress: the icon turns, the label stays, so the button keeps its width. */
 .spin {
