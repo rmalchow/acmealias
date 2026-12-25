@@ -98,6 +98,7 @@ type TabId = (typeof TABS)[number]['id'];
     <div class="kit-stack">
     @switch (current()) {
     @case ('overview') {
+      <div class="acme-column">
       <!--
         WHAT TO DO NEXT, as structure rather than prose: four steps, a pill each, and the next one's
         action is the only primary button on the page. It goes away once all four are done, which
@@ -247,6 +248,7 @@ type TabId = (typeof TABS)[number]['id'];
           </div>
         </section>
       }
+      </div>
     }
 
     @case ('domains') {
