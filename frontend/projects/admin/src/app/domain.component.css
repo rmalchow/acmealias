@@ -1,5 +1,9 @@
 .acme-use {
   margin-bottom: var(--space-5);
+}
+
+/* The statistics stack in their padded body. */
+.acme-use-body {
   display: grid;
   gap: var(--space-2);
 }

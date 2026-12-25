@@ -45,6 +45,7 @@ const OUTCOMES: Record<StaffPublication['outcome'], { label: string; tone: Tone 
       <p class="kit-notice bad" role="alert">{{ e }}</p>
     } @else {
       <section class="kit-card acme-use" [attr.aria-busy]="loading()">
+        <div class="kit-card-body-padded acme-use-body">
         <div class="acme-figures">
           <div class="acme-fig"><span class="acme-n">{{ d()?.use?.challenges ?? '\u00a0' }}</span><span class="kit-hint">{{ 'admin.figure.challenges' | t }}</span></div>
           <div class="acme-fig"><span class="acme-n">{{ d()?.use?.queries ?? '\u00a0' }}</span><span class="kit-hint">{{ 'admin.figure.queries' | t }}</span></div>
@@ -72,6 +73,7 @@ const OUTCOMES: Record<StaffPublication['outcome'], { label: string; tone: Tone 
             </dd>
           </dl>
         }
+        </div>
       </section>
 
       <!-- The tabs sit right above the table they switch; the period above belongs to the card. -->
@@ -88,8 +90,8 @@ const OUTCOMES: Record<StaffPublication['outcome'], { label: string; tone: Tone 
           <app-staff-changes [domain]="id()" />
         }
         @default {
-          <section class="kit-card flush">
-            <div [attr.aria-busy]="pubs.loading()">
+          <section class="kit-card">
+            <div class="kit-card-body" [attr.aria-busy]="pubs.loading()">
               <kit-data-list [columns]="columns" [label]="'admin.tab.publications' | t">
                 @for (p of pubs.items(); track p.id) {
                   <div class="kit-row kit-data-row" role="row">
