@@ -232,18 +232,20 @@ type TabId = (typeof TABS)[number]['id'];
       -->
       @if (project(); as p) {
         <section class="kit-card danger-zone" [class.armed]="!deleteBlocked()" aria-labelledby="delete-h">
-          <div class="danger-text">
-            <h2 id="delete-h">{{ 'console.project.delete_project' | t }}</h2>
-            <p class="kit-hint">{{ deleteHint() }}</p>
-            @if (deleteError(); as msg) {
-              <p class="kit-notice bad">{{ msg }}</p>
-            }
+          <div class="kit-card-body-padded danger-row">
+            <div class="danger-text">
+              <h2 id="delete-h">{{ 'console.project.delete_project' | t }}</h2>
+              <p class="kit-hint">{{ deleteHint() }}</p>
+              @if (deleteError(); as msg) {
+                <p class="kit-notice bad">{{ msg }}</p>
+              }
+            </div>
+            <span [appTooltip]="canAdmin() ? null : NOT_PERMITTED" [attr.tabindex]="canAdmin() ? null : 0">
+              <button type="button" class="kit-btn" [class.danger]="!deleteBlocked()" [disabled]="!!deleteBlocked() || deleting()" [attr.aria-busy]="deleting()" (click)="deleteProject(p)">
+                <kit-icon name="delete" /> {{ 'console.project.delete_project' | t }}
+              </button>
+            </span>
           </div>
-          <span [appTooltip]="canAdmin() ? null : NOT_PERMITTED" [attr.tabindex]="canAdmin() ? null : 0">
-            <button type="button" class="kit-btn" [class.danger]="!deleteBlocked()" [disabled]="!!deleteBlocked() || deleting()" [attr.aria-busy]="deleting()" (click)="deleteProject(p)">
-              <kit-icon name="delete" /> {{ 'console.project.delete_project' | t }}
-            </button>
-          </span>
         </section>
       }
     }

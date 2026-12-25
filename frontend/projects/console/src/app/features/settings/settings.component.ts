@@ -40,9 +40,9 @@ import { SystemKeysPanelComponent } from '../apikeys/system-keys-panel.component
       @switch (current()) {
       @case ('account') {
       <section class="cols">
-        <div class="kit-card">
-          <h2>{{ 'console.settings.account' | t }}</h2>
-          <dl class="kit-dl">
+        <section class="kit-card">
+          <div class="kit-card-head"><div class="kit-bar-start"><h2>{{ 'console.settings.account' | t }}</h2></div></div>
+          <div class="kit-card-body-padded"><dl class="kit-kv">
             <dt>{{ 'console.settings.name' | t }}</dt>
             <dd>{{ a.name }}</dd>
             <dt>{{ 'console.settings.slug' | t }}</dt>
@@ -52,17 +52,19 @@ import { SystemKeysPanelComponent } from '../apikeys/system-keys-panel.component
             <dt>{{ 'console.settings.owner' | t }}</dt>
             <!-- The owner's name, from the roster (any member may read it); "You" when it is the reader. -->
             <dd>{{ a.owner ? ('console.settings.you' | t) : (ownerName() ?? '—') }}</dd>
-          </dl>
-        </div>
+          </dl></div>
+        </section>
 
         @if (a.kind === 'personal') {
           <!-- What a team account adds, said once, here (redesign-ui-idp-kit: "A personal account's
                settings say what a team account adds"). Collaboration, not a step up. -->
-          <div class="kit-card team">
-            <h2>{{ 'console.settings.working_with_others' | t }}</h2>
+          <section class="kit-card team">
+            <div class="kit-card-head"><div class="kit-bar-start"><h2>{{ 'console.settings.working_with_others' | t }}</h2></div></div>
+            <div class="kit-card-body-padded">
             <p class="kit-hint">{{ 'console.settings.team_explainer' | t }}</p>
             <a class="kit-btn primary" routerLink="/accounts/new"><kit-icon name="users" /> {{ 'console.accounts.add_team' | t }}</a>
-          </div>
+            </div>
+          </section>
         }
       </section>
 

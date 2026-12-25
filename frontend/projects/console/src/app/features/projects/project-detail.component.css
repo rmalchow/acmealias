@@ -142,7 +142,7 @@ button.kit-btn.danger:disabled {
 
 /* Set apart by a red frame while armed: a delete button in one more plain card would read as an
  * ordinary control. The text sits left and the button right, like every card head on this page. */
-.danger-zone {
+.danger-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
