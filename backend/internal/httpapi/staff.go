@@ -101,6 +101,8 @@ func (a *admin) registerStaff(e *echo.Echo) {
 
 	sess := st.Group("", o.Guard.StaffSession())
 	sess.GET("/me", a.staffMe)
+	sess.GET("/theme", a.staffTheme)
+	sess.GET("/theme/logo", a.staffThemeLogo)
 
 	staff := sess.Group("", o.Guard.Staff(a.staffAdminGroups))
 	staff.GET("/domains", a.staffDomains)
@@ -114,6 +116,9 @@ func (a *admin) registerStaff(e *echo.Echo) {
 	staff.GET("/users/:id/accounts", a.staffUserAccounts)
 	staff.GET("/changes", a.staffChanges)
 	staff.GET("/reads", a.staffReads)
+	staff.PATCH("/theme", a.staffThemePatch)
+	staff.PUT("/theme/logo", a.staffThemeLogoPut)
+	staff.DELETE("/theme/logo", a.staffThemeLogoDelete)
 
 	// Unknown staff paths stay a JSON 404 rather than the SPA's index.html, and
 	// go through the host check like everything else.

@@ -411,6 +411,26 @@ table staff_reads
   rls enabled=false forced=false
   trigger staff_reads_no_rewrite CREATE TRIGGER staff_reads_no_rewrite BEFORE DELETE OR UPDATE OR TRUNCATE ON staff_reads FOR EACH STATEMENT EXECUTE FUNCTION staff_reads_append_only()
 
+table staff_theme
+  check staff_theme_accent_check CHECK (((accent = ''::text) OR (accent ~ '^#[0-9a-fA-F]{6}$'::text)))
+  check staff_theme_id_check CHECK ((id = 1))
+  check staff_theme_logo_type_check CHECK (((logo_type IS NULL) OR (logo_type = ANY (ARRAY['image/png'::text, 'image/jpeg'::text, 'image/webp'::text]))))
+  check staff_theme_wordmark_check CHECK ((char_length(wordmark) <= 60))
+  column accent text not null default ''::text
+  column id smallint not null default 1
+  column logo bytea null
+  column logo_type text null
+  column updated_at timestamp with time zone not null default now()
+  column updated_by text null
+  column wordmark text not null default ''::text
+  constraint staff_theme_accent_check check ()
+  constraint staff_theme_id_check check ()
+  constraint staff_theme_logo_type_check check ()
+  constraint staff_theme_pkey primary key (id)
+  constraint staff_theme_wordmark_check check ()
+  index staff_theme_pkey CREATE UNIQUE INDEX staff_theme_pkey ON staff_theme USING btree (id)
+  rls enabled=false forced=false
+
 table users
   column created_at timestamp with time zone not null default now()
   column display_name text not null default ''::text
