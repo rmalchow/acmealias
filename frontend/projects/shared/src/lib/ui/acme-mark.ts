@@ -24,8 +24,9 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   styleUrl: './acme-mark.css',
 })
 export class AcmeMark {
-  /** The tile's height: the kit's top bar box is square, so the tile is sized to sit inside it. */
-  readonly size = input('1.6rem');
+  /** The tile's height, and so its width: a square the size of the box it is drawn in. The top bar's logo box is 100% of its
+   * height, which is the same square a custom logo fills, so the two read at the same size. */
+  readonly size = input('100%');
   /** Set by the kit's top bar; the mark has no baseline, so it is not used. */
   readonly onBaseline = input(false);
 }
