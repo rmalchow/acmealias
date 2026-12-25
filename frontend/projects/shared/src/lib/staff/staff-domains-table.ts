@@ -80,12 +80,14 @@ export function trend(d: StaffDomain): string {
             <input type="search" name="q" size="16" [attr.aria-label]="'shared.domains.filter_label' | t" [attr.placeholder]="'shared.domains.filter' | t" autocomplete="off"
               [ngModel]="q()" (ngModelChange)="typed($event)" />
           </label>
-          @for (s of stateFilters; track s.value) {
-            <button type="button" class="kit-pill" [class]="'kit-pill ' + s.tone"
-              [attr.aria-pressed]="state() === s.value" [appTooltip]="s.hint | t" [appTooltipTruncated]="false" (click)="pickState(s.value)">
-              {{ counts() ? countOf(s.value) : '' }} {{ s.label | t }}
-            </button>
-          }
+          <div class="kit-seg" role="group">
+            @for (s of stateFilters; track s.value) {
+              <button type="button" [class.is-active]="state() === s.value"
+                [attr.aria-pressed]="state() === s.value" [appTooltip]="s.hint | t" [appTooltipTruncated]="false" (click)="pickState(s.value)">
+                {{ counts() ? countOf(s.value) : '' }} {{ s.label | t }}
+              </button>
+            }
+          </div>
         </div>
         <div class="kit-bar-end"><kit-pager [paging]="paging" /></div>
       </div>
