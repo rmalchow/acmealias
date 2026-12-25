@@ -1,36 +1,3 @@
 .in-card {
   margin: var(--space-3) var(--space-4) 0;
 }
-
-.states {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  flex-basis: 100%;
-}
-
-.state {
-  gap: var(--space-1);
-}
-
-.state .n {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  min-width: 1ch;
-  text-align: right;
-}
-
-/* A zero count is muted text, not faded text (6.1.4): opacity would drop its contrast below 4.5:1. */
-.state.zero {
-  color: var(--color-text-muted);
-}
-
-.state[aria-pressed='true'] {
-  outline: calc(var(--space-1) / 2) solid currentColor;
-}
-
-@media (max-width: 37.5rem) {
-  .kit-toolbar app-staff-period.end {
-    margin-left: 0;
-  }
-}

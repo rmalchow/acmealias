@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { tap } from 'rxjs';
-import { API_ROOT, EntityChip, OffsetPaging, PageHeaderComponent, Pager, type SortChoice, SortState, type StaffPeriod, StaffPeriodSeg, type StaffUser, StaffSortSelect, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, listFields, staffListWithHeaders, t, TranslatePipe, unfilteredCount } from '@acme/shared';
-import { DataCell, DataList, Icon } from '@pico/pico-uikit';
-import type { KitColumn } from '@pico/pico-uikit';
+import { firstValueFrom, map, tap } from 'rxjs';
+import { API_ROOT, EntityChip, PageHeaderComponent, SortState, type StaffPeriod, type StaffUser, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, staffListWithHeaders, t, TranslatePipe, unfilteredCount } from '@acme/shared';
+import { DataCell, DataList, Icon, Paging, Pager as KitPager } from '@pico/pico-uikit';
+import type { Fetch, KitColumn } from '@pico/pico-uikit';
 
 /**
  * Every person the service knows (staff-activity D11): how many accounts they are in and own, the
@@ -16,18 +16,19 @@ import type { KitColumn } from '@pico/pico-uikit';
 @Component({
   selector: 'app-staff-people',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Icon, PageHeaderComponent, Pager, DataCell, DataList, EntityChip, StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip, TranslatePipe],
+  imports: [FormsModule, Icon, PageHeaderComponent, KitPager, DataCell, DataList, EntityChip, StaffUseCell, Tooltip, TranslatePipe],
   template: `
     <app-page-header [title]="'admin.nav.people' | t" [subtitle]="subtitle()" />
-    <section class="kit-card">
+    <section class="kit-card flush">
       <div class="kit-toolbar">
-        <label class="kit-search grow">
-          <kit-icon name="search" />
-          <input type="search" name="q" [attr.aria-label]="'admin.people.filter_label' | t" [placeholder]="'admin.list.filter' | t" autocomplete="off"
-            [ngModel]="q()" (ngModelChange)="typed($event)" />
-        </label>
-        <app-staff-sort-select [sort]="sort" [choices]="sortChoices" />
-        <app-staff-period class="end" [days]="days()" (daysChange)="setDays($event)" />
+        <div class="kit-bar-start">
+          <label class="kit-search kit-search-field">
+            <kit-icon name="search" />
+            <input type="search" name="q" size="16" [attr.aria-label]="'admin.people.filter_label' | t" [attr.placeholder]="'admin.list.filter' | t" autocomplete="off"
+              [ngModel]="q()" (ngModelChange)="typed($event)" />
+          </label>
+        </div>
+        <div class="kit-bar-end"><kit-pager [paging]="paging" /></div>
       </div>
       @if (error(); as e) { <p class="kit-notice bad in-card" role="alert">{{ e }}</p> }
       <div class="kit-card-body" [attr.aria-busy]="paging.loading()">
@@ -38,8 +39,8 @@ import type { KitColumn } from '@pico/pico-uikit';
                 <app-chip kind="user" [name]="u.displayName" [link]="['/people', u.id]" [explain]="u.email ?? '—'" [stretch]="true" />
               </kit-data-cell>
               <kit-data-cell [column]="cols.accounts">
-                <span>{{ u.accounts }}</span>
-                <span class="kit-hint">{{ 'admin.people.owns' | t: { n: u.owns } }}</span>
+                <div>{{ u.accounts }}</div>
+                <div class="kit-hint">{{ 'admin.people.owns' | t: { n: u.owns } }}</div>
               </kit-data-cell>
               <kit-data-cell [column]="cols.domains" [class.kit-hint]="!u.domainsAdded">{{ u.domainsAdded || '—' }}</kit-data-cell>
               <kit-data-cell [column]="cols.changes">
@@ -54,7 +55,6 @@ import type { KitColumn } from '@pico/pico-uikit';
           }
         </kit-data-list>
       </div>
-      <div class="kit-table-foot"><app-pager [paging]="paging" /></div>
     </section>
   `,
   styleUrl: './people.component.css',
@@ -75,26 +75,31 @@ export class PeopleComponent implements OnDestroy {
     active: { key: 'active', label: t('admin.col.last_active'), width: '8.5rem', sortable: true },
   } satisfies Record<string, KitColumn>;
   protected readonly columns = Object.values(this.cols);
-  protected readonly sortChoices: SortChoice[] = [
-    { key: 'active', dir: 'desc', label: t('admin.sort.active_lately') },
-    { key: 'changes', dir: 'desc', label: t('admin.sort.most_changes') },
-    { key: 'domains', dir: 'desc', label: t('admin.sort.most_domains') },
-    { key: 'name', dir: 'asc', label: t('admin.sort.name_az') },
-  ];
-  readonly sort = new SortState({ active: 'desc', changes: 'desc', name: 'asc', domains: 'desc' }, 'active', () => void this.paging.reset());
+  readonly sort = new SortState({ active: 'desc', changes: 'desc', name: 'asc', domains: 'desc' }, 'active', () => void this.paging.load());
 
-  readonly paging = new OffsetPaging<StaffUser>((limit, offset) =>
-    staffListWithHeaders<StaffUser>(this.http, this.root + '/users', {
-      days: this.days(),
-      ...this.sort.params(),
-      limit,
-      offset,
-      ...(this.q().trim() ? { q: this.q().trim() } : {}),
-    }).pipe(tap((page) => this.unfiltered.set(unfilteredCount(page.headers)))),
-  );
+  /** The list pages by cursor, as the kit's Paging does; the API pages by offset, so the cursor is the next offset. */
+  readonly paging = new Paging<StaffUser>();
+  private readonly fetchPage: Fetch<StaffUser> = (cursor, limit) => {
+    const offset = Number(cursor ?? 0) || 0;
+    return firstValueFrom(
+      staffListWithHeaders<StaffUser>(this.http, this.root + '/users', {
+        days: this.days(),
+        ...this.sort.params(),
+        limit,
+        offset,
+        ...(this.q().trim() ? { q: this.q().trim() } : {}),
+      }).pipe(
+        tap((page) => this.unfiltered.set(unfilteredCount(page.headers))),
+        map((page) => {
+          const next = offset + limit;
+          return { items: page.items, total: page.total, next: next < page.total ? String(next) : null };
+        }),
+      ),
+    );
+  };
 
   protected readonly subtitle = computed(() => {
-    const total = this.paging.total();
+    const total = this.paging.total() ?? 0;
     const unfiltered = this.unfiltered();
     const narrowed = !!this.q().trim() && unfiltered !== null && unfiltered !== total;
     const counted = narrowed ? t('admin.people.count_of', { total, n: unfiltered }) : t('admin.people.count', { n: total });
@@ -109,22 +114,17 @@ export class PeopleComponent implements OnDestroy {
 
   constructor() {
     bindListToUrl([
-      ...listFields(this.paging, this.sort, { key: 'active', dir: 'desc' }),
+      { key: 'sort', value: () => this.sort.key(), read: (v) => this.sort.key.set(v), def: 'active' },
+      { key: 'dir', value: () => (this.sort.key() === 'active' && this.sort.dir() === 'desc' ? null : this.sort.dir()), read: (v) => this.sort.dir.set(v === 'asc' ? 'asc' : 'desc') },
       { key: 'q', value: () => this.q(), read: (v) => this.q.set(v) },
-      { key: 'days', value: () => this.days(), read: (v) => this.days.set(([7, 30, 90].includes(Number(v)) ? Number(v) : 30) as StaffPeriod), def: 30 },
     ]);
-    void this.paging.load();
+    void this.paging.load(this.fetchPage);
   }
 
   protected typed(v: string): void {
     this.q.set(v);
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => void this.paging.reset(), 300);
-  }
-
-  protected setDays(p: StaffPeriod): void {
-    this.days.set(p);
-    void this.paging.reset();
+    this.timer = setTimeout(() => void this.paging.load(), 300);
   }
 
   ngOnDestroy(): void {

@@ -1,3 +1,4 @@
+import { KIT_PAGER_TEXTS } from '@pico/pico-uikit';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -38,7 +39,7 @@ describe('Staff drill-downs', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideRouter([]), { provide: API_ROOT, useValue: '/api/admin' }],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideRouter([]), { provide: API_ROOT, useValue: '/api/admin' }, { provide: KIT_PAGER_TEXTS, useValue: () => ({ label: 'Pages', size: 'Rows per page', prev: 'Previous page', next: 'Next page' }) }],
     });
     http = TestBed.inject(HttpTestingController);
   });

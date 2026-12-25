@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
+import { KIT_PAGER_TEXTS } from '@pico/pico-uikit';
 import { API_ROOT } from '../core/api-root';
 import { provideLocale } from '../i18n/i18n';
 import { KIT_MESSAGES } from '../i18n/messages.generated';
@@ -43,6 +44,7 @@ describe('StaffDomainsTable', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: API_ROOT, useValue: '/api/admin' },
+        { provide: KIT_PAGER_TEXTS, useValue: () => ({ label: 'Pages', size: 'Rows per page', prev: 'Previous page', next: 'Next page' }) },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -73,7 +75,7 @@ describe('StaffDomainsTable', () => {
     expect(el.querySelector('app-sparkline')).not.toBeNull();
     expect(el.textContent).toContain('+3');
     expect(el.textContent).toContain('1 unqueried');
-    expect(el.querySelector('app-pager')!.textContent).toContain('of 73');
+    expect(el.querySelector('kit-pager')).not.toBeNull();
   });
 
   it('sends the fixed account or adder of a drill-down', () => {
@@ -89,7 +91,10 @@ describe('StaffDomainsTable', () => {
       const fixture = render();
       http.expectOne(DOMAINS).flush([row()], { headers: { 'X-Total-Count': '100' } });
       await vi.advanceTimersByTimeAsync(0);
-      void fixture.componentInstance.paging.goTo(3);
+      void fixture.componentInstance.paging.forward();
+      http.expectOne(DOMAINS).flush([row()], { headers: { 'X-Total-Count': '100' } });
+      await vi.advanceTimersByTimeAsync(0);
+      void fixture.componentInstance.paging.forward();
       http.expectOne(DOMAINS).flush([row()], { headers: { 'X-Total-Count': '100' } });
       await vi.advanceTimersByTimeAsync(0);
 
@@ -111,7 +116,10 @@ describe('StaffDomainsTable', () => {
     const fixture = render();
     http.expectOne(DOMAINS).flush([row()], { headers: { 'X-Total-Count': '100' } });
     await settle();
-    void fixture.componentInstance.paging.goTo(3);
+    void fixture.componentInstance.paging.forward();
+    http.expectOne(DOMAINS).flush([row()], { headers: { 'X-Total-Count': '100' } });
+    await settle();
+    void fixture.componentInstance.paging.forward();
     const third = http.expectOne(DOMAINS);
     expect(third.request.params.get('offset')).toBe('50');
     third.flush([row()], { headers: { 'X-Total-Count': '100' } });
@@ -133,24 +141,18 @@ describe('StaffDomainsTable', () => {
     req.flush([]);
   });
 
-  it('sends the state and the period, from page one', async () => {
+  it('sends the state, from page one', async () => {
     const fixture = render();
     http.expectOne(DOMAINS).flush([row()], { headers: { 'X-Total-Count': '100' } });
     await settle();
     fixture.detectChanges();
-    const pill = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.states button')].find((b) => b.textContent?.includes('waiting'))!;
+    const pill = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.kit-toolbar .kit-pill')].find((b) => b.textContent?.includes('waiting'))!;
     pill.click();
     let req = http.expectOne(DOMAINS);
     expect(req.request.params.get('state')).toBe('waiting');
     req.flush([]);
     await settle();
     fixture.detectChanges();
-    const seg = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLLabelElement>('.kit-seg label')];
-    expect(seg.map((l) => l.textContent?.trim())).toEqual(['7d', '30d', '90d']);
-    seg[0].querySelector('input')!.click();
-    req = http.expectOne(DOMAINS);
-    expect([req.request.params.get('days'), req.request.params.get('offset')]).toEqual(['7', '0']);
-    req.flush([]);
   });
 
   it('keeps its column widths across pages', async () => {
@@ -174,9 +176,8 @@ describe('StaffDomainsTable', () => {
     await settle();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    const pills = () => [...el.querySelectorAll<HTMLButtonElement>('.states button')];
+    const pills = () => [...el.querySelectorAll<HTMLButtonElement>('.kit-toolbar .kit-pill')];
     expect(pills().map((b) => b.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['7 active', '5 waiting', '0 not resolving', '1 unqueried']);
-    expect(pills()[2].classList).toContain('zero');
     pills()[3].click();
     let req = http.expectOne(DOMAINS);
     expect(req.request.params.get('state')).toBe('unqueried');
@@ -212,7 +213,7 @@ describe('StaffDomainsTable', () => {
     const heads = [...el.querySelectorAll('.kit-col-head')].map((h) => h.textContent?.trim());
     expect(heads).toEqual(['Domain', 'Account', 'Challenges', 'Last use', 'State']);
     expect(el.querySelector('.kit-empty')!.textContent?.trim()).toBe('Added no domains.');
-    expect(el.querySelector('app-pager')!.classList).toContain('kit-pager-empty');
+    expect(el.querySelector('kit-pager')).not.toBeNull();
   });
 
   it('links a row to the domain drill-down', async () => {
@@ -241,7 +242,7 @@ describe('StaffDomainsTable', () => {
     http.expectOne(DOMAINS).flush([row()], { headers: { 'X-Total-Count': '13', 'X-Unfiltered-Count': '13' } });
     await settle();
     expect(fixture.componentInstance.countLine()).toBe('13 domains');
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.states button')!.click();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.kit-toolbar .kit-pill')!.click();
     http.expectOne(DOMAINS).flush([], { headers: { 'X-Total-Count': '0', 'X-Unfiltered-Count': '13' } });
     await settle();
     expect(fixture.componentInstance.countLine()).toBe('0 of 13 domains');

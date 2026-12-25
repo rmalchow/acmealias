@@ -1,3 +1,4 @@
+import { KIT_PAGER_TEXTS } from '@pico/pico-uikit';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -35,6 +36,7 @@ describe('Staff lists', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: API_ROOT, useValue: '/api/admin' },
+        { provide: KIT_PAGER_TEXTS, useValue: () => ({ label: 'Pages', size: 'Rows per page', prev: 'Previous page', next: 'Next page' }) },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -69,7 +71,7 @@ describe('Staff lists', () => {
       const el: HTMLElement = fixture.nativeElement;
       expect(el.querySelector('.subtitle')?.textContent).toBe('80 accounts · last 30 days');
 
-      void fixture.componentInstance.paging.goTo(2);
+      void fixture.componentInstance.paging.forward();
       // A row, not an empty page: an empty page past the first sends the pager back to the last one.
       http.expectOne(at('/accounts')).flush([account], { headers: { 'X-Total-Count': '80' } });
       await vi.advanceTimersByTimeAsync(0);
@@ -135,18 +137,18 @@ describe('Staff lists', () => {
 
   it('keeps a list in the address: reads it on arrival, writes changes back without a history entry', async () => {
     const router = TestBed.inject(Router);
-    await router.navigateByUrl('/?q=acme&sort=name&dir=asc&page=2&days=7');
+    await router.navigateByUrl('/?q=acme&sort=name&dir=asc');
     const fixture = TestBed.createComponent(AccountsComponent);
     fixture.detectChanges();
     let req = http.expectOne(at('/accounts'));
     const p = req.request.params;
-    expect([p.get('q'), p.get('sort'), p.get('dir'), p.get('offset'), p.get('days')]).toEqual(['acme', 'name', 'asc', '25', '7']);
+    expect([p.get('q'), p.get('sort'), p.get('dir'), p.get('offset'), p.get('days')]).toEqual(['acme', 'name', 'asc', '0', '30']);
     req.flush([account], { headers: { 'X-Total-Count': '40', 'X-Unfiltered-Count': '80' } });
     await settle();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector<HTMLInputElement>('input[type=search]')!.value).toBe('acme');
-    expect(el.querySelector('.subtitle')?.textContent).toBe('40 of 80 accounts · last 7 days');
+    expect(el.querySelector('.subtitle')?.textContent).toBe('40 of 80 accounts · last 30 days');
 
     const nav = vi.spyOn(router, 'navigate');
     header(el, 'Domains').click();

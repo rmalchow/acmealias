@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { tap } from 'rxjs';
-import { API_ROOT, EntityChip, OffsetPaging, PageHeaderComponent, Pager, type SortChoice, SortState, type StaffAccount, type StaffPeriod, StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, day, exactTime, listFields, staffListWithHeaders, t, TranslatePipe, unfilteredCount } from '@acme/shared';
-import { DataCell, DataList, Icon } from '@pico/pico-uikit';
-import type { KitColumn } from '@pico/pico-uikit';
+import { firstValueFrom, map, tap } from 'rxjs';
+import { API_ROOT, EntityChip, PageHeaderComponent, SortState, type StaffAccount, type StaffPeriod, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, day, exactTime, staffListWithHeaders, t, TranslatePipe, unfilteredCount } from '@acme/shared';
+import { DataCell, DataList, Icon, Paging, Pager as KitPager } from '@pico/pico-uikit';
+import type { Fetch, KitColumn } from '@pico/pico-uikit';
 
 /**
  * Every account (staff-activity D11): who owns it, how many people and domains it holds, how much it
@@ -22,18 +22,19 @@ import type { KitColumn } from '@pico/pico-uikit';
 @Component({
   selector: 'app-staff-accounts',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, Pager, DataCell, DataList, EntityChip, StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip, TranslatePipe],
+  imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, KitPager, DataCell, DataList, EntityChip, StaffUseCell, Tooltip, TranslatePipe],
   template: `
     <app-page-header [title]="'admin.nav.accounts' | t" [subtitle]="subtitle()" />
-    <section class="kit-card">
+    <section class="kit-card flush">
       <div class="kit-toolbar">
-        <label class="kit-search grow">
-          <kit-icon name="search" />
-          <input type="search" name="q" [attr.aria-label]="'admin.accounts.filter_label' | t" [placeholder]="'admin.list.filter' | t" autocomplete="off"
-            [ngModel]="q()" (ngModelChange)="typed($event)" />
-        </label>
-        <app-staff-sort-select [sort]="sort" [choices]="sortChoices" />
-        <app-staff-period class="end" [days]="days()" (daysChange)="setDays($event)" />
+        <div class="kit-bar-start">
+          <label class="kit-search kit-search-field">
+            <kit-icon name="search" />
+            <input type="search" name="q" size="16" [attr.aria-label]="'admin.accounts.filter_label' | t" [attr.placeholder]="'admin.list.filter' | t" autocomplete="off"
+              [ngModel]="q()" (ngModelChange)="typed($event)" />
+          </label>
+        </div>
+        <div class="kit-bar-end"><kit-pager [paging]="paging" /></div>
       </div>
       @if (error(); as e) { <p class="kit-notice bad in-card" role="alert">{{ e }}</p> }
       <div class="kit-card-body" [attr.aria-busy]="paging.loading()">
@@ -45,7 +46,7 @@ import type { KitColumn } from '@pico/pico-uikit';
                   <span class="kit-pill">{{ a.kind }}</span>
                   @if (a.suspended) { <span class="kit-pill bad">{{ 'admin.status.suspended' | t }}</span> }
                 </app-chip>
-                <span class="kit-hint owner-line"><a class="owner" [routerLink]="['/people', a.owner.id]" [appTooltip]="ownerLine(a)">{{ ownerLine(a) }}</a></span>
+                <div class="kit-hint owner-line"><a class="owner" [routerLink]="['/people', a.owner.id]" [appTooltip]="ownerLine(a)">{{ ownerLine(a) }}</a></div>
               </kit-data-cell>
               <kit-data-cell [column]="cols.members">{{ a.members }}</kit-data-cell>
               <kit-data-cell [column]="cols.domains" [class.kit-hint]="!a.domains">{{ a.domains || '—' }}</kit-data-cell>
@@ -67,7 +68,6 @@ import type { KitColumn } from '@pico/pico-uikit';
           }
         </kit-data-list>
       </div>
-      <div class="kit-table-foot"><app-pager [paging]="paging" /></div>
     </section>
   `,
   styleUrl: './accounts.component.css',
@@ -85,32 +85,35 @@ export class AccountsComponent implements OnDestroy {
     since: { key: 'created', label: t('admin.col.since'), width: '7.5rem', sortable: true },
   } satisfies Record<string, KitColumn>;
   protected readonly columns = Object.values(this.cols);
-  protected readonly sortChoices: SortChoice[] = [
-    { key: 'use', dir: 'desc', label: t('admin.sort.most_used') },
-    { key: 'last', dir: 'desc', label: t('admin.sort.recently_used') },
-    { key: 'domains', dir: 'desc', label: t('admin.sort.most_domains') },
-    { key: 'members', dir: 'desc', label: t('admin.sort.most_people') },
-    { key: 'name', dir: 'asc', label: t('admin.sort.name_az') },
-    { key: 'created', dir: 'desc', label: t('admin.sort.newest') },
-  ];
 
   readonly q = signal('');
   readonly days = signal<StaffPeriod>(30);
   readonly unfiltered = signal<number | null>(null);
-  readonly sort = new SortState({ use: 'desc', last: 'desc', name: 'asc', created: 'desc', domains: 'desc', members: 'desc' }, 'use', () => void this.paging.reset());
+  readonly sort = new SortState({ use: 'desc', last: 'desc', name: 'asc', created: 'desc', domains: 'desc', members: 'desc' }, 'use', () => void this.paging.load());
 
-  readonly paging = new OffsetPaging<StaffAccount>((limit, offset) =>
-    staffListWithHeaders<StaffAccount>(this.http, this.root + '/accounts', {
-      days: this.days(),
-      ...this.sort.params(),
-      limit,
-      offset,
-      ...(this.q().trim() ? { q: this.q().trim() } : {}),
-    }).pipe(tap((page) => this.unfiltered.set(unfilteredCount(page.headers)))),
-  );
+  /** The list pages by cursor, as the kit's Paging does; the API pages by offset, so the cursor is the next offset. */
+  readonly paging = new Paging<StaffAccount>();
+  private readonly fetchPage: Fetch<StaffAccount> = (cursor, limit) => {
+    const offset = Number(cursor ?? 0) || 0;
+    return firstValueFrom(
+      staffListWithHeaders<StaffAccount>(this.http, this.root + '/accounts', {
+        days: this.days(),
+        ...this.sort.params(),
+        limit,
+        offset,
+        ...(this.q().trim() ? { q: this.q().trim() } : {}),
+      }).pipe(
+        tap((page) => this.unfiltered.set(unfilteredCount(page.headers))),
+        map((page) => {
+          const next = offset + limit;
+          return { items: page.items, total: page.total, next: next < page.total ? String(next) : null };
+        }),
+      ),
+    );
+  };
 
   protected readonly subtitle = computed(() => {
-    const total = this.paging.total();
+    const total = this.paging.total() ?? 0;
     const unfiltered = this.unfiltered();
     const narrowed = !!this.q().trim() && unfiltered !== null && unfiltered !== total;
     const counted = narrowed ? t('admin.accounts.count_of', { total, n: unfiltered }) : t('admin.accounts.count', { n: total });
@@ -125,23 +128,18 @@ export class AccountsComponent implements OnDestroy {
 
   constructor() {
     bindListToUrl([
-      ...listFields(this.paging, this.sort, { key: 'use', dir: 'desc' }),
+      { key: 'sort', value: () => this.sort.key(), read: (v) => this.sort.key.set(v), def: 'use' },
+      { key: 'dir', value: () => (this.sort.key() === 'use' && this.sort.dir() === 'desc' ? null : this.sort.dir()), read: (v) => this.sort.dir.set(v === 'asc' ? 'asc' : 'desc') },
       { key: 'q', value: () => this.q(), read: (v) => this.q.set(v) },
-      { key: 'days', value: () => this.days(), read: (v) => this.days.set(([7, 30, 90].includes(Number(v)) ? Number(v) : 30) as StaffPeriod), def: 30 },
     ]);
-    void this.paging.load();
+    void this.paging.load(this.fetchPage);
   }
 
   /** After a pause: each request is a recorded staff read (D8). */
   protected typed(v: string): void {
     this.q.set(v);
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => void this.paging.reset(), 300);
-  }
-
-  protected setDays(p: StaffPeriod): void {
-    this.days.set(p);
-    void this.paging.reset();
+    this.timer = setTimeout(() => void this.paging.load(), 300);
   }
 
   ngOnDestroy(): void {

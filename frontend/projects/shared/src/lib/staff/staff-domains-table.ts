@@ -2,11 +2,9 @@ import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { tap } from 'rxjs';
-import { DataCell, DataList, Icon } from '@pico/pico-uikit';
-import type { KitColumn } from '@pico/pico-uikit';
-import { Pager } from '../ui/pager';
-import { OffsetPaging } from '../ui/paging';
+import { firstValueFrom, map, tap } from 'rxjs';
+import { DataCell, DataList, Icon, Paging, Pager as KitPager } from '@pico/pico-uikit';
+import type { Fetch, KitColumn } from '@pico/pico-uikit';
 import { SortState } from '../ui/sort';
 import { EntityChip } from '../ui/entity-chip';
 import { Tooltip } from '../ui/tooltip';
@@ -16,8 +14,8 @@ import { TranslatePipe, t } from '../i18n/i18n';
 import { apiErrorMessage } from '../core/api.service';
 import { API_ROOT } from '../core/api-root';
 import { StaffUseCell, trendOf } from './staff-card';
-import { type SortChoice, StaffPeriodSeg, StaffSortSelect, countOf, parseStateCounts, staffListWithHeaders, unfilteredCount } from './staff-controls';
-import { bindListToUrl, listFields } from './staff-url-state';
+import { countOf, parseStateCounts, staffListWithHeaders, unfilteredCount } from './staff-controls';
+import { bindListToUrl } from './staff-url-state';
 import type { StaffDomain, StaffDomainFilterState, StaffDomainState, StaffDomainStateCounts, StaffPeriod } from './staff.models';
 
 /** The activation states, in the customer console's tones (D7). */
@@ -71,26 +69,25 @@ export function trend(d: StaffDomain): string {
  */
 @Component({
   selector: 'app-staff-domains-table',
-  imports: [FormsModule, RouterLink, Icon, Pager, DataCell, DataList, EntityChip, StaffPeriodSeg, StaffSortSelect, StaffUseCell, Tooltip, TranslatePipe],
+  imports: [FormsModule, RouterLink, Icon, KitPager, DataCell, DataList, EntityChip, StaffUseCell, Tooltip, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="kit-card">
+    <section class="kit-card flush">
       <div class="kit-toolbar">
-        <label class="kit-search grow">
-          <kit-icon name="search" />
-          <input type="search" name="q" [attr.aria-label]="'shared.domains.filter_label' | t" [attr.placeholder]="'shared.domains.filter' | t" autocomplete="off"
-            [ngModel]="q()" (ngModelChange)="typed($event)" />
-        </label>
-        <app-staff-sort-select [sort]="sort" [choices]="sortChoices" />
-        <app-staff-period class="end" [days]="days()" (daysChange)="setDays($event)" />
-        <div class="states" role="group" [attr.aria-label]="'common.state' | t">
+        <div class="kit-bar-start">
+          <label class="kit-search kit-search-field">
+            <kit-icon name="search" />
+            <input type="search" name="q" size="16" [attr.aria-label]="'shared.domains.filter_label' | t" [attr.placeholder]="'shared.domains.filter' | t" autocomplete="off"
+              [ngModel]="q()" (ngModelChange)="typed($event)" />
+          </label>
           @for (s of stateFilters; track s.value) {
-            <button type="button" class="kit-pill state" [class]="'kit-pill state ' + s.tone" [class.zero]="!countOf(s.value)"
+            <button type="button" class="kit-pill" [class]="'kit-pill ' + s.tone"
               [attr.aria-pressed]="state() === s.value" [appTooltip]="s.hint | t" [appTooltipTruncated]="false" (click)="pickState(s.value)">
-              <span class="n">{{ counts() ? countOf(s.value) : '\u00a0' }}</span>&ngsp;{{ s.label | t }}
+              {{ counts() ? countOf(s.value) : '' }} {{ s.label | t }}
             </button>
           }
         </div>
+        <div class="kit-bar-end"><kit-pager [paging]="paging" /></div>
       </div>
 
       @if (error(); as e) { <p class="kit-notice bad in-card" role="alert">{{ e }}</p> }
@@ -112,7 +109,7 @@ export function trend(d: StaffDomain): string {
                     <span class="kit-pill">{{ d.account.kind }}</span>
                     @if (d.account.suspended) { <span class="kit-pill bad">{{ 'shared.state.suspended' | t }}</span> }
                   </app-chip>
-                  <a class="kit-hint muted-link" [routerLink]="['/people', d.owner.id]" [appTooltip]="d.owner.displayName">{{ d.owner.email ?? d.owner.displayName }}</a>
+                  <div class="kit-hint"><a [routerLink]="['/people', d.owner.id]" [appTooltip]="d.owner.displayName">{{ d.owner.email ?? d.owner.displayName }}</a></div>
                 </kit-data-cell>
               }
               @if (!addedBy()) {
@@ -120,15 +117,15 @@ export function trend(d: StaffDomain): string {
                   @if (d.addedBy.source === 'console' && d.addedBy.userId) {
                     <app-chip kind="user" [name]="adder(d)" [link]="['/people', d.addedBy.userId]" />
                   } @else {
-                    <span>{{ adder(d) }}</span>
+                    <div>{{ adder(d) }}</div>
                   }
-                  <span class="kit-hint" [appTooltip]="exact(d.createdAt)" [appTooltipTruncated]="false">{{ day(d.createdAt) }}</span>
+                  <div class="kit-hint" [appTooltip]="exact(d.createdAt)" [appTooltipTruncated]="false">{{ day(d.createdAt) }}</div>
                 </kit-data-cell>
               }
               <kit-data-cell [column]="cols.use">
                 <app-staff-use-cell [daily]="d.use.daily" [n]="d.use.challenges" [previous]="d.use.previous" [days]="d.use.days">
-                  @if (d.use.unqueried) { <span class="kit-pill warn">{{ 'shared.domains.unqueried' | t: { n: d.use.unqueried } }}</span> }
-                  @if (d.use.challenges) { <span class="kit-hint">{{ 'shared.domains.queries' | t: { n: d.use.queries } }}</span> }
+                  @if (d.use.unqueried) { <div><span class="kit-pill warn">{{ 'shared.domains.unqueried' | t: { n: d.use.unqueried } }}</span></div> }
+                  @if (d.use.challenges) { <div class="kit-hint">{{ 'shared.domains.queries' | t: { n: d.use.queries } }}</div> }
                 </app-staff-use-cell>
               </kit-data-cell>
               <kit-data-cell [column]="cols.last">
@@ -144,7 +141,6 @@ export function trend(d: StaffDomain): string {
         </kit-data-list>
       </div>
 
-      <div class="kit-table-foot"><app-pager [paging]="paging" /></div>
     </section>
   `,
   styleUrl: './staff-domains-table.css',
@@ -159,43 +155,50 @@ export class StaffDomainsTable implements OnDestroy {
   readonly addedBy = input<string | null>(null);
 
   protected readonly stateFilters = STATE_FILTERS;
-  protected readonly sortChoices: SortChoice[] = [
-    { key: 'use', dir: 'desc', label: 'shared.sort.most_used' },
-    { key: 'last', dir: 'desc', label: 'shared.sort.recent' },
-    { key: 'name', dir: 'asc', label: 'shared.sort.name' },
-    { key: 'added', dir: 'desc', label: 'shared.sort.newest' },
-  ];
 
   readonly q = signal('');
   readonly state = signal<StaffDomainFilterState | null>(null);
+  /** The period the counts cover: the list's one period (the screen has no period control). */
   readonly days = signal<StaffPeriod>(30);
   /** How many rows are in each state under the other filters (X-State-Counts); null before the first answer. */
   readonly counts = signal<StaffDomainStateCounts | null>(null);
   /** How many rows there are with no text or state filter (X-Unfiltered-Count), for "0 of 13". */
   readonly unfiltered = signal<number | null>(null);
 
-  readonly sort = new SortState({ use: 'desc', last: 'desc', name: 'asc', added: 'desc' }, 'use', () => void this.paging.reset());
+  readonly sort = new SortState({ use: 'desc', last: 'desc', name: 'asc', added: 'desc' }, 'use', () => void this.paging.load());
 
-  readonly paging = new OffsetPaging<StaffDomain>((limit, offset) =>
-    staffListWithHeaders<StaffDomain>(this.http, this.root + '/domains', {
-      days: this.days(),
-      ...this.sort.params(),
-      limit,
-      offset,
-      ...(this.q().trim() ? { q: this.q().trim() } : {}),
-      ...(this.state() ? { state: this.state()! } : {}),
-      ...(this.account() ? { account: this.account()! } : {}),
-      ...(this.addedBy() ? { addedBy: this.addedBy()! } : {}),
-    }).pipe(
-      tap((page) => {
-        this.counts.set(parseStateCounts(page.headers.get('X-State-Counts')));
-        this.unfiltered.set(unfilteredCount(page.headers));
-      }),
-    ),
-  );
+  /**
+   * The list pages by cursor, as the kit's Paging does. The API pages by offset, so the cursor is the
+   * offset of the next row, and the total comes from X-Total-Count.
+   */
+  readonly paging = new Paging<StaffDomain>();
+  private readonly fetchPage: Fetch<StaffDomain> = (cursor, limit) => {
+    const offset = Number(cursor ?? 0) || 0;
+    return firstValueFrom(
+      staffListWithHeaders<StaffDomain>(this.http, this.root + '/domains', {
+        days: this.days(),
+        ...this.sort.params(),
+        limit,
+        offset,
+        ...(this.q().trim() ? { q: this.q().trim() } : {}),
+        ...(this.state() ? { state: this.state()! } : {}),
+        ...(this.account() ? { account: this.account()! } : {}),
+        ...(this.addedBy() ? { addedBy: this.addedBy()! } : {}),
+      }).pipe(
+        tap((page) => {
+          this.counts.set(parseStateCounts(page.headers.get('X-State-Counts')));
+          this.unfiltered.set(unfilteredCount(page.headers));
+        }),
+        map((page) => {
+          const next = offset + limit;
+          return { items: page.items, total: page.total, next: next < page.total ? String(next) : null };
+        }),
+      ),
+    );
+  };
 
   /** "13 domains", or "0 of 13 domains" while the filter text or a state narrows the list. */
-  readonly countLine = computed(() => countOf(this.paging.total(), this.unfiltered(), !!(this.q().trim() || this.state()), 'domain'));
+  readonly countLine = computed(() => countOf(this.paging.total() ?? 0, this.unfiltered(), !!(this.q().trim() || this.state()), 'domain'));
 
   /** The list's columns, declared once: the head and every row's cell read the same object. A drill-down hides the one it is about. */
   protected readonly cols = {
@@ -228,10 +231,10 @@ export class StaffDomainsTable implements OnDestroy {
 
   constructor() {
     bindListToUrl([
-      ...listFields(this.paging, this.sort, { key: 'use', dir: 'desc' }),
+      { key: 'sort', value: () => this.sort.key(), read: (v) => this.sort.key.set(v), def: 'use' },
+      { key: 'dir', value: () => (this.sort.key() === 'use' && this.sort.dir() === 'desc' ? null : this.sort.dir()), read: (v) => this.sort.dir.set(v === 'asc' ? 'asc' : 'desc') },
       { key: 'q', value: () => this.q(), read: (v) => this.q.set(v) },
       { key: 'state', value: () => this.state(), read: (v) => this.state.set(STATE_FILTERS.some((s) => s.value === v) ? (v as StaffDomainFilterState) : null) },
-      { key: 'days', value: () => this.days(), read: (v) => this.days.set(([7, 30, 90].includes(Number(v)) ? Number(v) : 30) as StaffPeriod), def: 30 },
     ]);
     // The fixed filters are inputs: the first load (at the page the address names), and a new one,
     // from page one, when the screen changes them.
@@ -239,7 +242,7 @@ export class StaffDomainsTable implements OnDestroy {
     effect(() => {
       this.account();
       this.addedBy();
-      untracked(() => void (first ? this.paging.load() : this.paging.reset()));
+      untracked(() => void this.paging.load(first ? this.fetchPage : undefined));
       first = false;
     });
   }
@@ -251,18 +254,13 @@ export class StaffDomainsTable implements OnDestroy {
   protected typed(v: string): void {
     this.q.set(v);
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => void this.paging.reset(), 300);
-  }
-
-  protected setDays(p: StaffPeriod): void {
-    this.days.set(p);
-    void this.paging.reset();
+    this.timer = setTimeout(() => void this.paging.load(), 300);
   }
 
   /** A state pill filters to its state; pressing the pressed one shows every state again. */
   protected pickState(s: StaffDomainFilterState): void {
     this.state.set(this.state() === s ? null : s);
-    void this.paging.reset();
+    void this.paging.load();
   }
 
   protected countOf(s: StaffDomainFilterState): number {

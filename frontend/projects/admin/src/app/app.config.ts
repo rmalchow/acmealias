@@ -4,8 +4,8 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { registerLocaleData } from '@angular/common';
 import en from '@angular/common/locales/en';
 import { routes } from './app.routes';
-import { API_ROOT, ApiService, AcmeMark, KIT_MESSAGES, SHARED_MESSAGES, SessionService, authInterceptor, provideLocale } from '@acme/shared';
-import { BUILTIN_BRAND, KIT_SEARCH_PROVIDERS, THEME_KEY } from '@pico/pico-uikit';
+import { API_ROOT, ApiService, AcmeMark, KIT_MESSAGES, SHARED_MESSAGES, SessionService, authInterceptor, provideLocale, t } from '@acme/shared';
+import { BUILTIN_BRAND, KIT_PAGER_TEXTS, KIT_SEARCH_PROVIDERS, THEME_KEY } from '@pico/pico-uikit';
 import { accountSearch, domainSearch, peopleSearch } from './search-providers';
 import { ADMIN_MESSAGES } from './messages.generated';
 
@@ -42,6 +42,7 @@ export const appConfig: ApplicationConfig = {
     { provide: KIT_SEARCH_PROVIDERS, multi: true, useFactory: peopleSearch, deps: [ApiService] },
     // The app's own mark in the top bar, and the theme's storage key, which is the one the copied theme used.
     { provide: BUILTIN_BRAND, useValue: { mark: AcmeMark } },
+    { provide: KIT_PAGER_TEXTS, useValue: () => ({ label: t('pager.pages'), size: t('pager.rows_per_page'), prev: t('pager.previous'), next: t('pager.next') }) },
     { provide: THEME_KEY, useValue: 'acme.theme' },
     provideAppInitializer(() => inject(SessionService).load()),
   ],
