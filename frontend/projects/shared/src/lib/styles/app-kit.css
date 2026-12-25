@@ -312,3 +312,10 @@ th.num .kit-sort { flex-direction: row-reverse;
 }
 }
 
+
+/* A headline in a card head takes no browser margin, wherever it sits in the head: the kit zeroes only a direct
+   child, and a headline wrapped in a block (with its info icon) kept the default one below it. */
+.kit-card-head h2 {
+  margin: 0;
+  font-size: var(--font-size-l);
+}
