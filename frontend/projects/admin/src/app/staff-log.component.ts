@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom, map } from 'rxjs';
 import { Router, RouterLink } from '@angular/router';
-import { ApiService, type ChipKind, EntityChip, PageHeaderComponent, SessionService, type StaffRead, Toggle, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, t, TranslatePipe, type Crumb } from '@acme/shared';
-import { DataCell, DataList, Icon, Paging, Pager as KitPager } from '@pico/pico-uikit';
+import { ApiService, type ChipKind, EntityChip, PageHeaderComponent, SessionService, type StaffRead, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, t, TranslatePipe, type Crumb } from '@acme/shared';
+import { DataCell, DataList, Icon, Paging, Pager as KitPager, Toggle } from '@pico/pico-uikit';
 import type { Fetch, IconName, KitColumn } from '@pico/pico-uikit';
 
 /**
@@ -60,7 +60,7 @@ const SHOWN = ['q', 'state', 'actor'];
             <option [ngValue]="null">{{ 'admin.log.everyone' | t }}</option>
             @for (s of staff(); track s.subject) { <option [ngValue]="s.subject">{{ s.name }}</option> }
           </select>
-          <app-toggle [checked]="targeted()" (changed)="setTargeted($event)">{{ 'admin.log.targeted' | t }}</app-toggle>
+          <kit-toggle [checked]="targeted()" (changed)="setTargeted($event)">{{ 'admin.log.targeted' | t }}</kit-toggle>
           @if (account() || user()) {
             <span class="kit-pill info about">
               {{ aboutName() }}
