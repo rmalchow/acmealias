@@ -32,8 +32,9 @@ import { InvitationOffer } from '../invitations/invitations.models';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, TranslatePipe],
   template: `
-    <div class="acme-picker">
+    <div class="acme-column">
       <app-page-header [title]="'console.accounts.picker_title' | t" />
+      <div class="acme-picker">
 
       <!--
         Invitations, above the accounts, because somebody who has one is here BECAUSE of it.
@@ -125,6 +126,7 @@ import { InvitationOffer } from '../invitations/invitations.models';
       }
 
       <a class="kit-btn primary" routerLink="/accounts/new"><kit-icon name="plus" />{{ 'console.accounts.add_team' | t }}</a>
+      </div>
     </div>
   `,
   styleUrl: './select-account.component.css',

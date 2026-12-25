@@ -1,7 +1,11 @@
-/* The account list: one centred 720px column on a card, lifting with the pop shadow on hover. */
-.acme-picker {
+/* The page headline sits in one centred 720px column; the account list is a card in it. */
+.acme-column {
   max-width: 45rem;
   margin: 0 auto;
+}
+
+/* The card has no shadow at rest; it lifts with the pop shadow on hover. */
+.acme-picker {
   padding: var(--space-5);
   background: var(--color-surface);
   border-radius: var(--radius-m);
@@ -44,9 +48,15 @@
   transition: border-color var(--transition-fast);
 }
 
+/* The kit's card shadow is off at rest; the tile lifts with the pop shadow on hover. */
+.acme-acct {
+  box-shadow: none;
+}
+
 .acme-acct:hover {
   border-color: var(--color-primary);
   background: var(--color-surface-raised);
+  box-shadow: var(--shadow-pop);
 }
 
 .acme-acct:hover .acme-acct-go {
