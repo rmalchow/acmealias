@@ -1,7 +1,3 @@
-.kit-notice {
-  margin: 0 0 var(--space-4);
-}
-
 .acme-value {
   display: flex;
   flex-direction: column;

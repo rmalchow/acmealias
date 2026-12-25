@@ -11,10 +11,6 @@ h2 {
   margin-bottom: 0;
 }
 
-.kit-notice {
-  margin: var(--space-3) var(--space-4);
-}
-
 .kit-empty {
   margin: 0;
 }

@@ -326,3 +326,16 @@ button.kit-pill {
 kit-top-bar kit-brand-mark {
   color: var(--accent);
 }
+
+/* Shared app-level rules, once: used by more than one component or app. */
+.acme-in-card {
+  margin: var(--space-3) var(--space-4) 0;
+}
+
+.acme-found {
+  color: var(--tone-bad);
+}
+
+app-root > .kit-shell {
+  flex: 1 0 auto;
+}

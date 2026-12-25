@@ -4,10 +4,6 @@
   gap: var(--space-5);
 }
 
-.acme-in-card {
-  margin: var(--space-3) var(--space-4) 0;
-}
-
 /* The role and its pencil, or the picker with Save and Cancel: one fixed box either way, so opening
  * the editor moves nothing in the row or the column. */
 .acme-assign {

@@ -1,7 +1,3 @@
-.kit-form {
-  max-width: none;
-}
-
 .kit-dialog-foot {
   margin-top: var(--space-2);
 }
@@ -13,10 +9,6 @@
 
 .acme-absorbed {
   margin: var(--space-1) 0 0;
-}
-
-.kit-notice {
-  margin: 0;
 }
 
 .acme-warnings {

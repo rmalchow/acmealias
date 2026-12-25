@@ -10,10 +10,6 @@ p {
   margin-bottom: var(--space-2);
 }
 
-.acme-found {
-  color: var(--tone-bad);
-}
-
 .acme-notes {
   margin: var(--space-3) 0 0;
   padding-left: var(--space-5);

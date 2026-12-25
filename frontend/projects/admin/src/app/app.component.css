@@ -6,6 +6,3 @@ app-root {
   min-height: 100vh;
 }
 
-app-root > .kit-shell {
-  flex: 1 0 auto;
-}

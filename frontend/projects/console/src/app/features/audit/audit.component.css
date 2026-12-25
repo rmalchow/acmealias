@@ -42,10 +42,6 @@
   display: none;
 }
 
-.acme-in-card {
-  margin: var(--space-3) var(--space-4) 0;
-}
-
 
 .acme-actor {
   display: flex;

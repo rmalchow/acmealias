@@ -52,11 +52,6 @@ app-menu {
   margin-left: auto;
 }
 
-.kit-notice {
-  margin: var(--space-1);
-  white-space: normal;
-}
-
 @media (max-width: 48rem) {
   app-menu {
     max-width: 11rem;

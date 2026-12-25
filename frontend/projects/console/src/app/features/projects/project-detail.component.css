@@ -153,10 +153,6 @@ button.kit-btn.danger:disabled {
   margin: 0;
 }
 
-.acme-danger-text .kit-notice {
-  margin-top: var(--space-2);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .acme-spin {
     animation: none;

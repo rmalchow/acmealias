@@ -10,6 +10,3 @@ p {
   margin-bottom: var(--space-3);
 }
 
-.acme-found {
-  color: var(--tone-bad);
-}
