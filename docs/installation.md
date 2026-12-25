@@ -254,7 +254,7 @@ services:
     # no ports: — reachable only on the compose network
 
   acmeservice:
-    image: registry.gitlab-mcww-admin.versioncontrol.io/tools/acmeservice:<tag>
+    image: harbor.rand0m.me/public/acmealias:<tag>
     restart: unless-stopped
     depends_on:
       db:
