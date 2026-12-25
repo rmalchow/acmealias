@@ -46,6 +46,7 @@ build_push() {
   buildah --storage-driver vfs manifest create "$list" >/dev/null
   for arch in amd64 arm64; do
     buildah --storage-driver vfs bud --isolation chroot --network host --arch "$arch" \
+      --build-arg "TARGETARCH=$arch" \
       --label org.opencontainers.image.source="https://git.rand0m.me/share/acmealias" \
       --label org.opencontainers.image.revision="$sha" \
       --manifest "$list" -f "$df" "$@" "$ctx"
@@ -55,7 +56,7 @@ build_push() {
       "$list" "docker://harbor.rand0m.me/public/$name:$tag" >/dev/null
   done
 }
-build_push Dockerfile . acmealias --build-arg "VERSION=$version"
+build_push Dockerfile . acmealias
 build_push docker/Dockerfile.site . acmesite
 
 step "release files: the binary tarballs"
