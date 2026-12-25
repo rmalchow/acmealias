@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch: sign-in page</title>
+<link rel="stylesheet" href="sketch.css">
+<script src="theme.js"></script>
+<style>
+  .stage { min-height: 38rem; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+  .login { width: 100%; max-width: 24rem; padding: 2rem; display: flex; flex-direction: column; gap: 1.1rem; }
+  .login .brand { justify-content: center; font-size: 1.25rem; margin-bottom: 0.25rem; }
+  .login h1 { font-size: 1.3125rem; text-align: center; }
+  .login .btn { justify-content: center; height: 2.5rem; }
+  .divider { display: flex; align-items: center; gap: 0.75rem; color: var(--color-text-muted); font-size: 0.8125rem; }
+  .divider::before, .divider::after { content: ''; flex: 1; border-top: 1px solid var(--color-border); }
+  .below { text-align: center; font-size: 0.875rem; color: var(--color-text-muted); }
+</style>
+</head>
+<body>
+<div class="sketch-note">
+  <a class="back" href="index.html">← Redesign UI proposal</a>
+  <h1>Sign-in page (authentik)</h1>
+  <p>What <code>development/authentik/branding/custom.css</code> would make of authentik's flow: the console's surface,
+  card and button, instead of the neon card on a glowing black ground. authentik draws the markup; we only restyle it,
+  so this is the target, not the HTML we ship.</p>
+</div>
+<div class="stage">
+  <form class="card login" onsubmit="return false">
+    <a class="brand" href="#"><span class="mark">A53</span>AcmeAlias</a>
+    <h1>Sign in to continue</h1>
+    <div class="field"><label for="u">Email or username</label><input id="u" class="input" value="ada@acme.example"></div>
+    <div class="field"><label for="p">Password</label><input id="p" class="input" type="password" value="hunter22hunter"></div>
+    <button class="btn primary" type="submit">Sign in</button>
+    <div class="divider">or</div>
+    <button class="btn" type="button"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>Sign in with your organisation</button>
+    <p class="below">No account yet? <a href="#">Sign up</a> · <a href="#">Forgot password</a></p>
+  </form>
+</div>
+</body>
+</html>

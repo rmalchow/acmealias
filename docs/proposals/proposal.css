@@ -1,0 +1,57 @@
+/* Shared look for shaping proposals. Each page links this one file and nothing else. */
+:root {
+  --bg: #ffffff; --fg: #1d2330; --muted: #5d6677; --line: #dde1e8;
+  --accent: #2f5fd0; --code-bg: #f3f5f8; --banner-bg: #fff6dd; --banner-line: #e8c96a;
+  --open-bg: #eef3ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171d; --fg: #e3e6ec; --muted: #9aa3b2; --line: #2c323d;
+    --accent: #7ea2ff; --code-bg: #1d2129; --banner-bg: #2b2616; --banner-line: #6b5a24;
+    --open-bg: #1b2236;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171d; --fg: #e3e6ec; --muted: #9aa3b2; --line: #2c323d;
+  --accent: #7ea2ff; --code-bg: #1d2129; --banner-bg: #2b2616; --banner-line: #6b5a24;
+  --open-bg: #1b2236;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 1.9rem; margin: 0 0 4px; }
+h2 { font-size: 1.25rem; margin: 2.2em 0 .5em; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.05rem; margin: 1.6em 0 .4em; }
+a { color: var(--accent); }
+.status { color: var(--muted); font-size: .9rem; margin: 0 0 20px; }
+.banner {
+  background: var(--banner-bg); border: 1px solid var(--banner-line); border-radius: 6px;
+  padding: 10px 14px; font-size: .9rem; margin-bottom: 24px;
+}
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; font-size: .82rem; line-height: 1.4;
+}
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: .8em 0; font-size: .92rem; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); }
+ul, ol { padding-left: 1.4em; }
+li { margin: .2em 0; }
+.open { background: var(--open-bg); border-radius: 6px; padding: 10px 14px 10px 14px; }
+.open h2 { border: 0; margin-top: 0; }
+.rejected { color: var(--muted); }
+.back { font-size: .9rem; }
+main img { display: block; max-width: 100%; height: auto; margin: .8em 0; }
+/* changes.html: one box per proposed OpenSpec change */
+.chg { border: 1px solid var(--line); border-radius: 6px; padding: 4px 14px 8px; margin: 14px 0; }
+.chg h3 { margin-top: .6em; }
+.chg h3 code { font-size: .95em; }
+.chg dl { margin: .3em 0; }
+.chg dt { font-weight: 600; margin-top: .4em; }
+.chg dd { margin: 0 0 0 1.2em; }
+.chg dd ul { margin: .1em 0; }

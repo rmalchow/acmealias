@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch: palette, tones, type, mark</title>
+<link rel="stylesheet" href="sketch.css">
+<script src="theme.js"></script>
+<style>
+  .wrap { max-width: 70rem; margin: 0 auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .sw { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.6rem; }
+  .sw div { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.8125rem; color: var(--color-text-muted); }
+  .sw i { display: block; height: 3.2rem; border-radius: 8px; border: 1px solid var(--color-border); }
+  .tones { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .tones-table td:first-child { white-space: nowrap; }
+  .marks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .marks > div { padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+  .marks .brand { font-size: 1.375rem; }
+  .marks .mark { font-size: 1.2rem; }
+  .ctrls { display: flex; gap: 0.6rem; align-items: flex-end; flex-wrap: wrap; }
+  @media (max-width: 48rem) { .grid2, .marks { grid-template-columns: 1fr; } .sw { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="sketch-note">
+  <a class="back" href="index.html">← Redesign UI proposal</a>
+  <h1>Palette, tones, type and the mark</h1>
+  <p>The idp's tokens, unchanged except for one neutral tone and the mark's plate. Every swatch below is a CSS custom
+  property in <code>sketch.css</code>; switch the theme in the corner to see the other half.</p>
+</div>
+<div class="wrap">
+  <div class="card card-pad" style="display: flex; flex-direction: column; gap: 0.9rem">
+    <p class="eyebrow">Surfaces and text (current theme)</p>
+    <div class="sw">
+      <div><i style="background: var(--color-bg)"></i>--color-bg</div>
+      <div><i style="background: var(--color-surface)"></i>--color-surface</div>
+      <div><i style="background: var(--color-border)"></i>--color-border</div>
+      <div><i style="background: var(--color-text-muted)"></i>--color-text-muted</div>
+      <div><i style="background: var(--color-text)"></i>--color-text</div>
+      <div><i style="background: var(--color-primary-fill)"></i>--color-primary</div>
+    </div>
+    <p class="muted small">Light: #f6f7f9 · #fff · #dde1e7 · #525b68 · #161a20 · #0b5cad. Dark: #0e1116 · #161a20 · #2c333d · #9aa3b0 · #e6e9ee · #7ab4ff.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card card-pad" style="display: flex; flex-direction: column; gap: 0.9rem">
+      <p class="eyebrow">Status tones: text and tint, never colour alone</p>
+      <div class="tones">
+        <span class="pill ok">Published</span>
+        <span class="pill info">Challenge live</span>
+        <span class="pill warn">Expires 18 Dec</span>
+        <span class="pill bad">CNAME missing</span>
+        <span class="pill neutral">Not checked</span>
+      </div>
+      <table class="t tones-table">
+        <thead><tr><th>Tone</th><th>Replaces (ng-zorro)</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill ok">ok</span></td><td>green</td><td>valid, published, answered</td></tr>
+          <tr><td><span class="pill info">info</span></td><td>blue</td><td>live, waiting, invited</td></tr>
+          <tr><td><span class="pill warn">warn</span></td><td>gold / orange</td><td>expiring, too open, suspended</td></tr>
+          <tr><td><span class="pill bad">bad</span></td><td>red</td><td>wrong, missing, expired</td></tr>
+          <tr><td><span class="pill neutral">neutral</span></td><td>default</td><td>unchecked, disabled</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card card-pad" style="display: flex; flex-direction: column; gap: 0.75rem">
+      <p class="eyebrow">Type: Roboto Condensed, body 15px</p>
+      <p style="font-size: 1.625rem; font-weight: 600">web-prod <span class="muted small">headline 26</span></p>
+      <p style="font-size: 1.3125rem; font-weight: 600">Domains <span class="muted small">section 21</span></p>
+      <p style="font-size: 1.0625rem; font-weight: 600">Records to publish <span class="muted small">card 17</span></p>
+      <p>Body text at 15px: the condensed face reads a step smaller than a regular sans, so the scale starts one step up. Labels 14, hints 13.</p>
+      <p class="mono muted">_acme-challenge.example.org  CNAME  k3f9q2.alias.acme.example.</p>
+      <p class="muted small">Replaces Barlow / Barlow Condensed. If Roboto Condensed is not installed on this machine, these pages fall back to a system condensed face; the console bundles it.</p>
+    </div>
+  </div>
+
+  <div class="card" style="overflow: hidden">
+    <div class="marks">
+      <div class="theme-light" style="background: var(--color-surface); color: var(--color-text)">
+        <span class="brand"><span class="mark">A53</span>AcmeAlias</span>
+        <p class="muted">Light: the mint mark on a black plate (<code>#0e1116</code>), so it is the same drawing in both themes. Mint straight on white would be 1.25:1 and all but vanish.</p>
+      </div>
+      <div class="theme-dark" style="background: var(--color-surface); color: var(--color-text)">
+        <span class="brand"><span class="mark">A53</span>AcmeAlias</span>
+        <p class="muted">Dark: the same mint <code>#55ffdd</code>, 13.9:1, with no plate. The only place the neon survives.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-pad" style="display: flex; flex-direction: column; gap: 0.9rem">
+    <p class="eyebrow">Controls</p>
+    <div class="ctrls">
+      <button class="btn primary" type="button">Add domain</button>
+      <button class="btn" type="button">Check DNS</button>
+      <button class="btn ghost" type="button">Cancel</button>
+      <button class="btn danger" type="button">Delete project</button>
+      <div class="field" style="flex: 1; min-width: 12rem"><label for="slug">Slug</label><input id="slug" class="input" value="web-prod"></div>
+      <span class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Filter projects</span></span>
+    </div>
+    <div class="msg info"><b>Saved.</b> Success is a toast in the corner; this inline tone is for notes that stay.</div>
+    <div class="msg bad"><b>Slug already taken.</b> The service's own reason, verbatim, next to the field that caused it.</div>
+  </div>
+</div>
+</body>
+</html>

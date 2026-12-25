@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch: how the staff console differs</title>
+<link rel="stylesheet" href="sketch.css">
+<script src="theme.js"></script>
+<style>
+  .options { max-width: 92rem; margin: 0 auto; padding: 1.5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  .option { display: flex; flex-direction: column; gap: 0.9rem; }
+  .option > h2 { font-size: 1.25rem; }
+  .option ul { margin: 0; padding-left: 1.2rem; font-size: 0.9375rem; color: var(--color-text-muted); }
+  .option li { margin: 0.15rem 0; }
+  .option li.pro::marker { content: '+  '; color: var(--tone-ok); font-weight: 700; }
+  .option li.con::marker { content: '–  '; color: var(--tone-bad); font-weight: 700; }
+  .mini { font-size: 13px; }
+  .mini .topbar { height: 2.6rem; padding: 0 0.7rem; gap: 0.5rem; }
+  .mini .brand { font-size: 0.95rem; }
+  .mini .body { grid-template-columns: 8.5rem minmax(0, 1fr); }
+  .mini .head-row { flex-wrap: wrap; }
+  .mini .head-row h1 { white-space: nowrap; }
+  .mini table.t { font-size: 0.85rem; }
+  .mini .side { padding: 0.6rem 0.4rem; }
+  .mini .side a { padding: 0.3rem 0.45rem; gap: 0.45rem; }
+  .mini .main { padding: 0.9rem 1rem 1.1rem; gap: 0.7rem; }
+  .mini .head-row h1 { font-size: 1.25rem; }
+  .mini .head-row { min-height: 2rem; }
+  .mini table.t td, .mini table.t th { padding: 0.4rem 0.6rem; }
+  .mini .card-head { padding: 0.6rem 0.6rem 0.4rem; }
+  .label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
+
+  /* A: amber accent, the warn hue */
+  .opt-amber { --accent: #8a5a00; --accent-text: #8a5a00; --accent-on: #ffffff; --accent-subtle: #fdf3e1;
+               --accent-text-dark: #f0b45a; --accent-subtle-dark: #33260f; }
+  /* B: violet accent, a hue nothing else uses */
+  .opt-violet { --accent: #6b3fc4; --accent-text: #6b3fc4; --accent-on: #ffffff; --accent-subtle: #f3effc;
+                --accent-text-dark: #b9a0ff; --accent-subtle-dark: #251d3d; }
+  /* C: the accent stays blue; the top bar turns dark slate in both themes */
+  .opt-slate { --topbar-bg: #2a2f3a; --topbar-text: #e6e9ee; --topbar-border: #2a2f3a;
+               --topbar-bg-dark: #2a2f3a; --topbar-text-dark: #e6e9ee; --topbar-border-dark: #3a414e; }
+  .opt-slate .topbar { --mark: #55ffdd; --mark-plate: transparent; }
+  .opt-slate .topbar .switcher { border-color: #4a5260; }
+  .opt-slate .topbar .avatar { background: #3a414e; color: #e6e9ee; }
+
+  .badge.staff { color: var(--color-primary); background: var(--color-primary-subtle); }
+  .opt-slate .badge.staff { color: #2a2f3a; background: #e6e9ee; }
+
+  @media (max-width: 80rem) { .options { grid-template-columns: 1fr; max-width: 46rem; } }
+</style>
+</head>
+<body>
+<div class="sketch-note">
+  <a class="back" href="index.html">← Redesign UI proposal</a>
+  <h1>How the staff console differs from the customer console</h1>
+  <p>
+    The staff console acts on other people's accounts, so it has to be told apart at a glance (the proposed
+    requirement “The staff console is told apart from the customer console at a glance”). Each option is
+    shown in both themes, on a screen that carries a <b>warning</b> next to the staff chrome, because that
+    is where option A runs into trouble. Use the switch in the corner to see the page in either theme; the
+    small frames are always one of each.
+  </p>
+</div>
+
+<div class="options">
+  <section class="option opt-amber">
+    <h2>A · Amber accent <span class="muted small">(as first proposed)</span></h2>
+    <div class="label">Light</div><div class="slot" data-theme-box="light"></div>
+    <div class="label">Dark</div><div class="slot" data-theme-box="dark"></div>
+    <ul>
+      <li class="pro">Continues today's gold staff console, so nobody who knows it is surprised.</li>
+      <li class="pro">Warm and unmistakable next to the blue customer console.</li>
+      <li class="con">Same hue as the warning tone. The “no administrator” warning and the “Suspended” pill
+        look like part of the chrome, and the selected nav item looks like a warning.</li>
+      <li class="con">Primary buttons in amber read as “careful” on every screen, so a real warning has less left to say.</li>
+    </ul>
+  </section>
+
+  <section class="option opt-violet">
+    <h2>B · Violet accent <span class="pill ok">chosen</span></h2>
+    <div class="label">Light</div><div class="slot" data-theme-box="light"></div>
+    <div class="label">Dark</div><div class="slot" data-theme-box="dark"></div>
+    <ul>
+      <li class="pro">A hue no status uses, so warnings, errors and successes keep their meaning.</li>
+      <li class="pro">Same mechanism as the customer console (one accent swap), so no extra code.</li>
+      <li class="pro">Passes contrast: #6b3fc4 is 6.7:1 on white, #b9a0ff is 7.9:1 on the dark surface.</li>
+      <li class="con">The difference lives in buttons, links and the selected nav item. A screen with
+        few of those (a read-only detail page) shows little violet.</li>
+    </ul>
+  </section>
+
+  <section class="option opt-slate">
+    <h2>C · Dark top bar, blue accent</h2>
+    <div class="label">Light</div><div class="slot" data-theme-box="light"></div>
+    <div class="label">Dark</div><div class="slot" data-theme-box="dark"></div>
+    <ul>
+      <li class="pro">The bar is on every screen and fills its full width, so the signal never depends on content.</li>
+      <li class="pro">No new hue: the palette stays exactly the idp's, which is the calmest result.</li>
+      <li class="pro">The mark needs no plate in the bar, since the bar itself is dark.</li>
+      <li class="con">In the dark theme the bar is only a little lighter than the page, so the signal is
+        weaker there. The “Staff” badge has to carry it.</li>
+      <li class="con">The idp's bar is light; this is the one place acmealias would differ from it.</li>
+    </ul>
+  </section>
+</div>
+
+<template id="staff-console">
+  <div class="frame mini">
+    <div class="app">
+      <header class="topbar">
+        <a class="brand" href="#"><span class="mark">A53</span>AcmeAlias</a>
+        <span class="badge staff">Staff</span>
+        <span class="grow"></span>
+        <span class="user"><span class="avatar">AL</span><span class="hide-narrow">Ada</span></span>
+      </header>
+      <div class="body">
+        <nav class="side" aria-label="Staff">
+          <a href="#"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Overview</a>
+          <span class="eyebrow group">Tenants</span>
+          <a href="#" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Accounts</a>
+          <a href="#"><svg class="i" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Users</a>
+          <span class="eyebrow group">Platform</span>
+          <a href="#"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/></svg>Served zone</a>
+          <a href="#"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>Audit</a>
+        </nav>
+        <main class="main">
+          <div>
+            <div class="crumbs"><a href="#">Accounts</a><span>›</span><span>acme-corp</span></div>
+            <div class="head-row"><h1>acme-corp</h1><span class="pill warn">Suspended</span><span class="grow"></span><button class="btn primary" type="button">Reassign owner</button></div>
+          </div>
+          <div class="msg warn" role="note"><b>No administrator.</b> The only owner left the company on 2 Dec. Nobody inside the account can grant roles.</div>
+          <div class="card">
+            <div class="card-head"><h2>Members</h2><a href="#" class="small">Open audit trail</a></div>
+            <div class="table-scroll">
+              <table class="t">
+                <thead><tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">State</th></tr></thead>
+                <tbody>
+                  <tr><td>Grace H.</td><td>Operator</td><td><span class="pill ok">Active</span></td></tr>
+                  <tr><td>Linus T.</td><td>none</td><td><span class="pill info">Invited</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  const tpl = document.getElementById('staff-console');
+  for (const slot of document.querySelectorAll('.slot')) {
+    const node = tpl.content.cloneNode(true);
+    node.firstElementChild.classList.add('theme-' + slot.dataset.themeBox);
+    slot.append(node);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch: marketing site</title>
+<link rel="stylesheet" href="sketch.css">
+<script src="theme.js"></script>
+<style>
+  .site { --page: 64rem; }
+  .site .bar { max-width: var(--page); margin: 0 auto; display: flex; align-items: center; gap: 1.5rem; height: 4rem; padding: 0 1.5rem; }
+  .site .bar nav { display: flex; gap: 1.25rem; margin-left: auto; align-items: center; }
+  .site .bar nav a:not(.btn) { color: var(--color-text-muted); text-decoration: none; font-weight: 500; }
+  .site section { max-width: var(--page); margin: 0 auto; padding: 3.5rem 1.5rem; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+  .hero h1 { font-size: 2.75rem; line-height: 1.1; letter-spacing: -0.01em; }
+  .hero p.lead { font-size: 1.1875rem; color: var(--color-text-muted); margin-top: 1rem; max-width: 34rem; }
+  .hero .cta { display: flex; gap: 0.75rem; margin-top: 1.75rem; flex-wrap: wrap; }
+  .hero .btn { height: 2.5rem; padding: 0 1.1rem; font-size: 1rem; }
+  .term { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; box-shadow: var(--shadow-card); overflow: hidden; }
+  .term-head { display: flex; gap: 1rem; padding: 0.5rem 0.9rem; border-bottom: 1px solid var(--color-border); font-size: 0.875rem; }
+  .term-head a { color: var(--color-text-muted); text-decoration: none; padding: 0.2rem 0; border-bottom: 2px solid transparent; }
+  .term-head a.on { color: var(--color-primary); border-color: var(--color-primary); font-weight: 600; }
+  .term pre { margin: 0; padding: 1rem 1.1rem; font: 0.8125rem/1.6 ui-monospace, 'Roboto Mono', monospace; color: var(--color-text); overflow-x: auto; }
+  .term .c { color: var(--color-text-muted); }
+  .term .k { color: var(--color-primary); }
+  .reasons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .reasons .card { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .reasons h2 { font-size: 1.25rem; }
+  .reasons p { color: var(--color-text-muted); }
+  .steps { counter-reset: s; display: grid; gap: 0.25rem; }
+  .steps h2 { font-size: 1.625rem; margin-bottom: 1rem; }
+  .step { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 1rem; padding: 0.9rem 0; border-top: 1px solid var(--color-border); }
+  .step::before { counter-increment: s; content: counter(s); display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color-primary-subtle); color: var(--color-primary); font-weight: 600; }
+  .step h3 { font-size: 1.0625rem; }
+  .step p { color: var(--color-text-muted); }
+  .band { background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+  .nots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  .nots h3 { font-size: 1.0625rem; margin-bottom: 0.3rem; }
+  .nots p { color: var(--color-text-muted); }
+  .foot { max-width: var(--page); margin: 0 auto; padding: 2rem 1.5rem 4rem; display: flex; gap: 1.5rem; color: var(--color-text-muted); font-size: 0.875rem; }
+  .foot a { color: inherit; }
+  @media (max-width: 48rem) {
+    .hero, .reasons, .nots { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2.1rem; }
+    .site .bar nav a:not(.btn) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="sketch-note">
+  <a class="back" href="index.html">← Redesign UI proposal</a>
+  <h1>Marketing site</h1>
+  <p>Headings and claims from today's <code>site/src/index.html</code> (paragraphs shortened, the config is illustrative), set in the calm palette: no radial glows, no neon, no dark-only.
+  It follows the visitor's theme like the consoles. The terminal block stays, as the one technical picture.</p>
+</div>
+
+<div class="site">
+  <header class="bar">
+    <a class="brand" href="#"><span class="mark">A53</span>AcmeAlias</a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#about">About</a>
+      <a class="btn" href="#"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>Sign in</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow">ACME DNS-01, without your DNS key</p>
+      <h1>Keep your DNS key. We answer the challenge.</h1>
+      <p class="lead">Point one CNAME at us per domain. Your load balancers ask us to publish the challenge, with a key that can do nothing else. Your DNS provider's token never leaves your hands.</p>
+      <div class="cta">
+        <a class="btn primary" href="#">Sign up</a>
+        <a class="btn" href="#how">See the integration</a>
+      </div>
+    </div>
+    <div class="term" aria-label="Example configuration">
+      <div class="term-head"><a href="#" class="on">Traefik</a><a href="#">cert-manager</a><a href="#">acme.sh</a></div>
+<pre><span class="c"># traefik.yml</span>
+certificatesResolvers:
+  le:
+    acme:
+      dnsChallenge:
+        provider: <span class="k">httpreq</span>
+
+<span class="c"># environment</span>
+HTTPREQ_ENDPOINT=<span class="k">https://acme.example.net/httpreq</span>
+HTTPREQ_USERNAME=web-prod
+HTTPREQ_PASSWORD=<span class="c">•••••••• (from the console)</span></pre>
+    </div>
+  </section>
+
+  <section style="padding-top: 0">
+    <div class="reasons">
+      <div class="card"><p class="eyebrow">Integrate</p><h2>Works with what you use</h2><p>lego's httpreq, which Traefik configures in one line, and acme-dns, which cert-manager, acme.sh, win-acme, Posh-ACME and Certify The Web already speak.</p></div>
+      <div class="card"><p class="eyebrow">Isolate</p><h2>A key reaches one thing</h2><p>A publishing key answers challenges for one load balancer's domains. With an address range and an expiry it stops being a permanent secret.</p></div>
+      <div class="card"><p class="eyebrow">Audit</p><h2>Every challenge is on the record</h2><p>Who asked, from where, for which name, and whether validation completed. DNS-01 usually fails silently; here you can see it.</p></div>
+    </div>
+  </section>
+
+  <div class="band">
+    <section class="steps" id="how">
+      <h2>The whole integration, and how to check it</h2>
+      <div class="step"><div><h3>Add the domain</h3><p>In the console, under a project for the load balancer that will hold the certificate.</p></div></div>
+      <div class="step"><div><h3>We issue you an alias</h3><p>A name under our zone that only this domain uses.</p></div></div>
+      <div class="step"><div><h3>In your DNS provider, add one CNAME record</h3><p><code>_acme-challenge.example.org</code> pointing at the alias. Once, by hand.</p></div></div>
+      <div class="step"><div><h3>Publish a CAA record that names your authority and your account</h3><p>So nobody else can use the alias to get a certificate for your name.</p></div></div>
+      <div class="step"><div><h3>Point your ACME client at us</h3><p>With the credentials the console shows you once.</p></div></div>
+      <div class="step"><div><h3>Request the certificate</h3><p>The console shows the challenge arrive and validation complete.</p></div></div>
+    </section>
+  </div>
+
+  <section>
+    <div class="nots">
+      <div><h3>We do not host your DNS</h3><p>Your zone stays where it is. We serve one name per domain, under our own zone.</p></div>
+      <div><h3>We do not issue certificates</h3><p>Your ACME client talks to your certificate authority. We only answer its question.</p></div>
+      <div><h3>We never hold a private key</h3><p>Keys are generated and kept on your load balancers.</p></div>
+    </div>
+  </section>
+
+  <footer class="foot"><a href="#">Home</a><a href="#">About</a><span>AcmeAlias</span></footer>
+</div>
+</body>
+</html>

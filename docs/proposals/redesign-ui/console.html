@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch: customer console, project detail</title>
+<link rel="stylesheet" href="sketch.css">
+<script src="theme.js"></script>
+<style>
+  .wrap { max-width: 82rem; margin: 0 auto; padding: 1.5rem; }
+  .row-actions { display: inline-flex; gap: 0.1rem; }
+  .records { display: inline-flex; gap: 0.3rem; flex-wrap: wrap; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; padding: 0 1rem 1rem; }
+  .facts div { display: flex; flex-direction: column; gap: 0.1rem; }
+  .facts b { font-size: 1.3rem; font-weight: 600; }
+  @media (max-width: 48rem) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="sketch-note">
+  <a class="back" href="index.html">← Redesign UI proposal</a>
+  <h1>Customer console: a project</h1>
+  <p>The busiest screen today (<code>project-detail.component.ts</code>, four tables). Same content and actions, in
+  the idp's frame. Switch the theme in the corner; narrow the window below 48rem to see the sidebar go.</p>
+</div>
+<div class="wrap">
+<div class="frame">
+<div class="app">
+  <header class="topbar">
+    <button class="icon-btn" type="button" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <a class="brand" href="#"><span class="mark">A53</span><span class="hide-narrow">AcmeAlias</span></a>
+    <span class="grow"></span>
+    <button class="switcher" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>acme-corp<svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+    <span class="user"><span class="avatar">AL</span><span class="hide-narrow">Ada Lovelace</span><svg class="i hide-narrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+  </header>
+  <div class="body">
+    <nav class="side" aria-label="Main">
+      <a href="#" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M2 9V5a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v1"/><path d="M2 9h20v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>Projects</a>
+      <a href="#"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>Audit</a>
+      <a href="#"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+    </nav>
+    <main class="main">
+      <div>
+        <div class="crumbs"><a href="#">Projects</a><span>›</span><span>web-prod</span></div>
+        <div class="head-row"><h1>web-prod</h1><span class="grow"></span><button class="btn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Check DNS</button><button class="icon-btn" type="button" aria-label="More"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div>
+        <p class="sub">Production load balancer in Frankfurt · created 14 Aug 2026</p>
+      </div>
+
+      <div class="card">
+        <div class="facts" style="padding-top: 1rem">
+          <div><span class="small muted">Domains</span><b>3</b></div>
+          <div><span class="small muted">Nodes</span><b>2</b></div>
+          <div><span class="small muted">Challenges, 30 days</span><b>41</b></div>
+          <div><span class="small muted">Next expiry</span><b>18 Dec</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Domains</h2><button class="btn primary" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add domain</button></div>
+        <div class="table-scroll">
+          <table class="t">
+            <thead><tr><th scope="col">Domain</th><th scope="col">Records</th><th scope="col">Certificate</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><b>example.org</b><div class="small muted">and *.example.org</div></td>
+                <td><span class="records"><span class="pill ok">CNAME ok</span><span class="pill ok">CAA ok</span></span></td>
+                <td><span class="pill ok">Valid to 2 Mar</span></td>
+                <td class="actions"><span class="row-actions"><button class="icon-btn" type="button" aria-label="Edit example.org" title="Edit example.org"><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn" type="button" aria-label="Delete example.org" title="Delete example.org"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button></span></td>
+              </tr>
+              <tr>
+                <td><b>shop.example.org</b></td>
+                <td><span class="records"><span class="pill ok">CNAME ok</span><span class="pill warn">CAA too open</span></span></td>
+                <td><span class="pill warn">Expires 18 Dec</span></td>
+                <td class="actions"><span class="row-actions"><button class="icon-btn" type="button" aria-label="Edit shop.example.org"><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn" type="button" aria-label="Delete shop.example.org"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button></span></td>
+              </tr>
+              <tr>
+                <td><b>api.example.net</b></td>
+                <td><span class="records"><span class="pill bad">CNAME missing</span><span class="pill neutral">CAA not checked</span></span></td>
+                <td><span class="pill info">Waiting for DNS</span></td>
+                <td class="actions"><span class="row-actions"><button class="icon-btn" type="button" aria-label="Edit api.example.net"><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn" type="button" aria-label="Delete api.example.net"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Records to publish for api.example.net</h2><a href="#" class="small">Why these records?</a></div>
+        <div class="card-pad" style="padding-top: 0; display: flex; flex-direction: column; gap: 0.75rem">
+          <div class="msg bad"><b>CNAME missing.</b> Last checked 2 minutes ago. Your DNS provider answers NXDOMAIN for the name below.</div>
+          <div class="table-scroll">
+            <table class="t">
+              <thead><tr><th scope="col">Type</th><th scope="col">Name</th><th scope="col">Value</th></tr></thead>
+              <tbody>
+                <tr><td>CNAME</td><td class="mono">_acme-challenge.api.example.net</td><td class="mono">k3f9q2.alias.acme.example.</td></tr>
+                <tr><td>CAA</td><td class="mono">api.example.net</td><td class="mono">0 issue "letsencrypt.org; accounturi=…"</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Nodes</h2><button class="btn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add node</button></div>
+        <div class="table-scroll">
+          <table class="t">
+            <thead><tr><th scope="col">Address</th><th scope="col">Last challenge</th><th scope="col">Answered</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">203.0.113.10</td><td>3 hours ago</td><td><span class="pill ok">41 of 41</span></td></tr>
+              <tr><td class="mono">2001:db8::10</td><td>never</td><td><span class="pill neutral">none yet</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="list-foot"><span>2 nodes</span><span>Page 1 of 1</span></div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+</div>
+<style>.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style>
+</body>
+</html>

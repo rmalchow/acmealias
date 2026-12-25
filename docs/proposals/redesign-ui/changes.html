@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redesign UI: OpenSpec changes</title>
+<link rel="stylesheet" href="../proposal.css">
+</head>
+<body>
+<main>
+<p class="back"><a href="index.html">← Redesign UI</a></p>
+<h1>Redesign UI: the split</h1>
+<p class="status">Draft split · 2026-12-09</p>
+<div class="banner">
+  Two changes. They are split along the line between what the service ships in its binary (the consoles) and what
+  sits in front of it (site, sign-in), so each can be reviewed and archived alone. Either can land first; the
+  consoles are the larger and should not wait for the other.
+</div>
+
+<div class="chg">
+  <h3><code>redesign-ui-idp-kit</code> · proposed</h3>
+  <dl>
+    <dt>Carries</dt>
+    <dd><ul>
+      <li>Both consoles off ng-zorro onto a kit adapted from the idp's; Angular 22; Vitest; zoneless.</li>
+      <li>The palette, tones, type, mark treatment and both themes, as code.</li>
+      <li>The staff console's difference: a violet accent and a "Staff" badge.</li>
+      <li>Spec delta on <code>admin-console</code>: light and dark themes, contrast, keyboard, narrow screens, staff
+        told apart; icons as a build error.</li>
+    </ul></dd>
+    <dt>Depends on</dt>
+    <dd><code>remove-payment-self-host</code> landing first (or a rebase onto it).</dd>
+    <dt>Where</dt>
+    <dd><code>openspec/changes/redesign-ui-idp-kit/</code></dd>
+  </dl>
+</div>
+
+<div class="chg">
+  <h3><code>calm-outward-surfaces</code> · to be proposed</h3>
+  <dl>
+    <dt>Carries</dt>
+    <dd><ul>
+      <li>The marketing site restyled in the same palette and type, following the visitor's theme, copy unchanged.</li>
+      <li>The authentik sign-in <code>custom.css</code> (and its inlined copy in the blueprint) restyled to the
+        console's card and controls, in both themes.</li>
+      <li>The mark on its black plate on the light site, and whether the favicon gets the plate too.</li>
+      <li>Whether production and example stacks ship a <code>custom.css</code>.</li>
+    </ul></dd>
+    <dt>Depends on</dt>
+    <dd>Nothing in code. It takes the token values from <code>redesign-ui-idp-kit</code>'s design D8, so it should
+      not be proposed before those values are settled.</dd>
+    <dt>Spec impact</dt>
+    <dd>Probably none: no spec describes the site's or the sign-in page's look. If the site's theme behaviour is
+      worth pinning, a requirement in <code>service-operations</code>, where the site's serving already lives.</dd>
+  </dl>
+</div>
+
+<h2>Coverage</h2>
+<table>
+  <tr><th>Proposal part</th><th>Carried by</th></tr>
+  <tr><td>Consoles: kit, look, themes</td><td><code>redesign-ui-idp-kit</code></td></tr>
+  <tr><td>Staff console's difference</td><td><code>redesign-ui-idp-kit</code> (D7, task 3.5)</td></tr>
+  <tr><td>Marketing site</td><td><code>calm-outward-surfaces</code></td></tr>
+  <tr><td>Sign-in page</td><td><code>calm-outward-surfaces</code></td></tr>
+  <tr><td>The mark (redraw or keep)</td><td><code>calm-outward-surfaces</code>; the console inlines whatever it decides</td></tr>
+</table>
+</main>
+</body>
+</html>
