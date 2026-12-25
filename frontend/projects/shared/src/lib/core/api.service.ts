@@ -60,6 +60,15 @@ export class ApiService {
   rootPost<T>(path: string, body?: unknown) {
     return this.http.post<T>(this.root + path, body ?? {});
   }
+  rootPut<T>(path: string, body?: unknown) {
+    return this.http.put<T>(this.root + path, body ?? {});
+  }
+  rootPatch<T>(path: string, body?: unknown) {
+    return this.http.patch<T>(this.root + path, body ?? {});
+  }
+  rootDelete<T>(path: string) {
+    return this.http.delete<T>(this.root + path);
+  }
 
   get<T>(path: string, params?: Params) {
     return this.http.get<T>(this.base + path, { params: new HttpParams({ fromObject: params ?? {} }) });

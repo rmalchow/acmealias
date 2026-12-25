@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 
 /**
- * The staff console's screens (staff-activity D11): four lists and three drill-downs, all read-only.
+ * The staff console's screens (staff-activity D11): four lists and three drill-downs, all read-only; and the instance theme, the one screen that changes anything.
  *
  * There is no `accountGuard` here, and that absence is the whole difference between the two
  * applications: a member of staff does not act *inside* an account, they look *across* accounts. What
@@ -17,5 +17,6 @@ export const routes: Routes = [
   { path: 'people', title: 'People', loadComponent: () => import('./people.component').then((m) => m.PeopleComponent) },
   { path: 'people/:id', title: 'Person', loadComponent: () => import('./person.component').then((m) => m.PersonComponent) },
   { path: 'log', title: 'Staff log', loadComponent: () => import('./staff-log.component').then((m) => m.StaffLogComponent) },
+  { path: 'theme', title: 'Theme', loadComponent: () => import('./theme.component').then((m) => m.ThemePage) },
   { path: '**', redirectTo: 'domains' },
 ];

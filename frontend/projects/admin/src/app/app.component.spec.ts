@@ -4,7 +4,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { Theme } from '@pico/pico-uikit';
 import { API_ROOT, KIT_MESSAGES, SHARED_MESSAGES, type Me, SessionService, provideLocale } from '@acme/shared';
+import { signal } from '@angular/core';
 import { AppComponent } from './app.component';
+import { InstanceTheme } from './instance-theme';
 import { ADMIN_MESSAGES } from './messages';
 
 // The texts the app shows (app.config.ts loads the same sets): the specs assert the English.
@@ -36,6 +38,8 @@ describe('Staff AppComponent', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: API_ROOT, useValue: '/api/admin' },
+        // The shell's brand is the instance theme; this spec is about the shell, so the theme is a fixed factory default.
+        { provide: InstanceTheme, useValue: { brand: signal({ wordmark: 'AcmeAlias', logo_url: null, topbar: 'accent' }), accent: signal('#55ffdd'), reload: () => Promise.resolve() } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -48,7 +52,7 @@ describe('Staff AppComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('marks its bar as the staff console and lists the four staff screens', () => {
+  it('marks its bar as the staff console and lists the five staff screens', () => {
     TestBed.inject(SessionService).me.set(staffMe(true));
     const el = render();
     expect(el.querySelector('kit-top-bar .kit-sub')?.textContent?.trim()).toBe('Staff');
@@ -58,6 +62,7 @@ describe('Staff AppComponent', () => {
       ['Accounts', '/accounts'],
       ['People', '/people'],
       ['Staff log', '/log'],
+      ['Theme', '/theme'],
     ]);
   });
 

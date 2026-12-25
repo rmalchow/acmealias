@@ -1,15 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import {
   Footer, Icon as KitIcon, KIT_LANGUAGE, KitGlobalSearch, KitLangMenu, Theme, TopBar, UserMenu,
-  type IconName, type KitSearchResult, type LangOption, type ThemeBrand,
+  type IconName, type KitSearchResult, type LangOption,
 } from '@pico/pico-uikit';
 import {
   API_ROOT, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, TranslatePipe, currentLocale, logoutUrl, t,
 } from '@acme/shared';
 import { RefusalComponent } from './refusal.component';
 import { searchKinds } from './search-providers';
+import { InstanceTheme } from './instance-theme';
 
 /** One destination of the staff navigation: its route, its text and its kit icon. */
 export interface StaffNavItem {
@@ -25,11 +26,9 @@ export function staffNav(): StaffNavItem[] {
     { path: '/accounts', label: t('admin.nav.accounts'), icon: 'building' },
     { path: '/people', label: t('admin.nav.people'), icon: 'users' },
     { path: '/log', label: t('admin.nav.staff_log'), icon: 'scroll-text' },
+    { path: '/theme', label: t('admin.nav.theme'), icon: 'palette' },
   ];
 }
-
-/** The staff console's top bar: the accent of the theme (`topbar: accent`), beside the word Staff. */
-const STAFF_BRAND: ThemeBrand = { wordmark: 'AcmeAlias', logo_url: null, topbar: 'accent' };
 
 /**
  * The staff console's frame: the kit's shell (pico-uikit USAGE.md, sections 11, 13, 21, 26), told apart by its accent
@@ -54,7 +53,7 @@ const STAFF_BRAND: ThemeBrand = { wordmark: 'AcmeAlias', logo_url: null, topbar:
     @if (session.signedOut()) {
       <app-signed-out [blurb]="'admin.signed_out.blurb' | t" [action]="'admin.signed_out.action' | t" idpLabel="auth.localhost" />
     } @else if (session.me(); as me) {
-      <kit-top-bar href="/" name="AcmeAlias" [brand]="brand" [sub]="'admin.staff_badge' | t" [skipLabel]="'shared.shell.skip' | t" skipTarget="main">
+      <kit-top-bar href="/" name="AcmeAlias" [brand]="brand()" [style.--accent]="accent()" [sub]="'admin.staff_badge' | t" [skipLabel]="'shared.shell.skip' | t" skipTarget="main">
         <kit-global-search [label]="'admin.search.label' | t" (chosen)="open($event.provider, $event.result)" />
         <kit-lang-menu end [languages]="languages" [current]="lang" [buttonLabel]="'shared.shell.language' | t"
           [menuLabel]="'shared.shell.languages' | t" />
@@ -96,7 +95,11 @@ export class AppComponent {
   protected readonly theme = inject(Theme);
   private readonly router = inject(Router);
   protected readonly nav = staffNav();
-  protected readonly brand = STAFF_BRAND;
+  private readonly instance = inject(InstanceTheme);
+  /** The top bar takes the instance's logo, wordmark and accent (the theme page sets them). */
+  protected readonly brand = this.instance.brand;
+  protected readonly accent = this.instance.accent;
+
   /** The sign-out link: the same address the session's sign-out goes to, which a menu item can link to. */
   protected readonly signOutHref = logoutUrl(inject(API_ROOT));
   /** The language the texts are in; the kit's menus follow it (USAGE.md section 27). */
@@ -108,6 +111,10 @@ export class AppComponent {
     inject(KIT_LANGUAGE).set(this.lang);
     // The browser's tab title is a text too (ci-ux 5.1): it is set here, not in index.html.
     inject(Title).setTitle(t('admin.page_title'));
+    // Only staff read the theme. A failed read leaves the factory default on the bar.
+    effect(() => {
+      if (this.session.me()?.staff) void this.instance.reload().catch(() => undefined);
+    });
   }
 
   /** A search result opens its kind's page. The kit names the provider by its label (USAGE.md section 21, rule 6). */
