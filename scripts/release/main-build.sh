@@ -24,6 +24,10 @@ login_all
 step "frontend: the two consoles, embedded by the Go build (backend/internal/webui/dist)"
 ( cd frontend && npx ng build console && npx ng build admin )
 
+step "site: site/build.sh, embedded by the acmesite build (backend/cmd/acmesite/dist)"
+bash site/build.sh
+rm -rf backend/cmd/acmesite/dist && cp -r site/dist backend/cmd/acmesite/dist
+
 step "binaries: acmeservice for linux/amd64 and linux/arm64, stamped $version"
 rm -rf bin && mkdir bin
 module=gitlab-mcww-admin.versioncontrol.io/tools/acmeservice
@@ -31,6 +35,9 @@ for arch in amd64 arm64; do
   (cd backend && CGO_ENABLED=0 GOOS=linux GOARCH=$arch \
     go build -trimpath -ldflags="-s -w -X $module/internal/version.Version=$version" -o "../bin/acmeservice-linux-$arch" ./cmd/acmeservice)
   info "bin/acmeservice-linux-$arch"
+  (cd backend && CGO_ENABLED=0 GOOS=linux GOARCH=$arch \
+    go build -trimpath -ldflags="-s -w" -o "../bin/acmesite-linux-$arch" ./cmd/acmesite)
+  info "bin/acmesite-linux-$arch"
 done
 got=$(bin/acmeservice-linux-amd64 version)
 [ "$got" = "acmeservice $version" ] || die "binary reports '$got', want 'acmeservice $version'"
