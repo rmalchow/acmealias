@@ -38,7 +38,7 @@ import { revokeKey, rotateKey } from './key-actions';
   template: `
     <section class="kit-card flush">
       <header class="kit-card-head">
-        <div>
+        <div class="kit-bar-start">
           <h2>
             {{ 'console.keys.system_keys_title' | t }}
             <app-help-hint

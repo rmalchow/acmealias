@@ -126,7 +126,7 @@ type TabId = (typeof TABS)[number]['id'];
 
       @if (project() && keyCount() !== null && nextStep()) {
         <section class="kit-card flush" aria-labelledby="setup-h">
-          <header class="kit-card-head"><h2 id="setup-h">{{ 'console.project.setup' | t }}</h2></header>
+          <header class="kit-card-head"><div class="kit-bar-start"><h2 id="setup-h">{{ 'console.project.setup' | t }}</h2></div></header>
           <ol class="steps">
             @for (s of steps(); track s.id; let i = $index) {
               <li [class.next]="s.id === nextStep()" [class.todo]="!s.done">
@@ -165,7 +165,7 @@ type TabId = (typeof TABS)[number]['id'];
 
       <section class="kit-card flush" aria-labelledby="nodes-h">
         <header class="kit-card-head">
-          <div>
+          <div class="kit-bar-start">
             <!-- data-focus-fallback: deleting the last node removes the row whose button had the
                  focus, and the dialog hands it here rather than to the card's help button. -->
             <h2 id="nodes-h" data-focus-fallback>
@@ -252,7 +252,7 @@ type TabId = (typeof TABS)[number]['id'];
     @case ('domains') {
       <section class="kit-card flush" aria-labelledby="domains-h">
         <header class="kit-card-head">
-          <div>
+          <div class="kit-bar-start">
             <h2 id="domains-h">
               {{ 'console.project.domains' | t }}
               <app-help-hint

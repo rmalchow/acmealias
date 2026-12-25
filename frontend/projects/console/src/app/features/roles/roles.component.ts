@@ -42,7 +42,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
     @if (part() !== 'people') {
     <section class="kit-card">
       <header class="kit-card-head">
-        <div>
+        <div class="kit-bar-start">
           <h2>{{ 'console.roles.heading_roles' | t }}<app-help-hint [heading]="'console.roles.heading_roles' | t" [paragraphs]="[('console.roles.roles_hint' | t)]" /></h2>
         </div>
         <div class="kit-actions">
@@ -112,7 +112,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
     @if (part() !== 'roles') {
     <section class="kit-card">
       <header class="kit-card-head">
-        <div>
+        <div class="kit-bar-start">
           <h2>{{ 'console.roles.heading_members' | t }}<app-help-hint [heading]="'console.roles.heading_members' | t" [paragraphs]="[('console.roles.members_hint' | t)]" /></h2>
         </div>
       </header>
@@ -259,7 +259,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
     @if (invitations().length) {
     <section class="kit-card">
       <header class="kit-card-head">
-        <div>
+        <div class="kit-bar-start">
           <h2>{{ 'console.roles.pending_invitations' | t }}</h2>
         </div>
       </header>

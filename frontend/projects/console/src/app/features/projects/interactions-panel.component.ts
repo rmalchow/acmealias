@@ -23,7 +23,7 @@ import type { Tone } from '@acme/shared';
   template: `
     <section class="kit-card flush">
       <header class="kit-card-head">
-        <div>
+        <div class="kit-bar-start">
           <h2>
             {{ 'console.interactions.heading' | t }}
             <app-help-hint

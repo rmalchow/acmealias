@@ -33,7 +33,7 @@ const OUTCOME_KEYS: Record<Outcome, string> = {
   template: `
     <section class="kit-card flush">
       <header class="kit-card-head">
-        <div>
+        <div class="kit-bar-start">
           <h2>
             {{ 'console.usage.title' | t }}
             <app-help-hint

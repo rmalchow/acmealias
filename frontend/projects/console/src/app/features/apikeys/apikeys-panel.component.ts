@@ -26,7 +26,7 @@ import { revokeKey, rotateKey } from './key-actions';
   template: `
     <section class="kit-card flush">
       <header class="kit-card-head">
-        <div>
+        <div class="kit-bar-start">
           <h2>
             {{ 'console.keys.project_keys_title' | t }}
             <!-- The reference text, out of the way of somebody who came for the rows. The rotation
