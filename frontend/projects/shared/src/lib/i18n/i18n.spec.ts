@@ -1,4 +1,4 @@
-import { aroundLink, provideLocale, resolveLocale, t, type MessageSet } from './i18n';
+import { LANGUAGE_KEY, aroundLink, currentLocale, pickLanguage, provideLocale, resolveLocale, t, type MessageSet } from './i18n';
 
 describe('resolveLocale (ci-ux 5.6.1)', () => {
   const offered = ['en', 'de'];
@@ -49,5 +49,15 @@ describe('t and aroundLink', () => {
   it('a link is cut out of the one text', () => {
     provideLocale(...sets);
     expect(aroundLink('probe.link')).toEqual({ before: 'Read the ', after: ' now.' });
+  });
+});
+
+describe('pickLanguage (5.6.1 step 1)', () => {
+  afterEach(() => localStorage.removeItem(LANGUAGE_KEY));
+
+  it('a picked language is the one the next load shows', () => {
+    pickLanguage('de');
+    provideLocale({ en: { 'probe.plain': 'Hello' } });
+    expect(currentLocale()).toBe('de');
   });
 });

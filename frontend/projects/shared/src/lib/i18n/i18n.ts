@@ -34,7 +34,7 @@ export type MessageSet = {
 };
 export type MessageParams = Readonly<Record<string, string | number>>;
 
-/** The storage key of the person's pick (5.6.1 step 1). Read only; a language switcher would write it. */
+/** The storage key of the person's pick (5.6.1 step 1): written by pickLanguage, read when the page loads. */
 export const LANGUAGE_KEY = 'acme.lang';
 
 let current = DEFAULT_LANGUAGE;
@@ -67,6 +67,18 @@ export function resolveLocale(
     if (offered.includes(base)) return base;
   }
   return fallback;
+}
+
+/**
+ * Keeps the language the person picked (5.6.1 step 1). The page reads it when it loads, so the change shows once the page
+ * has loaded again: the caller reloads it.
+ */
+export function pickLanguage(tag: string): void {
+  try {
+    localStorage.setItem(LANGUAGE_KEY, tag);
+  } catch {
+    // storage blocked: the pick is not kept, and the page keeps its language
+  }
 }
 
 function readPick(): string | null {

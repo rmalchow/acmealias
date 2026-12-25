@@ -6,7 +6,7 @@ import {
   type IconName, type KitSearchResult, type LangOption,
 } from '@pico/pico-uikit';
 import {
-  API_ROOT, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, TranslatePipe, currentLocale, logoutUrl, t,
+  API_ROOT, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, TranslatePipe, currentLocale, logoutUrl, pickLanguage, t,
 } from '@acme/shared';
 import { RefusalComponent } from './refusal.component';
 import { searchKinds } from './search-providers';
@@ -55,7 +55,7 @@ export function staffNav(): StaffNavItem[] {
     } @else if (session.me(); as me) {
       <kit-top-bar href="/" name="AcmeAlias" [brand]="brand()" [style.--accent]="accent()" [sub]="'admin.staff_badge' | t" [skipLabel]="'shared.shell.skip' | t" skipTarget="main">
         <kit-global-search [label]="'admin.search.label' | t" (chosen)="open($event.provider, $event.result)" />
-        <kit-lang-menu end [languages]="languages" [current]="lang" [buttonLabel]="'shared.shell.language' | t"
+        <kit-lang-menu end [languages]="languages" [current]="lang" (choose)="switchLanguage($event)" [buttonLabel]="'shared.shell.language' | t"
           [menuLabel]="'shared.shell.languages' | t" />
         <kit-user-menu end [user]="{ display_name: me.displayName, avatar_url: null }" [accountLabel]="'admin.user_menu' | t: { name: me.displayName }"
           [profileHref]="''" [profileLabel]="'admin.menu.profile' | t" [adminHref]="''" [adminLabel]="'admin.menu.administration' | t"
@@ -115,6 +115,12 @@ export class AppComponent {
     effect(() => {
       if (this.session.me()?.staff) void this.instance.reload().catch(() => undefined);
     });
+  }
+
+  /** The language is read when the page loads (provideLocale), so the switch keeps the pick and loads the page again. */
+  protected switchLanguage(tag: string): void {
+    pickLanguage(tag);
+    location.reload();
   }
 
   /** A search result opens its kind's page. The kit names the provider by its label (USAGE.md section 21, rule 6). */

@@ -21,7 +21,7 @@
 -->
 <kit-top-bar href="/accounts" name="AcmeAlias" [sub]="'console.shell.sub' | t" [skipLabel]="'shared.shell.skip' | t" skipTarget="main">
   <kit-global-search [label]="'console.search.label' | t" />
-  <kit-lang-menu end [languages]="languages" [current]="lang" [buttonLabel]="'shared.shell.language' | t"
+  <kit-lang-menu end [languages]="languages" [current]="lang" (choose)="switchLanguage($event)" [buttonLabel]="'shared.shell.language' | t"
     [menuLabel]="'shared.shell.languages' | t" />
   <div end class="identity">
     @if (session.me(); as me) {

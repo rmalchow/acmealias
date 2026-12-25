@@ -7,7 +7,7 @@ import {
 } from '@pico/pico-uikit';
 import { AccountSwitcherComponent } from './features/accounts/account-switcher.component';
 import { AccountsService } from './features/accounts/accounts.service';
-import { DialogRef, Dialogs, Menu, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, currentLocale, t, TranslatePipe, type NavItem } from '@acme/shared';
+import { DialogRef, Dialogs, Menu, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, currentLocale, pickLanguage, t, TranslatePipe, type NavItem } from '@acme/shared';
 import { Icon } from '@pico/pico-uikit';
 import { Avatar } from '@pico/pico-uikit';
 
@@ -94,6 +94,11 @@ export class AppComponent {
   private expiredRef: DialogRef<void> | null = null;
   /** The language the console's texts are in: the kit's menus follow it (USAGE.md section 27). */
   readonly lang = currentLocale();
+  /** The language is read when the page loads (provideLocale), so the switch keeps the pick and loads the page again. */
+  switchLanguage(tag: string): void {
+    pickLanguage(tag);
+    location.reload();
+  }
   /** English only today; the menu lists what i18n/languages.json offers. */
   readonly languages: readonly LangOption[] = OFFERED_LANGUAGES.map((l) => ({ tag: l.tag, name: l.name }));
 

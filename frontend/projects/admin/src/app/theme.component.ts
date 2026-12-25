@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, type Crumb, PageHeaderComponent, SessionService, TranslatePipe, apiErrorMessage, t } from '@acme/shared';
-import { ColorPicker, Icon, ImageField, Notice } from '@pico/pico-uikit';
+import { ColorPicker, Icon, ImageField, Notice, TopBar, type ThemeBrand } from '@pico/pico-uikit';
 import { InstanceTheme } from './instance-theme';
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
@@ -20,7 +20,7 @@ interface Draft {
  */
 @Component({
   selector: 'app-theme',
-  imports: [ColorPicker, Icon, ImageField, Notice, PageHeaderComponent, TranslatePipe],
+  imports: [ColorPicker, Icon, ImageField, Notice, PageHeaderComponent, TopBar, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header [crumbs]="crumbs()" [title]="'admin.nav.theme' | t" />
@@ -77,14 +77,16 @@ interface Draft {
             </div>
 
             <div class="theme-row">
-              <div class="theme-label"><span class="kit-label">{{ 'admin.instance_theme.preview' | t }}</span></div>
+              <div class="theme-label"><span class="kit-label" id="theme-preview-label">{{ 'admin.instance_theme.preview' | t }}</span></div>
               <div class="theme-value">
-                <div class="theme-preview" [style.--accent]="shown()?.accent">
-                  <div class="theme-preview-bar kit-bar-accent">
-                    @if (logoSrc(); as src) { <img [src]="src" alt="" /> }
-                    <span>{{ shown()?.wordmark }}</span>
-                  </div>
-                  <div class="theme-preview-stage">
+                <div class="kit-seg" role="radiogroup" aria-labelledby="theme-preview-label">
+                  <button type="button" role="radio" [attr.aria-checked]="!previewDark()" [class.is-active]="!previewDark()" (click)="previewDark.set(false)">{{ 'admin.theme.light' | t }}</button>
+                  <button type="button" role="radio" [attr.aria-checked]="previewDark()" [class.is-active]="previewDark()" (click)="previewDark.set(true)">{{ 'admin.theme.dark' | t }}</button>
+                </div>
+                <div class="theme-preview" [style.color-scheme]="previewDark() ? 'dark' : 'light'" [style.--accent]="shown()?.accent">
+                  <kit-top-bar href="#" [name]="shown()?.wordmark ?? ''" [brand]="previewBrand()" [sub]="''"
+                    [skipLabel]="'shared.shell.skip' | t" skipTarget="theme-preview-stage" />
+                  <div class="theme-preview-stage" id="theme-preview-stage">
                     <div class="theme-preview-card">
                       <strong>{{ 'admin.instance_theme.preview_heading' | t }}</strong>
                       <span class="theme-preview-field" aria-hidden="true"></span>
@@ -110,12 +112,10 @@ interface Draft {
     .theme-picture.is-editing { border: 1px solid var(--color-border-strong); border-radius: var(--radius-m); overflow: hidden; }
     .theme-inherit { font-style: italic; color: var(--color-text-muted, inherit); font-size: 0.875rem; }
     @media (max-width: 40rem) { .theme-row { grid-template-columns: minmax(0, 1fr); } }
-    .theme-preview { position: relative; overflow: hidden; width: 100%; max-width: 36rem; border-radius: var(--radius-m); border: 1px solid var(--color-border); background: #f4f5f7; color: #1b1f24; }
-    .theme-preview-bar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); font-weight: 600; }
-    .theme-preview-bar img { height: 1.5rem; width: auto; }
+    .theme-preview { position: relative; overflow: hidden; width: 100%; max-width: 36rem; margin-top: var(--space-2); border-radius: var(--radius-m); border: 1px solid var(--color-border); background: Canvas; color: CanvasText; }
     .theme-preview-stage { min-height: 14rem; display: grid; place-items: center; padding: var(--space-4); }
-    .theme-preview-card { display: grid; gap: var(--space-2); width: min(16rem, 100%); padding: var(--space-4); border-radius: var(--radius-m); background: #fff; color: #1b1f24; box-shadow: 0 2px 10px rgb(0 0 0 / 0.15); }
-    .theme-preview-field { height: 2rem; border-radius: var(--radius-s); border: 1px solid #c8ccd2; }
+    .theme-preview-card { display: grid; gap: var(--space-2); width: min(16rem, 100%); padding: var(--space-4); border-radius: var(--radius-m); background: color-mix(in srgb, CanvasText 6%, Canvas); box-shadow: 0 2px 10px rgb(0 0 0 / 0.15); }
+    .theme-preview-field { height: 2rem; border-radius: var(--radius-s); border: 1px solid color-mix(in srgb, CanvasText 30%, Canvas); }
     .theme-preview-button { display: grid; place-items: center; height: 2rem; border-radius: var(--radius-s); background: var(--accent); color: var(--bar-accent-ink, #fff); font-weight: 600; }
   `,
 })
@@ -159,6 +159,14 @@ export class ThemePage implements OnInit {
     const d = this.draft();
     return { wordmark: d.wordmark || s.factory.wordmark, accent: d.accent || s.factory.accent };
   });
+  /** The preview's mode: the kit's light or dark look, for the preview only. */
+  protected readonly previewDark = signal(false);
+  /** The preview's top bar: the values as they would be saved, and the logo picked or saved. */
+  protected readonly previewBrand = computed<ThemeBrand>(() => ({
+    wordmark: this.shown()?.wordmark ?? '',
+    logo_url: this.logoSrc(),
+    topbar: 'accent',
+  }));
   protected readonly logoSrc = computed(() => this.pickedUrl() ?? (this.removeLogo() ? null : (this.state()?.logo?.url ?? null)));
   protected readonly dirty = computed(() => {
     const d = this.draft();
