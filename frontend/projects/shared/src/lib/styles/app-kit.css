@@ -325,13 +325,3 @@ button.kit-pill {
 kit-top-bar kit-brand-mark {
   color: var(--accent);
 }
-
-/* The logo box is as tall as the bar and as wide as its content. The kit's box is a fixed square, which the 3:2 card does not
- * fit, and an uploaded logo of any proportion is scaled to the bar's height. (Two classes, to beat the kit's own box rule.) */
-kit-top-bar kit-brand .kit-logo-box.kit-logo-box {
-  width: auto;
-}
-kit-top-bar kit-brand .kit-logo-box.kit-logo-box > * {
-  width: auto;
-  height: 100%;
-}

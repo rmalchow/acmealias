@@ -1,23 +1,19 @@
+/* The canvas is square and flush with the box: the spacing around the card is in the viewBox. */
 :host {
   display: flex;
-  align-items: center;
-  justify-content: center;
   width: 100%;
   height: 100%;
 }
 
-.tile {
-  display: inline-flex;
-  box-sizing: border-box;
-  height: 100%;
-  aspect-ratio: 3 / 2;
-  border-radius: var(--radius-m);
-  background: var(--accent, var(--color-primary-fill));
-}
-
-/* The card is the whole tile: no padding. The space the mark needs is inside its viewBox, which is 3:2, and any uploaded logo is scaled to the same height. */
 svg {
-  width: 100%;
-  height: 100%;
+  display: block;
+  flex: none;
+}
+
+.card {
+  fill: var(--accent, var(--color-primary-fill));
+}
+
+.letters path {
   fill: var(--accent-on, var(--color-on-primary));
 }

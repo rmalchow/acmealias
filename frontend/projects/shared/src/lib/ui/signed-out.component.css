@@ -40,8 +40,9 @@ button.large {
   color: var(--color-text-muted);
 }
 
-/* An uploaded logo is scaled to the same 3rem height as the built-in card, its width following its own proportions. */
+/* An uploaded logo fills the same 3rem square as the built-in mark, contained: the spacing inside it is the admin's. */
 .logo {
   height: 3rem;
-  width: auto;
+  width: 3rem;
+  object-fit: contain;
 }
