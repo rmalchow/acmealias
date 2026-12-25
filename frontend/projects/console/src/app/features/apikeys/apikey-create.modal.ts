@@ -1,8 +1,9 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiKeyCreated, ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, HelpHintComponent, LBNode, Toggle, TranslatePipe, apiErrorMessage, roleLabel, t } from '@acme/shared';
+import { ApiKeyCreated, ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, HelpHintComponent, LBNode, TranslatePipe, apiErrorMessage, roleLabel, t } from '@acme/shared';
 import { Icon } from '@pico/pico-uikit';
 import { Role } from '../roles/roles.models';
+import { Toggle } from '@pico/pico-uikit';
 
 export interface ApiKeyCreateData {
   /** The project a project key is bound to. Absent: a system key, which holds a role instead. */
@@ -72,7 +73,7 @@ export interface ApiKeyCreateData {
       <div>
         @if (nodeAddresses().length) {
           <div class="pin">
-            <app-toggle name="restrictToNodes" [(ngModel)]="restrictToNodes">{{ 'console.keys.only_from_nodes' | t }}</app-toggle>
+            <kit-toggle [checked]="restrictToNodes" (changed)="restrictToNodes = $event">{{ 'console.keys.only_from_nodes' | t }}</kit-toggle>
             <app-help-hint
               [heading]="'console.keys.only_from_nodes' | t"
               [paragraphs]="[

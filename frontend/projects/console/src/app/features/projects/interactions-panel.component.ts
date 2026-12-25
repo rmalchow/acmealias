@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnChanges, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { apiErrorMessage, ApiService, EntityChip, HelpHintComponent, Interaction, OffsetPaging, Pager, t, Toggle, Tooltip, TranslatePipe } from '@acme/shared';
+import { apiErrorMessage, ApiService, EntityChip, HelpHintComponent, Interaction, OffsetPaging, Pager, t, Tooltip, TranslatePipe } from '@acme/shared';
 import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
 import type { Tone } from '@acme/shared';
+import { Toggle } from '@pico/pico-uikit';
 /**
  * Recent interactions: every challenge this project published, who published it and from where, and
  * whether the CA ever came to look.
@@ -50,7 +51,7 @@ import type { Tone } from '@acme/shared';
             autocomplete="off"
           />
         </label>
-        <app-toggle name="unqueried" [(ngModel)]="onlyUnqueried" (ngModelChange)="reload()">{{ 'console.interactions.never_queried_only' | t }}</app-toggle>
+        <kit-toggle [checked]="onlyUnqueried" (changed)="onlyUnqueried = $event; reload()">{{ 'console.interactions.never_queried_only' | t }}</kit-toggle>
       </div>
 
       @if (error(); as msg) {

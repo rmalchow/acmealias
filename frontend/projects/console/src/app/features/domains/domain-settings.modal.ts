@@ -1,19 +1,7 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import {
-  ApiService,
-  DIALOG_DATA,
-  DialogRef,
-  Dialogs,
-  Domain,
-  Field,
-  Toggle,
-  apiErrorMessage,
-  coveredByWildcard,
-  domainNameProblem,
-  t,
-  TranslatePipe,
-} from '@acme/shared';
+import { ApiService, DIALOG_DATA, DialogRef, Dialogs, Domain, Field, apiErrorMessage, coveredByWildcard, domainNameProblem, t, TranslatePipe } from '@acme/shared';
+import { Toggle } from '@pico/pico-uikit';
 
 export interface DomainSettingsData {
   domain: Domain;
@@ -36,7 +24,7 @@ export interface DomainSettingsData {
   template: `
     <form class="kit-form" (ngSubmit)="submit()">
       <div>
-        <app-toggle name="observeTls" [(ngModel)]="observeTls">{{ 'console.domains.observe_tls' | t }}</app-toggle>
+        <kit-toggle [checked]="observeTls" (changed)="observeTls = $event">{{ 'console.domains.observe_tls' | t }}</kit-toggle>
         <p class="kit-hint toggle-hint">{{ 'console.domains.observe_tls_hint' | t }}</p>
       </div>
 
