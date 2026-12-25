@@ -1,6 +1,6 @@
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, OnChanges, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ApiKey, ApiService, CAAStatus, CAN_ADMIN_PROJECT, CAN_WRITE, CertificateState, DelegationStatus, Dialogs, Domain, EntityChip, HelpHintComponent, LBNode, NOT_PERMITTED, PageHeaderComponent, Project, RecordCheck, Tooltip, VerificationResult, apiErrorMessage, confirm, exactTime, may, t, TranslatePipe } from '@acme/shared';
+import { ApiKey, ApiService, CAAStatus, CAN_ADMIN_PROJECT, CAN_WRITE, CertificateState, DelegationStatus, Dialogs, Domain, EntityChip, HelpHintComponent, Menu, LBNode, NOT_PERMITTED, PageHeaderComponent, Project, RecordCheck, Tooltip, VerificationResult, apiErrorMessage, confirm, exactTime, may, t, TranslatePipe } from '@acme/shared';
 import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
 import { toneOf } from '@acme/shared';
@@ -70,6 +70,7 @@ type TabId = (typeof TABS)[number]['id'];
     DataList,
     DataCell,
     EntityChip,
+    Menu,
   ],
   template: `
     <!-- Two crumbs where there were three. "Projects › my-project › prod" is now
@@ -193,18 +194,16 @@ type TabId = (typeof TABS)[number]['id'];
             @for (n of project()?.nodes ?? []; track n.id) {
               <div class="kit-row kit-data-row" role="row" [attr.data-node]="n.id">
                 <kit-data-cell [column]="nodeCols.name">
-                  <span>{{ n.label }}</span>
-                  <span class="kit-mono kit-hint" [appTooltip]="addresses(n)">{{ addresses(n) }}</span>
+                  <div>{{ n.label }}</div>
+                  <div class="kit-mono kit-hint" [appTooltip]="addresses(n)">{{ addresses(n) }}</div>
                 </kit-data-cell>
                 <kit-data-cell [column]="nodeCols.actions" class="row-actions">
-                  <button type="button" class="kit-btn icon" [disabled]="!canWrite()"
-                    [appTooltip]="canWrite() ? ('console.project.edit_addresses' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.edit_addresses_of' | t: { label: n.label }" (click)="editNode(n)">
-                    <kit-icon name="edit" />
-                  </button>
-                  <button type="button" class="kit-btn icon danger" [disabled]="!canWrite()"
-                    [appTooltip]="canWrite() ? ('console.project.delete_node' | t) : NOT_PERMITTED" [attr.aria-label]="'console.project.delete_node_named' | t: { label: n.label }" (click)="deleteNode(n)">
-                    <kit-icon name="delete" />
-                  </button>
+                  <app-menu align="end" triggerClass="ghost icon" [disabled]="!canWrite()"
+                    [appTooltip]="canWrite() ? null : NOT_PERMITTED" [label]="('console.common.actions' | t) + ': ' + n.label">
+                    <kit-icon trigger name="more" />
+                    <button type="button" role="menuitem" (click)="editNode(n)"><kit-icon name="edit" />{{ 'console.project.edit_addresses' | t }}</button>
+                    <button type="button" role="menuitem" class="danger" (click)="deleteNode(n)"><kit-icon name="delete" />{{ 'console.project.delete_node' | t }}</button>
+                  </app-menu>
                 </kit-data-cell>
               </div>
             } @empty {
