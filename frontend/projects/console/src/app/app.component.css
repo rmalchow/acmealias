@@ -88,3 +88,8 @@ app-root {
 .kit-shell:not(.acme-has-nav) {
   display: block;
 }
+
+/* With no side nav the shell is one column: its content sits in the middle of the window. */
+.kit-shell:not(.acme-has-nav) > .kit-shell-main {
+  margin-inline: auto;
+}
