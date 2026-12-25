@@ -4,6 +4,12 @@
   margin: 0 auto;
 }
 
+/* The headline is centred over the card: the header block sits in the middle of this row. */
+.acme-column app-page-header {
+  display: flex;
+  justify-content: center;
+}
+
 /* The card has no shadow at rest; it lifts with the pop shadow on hover. */
 .acme-picker {
   padding: var(--space-5);
