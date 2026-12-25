@@ -24,7 +24,7 @@ input {
   white-space: nowrap;
 }
 
-.track {
+.acme-track {
   position: relative;
   flex: none;
   width: 2.25rem;
@@ -33,7 +33,7 @@ input {
   background: var(--color-border-strong);
   transition: background-color var(--transition-fast);
 }
-.track::after {
+.acme-track::after {
   content: '';
   position: absolute;
   top: 0.125rem;
@@ -46,11 +46,11 @@ input {
   transition: transform var(--transition-fast);
 }
 
-input:checked + .track { background: var(--color-primary); }
-input:checked + .track::after { transform: translateX(1rem); }
-input:focus-visible + .track { outline: var(--focus-ring); outline-offset: 2px; }
+input:checked + .acme-track { background: var(--color-primary); }
+input:checked + .acme-track::after { transform: translateX(1rem); }
+input:focus-visible + .acme-track { outline: var(--focus-ring); outline-offset: 2px; }
 label:has(input:disabled) { cursor: not-allowed; }
-input:disabled + .track { background: var(--color-border); }
-input:disabled:checked + .track { background: color-mix(in srgb, var(--color-primary) 40%, var(--color-border)); }
-input:disabled + .track::after { background: var(--color-surface-hover); box-shadow: none; }
-input:disabled ~ .text { color: var(--color-text-muted); }
+input:disabled + .acme-track { background: var(--color-border); }
+input:disabled:checked + .acme-track { background: color-mix(in srgb, var(--color-primary) 40%, var(--color-border)); }
+input:disabled + .acme-track::after { background: var(--color-surface-hover); box-shadow: none; }
+input:disabled ~ .acme-text { color: var(--color-text-muted); }

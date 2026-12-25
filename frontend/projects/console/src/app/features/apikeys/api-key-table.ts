@@ -39,7 +39,7 @@ export interface ApiKeyRowLike extends KeyStatusLike, KeyRestrictionsLike {
     </kit-data-list>
 
     @if (revoked().length) {
-      <details class="kit-details revoked">
+      <details class="kit-details acme-revoked">
         <summary>{{ 'console.keys.revoked_summary' | t: { n: revoked().length } }}</summary>
         <kit-data-list [columns]="columns()" [label]="label()">
           @for (k of revoked(); track k.id) {
@@ -50,7 +50,7 @@ export interface ApiKeyRowLike extends KeyStatusLike, KeyRestrictionsLike {
     }
 
     <ng-template #row let-k>
-      <div class="kit-row kit-data-row" role="row" [class.inactive]="!k.active">
+      <div class="kit-row kit-data-row" role="row" [class.acme-inactive]="!k.active">
         <!-- The note is what a person recognises a key by; the identifier, the one PUBLIC value a client needs
              (its HTTP Basic username), is the explain line. Never a fragment of the secret. -->
         <kit-data-cell [column]="cols.key">
@@ -59,7 +59,7 @@ export interface ApiKeyRowLike extends KeyStatusLike, KeyRestrictionsLike {
         @if (showRole()) {
           <kit-data-cell [column]="cols.role">
             @if (k.roleName) {
-              <span class="kit-pill role-pill" [appTooltip]="k.roleName">{{ roleLabel(k.roleName) }}</span>
+              <span class="kit-pill acme-role-pill" [appTooltip]="k.roleName">{{ roleLabel(k.roleName) }}</span>
             } @else if (k.grants?.length) {
               <!-- A key made before there were two kinds, holding its own grants. It still works and
                    is shown as it is. -->
@@ -83,7 +83,7 @@ export interface ApiKeyRowLike extends KeyStatusLike, KeyRestrictionsLike {
           }
         </kit-data-cell>
         <!-- Icons, with the words in the tooltip and the aria-label. Nothing on a revoked key. -->
-        <kit-data-cell [column]="cols.actions" class="row-actions">
+        <kit-data-cell [column]="cols.actions" class="acme-row-actions">
           @if (!k.disabledAt) {
             <button type="button" class="kit-btn icon" [disabled]="!canWrite()"
               [appTooltip]="canWrite() ? ('console.keys.rotate' | t) : disabledReason()" [attr.aria-label]="'console.keys.rotate_aria' | t: { identifier: k.identifier }" (click)="rotate.emit(k)">

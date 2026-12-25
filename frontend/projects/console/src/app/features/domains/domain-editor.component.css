@@ -6,12 +6,12 @@
   margin-top: var(--space-2);
 }
 
-.wild {
+.acme-wild {
   display: flex;
   align-items: center;
 }
 
-.absorbed {
+.acme-absorbed {
   margin: var(--space-1) 0 0;
 }
 
@@ -19,7 +19,7 @@
   margin: 0;
 }
 
-.warnings {
+.acme-warnings {
   margin: 0;
   padding-left: var(--space-4);
 }

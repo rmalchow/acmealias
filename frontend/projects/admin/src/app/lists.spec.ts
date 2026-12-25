@@ -53,7 +53,7 @@ describe('Staff lists', () => {
     http.expectOne(at('/domains')).flush([], { headers: { 'X-Total-Count': '12' } });
     await settle();
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.subtitle')?.textContent).toBe('12 domains · last 30 days');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.acme-subtitle')?.textContent).toBe('12 domains · last 30 days');
   });
 
   it('Accounts pages, sorts and filters through the service', async () => {
@@ -69,7 +69,7 @@ describe('Staff lists', () => {
       await vi.advanceTimersByTimeAsync(0);
       fixture.detectChanges();
       const el: HTMLElement = fixture.nativeElement;
-      expect(el.querySelector('.subtitle')?.textContent).toBe('80 accounts · last 30 days');
+      expect(el.querySelector('.acme-subtitle')?.textContent).toBe('80 accounts · last 30 days');
 
       void fixture.componentInstance.paging.forward();
       // A row, not an empty page: an empty page past the first sends the pager back to the last one.
@@ -104,7 +104,7 @@ describe('Staff lists', () => {
     await settle();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.subtitle')?.textContent).toBe('1 person · last 30 days');
+    expect(el.querySelector('.acme-subtitle')?.textContent).toBe('1 person · last 30 days');
     header(el, 'Last active').click();
     req = http.expectOne(at('/users'));
     expect([req.request.params.get('sort'), req.request.params.get('dir')]).toEqual(['active', 'asc']);
@@ -148,7 +148,7 @@ describe('Staff lists', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector<HTMLInputElement>('input[type=search]')!.value).toBe('acme');
-    expect(el.querySelector('.subtitle')?.textContent).toBe('40 of 80 accounts · last 30 days');
+    expect(el.querySelector('.acme-subtitle')?.textContent).toBe('40 of 80 accounts · last 30 days');
 
     const nav = vi.spyOn(router, 'navigate');
     header(el, 'Domains').click();

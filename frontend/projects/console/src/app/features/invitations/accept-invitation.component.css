@@ -1,9 +1,9 @@
-.invite {
+.acme-invite {
   max-width: 32rem;
   margin: var(--space-7) auto;
 }
 
-.mark {
+.acme-mark {
   font-size: var(--font-size-2xl);
   color: var(--tone-info);
 }
@@ -17,6 +17,6 @@ h1 {
   margin-top: var(--space-4);
 }
 
-.expiry {
+.acme-expiry {
   margin: var(--space-3) 0 0;
 }

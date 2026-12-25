@@ -39,7 +39,7 @@ export interface DomainCreateData {
       </app-field>
 
       <div>
-        <div class="wild">
+        <div class="acme-wild">
           <label class="kit-check">
             <input type="checkbox" name="includeWildcard" [(ngModel)]="includeWildcard" />
             {{ wildcardLabel() }}
@@ -49,7 +49,7 @@ export interface DomainCreateData {
           <app-help-hint [heading]="'console.domains.wildcards' | t" [paragraphs]="wildcardHelp" />
         </div>
         @if (absorbed()) {
-          <p class="kit-hint absorbed">{{ 'console.domains.absorbed' | t }}</p>
+          <p class="kit-hint acme-absorbed">{{ 'console.domains.absorbed' | t }}</p>
         }
       </div>
 
@@ -59,7 +59,7 @@ export interface DomainCreateData {
 
       @if (warnings().length) {
         <div class="kit-notice warn">
-          <ul class="warnings">
+          <ul class="acme-warnings">
             @for (w of warnings(); track w) {
               <li>{{ w }}</li>
             }

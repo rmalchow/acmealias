@@ -34,7 +34,7 @@ const tokenCandidates = [
 ];
 
 const APP_PREFIX = 'acme-';
-const MODIFIERS = new Set(['primary', 'danger', 'ghost', 'link', 'icon', 'sm', 'flush', 'muted', 'ok', 'info', 'warn', 'bad', 'neutral']);
+const MODIFIERS = new Set(['primary', 'danger', 'ghost', 'link', 'icon', 'sm', 'flush', 'muted', 'ok', 'info', 'warn', 'bad', 'neutral', 'wide', 'end']);
 const APPROVED_BREAKPOINTS = new Set(['37.5rem', '40rem', '48rem', '60rem', '64rem', '86.5rem']);
 const DIALOG_WIDTHS = new Set(['28rem', '40rem', '56rem']);
 
@@ -193,6 +193,10 @@ if (!tokenFile) {
   for (const p of tokenCandidates) console.error('  ' + relative(root, p));
   process.exit(1);
 }
+// The kit's token file defines the tokens every stylesheet uses. It is read for its definitions only: its own
+// classes and rules are the kit's to check, not ours.
+for (const m of stripComments(readFileSync(tokenFile, 'utf8'), 'css').matchAll(/(?<![\w-])(--[\w-]+)\s*:/g)) defined.add(m[1]);
+
 const scanned = walk(projects);
 if (scanned.length === 0) {
   console.error('check-tokens: no stylesheets or templates found under ' + relative(root, projects));

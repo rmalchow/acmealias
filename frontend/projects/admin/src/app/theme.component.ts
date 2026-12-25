@@ -41,29 +41,29 @@ interface Draft {
         @if (error(); as e) { <kit-notice tone="bad">{{ e }}</kit-notice> }
         @if (notice(); as n) { <kit-notice tone="ok">{{ n }}</kit-notice> }
         @if (state(); as s) {
-          <div class="theme-rows">
-            <div class="theme-row">
-              <div class="theme-label"><label class="kit-label" for="theme-wordmark">{{ 'admin.instance_theme.wordmark' | t }}</label></div>
-              <div class="theme-value">
+          <div class="acme-theme-rows">
+            <div class="acme-theme-row">
+              <div class="acme-theme-label"><label class="kit-label" for="theme-wordmark">{{ 'admin.instance_theme.wordmark' | t }}</label></div>
+              <div class="acme-theme-value">
                 <input id="theme-wordmark" type="text" maxlength="60" [disabled]="!editing()" [placeholder]="s.factory.wordmark"
                   [value]="fields().wordmark" (input)="patch('wordmark', value($event))" />
-                @if (!editing() && !s.own.wordmark) { <em class="theme-inherit">{{ 'admin.instance_theme.default_hint' | t: { value: s.factory.wordmark } }}</em> }
+                @if (!editing() && !s.own.wordmark) { <em class="acme-theme-inherit">{{ 'admin.instance_theme.default_hint' | t: { value: s.factory.wordmark } }}</em> }
               </div>
             </div>
 
-            <div class="theme-row">
-              <div class="theme-label"><span class="kit-label">{{ 'admin.instance_theme.accent' | t }}</span></div>
-              <div class="theme-value">
+            <div class="acme-theme-row">
+              <div class="acme-theme-label"><span class="kit-label">{{ 'admin.instance_theme.accent' | t }}</span></div>
+              <div class="acme-theme-value">
                 <kit-color-picker [value]="shown()?.accent ?? s.accent" (valueChange)="patch('accent', $event)" label=""
                   [pickerLabel]="'admin.instance_theme.accent_picker' | t" [invalidText]="'admin.instance_theme.accent_invalid' | t" [disabled]="!editing()" />
-                @if (!editing() && !s.own.accent) { <em class="theme-inherit">{{ 'admin.instance_theme.default_hint' | t: { value: s.factory.accent } }}</em> }
+                @if (!editing() && !s.own.accent) { <em class="acme-theme-inherit">{{ 'admin.instance_theme.default_hint' | t: { value: s.factory.accent } }}</em> }
               </div>
             </div>
 
-            <div class="theme-row">
-              <div class="theme-label"><span class="kit-label">{{ 'admin.instance_theme.logo' | t }}</span></div>
-              <div class="theme-value">
-                <kit-image class="theme-picture" [class.is-editing]="editing()" [src]="logoSrc()" [alt]="'admin.instance_theme.logo' | t"
+            <div class="acme-theme-row">
+              <div class="acme-theme-label"><span class="kit-label">{{ 'admin.instance_theme.logo' | t }}</span></div>
+              <div class="acme-theme-value">
+                <kit-image class="acme-theme-picture" [class.is-editing]="editing()" [src]="logoSrc()" [alt]="'admin.instance_theme.logo' | t"
                   [emptyText]="'admin.instance_theme.logo_empty' | t" [editing]="editing()" [(file)]="logoFile" accept="image/png,image/jpeg,image/webp"
                   [maxSize]="maxLogoBytes" [label]="'admin.instance_theme.logo_drop' | t" [dropLabel]="'admin.instance_theme.logo_drop_active' | t"
                   [hint]="'admin.instance_theme.logo_hint' | t" [removePictureLabel]="'admin.instance_theme.logo_remove' | t"
@@ -75,21 +75,21 @@ interface Draft {
               </div>
             </div>
 
-            <div class="theme-row">
-              <div class="theme-label"><span class="kit-label" id="theme-preview-label">{{ 'admin.instance_theme.preview' | t }}</span></div>
-              <div class="theme-value">
+            <div class="acme-theme-row">
+              <div class="acme-theme-label"><span class="kit-label" id="theme-preview-label">{{ 'admin.instance_theme.preview' | t }}</span></div>
+              <div class="acme-theme-value">
                 <div class="kit-seg" role="radiogroup" aria-labelledby="theme-preview-label">
                   <button type="button" role="radio" [attr.aria-checked]="!previewDark()" [class.is-active]="!previewDark()" (click)="previewDark.set(false)">{{ 'admin.theme.light' | t }}</button>
                   <button type="button" role="radio" [attr.aria-checked]="previewDark()" [class.is-active]="previewDark()" (click)="previewDark.set(true)">{{ 'admin.theme.dark' | t }}</button>
                 </div>
-                <div class="theme-preview" [style.color-scheme]="previewDark() ? 'dark' : 'light'" [style.--accent]="shown()?.accent" [style.--accent-on]="previewOn()">
+                <div class="acme-theme-preview" [style.color-scheme]="previewDark() ? 'dark' : 'light'" [style.--accent]="shown()?.accent" [style.--accent-on]="previewOn()">
                   <kit-top-bar href="#" [name]="shown()?.wordmark ?? ''" [brand]="previewBrand()" [sub]="''"
                     [skipLabel]="'shared.shell.skip' | t" skipTarget="theme-preview-stage" />
-                  <div class="theme-preview-stage" id="theme-preview-stage">
-                    <div class="theme-preview-card">
+                  <div class="acme-theme-preview-stage" id="theme-preview-stage">
+                    <div class="acme-theme-preview-card">
                       <strong>{{ 'admin.instance_theme.preview_heading' | t }}</strong>
-                      <span class="theme-preview-field" aria-hidden="true"></span>
-                      <span class="theme-preview-button" aria-hidden="true">{{ 'admin.instance_theme.preview_button' | t }}</span>
+                      <span class="acme-theme-preview-field" aria-hidden="true"></span>
+                      <span class="acme-theme-preview-button" aria-hidden="true">{{ 'admin.instance_theme.preview_button' | t }}</span>
                     </div>
                   </div>
                 </div>
@@ -100,23 +100,7 @@ interface Draft {
       </div>
     </section>
   `,
-  styles: `
-    .theme-rows { display: grid; }
-    .theme-row { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr); gap: var(--space-4); align-items: start; padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
-    .theme-row:first-child { border-top: 0; }
-    .theme-label { display: grid; gap: var(--space-1); }
-    .theme-value { display: grid; gap: var(--space-2); justify-items: start; min-width: 0; }
-    .theme-value > input { max-width: 100%; }
-    .theme-picture { display: block; width: 100%; box-sizing: border-box; }
-    .theme-picture.is-editing { border: 1px solid var(--color-border-strong); border-radius: var(--radius-m); overflow: hidden; }
-    .theme-inherit { font-style: italic; color: var(--color-text-muted, inherit); font-size: 0.875rem; }
-    @media (max-width: 40rem) { .theme-row { grid-template-columns: minmax(0, 1fr); } }
-    .theme-preview { position: relative; overflow: hidden; width: 100%; max-width: 36rem; margin-top: var(--space-2); border-radius: var(--radius-m); border: 1px solid var(--color-border); background: Canvas; color: CanvasText; }
-    .theme-preview-stage { min-height: 14rem; display: grid; place-items: center; padding: var(--space-4); }
-    .theme-preview-card { display: grid; gap: var(--space-2); width: min(16rem, 100%); padding: var(--space-4); border-radius: var(--radius-m); background: color-mix(in srgb, CanvasText 6%, Canvas); box-shadow: 0 2px 10px rgb(0 0 0 / 0.15); }
-    .theme-preview-field { height: 2rem; border-radius: var(--radius-s); border: 1px solid color-mix(in srgb, CanvasText 30%, Canvas); }
-    .theme-preview-button { display: grid; place-items: center; height: 2rem; border-radius: var(--radius-s); background: var(--accent); color: var(--accent-on); font-weight: 600; }
-  `,
+  styleUrl: './theme.component.css',
 })
 export class ThemePage implements OnInit {
   private readonly api = inject(ApiService);

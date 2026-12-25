@@ -84,7 +84,7 @@ describe('InfoBoxComponent', () => {
 
   it('announces whether it is expanded, since the heading is the control', () => {
     const fixture = build('aria');
-    const toggle: HTMLElement = fixture.nativeElement.querySelector('.toggle');
+    const toggle: HTMLElement = fixture.nativeElement.querySelector('.acme-toggle');
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     fixture.componentInstance.toggle();
     fixture.detectChanges();

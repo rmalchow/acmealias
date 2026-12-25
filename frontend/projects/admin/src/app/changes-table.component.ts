@@ -88,10 +88,10 @@ export function typeOf(objectType: string): string {
                 </kit-data-cell>
               }
               <kit-data-cell [column]="cols.what">
-                <span class="what">
+                <span class="acme-what">
                   <span class="kit-pill" [class]="'kit-pill ' + verb(c.action).tone">{{ verb(c.action).verb }}</span>&ngsp;
                   <ng-container *ngTemplateOutlet="label; context: { $implicit: c }" />&ngsp;
-                  <span class="kit-hint type">{{ type(c.objectType) }}</span>
+                  <span class="kit-hint acme-type">{{ type(c.objectType) }}</span>
                 </span>
               </kit-data-cell>
               @if (showAccount()) {
@@ -119,7 +119,7 @@ export function typeOf(objectType: string): string {
             <app-chip [kind]="kind" icon="refresh" [name]="c.objectLabel" />
           }
         } @else {
-          <span class="label" [appTooltip]="c.objectLabel">{{ c.objectLabel }}</span>
+          <span class="acme-label" [appTooltip]="c.objectLabel">{{ c.objectLabel }}</span>
         }
       }
     </ng-template>

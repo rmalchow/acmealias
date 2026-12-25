@@ -148,9 +148,9 @@ describe('AppComponent', () => {
       const fixture = TestBed.createComponent(AppComponent);
       fixture.detectChanges();
       const el: HTMLElement = fixture.nativeElement;
-      el.querySelector<HTMLButtonElement>('.user-menu button[aria-haspopup="menu"]')!.click();
+      el.querySelector<HTMLButtonElement>('.acme-user-menu button[aria-haspopup="menu"]')!.click();
       fixture.detectChanges();
-      return el.querySelector<HTMLElement>('.user-menu [role="menu"]')!;
+      return el.querySelector<HTMLElement>('.acme-user-menu [role="menu"]')!;
     }
 
     it('is in the user menu for staff, opening the staff console in a new tab', () => {

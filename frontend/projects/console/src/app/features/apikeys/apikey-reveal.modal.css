@@ -2,7 +2,7 @@
   margin: 0 0 var(--space-4);
 }
 
-.value {
+.acme-value {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -10,12 +10,12 @@
 }
 
 /* A secret is copyable in full: it wraps rather than being cut (F13). */
-.text {
+.acme-text {
   flex: 1;
   min-width: 0;
   word-break: break-all;
 }
 
-.ack {
+.acme-ack {
   margin-top: var(--space-2);
 }

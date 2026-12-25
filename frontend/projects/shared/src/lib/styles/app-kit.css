@@ -9,12 +9,13 @@
 
 /* The toast stack's layer: the copy's token, which the kit does not define (the kit's stacking has no toast layer). */
 :root {
+  --z-raised: 1;
   --z-toast: 60;
 }
 
 /* from styles/base.css */
 @layer kit {
-.visually-hidden {
+.acme-visually-hidden {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -67,7 +68,7 @@
 }
 .kit-mono { font-family: var(--font-mono); font-size: 0.9em;
 }
-.grow { flex: 1;
+.acme-grow { flex: 1;
 }
 .kit-dl {
     display: grid;
@@ -208,8 +209,8 @@ table.kit-table.kit-table-stack {
       }
       
       > tbody > tr > td[data-label] > .kit-pill { justify-self: start; }
-      > tbody > tr > td[data-label] > .cell { min-width: 0; }
-      > tbody > tr > td.row-actions {
+      > tbody > tr > td[data-label] > .acme-cell { min-width: 0; }
+      > tbody > tr > td.acme-row-actions {
         display: flex;
         justify-content: flex-end;
         gap: var(--space-1);
@@ -219,18 +220,18 @@ table.kit-table.kit-table-stack {
       > tbody > tr > td.kit-empty { text-align: center; padding: var(--space-5) 0; }
       > tbody > tr:hover > td { background: none; }
 }
-table.kit-table.kit-table-stack.stack-actions-top > tbody > tr:not(:has(> td.kit-empty)) { position: relative;
+table.kit-table.kit-table-stack.acme-stack-actions-top > tbody > tr:not(:has(> td.kit-empty)) { position: relative;
 }
-table.kit-table.kit-table-stack.stack-actions-top > tbody > tr > td:first-child > :first-child {
-      padding-right: var(--stack-actions-w, calc(2 * var(--space-6) + var(--space-3)));
+table.kit-table.kit-table-stack.acme-stack-actions-top > tbody > tr > td:first-child > :first-child {
+      padding-right: calc(2 * var(--space-6) + var(--space-3));
 }
-table.kit-table.kit-table-stack.stack-actions-top > tbody > tr > td.row-actions {
+table.kit-table.kit-table-stack.acme-stack-actions-top > tbody > tr > td.acme-row-actions {
       position: absolute;
       top: var(--space-2);
       right: var(--space-4);
       padding: 0;
 }
-table.kit-table.kit-table-stack > tbody > tr > td.stack-inline {
+table.kit-table.kit-table-stack > tbody > tr > td.acme-stack-inline {
       display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
@@ -263,7 +264,7 @@ table.kit-table tr:has(a.kit-row-link) {
     a:not(.kit-row-link),
     input,
     select,
-    [tabindex] { position: relative; z-index: 1; }
+    [tabindex] { position: relative; z-index: var(--z-raised); }
 }
 /* The same for a kit data row (a div, not a table row): its name link covers the row. */
 .kit-data-row:has(a.kit-row-link) {
@@ -282,7 +283,7 @@ table.kit-table tr:has(a.kit-row-link) {
     a:not(.kit-row-link),
     input,
     select,
-    [tabindex] { position: relative; z-index: 1; }
+    [tabindex] { position: relative; z-index: var(--z-raised); }
 }
 :is(table.kit-table, .kit-table-scroll)[aria-busy='true'] > :is(tbody, table.kit-table > tbody) {
     color: var(--color-text-muted);
@@ -305,10 +306,10 @@ table.kit-table tr:has(a.kit-row-link) {
     cursor: pointer;
     &:hover { background: none; color: var(--color-text); }
     > kit-icon { flex: none; color: var(--color-text-muted); }
-    &.on { color: var(--color-text); }
-    &.on > kit-icon { color: var(--color-text); }
+    &.acme-on { color: var(--color-text); }
+    &.acme-on > kit-icon { color: var(--color-text); }
 }
-th.num .kit-sort { flex-direction: row-reverse;
+th.acme-num .kit-sort { flex-direction: row-reverse;
 }
 }
 

@@ -10,10 +10,10 @@ svg {
   flex: none;
 }
 
-.card {
+.acme-card {
   fill: var(--accent, var(--color-primary-fill));
 }
 
-.letters path {
+.acme-letters path {
   fill: var(--accent-on, var(--color-on-primary));
 }

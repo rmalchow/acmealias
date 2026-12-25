@@ -3,11 +3,11 @@ h2 {
   align-items: center;
 }
 
-.body {
+.acme-body {
   padding: var(--space-4) var(--section-padding);
 }
 
-.body > :last-child {
+.acme-body > :last-child {
   margin-bottom: 0;
 }
 
@@ -19,7 +19,7 @@ h2 {
   margin: 0;
 }
 
-.chart {
+.acme-chart {
   display: flex;
   align-items: flex-end;
   gap: var(--space-1);
@@ -27,7 +27,7 @@ h2 {
   overflow-x: auto;
 }
 
-.col {
+.acme-col {
   display: flex;
   flex: 1 0 1.25rem;
   flex-direction: column;
@@ -36,7 +36,7 @@ h2 {
   min-width: 1.25rem;
 }
 
-.bar {
+.acme-bar {
   display: flex;
   flex-direction: column-reverse;
   min-height: 2px;
@@ -45,12 +45,12 @@ h2 {
   overflow: hidden;
 }
 
-.seg {
+.acme-seg {
   display: block;
   min-height: 2px;
 }
 
-.tick {
+.acme-tick {
   overflow: hidden;
   font-size: var(--font-size-xs);
   line-height: 1.4;
@@ -59,7 +59,7 @@ h2 {
   color: var(--color-text-muted);
 }
 
-.legend {
+.acme-legend {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-4);
@@ -69,46 +69,46 @@ h2 {
   list-style: none;
 }
 
-.legend li {
+.acme-legend li {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.legend b {
+.acme-legend b {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.swatch {
+.acme-swatch {
   display: inline-block;
   width: 0.75rem;
   height: 0.75rem;
   border-radius: var(--radius-s);
 }
 
-.total {
+.acme-total {
   margin: var(--space-2) 0 0;
 }
 
 /* The same tones the interactions panel gives these outcomes, so one vocabulary reads the same on
  * both screens. */
-.o-validated {
+.acme-o-validated {
   background: var(--tone-ok);
 }
 
-.o-live {
+.acme-o-live {
   background: var(--tone-info);
 }
 
-.o-pending {
+.acme-o-pending {
   background: var(--tone-warn);
 }
 
-.o-unqueried {
+.acme-o-unqueried {
   background: var(--tone-bad);
 }
 
-.o-abandoned {
+.acme-o-abandoned {
   background: var(--tone-neutral);
 }

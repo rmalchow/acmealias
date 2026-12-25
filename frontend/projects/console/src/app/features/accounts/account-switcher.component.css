@@ -11,18 +11,18 @@ app-menu {
   max-width: 16rem;
 }
 
-.current {
+.acme-current {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
 }
 
-.current kit-icon:first-child {
+.acme-current kit-icon:first-child {
   color: var(--color-text-muted);
 }
 
-.name {
+.acme-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -30,25 +30,25 @@ app-menu {
   font-weight: 500;
 }
 
-.chev {
+.acme-chev {
   color: var(--color-text-muted);
 }
 
-.filter {
+.acme-filter {
   display: block;
   margin: var(--space-1) var(--space-1) var(--space-2);
 }
 
-.filter input {
+.acme-filter input {
   width: 100%;
 }
 
-.item-name {
+.acme-item-name {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.tick {
+.acme-tick {
   margin-left: auto;
 }
 

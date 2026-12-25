@@ -70,7 +70,7 @@ type Tab = 'accounts' | 'domains' | 'changes';
     }
 
     <ng-template #rolePills let-m>
-      <span class="pills">
+      <span class="acme-pills">
         @if (m.owner) { <span class="kit-pill info">{{ 'admin.role.owner' | t }}</span> }
         @if (m.role && !(m.owner && m.role.toLowerCase() === 'owner')) { <span class="kit-pill" [appTooltip]="m.role" [appTooltipTruncated]="false">{{ role(m.role) }}</span> }
         @if (!m.owner && !m.role) { <span class="kit-hint">—</span> }

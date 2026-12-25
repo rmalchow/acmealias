@@ -57,7 +57,7 @@ describe('RolesComponent members', () => {
     // The owner's row and the reader's own carry a reason instead of a pencil.
     expect(row(el, 'Owner').querySelector('[aria-label^="Change role"]')).toBeNull();
     expect(row(el, 'Me').querySelector('[aria-label^="Change role"]')).toBeNull();
-    expect(row(el, 'Me').querySelector('.lock')!.getAttribute('aria-label')).toContain('another administrator');
+    expect(row(el, 'Me').querySelector('.acme-lock')!.getAttribute('aria-label')).toContain('another administrator');
   });
 
   it('changes a role only on Save, and shows a refusal in the row', async () => {
@@ -77,7 +77,7 @@ describe('RolesComponent members', () => {
     put.flush({ error: 'refused' }, { status: 409, statusText: 'Conflict' });
     await settle();
     fixture.detectChanges();
-    expect(row(el, 'Kim').querySelector('.row-error')).not.toBeNull();
+    expect(row(el, 'Kim').querySelector('.acme-row-error')).not.toBeNull();
   });
 
   it('labels the invite field', async () => {
@@ -97,10 +97,10 @@ describe('RolesComponent members', () => {
     await settle();
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const cells = [...el.querySelectorAll<HTMLElement>('.kit-data-row .kit-data-cell.cell')];
+    const cells = [...el.querySelectorAll<HTMLElement>('.kit-data-row .kit-data-cell.acme-cell')];
     expect(cells.length).toBeGreaterThan(0);
     // READ_ONLY here holds no grants at all: every area cell is marked, and says so with a dash.
-    expect(cells.every((c) => c.classList.contains('none') && c.textContent!.includes('—'))).toBe(true);
+    expect(cells.every((c) => c.classList.contains('acme-none') && c.textContent!.includes('—'))).toBe(true);
   });
 
   it('Cancel closes the editor without a request', async () => {

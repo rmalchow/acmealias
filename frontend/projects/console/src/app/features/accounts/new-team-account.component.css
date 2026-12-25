@@ -1,4 +1,4 @@
-.up {
+.acme-up {
   max-width: 36rem;
 }
 
@@ -6,7 +6,7 @@ app-info-box {
   margin-block-end: var(--space-4);
 }
 
-.rows {
+.acme-rows {
   display: grid;
   grid-template-columns: auto auto 1fr;
   align-items: center;
@@ -15,14 +15,14 @@ app-info-box {
   list-style: none;
 }
 
-.rows li {
+.acme-rows li {
   display: contents;
 }
 
-.rows kit-icon {
+.acme-rows kit-icon {
   color: var(--color-primary-text);
 }
 
-.rows strong {
+.acme-rows strong {
   font-weight: 500;
 }

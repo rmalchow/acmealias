@@ -16,8 +16,8 @@ import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
     <label>
       <input type="checkbox" role="switch" [checked]="checked()" [disabled]="isDisabled()"
         [attr.aria-label]="label() || null" (change)="flip($any($event.target).checked)" (blur)="touched()" />
-      <span class="track" aria-hidden="true"></span>
-      <span class="text"><ng-content /></span>
+      <span class="acme-track" aria-hidden="true"></span>
+      <span class="acme-text"><ng-content /></span>
     </label>
   `,
   styleUrl: './toggle.css',

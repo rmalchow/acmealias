@@ -21,7 +21,7 @@ import type { KitColumn } from '@pico/pico-uikit';
 
     <section class="kit-card">
       <div class="kit-toolbar">
-        <label class="kit-search grow">
+        <label class="kit-search acme-grow">
           <kit-icon name="search" />
           <input
             type="search"

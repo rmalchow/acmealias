@@ -34,7 +34,7 @@ describe('HelpHintComponent', () => {
     const pop = fixture.nativeElement.querySelector('.kit-help-pop') as HTMLElement;
     withPopover(pop);
     document.body.appendChild(fixture.nativeElement);
-    return { fixture, pop, trigger: fixture.nativeElement.querySelector('button.hint') as HTMLElement };
+    return { fixture, pop, trigger: fixture.nativeElement.querySelector('button.acme-hint') as HTMLElement };
   }
 
   function at(el: HTMLElement, left: number, top: number): void {

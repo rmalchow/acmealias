@@ -4,13 +4,13 @@
   gap: var(--space-1);
 }
 
-.pills {
+.acme-pills {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
 }
 
-.refused {
+.acme-refused {
   font-size: var(--font-size-xs);
   color: var(--tone-warn);
 }

@@ -1,4 +1,4 @@
-.refusal {
+.acme-refusal {
   max-width: 34rem;
   margin: max(6vh, var(--space-6)) auto;
   display: grid;
@@ -8,7 +8,7 @@
 }
 
 /* Decorative glyph: sized from the type scale, not a literal. */
-.mark {
+.acme-mark {
   font-size: calc(var(--font-size-2xl) * 1.5);
   color: var(--color-primary-text);
 }

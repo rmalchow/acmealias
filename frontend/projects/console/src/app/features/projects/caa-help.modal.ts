@@ -32,12 +32,12 @@ export interface CaaHelpData {
       <!-- Which tag is the offender is not something we can work out for somebody — a set can
            authorise us for plain issuance and not for wildcards — so show what is published and
            let them read it against the lines below. -->
-      <p class="kit-hint label">{{ 'console.caa.published_now' | t }}</p>
-      <code class="kit-code found">{{ data.caa?.found }}</code>
+      <p class="kit-hint acme-label">{{ 'console.caa.published_now' | t }}</p>
+      <code class="kit-code acme-found">{{ data.caa?.found }}</code>
     }
 
     @if (lines(); as ls) {
-      <p class="kit-hint label">{{ data.caa?.status === 'blocking' ? ('console.caa.add_to_set' | t) : ('console.caa.entries_we_look_for' | t) }}{{ at() }}</p>
+      <p class="kit-hint acme-label">{{ data.caa?.status === 'blocking' ? ('console.caa.add_to_set' | t) : ('console.caa.entries_we_look_for' | t) }}{{ at() }}</p>
       @for (line of ls; track line) {
         <div class="kit-code"><span>{{ line }}</span><app-copy-button [value]="line" [label]="'console.caa.copy_entry' | t" /></div>
       }
@@ -46,7 +46,7 @@ export interface CaaHelpData {
            exactly the case this service exists for — and somebody who added only the issue line
            would have added a line that was already there and stayed blocked (G7). The owner-name
            note, the "leave the others alone" note and this one are one list now. -->
-      <ul class="kit-hint notes">
+      <ul class="kit-hint acme-notes">
         @if (!name()) {
           <li>{{ 'console.caa.belongs_at' | t: { root: 'example.com', host: 'shop.example.com' } }}</li>
         }

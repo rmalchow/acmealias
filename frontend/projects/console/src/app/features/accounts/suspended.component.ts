@@ -22,7 +22,7 @@ import { AccountsService } from './accounts.service';
   imports: [RouterLink, TranslatePipe],
   template: `
     @if (account(); as a) {
-      <section class="kit-card susp">
+      <section class="kit-card acme-susp">
         <span class="kit-pill warn">{{ 'console.accounts.suspended' | t }}</span>
         <h1>{{ a.name }}</h1>
         <p class="kit-hint">{{ 'console.accounts.suspended_by_operator' | t }}</p>

@@ -1,4 +1,4 @@
-.in-card {
+.acme-in-card {
   margin: var(--space-3) var(--space-4) 0;
 }
 
@@ -20,7 +20,7 @@
   text-decoration: underline;
 }
 
-.pills {
+.acme-pills {
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -28,22 +28,22 @@
   white-space: nowrap;
 }
 
-.pills > .kit-pill {
+.acme-pills > .kit-pill {
   flex: none;
 }
 
-.times {
+.acme-times {
   font-variant-numeric: tabular-nums;
   font-size: var(--font-size-s);
 }
 
-.about {
+.acme-about {
   gap: var(--space-1);
   padding-right: var(--space-1);
 }
 
 /* Target size 24px (F12); the glyph inside stays small. */
-.clear {
+.acme-clear {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -58,7 +58,7 @@
   cursor: pointer;
 }
 
-.clear:hover {
+.acme-clear:hover {
   background: color-mix(in srgb, currentColor 15%, transparent);
 }
 

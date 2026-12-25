@@ -57,12 +57,12 @@ type FilterKey = keyof typeof QUERY;
 
     <section class="kit-card">
       <!-- On a narrow screen the filters fold behind one button, so the first screen shows entries. -->
-      <button type="button" class="kit-btn ghost filters-toggle" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
+      <button type="button" class="kit-btn ghost acme-filters-toggle" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
         <kit-icon name="filter" /> {{ 'console.audit.filters' | t }}{{ activeCount() ? ' (' + activeCount() + ')' : '' }}
         <kit-icon [name]="filtersOpen() ? 'chevron-up' : 'chevron-down'" />
       </button>
 
-      <form class="kit-toolbar filters" [class.open]="filtersOpen()" (ngSubmit)="reload()">
+      <form class="kit-toolbar acme-filters" [class.acme-open]="filtersOpen()" (ngSubmit)="reload()">
         <!-- Dates go over as the native input's own YYYY-MM-DD. The service reads a bare date at
              the START of that day for from and at the END of it for to, which is what an operator
              naming a day means — and it keeps the browser's timezone out of a filter expressed in
@@ -99,11 +99,11 @@ type FilterKey = keyof typeof QUERY;
             {{ 'console.audit.more' | t }}{{ !more() && extraCount() ? ' (' + extraCount() + ')' : '' }}
           </button>
           <!-- Hidden, not removed, while nothing is set: its space stays, so nothing beside it moves. -->
-          <button type="button" class="kit-btn ghost" [class.unset]="!activeCount()" [attr.aria-hidden]="!activeCount()" [tabindex]="activeCount() ? 0 : -1" (click)="clear()">{{ 'console.audit.clear' | t }}</button>
+          <button type="button" class="kit-btn ghost" [class.acme-unset]="!activeCount()" [attr.aria-hidden]="!activeCount()" [tabindex]="activeCount() ? 0 : -1" (click)="clear()">{{ 'console.audit.clear' | t }}</button>
         </div>
 
         @if (more()) {
-          <div class="extra">
+          <div class="acme-extra">
           <!-- Both are chosen from a fixed list rather than typed: the API rejects an unknown
                action class with a 400, and a typo'd object type returns an empty page. -->
           <label>{{ 'console.audit.object' | t }}
@@ -126,7 +126,7 @@ type FilterKey = keyof typeof QUERY;
       </form>
 
       @if (error(); as msg) {
-        <p class="kit-notice bad in-card" role="alert">{{ msg }}</p>
+        <p class="kit-notice bad acme-in-card" role="alert">{{ msg }}</p>
       }
 
       <!-- While the result spans pages, the list keeps the height of a full page, so the pager does not ride
@@ -137,24 +137,24 @@ type FilterKey = keyof typeof QUERY;
           <!-- Every row is one line high (two when stacked), whatever it carries: a role, a project,
                a long name all clip on their line, so a page of entries is a fixed height. -->
           @for (e of paging.items(); track e.id) {
-            <div class="kit-row kit-data-row" role="row" [class.open]="opened() === e.id">
+            <div class="kit-row kit-data-row" role="row" [class.acme-open]="opened() === e.id">
               <kit-data-cell [column]="cols.when" class="when" [appTooltip]="(e.occurredAt | date: 'medium') ?? ''">{{ e.occurredAt | date: 'MMM d, HH:mm' }}</kit-data-cell>
               <!-- The actor is a person's chip; the roles they acted with follow it, only when there are any. -->
-              <kit-data-cell [column]="cols.actor" class="actor">
+              <kit-data-cell [column]="cols.actor" class="acme-actor">
                 <app-chip kind="user" [name]="actorLabel(e)" [appTooltip]="e.actorSubject ?? ''" />
                 @if (actorRoles(e); as roles) {
-                  <span class="kit-hint roles" [appTooltip]="e.actorRoles.join(', ')">· {{ roles }}</span>
+                  <span class="kit-hint acme-roles" [appTooltip]="e.actorRoles.join(', ')">· {{ roles }}</span>
                 }
               </kit-data-cell>
               <!-- What happened, in one column: an icon for the kind of object, the event in words
                    (the identifier in the tooltip), the object, and the project it is in. -->
               <kit-data-cell [column]="cols.event" class="event-cell">
-                <div class="event">
-                  <span class="what" [appTooltip]="e.action">
+                <div class="acme-event">
+                  <span class="acme-what" [appTooltip]="e.action">
                     <kit-icon [name]="icon(e.objectType)" [label]="typeLabel(e.objectType)" />
                     {{ eventLabel(e.action) }}
                   </span>
-                  <span class="object">
+                  <span class="acme-object">
                     @if (subject(e); as s) {
                       @if (chipOf(e); as c) {
                         <app-chip [kind]="c.kind" [icon]="c.icon" [name]="s.text" [explain]="s.suffix ?? null">
@@ -163,19 +163,19 @@ type FilterKey = keyof typeof QUERY;
                           }
                         </app-chip>
                       } @else {
-                        <strong class="name" [appTooltip]="s.full">@for (p of breaks(s.text); track $index) {{{ p }}<wbr />}</strong>
+                        <strong class="acme-name" [appTooltip]="s.full">@for (p of breaks(s.text); track $index) {{{ p }}<wbr />}</strong>
                       }
                     } @else {
-                      <span class="kit-mono kit-hint name" [appTooltip]="e.objectLabel">{{ shortId(e.objectLabel) }}</span>
+                      <span class="kit-mono kit-hint acme-name" [appTooltip]="e.objectLabel">{{ shortId(e.objectLabel) }}</span>
                     }
                     <!-- The project, unless the Project filter already says it. -->
                     @if (whereShown(e); as pid) {
-                      <span class="kit-hint where">{{ 'console.audit.in' | t }} <ng-container *ngTemplateOutlet="whereTpl; context: { $implicit: e, pid: pid }" /></span>
+                      <span class="kit-hint acme-where">{{ 'console.audit.in' | t }} <ng-container *ngTemplateOutlet="whereTpl; context: { $implicit: e, pid: pid }" /></span>
                     }
                   </span>
                 </div>
               </kit-data-cell>
-              <kit-data-cell [column]="cols.details" class="row-actions">
+              <kit-data-cell [column]="cols.details" class="acme-row-actions">
                 <button type="button" class="kit-btn icon" [attr.aria-expanded]="opened() === e.id"
                   [attr.aria-label]="'console.audit.details_of' | t: { event: eventLabel(e.action) }" [appTooltip]="'console.audit.details' | t"
                   (click)="toggle(e.id)">
@@ -187,17 +187,17 @@ type FilterKey = keyof typeof QUERY;
               <!-- One panel of fields: what it was created with, what was deleted, or for a
                    change every field with the changed ones marked and their old value beside.
                    The bookkeeping (ids, prefixes, kinds) waits behind "All fields". -->
-              <div class="kit-data-detail panel">
-                <span class="kit-hint heading">{{ panelHeading(e) }}</span>
+              <div class="kit-data-detail acme-panel">
+                <span class="kit-hint acme-heading">{{ panelHeading(e) }}</span>
                 @if (fields(e); as rows) {
                   @if (rows.length) {
                     <dl class="kit-dl">
                       @for (f of rows; track f.key) {
                         @if (allFields() || !f.internal || f.changed) {
-                          <dt [class.changed]="f.changed">{{ f.label }}</dt>
-                          <dd [class.changed]="f.changed" [class.kit-mono]="f.internal" [class.kit-hint]="f.gone">
+                          <dt [class.acme-changed]="f.changed">{{ f.label }}</dt>
+                          <dd [class.acme-changed]="f.changed" [class.kit-mono]="f.internal" [class.kit-hint]="f.gone">
                             @if (f.changed && f.before !== undefined) {
-                              <span class="old">{{ f.before }}</span> →
+                              <span class="acme-old">{{ f.before }}</span> →
                             }
                             @if (f.projectId) {
                               <a [routerLink]="['/projects', f.projectId]">{{ f.value }}</a>
@@ -215,7 +215,7 @@ type FilterKey = keyof typeof QUERY;
                   } @else {
                     <span class="kit-hint">{{ 'console.audit.no_fields' | t }}</span>
                   }
-                  <p class="kit-hint meta">
+                  <p class="kit-hint acme-meta">
                     @if (e.clientIp) {
                       <span>{{ 'console.audit.from' | t }} <span class="kit-mono">{{ e.clientIp }}</span></span>
                     }
@@ -248,7 +248,7 @@ type FilterKey = keyof typeof QUERY;
       @if (projectSlug(pid); as slug) {
         <button type="button" class="kit-btn link" [appTooltip]="'console.audit.only_project' | t: { project: slug }" (click)="filterProject(pid)">{{ slug }}</button>
       } @else {
-        <span class="gone" [class.kit-mono]="!projectsKnown()" [appTooltip]="pid">{{ projectsKnown() ? (goneName(pid) ?? ('console.audit.deleted_project' | t)) : pid.slice(0, 8) }}</span>
+        <span class="acme-gone" [class.kit-mono]="!projectsKnown()" [appTooltip]="pid">{{ projectsKnown() ? (goneName(pid) ?? ('console.audit.deleted_project' | t)) : pid.slice(0, 8) }}</span>
       }
     </ng-template>
   `,

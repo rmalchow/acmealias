@@ -3,14 +3,14 @@
   display: block;
 }
 
-.box {
+.acme-box {
   margin: 0;
 }
 
 /* Help is quiet: no tint, a thin rule at the left, muted small text. It is there for the first visit
  * and must not compete with the screen's content on the fiftieth. Warnings and errors keep their
  * tinted band: those are messages, not help. */
-.box.info {
+.acme-box.info {
   padding: var(--space-1) 0 var(--space-1) var(--space-3);
   background: transparent;
   border-left: 1px solid var(--color-border-strong);
@@ -19,16 +19,16 @@
   max-width: var(--measure);
 }
 
-.box.info .heading {
+.acme-box.info .acme-heading {
   font-weight: 500;
 }
 
-.box.info .text {
+.acme-box.info .acme-text {
   color: var(--color-text-muted);
   max-width: var(--measure);
 }
 
-.toggle {
+.acme-toggle {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -43,28 +43,28 @@
   cursor: pointer;
 }
 
-.toggle:hover {
+.acme-toggle:hover {
   background: none;
 }
 
-.heading {
+.acme-heading {
   font-weight: 600;
 }
 
 /* Decorative, but part of the toggle: drawn in the muted colour, not faded (2.6.1). */
-.chevron {
+.acme-chevron {
   margin-inline-start: auto;
   color: var(--color-text-muted);
   transition: transform var(--transition-fast);
 }
 
-.toggle[aria-expanded='true'] .chevron {
+.acme-toggle[aria-expanded='true'] .acme-chevron {
   transform: rotate(180deg);
 }
 
 /* The body is a template the caller owns, so its paragraphs are spaced by this grid's gap rather than
  * by a rule on p (a rule here cannot reach the caller's elements without ::ng-deep, 2.6.1). */
-.text {
+.acme-text {
   margin: var(--space-2) 0 0 calc(1.1em + var(--space-2));
   display: grid;
   gap: var(--space-2);

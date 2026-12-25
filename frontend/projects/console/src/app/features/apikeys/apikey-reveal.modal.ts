@@ -31,24 +31,24 @@ import { CopyButton } from '@acme/shared';
       configuration file, and sending them to another screen for half of it is how the wrong half
       gets pasted.
     -->
-    <div class="value">
+    <div class="acme-value">
       <span class="kit-hint">{{ 'console.keys.identifier_username' | t }}</span>
       <div class="kit-code">
-        <span class="text">{{ data.key.identifier }}</span>
+        <span class="acme-text">{{ data.key.identifier }}</span>
         <app-copy-button [value]="data.key.identifier" [label]="'console.keys.copy_identifier' | t" />
       </div>
     </div>
-    <div class="value">
+    <div class="acme-value">
       <span class="kit-hint">{{ 'console.keys.secret_password' | t }}</span>
       <div class="kit-code">
         <!-- Wrapped, never clipped: a value somebody must copy by hand when the clipboard is
              denied has to be entirely on screen. -->
-        <span class="text">{{ data.secret }}</span>
+        <span class="acme-text">{{ data.secret }}</span>
         <app-copy-button [value]="data.secret" [label]="'console.keys.copy_secret' | t" />
       </div>
     </div>
 
-    <label class="kit-check ack">
+    <label class="kit-check acme-ack">
       <input type="checkbox" name="ack" [checked]="acknowledged()" (change)="acknowledged.set($any($event.target).checked)" />
       {{ 'console.keys.stored_both' | t }}
     </label>

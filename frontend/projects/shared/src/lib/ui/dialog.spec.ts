@@ -69,7 +69,7 @@ describe('Dialogs', () => {
     beforeEach(() => {
       page = document.createElement('main');
       page.innerHTML = `
-        <section><button class="add">Add</button>
+        <section><button class="acme-add">Add</button>
           <table><tbody>
             <tr class="a"><td><a href="/a">a</a></td><td><button class="del-a">Delete</button></td></tr>
             <tr class="b"><td><a href="/b" class="link-b">b</a></td><td><button class="del-b">Delete</button></td></tr>
@@ -93,16 +93,16 @@ describe('Dialogs', () => {
     });
 
     it('prefers a [data-focus-fallback], and ends at <main> when nothing else is left', async () => {
-      page.querySelector('.add')!.setAttribute('data-focus-fallback', '');
+      page.querySelector('.acme-add')!.setAttribute('data-focus-fallback', '');
       const del = page.querySelector<HTMLButtonElement>('.del-b')!;
       del.focus();
       const a = TestBed.inject(Dialogs).open(Content, { title: 'T', data: { name: '' } });
       page.querySelector('tbody')!.remove(); // gone before the dialog closes
       a.close();
       await a.closed;
-      expect(document.activeElement).toBe(page.querySelector('.add'));
+      expect(document.activeElement).toBe(page.querySelector('.acme-add'));
 
-      const add = page.querySelector<HTMLButtonElement>('.add')!;
+      const add = page.querySelector<HTMLButtonElement>('.acme-add')!;
       const b = TestBed.inject(Dialogs).open(Content, { title: 'T', data: { name: '' } });
       page.querySelector('section')!.remove();
       b.close();

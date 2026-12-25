@@ -23,23 +23,23 @@
   <kit-global-search [label]="'console.search.label' | t" />
   <kit-lang-menu end [languages]="languages" [current]="lang" (choose)="switchLanguage($event)" [buttonLabel]="'shared.shell.language' | t"
     [menuLabel]="'shared.shell.languages' | t" />
-  <div end class="identity">
+  <div end class="acme-identity">
     @if (session.me(); as me) {
       <!--
         Always rendered, including for the user who has only their personal account, so the bar
         does not change shape the day a second one is added (design C12).
       -->
       <app-account-switcher />
-      <app-menu class="user-menu" triggerClass="ghost" [label]="'console.user.menu_label' | t: { name: me.displayName }">
-        <span trigger class="who">
+      <app-menu class="acme-user-menu" triggerClass="ghost" [label]="'console.user.menu_label' | t: { name: me.displayName }">
+        <span trigger class="acme-who">
           <kit-avatar [name]="me.displayName" />
-          <span class="who-name">{{ me.displayName }}</span>
+          <span class="acme-who-name">{{ me.displayName }}</span>
         </span>
         <!-- Who this is, not an item: text in the ordinary inks, out of the arrow-key order. -->
-        <div class="menu-me">
+        <div class="acme-menu-me">
           <strong>{{ me.displayName }}</strong>
           @if (rolesHere().length) {
-            <span class="roles">
+            <span class="acme-roles">
               @for (r of rolesHere(); track r) {
                 <span class="kit-pill">{{ r }}</span>
               }
@@ -77,13 +77,13 @@
     screen that tells them the difference, and it names the remedy rather than the lack.
     Info, not warn: a neutral fact about an account somebody has just joined.
   -->
-  <p class="kit-notice info banner">
+  <p class="kit-notice info acme-banner">
     <kit-icon name="lock" />
     <span>{{ 'console.banner.no_role' | t: { name: account.name } }}</span>
   </p>
 }
 
-<div class="kit-shell" [class.has-nav]="nav().length > 0">
+<div class="kit-shell" [class.acme-has-nav]="nav().length > 0">
   @if (nav().length) {
     <aside class="kit-sidenav" [attr.aria-label]="'shared.shell.main' | t">
       <nav class="kit-nav" [attr.aria-label]="'shared.shell.main' | t">

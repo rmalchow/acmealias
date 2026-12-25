@@ -25,7 +25,7 @@ export interface DomainSettingsData {
     <form class="kit-form" (ngSubmit)="submit()">
       <div>
         <kit-toggle [checked]="observeTls" (changed)="observeTls = $event">{{ 'console.domains.observe_tls' | t }}</kit-toggle>
-        <p class="kit-hint toggle-hint">{{ 'console.domains.observe_tls_hint' | t }}</p>
+        <p class="kit-hint acme-toggle-hint">{{ 'console.domains.observe_tls_hint' | t }}</p>
       </div>
 
       @if (isWildcard() && observeTls) {

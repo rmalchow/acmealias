@@ -120,39 +120,39 @@ interface RecordRow {
                    would make such issuance possible, and saying so plainly is the point. -->
               <p>{{ 'console.dns.account_url_body' | t }}</p>
               <p>{{ 'console.dns.traefik' | t: { file: 'acme.json', placeholder: 'YOUR-ACME-ACCOUNT-URL' } }}</p>
-              <div class="kit-code cmd"><span>{{ accountUriCommand }}</span><app-copy-button [value]="accountUriCommand" [label]="'console.dns.copy_command' | t" /></div>
+              <div class="kit-code acme-cmd"><span>{{ accountUriCommand }}</span><app-copy-button [value]="accountUriCommand" [label]="'console.dns.copy_command' | t" /></div>
               <p>{{ 'console.dns.other_clients' | t: { lego: 'accounts/…/account.json', certbot: '/etc/letsencrypt/accounts/', certmanager: 'status.acme.uri' } }}</p>
                           </app-help-hint>
-              <span class="kit-pill optional">{{ 'console.dns.optional' | t }}</span>
+              <span class="kit-pill acme-optional">{{ 'console.dns.optional' | t }}</span>
             }
           </h3>
         </div>
         <!-- The same columns on both lists, so Delegation and CAA line up under each other, and fixed
              widths so a check that fills the Found column moves nothing. -->
-        <kit-data-list class="records" [class.delegation]="t.kind === 'delegation'" [class.caa]="t.kind === 'caa'"
+        <kit-data-list class="acme-records" [class.delegation]="t.kind === 'delegation'" [class.caa]="t.kind === 'caa'"
           [columns]="colsFor(t.valueHead).all" [label]="t.title">
           @for (r of t.rows; track r.name) {
-            <div class="kit-row kit-data-row" role="row" [attr.data-record]="r.name" [class.flash]="focused() === r.name" tabindex="-1">
+            <div class="kit-row kit-data-row" role="row" [attr.data-record]="r.name" [class.acme-flash]="focused() === r.name" tabindex="-1">
               <kit-data-cell [column]="colsFor(t.valueHead).name" class="name">
-              <div class="copyable">
-                <span class="kit-mono wrap">@for (s of segments(r.name); track $index) {@if (s.trim()) {<span class="seg">{{ s }}</span><wbr />} @else {{{ s }}}}</span>
+              <div class="acme-copyable">
+                <span class="kit-mono acme-wrap">@for (s of segments(r.name); track $index) {@if (s.trim()) {<span class="acme-seg">{{ s }}</span><wbr />} @else {{{ s }}}}</span>
                 <app-copy-button [value]="r.name" [label]="'console.dns.copy_name' | t: { name: r.name }" />
               </div>
-              <div class="kit-hint kit-clip covers" [appTooltip]="'console.dns.covers_tip' | t: { list: r.covers.join(', ') }">{{ r.covers.join(', ') }}</div>
+              <div class="kit-hint kit-clip acme-covers" [appTooltip]="'console.dns.covers_tip' | t: { list: r.covers.join(', ') }">{{ r.covers.join(', ') }}</div>
               </kit-data-cell>
               <kit-data-cell [column]="colsFor(t.valueHead).value">
-              <div class="values">
+              <div class="acme-values">
                 <!-- A placeholder in the value (accounturi=YOUR-ACME-ACCOUNT-URL) is marked where it
                      sits, and one "replace" pill under the values opens how to find the real one
                      (one per row, and under rather than beside so the value keeps its width): a value copied as printed would be published wrong. -->
                 @for (v of r.values; track v) {
-                  <div class="copyable">
-                    <span class="kit-mono wrap">@for (s of pieces(v); track $index) {@if (s.parts) {<span class="seg">@for (x of s.parts; track $index) {@if (x.ph) {<mark class="ph">{{ x.t }}</mark>} @else {{{ x.t }}}}</span><wbr />} @else {{{ s.t }}}}</span>
+                  <div class="acme-copyable">
+                    <span class="kit-mono acme-wrap">@for (s of pieces(v); track $index) {@if (s.parts) {<span class="acme-seg">@for (x of s.parts; track $index) {@if (x.ph) {<mark class="acme-ph">{{ x.t }}</mark>} @else {{{ x.t }}}}</span><wbr />} @else {{{ s.t }}}}</span>
                     <app-copy-button [value]="v" [label]="'console.dns.copy_value' | t: { what: t.valueHead, name: r.name }" />
                   </div>
                 }
                 @if (hasPlaceholder(r)) {
-                  <button type="button" class="kit-pill warn replace" [appTooltip]="'console.dns.replace_tip' | t" (click)="openCaaHelp($event)">{{ 'console.dns.replace' | t }}</button>
+                  <button type="button" class="kit-pill warn acme-replace" [appTooltip]="'console.dns.replace_tip' | t" (click)="openCaaHelp($event)">{{ 'console.dns.replace' | t }}</button>
                 }
               </div>
               </kit-data-cell>
@@ -176,8 +176,8 @@ interface RecordRow {
         <!-- The whole zone file, every line of both lists, CLOSED until somebody wants to read or copy it at once. -->
         <fieldset class="kit-form-section zone-file">
           <legend>
-            <span class="zone-head">
-              <button type="button" class="zone-toggle" [attr.aria-expanded]="zoneOpen()" (click)="zoneOpen.set(!zoneOpen())">
+            <span class="acme-zone-head">
+              <button type="button" class="acme-zone-toggle" [attr.aria-expanded]="zoneOpen()" (click)="zoneOpen.set(!zoneOpen())">
                 <kit-icon [name]="zoneOpen() ? 'chevron-down' : 'chevron-right'" />
                 {{ 'console.dns.zone_section' | t }}
               </button>
@@ -185,7 +185,7 @@ interface RecordRow {
             </span>
           </legend>
           @if (zoneOpen()) {
-            <textarea class="zone-text" rows="6" readonly spellcheck="false" [attr.aria-label]="'console.dns.zone_section' | t" [value]="zoneText()"></textarea>
+            <textarea class="acme-zone-text" rows="6" readonly spellcheck="false" [attr.aria-label]="'console.dns.zone_section' | t" [value]="zoneText()"></textarea>
           }
         </fieldset>
       }

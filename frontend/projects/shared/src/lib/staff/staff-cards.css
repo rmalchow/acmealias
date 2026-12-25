@@ -4,12 +4,12 @@
  */
 
 /* The stacked-only lines are not drawn on a wide screen. */
-table.kit-table .m-only {
+table.kit-table .acme-m-only {
   display: none;
 }
 
 @media (max-width: 37.5rem) {
-  table.kit-table.kit-table-stack .m-only {
+  table.kit-table.kit-table-stack .acme-m-only {
     display: block;
   }
 
@@ -17,17 +17,17 @@ table.kit-table .m-only {
    * Wide-only cells and lines are not drawn stacked. No !important: this sheet is unlayered and the
    * kit's rules sit in the kit layer (guideline 2.3.1), so this rule wins without it.
    */
-  table.kit-table.kit-table-stack .wide-only {
+  table.kit-table.kit-table-stack .acme-wide-only {
     display: none;
   }
 }
 
 /* The card's lines: the first in ink with its pills (a state pill pushed to the end), the rest muted. */
-.stack-card {
+.acme-stack-card {
   min-width: 0;
 }
 
-.stack-card > .line {
+.acme-stack-card > .acme-line {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -35,28 +35,28 @@ table.kit-table .m-only {
   line-height: 1.5rem;
 }
 
-.stack-card > .line > .kit-clip,
-.stack-card > .line > a,
-.stack-card > .line > span:not(.kit-pill, .end) {
+.acme-stack-card > .acme-line > .kit-clip,
+.acme-stack-card > .acme-line > a,
+.acme-stack-card > .acme-line > span:not(.kit-pill, .end) {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.stack-card > .line > .kit-pill,
-.stack-card > .line > .end,
-.stack-card > .line > app-sparkline {
+.acme-stack-card > .acme-line > .kit-pill,
+.acme-stack-card > .acme-line > .end,
+.acme-stack-card > .acme-line > app-sparkline {
   flex: none;
 }
 
-.stack-card > .line > .end {
+.acme-stack-card > .acme-line > .end {
   margin-left: auto;
   display: inline-flex;
   gap: var(--space-1);
 }
 
-.stack-card > .sub {
+.acme-stack-card > .acme-sub {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -66,20 +66,20 @@ table.kit-table .m-only {
   font-size: var(--font-size-s);
 }
 
-.stack-card > .sub > * {
+.acme-stack-card > .acme-sub > * {
   min-width: 0;
 }
 
-.stack-card > .sub > .kit-pill {
+.acme-stack-card > .acme-sub > .kit-pill {
   flex: none;
 }
 
-.stack-card > .sub > .clip {
+.acme-stack-card > .acme-sub > .acme-clip {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.stack-card .strong {
+.acme-stack-card .acme-strong {
   font-weight: 500;
 }

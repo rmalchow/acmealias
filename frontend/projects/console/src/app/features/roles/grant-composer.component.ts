@@ -32,7 +32,7 @@ import { ACTIONS, ANY, Grant, OBJECT_TYPES } from './roles.models';
           <tr>
             <th scope="col">{{ 'console.roles.applies_to' | t }}</th>
             <th scope="col">{{ 'console.roles.col_action' | t }}</th>
-            <th scope="col"><span class="visually-hidden">{{ 'console.roles.col_actions' | t }}</span></th>
+            <th scope="col"><span class="acme-visually-hidden">{{ 'console.roles.col_actions' | t }}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -50,7 +50,7 @@ import { ACTIONS, ANY, Grant, OBJECT_TYPES } from './roles.models';
                 }
               </td>
               <td class="kit-clip" [appTooltip]="actionLabel(g.action)">{{ actionLabel(g.action) }}</td>
-              <td class="row-actions">
+              <td class="acme-row-actions">
                 <button type="button" class="kit-btn icon danger" [attr.aria-label]="'console.roles.remove_grant' | t" [appTooltip]="'console.roles.remove_grant' | t" (click)="remove($index)">
                   <kit-icon name="delete" />
                 </button>
@@ -65,7 +65,7 @@ import { ACTIONS, ANY, Grant, OBJECT_TYPES } from './roles.models';
       </table>
     </div>
 
-    <form class="add" (ngSubmit)="add()">
+    <form class="acme-add" (ngSubmit)="add()">
       <select [(ngModel)]="draftType" name="type" [attr.aria-label]="'console.roles.applies_to' | t">
         @for (o of types; track o.value) {
           <option [ngValue]="o.value">{{ o.labelKey | t }}</option>

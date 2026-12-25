@@ -1,5 +1,5 @@
 /* A cell's own child may shrink below its content, so a long name wraps where segments() allows. */
-.records .kit-data-cell > div {
+.acme-records .kit-data-cell > div {
   min-width: 0;
 }
 
@@ -20,33 +20,33 @@ h3 {
   padding: var(--space-4);
 }
 
-.records + .kit-toolbar {
+.acme-records + .kit-toolbar {
   border-top: 1px solid var(--color-border);
 }
 
 
-.records .kit-data-row {
+.acme-records .kit-data-row {
   align-items: start;
 }
 
-.records .kit-data-cell {
+.acme-records .kit-data-cell {
   vertical-align: top;
   align-self: start;
 }
 
 /* A value and its copy button on one line; the value wraps, the button stays at the end. */
 /* The copy icon follows the value in the text, so it sits right after a URL that wraps. */
-.copyable {
+.acme-copyable {
   display: block;
 }
 
-.copyable app-copy-button {
+.acme-copyable app-copy-button {
   display: inline-block;
   vertical-align: middle;
   margin-left: var(--space-1);
 }
 
-.values {
+.acme-values {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -54,7 +54,7 @@ h3 {
 
 /* Names and values wrap ONLY where segments() put a <wbr> (after a dot) or at a space: never inside a
  * label or at a hyphen, because a name broken mid-word is a name copied wrong. */
-.wrap {
+.acme-wrap {
   flex: 1;
   min-width: 0;
   overflow-wrap: normal;
@@ -64,41 +64,41 @@ h3 {
 
 /* A piece is kept whole (inline-block) unless it alone is wider than the cell: then, and only then,
  * it breaks inside. */
-.seg {
+.acme-seg {
   display: inline-block;
   max-width: 100%;
   overflow-wrap: anywhere;
 }
 
-.covers {
+.acme-covers {
   margin-top: var(--space-1);
 }
 
 /* The row a "waiting" domain pointed at: a tint that fades, no change of size. */
-.records .kit-data-row.flash > .kit-data-cell {
+.acme-records .kit-data-row.acme-flash > .kit-data-cell {
   background: var(--tone-warn-bg);
 }
 
-.records .kit-data-cell {
+.acme-records .kit-data-cell {
   transition: background-color 600ms ease;
 }
 
 /* The focused row (sent here by a waiting pill): an inset ring that outlasts the tint and takes no
  * space. */
-.records .kit-data-row:focus {
+.acme-records .kit-data-row:focus {
   outline: 2px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
   outline-offset: -2px;
 }
 
 /* The placeholder token: the warn tint on the value itself, so it is seen before it is copied. */
-mark.ph {
+mark.acme-ph {
   color: var(--tone-warn);
   background: var(--tone-warn-bg);
   border-radius: var(--radius-s);
   padding: 0 0.15em;
 }
 
-.values > .replace {
+.acme-values > .acme-replace {
   align-self: flex-start;
 }
 
@@ -107,26 +107,26 @@ mark.ph {
   max-width: 100%;
 }
 
-h3 .optional {
+h3 .acme-optional {
   margin-left: var(--space-2);
   vertical-align: middle;
   font-weight: 500;
 }
 
-.cmd > span {
+.acme-cmd > span {
   white-space: nowrap;
   overflow-x: auto;
   min-width: 0;
 }
 
 /* The zone file section: its legend holds the disclosure button and the copy button on one line. */
-.zone-head {
+.acme-zone-head {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.zone-toggle {
+.acme-zone-toggle {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -138,7 +138,7 @@ h3 .optional {
   cursor: pointer;
 }
 
-.zone-text {
+.acme-zone-text {
   width: 100%;
   box-sizing: border-box;
   font-family: var(--font-mono);

@@ -39,10 +39,10 @@ import { SystemKeysPanelComponent } from '../apikeys/system-keys-panel.component
 
       @switch (current()) {
       @case ('account') {
-      <section class="cols">
+      <section class="acme-cols">
         <section class="kit-card">
           <div class="kit-card-head"><div class="kit-bar-start"><h2>{{ 'console.settings.account' | t }}</h2></div></div>
-          <div class="kit-card-body-padded"><dl class="kit-dl account-facts">
+          <div class="kit-card-body-padded"><dl class="kit-dl acme-account-facts">
             <dt>{{ 'console.settings.name' | t }}</dt>
             <dd>{{ a.name }}</dd>
             <dt>{{ 'console.settings.slug' | t }}</dt>
@@ -58,7 +58,7 @@ import { SystemKeysPanelComponent } from '../apikeys/system-keys-panel.component
         @if (a.kind === 'personal') {
           <!-- What a team account adds, said once, here (redesign-ui-idp-kit: "A personal account's
                settings say what a team account adds"). Collaboration, not a step up. -->
-          <section class="kit-card team">
+          <section class="kit-card acme-team">
             <div class="kit-card-head"><div class="kit-bar-start"><h2>{{ 'console.settings.working_with_others' | t }}<app-help-hint [heading]="'console.settings.working_with_others' | t" [paragraphs]="[('console.settings.team_explainer' | t)]" /></h2></div></div>
             <div class="kit-card-body-padded">
             <a class="kit-btn primary" routerLink="/accounts/new"><kit-icon name="users" /> {{ 'console.accounts.add_team' | t }}</a>

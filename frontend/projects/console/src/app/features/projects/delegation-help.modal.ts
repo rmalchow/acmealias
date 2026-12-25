@@ -33,12 +33,12 @@ export interface DelegationHelpData {
     <p>{{ meaning() }}</p>
 
     @if (data.delegation.status === 'incorrect') {
-      <p class="kit-hint label">{{ 'console.caa.published_now' | t }}</p>
-      <code class="kit-code found">{{ data.delegation.found || ('console.delegation.other_than_below' | t) }}</code>
+      <p class="kit-hint acme-label">{{ 'console.caa.published_now' | t }}</p>
+      <code class="kit-code acme-found">{{ data.delegation.found || ('console.delegation.other_than_below' | t) }}</code>
     }
 
     @if (record(); as r) {
-      <p class="kit-hint label">{{ data.delegation.status === 'correct' ? ('console.delegation.the_record' | t) : ('console.delegation.publish_this' | t) }}</p>
+      <p class="kit-hint acme-label">{{ data.delegation.status === 'correct' ? ('console.delegation.the_record' | t) : ('console.delegation.publish_this' | t) }}</p>
       <!-- The record is the point of the dialog: a block of its own to select and paste. -->
       <div class="kit-code"><span>{{ r }}</span><app-copy-button [value]="r" [label]="'console.delegation.copy_record' | t" /></div>
     } @else {

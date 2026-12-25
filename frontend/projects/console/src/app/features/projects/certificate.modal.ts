@@ -37,13 +37,13 @@ export interface CertificateModalData {
 
     <h3>{{ 'console.cert.addresses' | t }}</h3>
     @for (o of addresses(); track o.nodeId + o.family) {
-      <div class="address">
-        <p class="head">
+      <div class="acme-address">
+        <p class="acme-head">
           <span class="kit-dot" [class]="'kit-dot ' + tone(band(o).colour)" [attr.aria-label]="band(o).label" role="img"></span>
           <strong>{{ o.nodeLabel || ('console.cert.unknown_node' | t) }}</strong>
           <span class="kit-mono">{{ o.address }}</span>
           <span class="kit-hint">{{ o.family }}</span>
-          <span class="kit-hint stamp">{{ o.observedAt | date: 'medium' }}</span>
+          <span class="kit-hint acme-stamp">{{ o.observedAt | date: 'medium' }}</span>
         </p>
         @if (o.outcome === 'observed') {
           <dl class="kit-dl">

@@ -31,7 +31,7 @@ interface RoleEditorData {
   template: `
     <!-- Its own form, not wrapping the composer: the composer is a form too (Enter adds a grant),
          and forms do not nest. The save button reaches this one through its form attribute. -->
-    <form id="role-editor-form" class="fields" (ngSubmit)="save()">
+    <form id="role-editor-form" class="acme-fields" (ngSubmit)="save()">
       <app-field [label]="'console.roles.field_name' | t" [hint]="'console.roles.field_name_hint' | t">
         <input name="name" [(ngModel)]="name" [placeholder]="'console.roles.name_placeholder' | t" required autocomplete="off" />
       </app-field>

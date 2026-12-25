@@ -1,4 +1,4 @@
-.add {
+.acme-add {
   display: grid;
   grid-template-columns: minmax(9rem, 1fr) minmax(9rem, 1fr) minmax(11rem, 1.4fr) auto auto;
   align-items: center;
@@ -10,12 +10,12 @@
   border-radius: var(--radius-m);
 }
 
-.add select {
+.acme-add select {
   width: 100%;
 }
 
 @media (max-width: 48rem) {
-  .add {
+  .acme-add {
     grid-template-columns: 1fr;
   }
 }

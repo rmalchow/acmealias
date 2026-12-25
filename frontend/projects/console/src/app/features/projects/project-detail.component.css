@@ -13,7 +13,7 @@ nav.kit-tabs {
   margin-bottom: 0;
 }
 
-.narrow {
+.acme-narrow {
   display: none;
 }
 
@@ -23,11 +23,11 @@ button.kit-btn.danger:disabled {
   color: var(--color-disabled-text);
 }
 
-.verify-error {
+.acme-verify-error {
   margin: var(--space-3) var(--space-4) 0;
 }
 
-.attention {
+.acme-attention {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -37,7 +37,7 @@ button.kit-btn.danger:disabled {
 
 
 /* The check's progress: the icon turns, the label stays, so the button keeps its width. */
-.spin {
+.acme-spin {
   animation: spin 1s linear infinite;
 }
 
@@ -48,13 +48,13 @@ button.kit-btn.danger:disabled {
 }
 
 /* The setup checklist: number, step, pill, action: four aligned columns, one row a step. */
-.steps {
+.acme-steps {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.steps li {
+.acme-steps li {
   display: grid;
   grid-template-columns: 1.5rem minmax(0, 1fr) auto 9rem;
   align-items: center;
@@ -64,38 +64,38 @@ button.kit-btn.danger:disabled {
 }
 
 /* Every row one control tall, button or not, so the list does not shrink when a step is done. */
-.steps .go {
+.acme-steps .acme-go {
   min-height: var(--control-height);
   align-items: center;
 }
 
-.steps li:last-child {
+.acme-steps li:last-child {
   border-bottom: 0;
 }
 
-.steps .n {
+.acme-steps .acme-n {
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.steps li.next .what {
+.acme-steps li.acme-next .acme-what {
   font-weight: 600;
 }
 
-.steps .go {
+.acme-steps .acme-go {
   display: flex;
   justify-content: flex-end;
 }
 
 /* A dot per record type, on one line (design G3). */
-.dots {
+.acme-dots {
   display: flex;
   align-items: center;
   gap: var(--space-3);
 }
 
 /* The pill and its dots as one group: they follow each other at the gap of one. */
-.status {
+.acme-status {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -103,13 +103,13 @@ button.kit-btn.danger:disabled {
 
 /* A slot as wide as the longest status ("waiting for delegation"), so the dots start at the same x on
  * every row whatever the pill says. */
-.pill-slot {
+.acme-pill-slot {
   flex: none;
   width: 9.5rem;
 }
 
 /* Target size 24px (F12): the dot buttons are at least that tall. */
-.dot-btn {
+.acme-dot-btn {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -122,43 +122,43 @@ button.kit-btn.danger:disabled {
   cursor: pointer;
 }
 
-.dot-btn:hover,
-.dot-btn:focus-visible {
+.acme-dot-btn:hover,
+.acme-dot-btn:focus-visible {
   background: none;
   color: var(--color-text);
 }
 
 /* Set apart by a red frame while armed: a delete button in one more plain card would read as an
  * ordinary control. The text sits left and the button right, like every card head on this page. */
-.danger-row {
+.acme-danger-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-3) var(--space-6);
 }
 
-.danger-zone.armed {
+.acme-danger-zone.acme-armed {
   border-color: var(--color-danger);
 }
 
-.danger-text {
+.acme-danger-text {
   flex: 1 1 18rem;
 }
 
-.danger-text h2 {
+.acme-danger-text h2 {
   margin: 0 0 var(--space-1);
 }
 
-.danger-text p {
+.acme-danger-text p {
   margin: 0;
 }
 
-.danger-text .kit-notice {
+.acme-danger-text .kit-notice {
   margin-top: var(--space-2);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spin {
+  .acme-spin {
     animation: none;
   }
 }
@@ -168,7 +168,7 @@ button.kit-btn.danger:disabled {
     display: none;
   }
 
-  .narrow {
+  .acme-narrow {
     display: inline;
   }
 
@@ -182,7 +182,7 @@ button.kit-btn.danger:disabled {
   }
 
   /* Stacked on a phone, the pill and the dots wrap under the domain's name. */
-  .status {
+  .acme-status {
     flex-wrap: wrap;
     row-gap: var(--space-1);
   }
@@ -191,16 +191,16 @@ button.kit-btn.danger:disabled {
 /* The setup checklist on a narrow screen: the action takes the second line. The breakpoint is the
  * approved narrow card width (3.6), not a one-off value. */
 @media (max-width: 37.5rem) {
-  .steps li {
+  .acme-steps li {
     grid-template-columns: 1.25rem minmax(0, 1fr) auto;
   }
 
-  .steps .go {
+  .acme-steps .acme-go {
     grid-column: 2 / -1;
     justify-content: flex-start;
   }
 
-  .steps li:not(.todo) .go {
+  .acme-steps li:not(.acme-todo) .acme-go {
     display: none;
   }
 }

@@ -23,7 +23,7 @@ let seq = 0;
     <button
       #trigger
       type="button"
-      class="hint"
+      class="acme-hint"
       [attr.aria-label]="whatIsThis()"
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="id"
@@ -33,7 +33,7 @@ let seq = 0;
       <kit-icon name="info" />
     </button>
     <div #pop class="kit-help-pop" [id]="id" popover="auto" role="dialog" [attr.aria-label]="heading()" (toggle)="toggled($event)">
-      <p class="title">{{ heading() }}</p>
+      <p class="acme-title">{{ heading() }}</p>
       @for (p of paragraphs(); track $index) {
         <p>{{ p }}</p>
       }
@@ -48,7 +48,7 @@ export class HelpHintComponent {
   /** One string per paragraph. */
   readonly paragraphs = input<string[]>([]);
   // Richer content (a command with a copy button, a list) is projected after the paragraphs; a
-  // <p class="title"> in it reads as a subheading.
+  // <p class="acme-title"> in it reads as a subheading.
 
   protected readonly id = `app-help-${++seq}`;
   protected readonly whatIsThis = () => t('shared.help.what_is_this', { heading: this.heading() });

@@ -85,7 +85,7 @@ export function addedByLabel(d: StaffDomain): string {
         <div class="kit-bar-end"><kit-pager [paging]="paging" /></div>
       </div>
 
-      @if (error(); as e) { <p class="kit-notice bad in-card" role="alert">{{ e }}</p> }
+      @if (error(); as e) { <p class="kit-notice bad acme-in-card" role="alert">{{ e }}</p> }
 
       <div class="kit-card-body" [attr.aria-busy]="paging.loading()">
         <kit-data-list [columns]="columns()" [sort]="sort.kit()" (sortChange)="sort.fromKit($event)" [label]="'shared.domains.col_domain' | t">

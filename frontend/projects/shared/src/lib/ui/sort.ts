@@ -75,7 +75,7 @@ export class SortState {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
   template: `
-    <button type="button" class="kit-sort" [class.on]="on()" (click)="sort().toggle(key())">
+    <button type="button" class="kit-sort" [class.acme-on]="on()" (click)="sort().toggle(key())">
       <span class="kit-clip"><ng-content /></span>
       <kit-icon [name]="on() && sort().dir() === 'asc' ? 'chevron-up' : 'chevron-down'" />
     </button>

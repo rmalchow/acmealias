@@ -62,15 +62,15 @@ const SHOWN = ['q', 'state', 'actor'];
           </select>
           <kit-toggle [checked]="targeted()" (changed)="setTargeted($event)">{{ 'admin.log.targeted' | t }}</kit-toggle>
           @if (account() || user()) {
-            <span class="kit-pill info about">
+            <span class="kit-pill info acme-about">
               {{ aboutName() }}
-              <button type="button" class="clear" [attr.aria-label]="'admin.log.clear_about' | t" [appTooltip]="'admin.log.clear_about' | t" (click)="clearAbout()"><kit-icon name="x" /></button>
+              <button type="button" class="acme-clear" [attr.aria-label]="'admin.log.clear_about' | t" [appTooltip]="'admin.log.clear_about' | t" (click)="clearAbout()"><kit-icon name="x" /></button>
             </span>
           }
         </div>
         <div class="kit-bar-end"><kit-pager [paging]="paging" /></div>
       </div>
-      @if (error(); as e) { <p class="kit-notice bad in-card" role="alert">{{ e }}</p> }
+      @if (error(); as e) { <p class="kit-notice bad acme-in-card" role="alert">{{ e }}</p> }
       <div class="kit-card-body" [attr.aria-busy]="paging.loading()">
         <kit-data-list [columns]="columns" [label]="'admin.nav.staff_log' | t">
           @for (r of paging.items(); track r.id) {
@@ -85,9 +85,9 @@ const SHOWN = ['q', 'state', 'actor'];
               </kit-data-cell>
               <kit-data-cell [column]="cols.view">
                 <!-- One pill per view the look took in; a run of reads of one list says ×N. -->
-                <span class="pills" [appTooltip]="viewsHint(r)" [appTooltipTruncated]="false">
+                <span class="acme-pills" [appTooltip]="viewsHint(r)" [appTooltipTruncated]="false">
                   @for (v of viewsOf(r); track v) { <span class="kit-pill">{{ view(v) }}</span> }
-                  @if (extra(r); as x) { <span class="kit-hint times">×{{ x }}</span> }
+                  @if (extra(r); as x) { <span class="kit-hint acme-times">×{{ x }}</span> }
                 </span>
               </kit-data-cell>
               <kit-data-cell [column]="cols.about">

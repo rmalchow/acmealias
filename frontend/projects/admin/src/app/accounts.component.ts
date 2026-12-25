@@ -36,7 +36,7 @@ import type { Fetch, KitColumn } from '@pico/pico-uikit';
         </div>
         <div class="kit-bar-end"><kit-pager [paging]="paging" /></div>
       </div>
-      @if (error(); as e) { <p class="kit-notice bad in-card" role="alert">{{ e }}</p> }
+      @if (error(); as e) { <p class="kit-notice bad acme-in-card" role="alert">{{ e }}</p> }
       <div class="kit-card-body" [attr.aria-busy]="paging.loading()">
         <kit-data-list [columns]="columns" [sort]="sort.kit()" (sortChange)="sort.fromKit($event)" [label]="'admin.nav.accounts' | t">
           @for (a of paging.items(); track a.id) {
@@ -46,7 +46,7 @@ import type { Fetch, KitColumn } from '@pico/pico-uikit';
                   <span class="kit-pill">{{ a.kind }}</span>
                   @if (a.suspended) { <span class="kit-pill bad">{{ 'admin.status.suspended' | t }}</span> }
                 </app-chip>
-                <div class="kit-hint owner-line"><a class="owner" [routerLink]="['/people', a.owner.id]" [appTooltip]="ownerLine(a)">{{ ownerLine(a) }}</a></div>
+                <div class="kit-hint owner-line"><a class="acme-owner" [routerLink]="['/people', a.owner.id]" [appTooltip]="ownerLine(a)">{{ ownerLine(a) }}</a></div>
               </kit-data-cell>
               <kit-data-cell [column]="cols.members">{{ a.members }}</kit-data-cell>
               <kit-data-cell [column]="cols.domains" [class.kit-hint]="!a.domains">{{ a.domains || '—' }}</kit-data-cell>

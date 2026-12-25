@@ -1,14 +1,14 @@
-.in-card {
+.acme-in-card {
   margin: var(--space-3) var(--space-4) 0;
 }
 
 /* The owner's name under the account: muted, and a link to the person (the row's own link is the account). */
-a.owner {
+a.acme-owner {
   color: var(--color-text-muted);
   text-decoration: none;
 }
 
-a.owner:hover {
+a.acme-owner:hover {
   color: var(--color-primary-text);
   text-decoration: underline;
 }

@@ -12,8 +12,8 @@ import { Icon } from '@pico/pico-uikit';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Icon, TranslatePipe],
   template: `
-    <section class="refusal" aria-labelledby="refusal-title">
-      <kit-icon name="shield" class="mark" />
+    <section class="acme-refusal" aria-labelledby="refusal-title">
+      <kit-icon name="shield" class="acme-mark" />
       <h1 id="refusal-title">{{ 'admin.refusal.title' | t }}</h1>
       <dl>
         <dt>{{ name() }}</dt>

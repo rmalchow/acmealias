@@ -233,7 +233,7 @@ describe('AuditComponent', () => {
     ]);
     await settle();
     fixture.detectChanges();
-    const cell = (fixture.nativeElement as HTMLElement).querySelector('.object')!;
+    const cell = (fixture.nativeElement as HTMLElement).querySelector('.acme-object')!;
     expect(cell.querySelector('.kit-chip-name')!.textContent!.trim()).toBe('gateway renewals');
     expect(cell.querySelector('.kit-chip-l3')!.textContent!.trim()).toBe('k_3afa06e6');
     expect(cell.querySelector('.kit-pill')!.textContent!.trim()).toBe('system');
@@ -251,16 +251,16 @@ describe('AuditComponent', () => {
     await settle();
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    el.querySelector<HTMLButtonElement>('.row-actions button')!.click();
+    el.querySelector<HTMLButtonElement>('.acme-row-actions button')!.click();
     fixture.detectChanges();
-    const labels = () => [...el.querySelectorAll('.panel dt')].map((d) => d.textContent!.trim());
-    const values = [...el.querySelectorAll('.panel dd')].map((d) => d.textContent!.trim());
+    const labels = () => [...el.querySelectorAll('.acme-panel dt')].map((d) => d.textContent!.trim());
+    const values = [...el.querySelectorAll('.acme-panel dd')].map((d) => d.textContent!.trim());
     expect(labels().filter((l) => l === 'Role').length).toBe(1);
     expect(values).toContain('none');
     expect(values).toContain('Config admin');
     expect(values.some((v) => v.includes('T06:10'))).toBe(false);
     expect(labels()).not.toContain('Display prefix');
-    [...el.querySelectorAll<HTMLButtonElement>('.panel .meta button')].find((b) => b.textContent!.includes('All fields'))!.click();
+    [...el.querySelectorAll<HTMLButtonElement>('.acme-panel .acme-meta button')].find((b) => b.textContent!.includes('All fields'))!.click();
     fixture.detectChanges();
     expect(labels()).toContain('Display prefix');
   });
@@ -276,14 +276,14 @@ describe('AuditComponent', () => {
     await settle();
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.event .where')!.textContent).toContain('shop');
+    expect(el.querySelector('.acme-event .acme-where')!.textContent).toContain('shop');
 
     fixture.componentInstance.projectId = PID;
     void fixture.componentInstance.reload();
     http.expectOne(AUDIT).flush([node]);
     await settle();
     fixture.detectChanges();
-    expect(el.querySelector('.event .where')).toBeNull();
+    expect(el.querySelector('.acme-event .acme-where')).toBeNull();
   });
 
   it('says a deleted project by the name the log recorded, else as a deleted project', async () => {
@@ -299,7 +299,7 @@ describe('AuditComponent', () => {
     ]);
     await settle();
     fixture.detectChanges();
-    const wheres = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.event .where')].map((w) => w.textContent!.trim());
+    const wheres = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.acme-event .acme-where')].map((w) => w.textContent!.trim());
     expect(wheres).toEqual(['in old-shop', 'in deleted project']);
   });
 
@@ -310,10 +310,10 @@ describe('AuditComponent', () => {
     await settle();
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    el.querySelector<HTMLButtonElement>('.row-actions button')!.click();
+    el.querySelector<HTMLButtonElement>('.acme-row-actions button')!.click();
     fixture.detectChanges();
-    expect(el.querySelector('.panel .meta')!.textContent).toContain('From 192.0.2.7');
-    expect([...el.querySelectorAll('.panel dt')].map((d) => d.textContent!.trim())).toContain('Name');
+    expect(el.querySelector('.acme-panel .acme-meta')!.textContent).toContain('From 192.0.2.7');
+    expect([...el.querySelectorAll('.acme-panel dt')].map((d) => d.textContent!.trim())).toContain('Name');
   });
 
   it('keeps the page in the URL and opens on the page it names', async () => {

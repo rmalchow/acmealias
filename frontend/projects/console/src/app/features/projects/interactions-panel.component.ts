@@ -39,7 +39,7 @@ import { Toggle } from '@pico/pico-uikit';
       </header>
 
       <div class="kit-toolbar">
-        <label class="kit-search grow">
+        <label class="kit-search acme-grow">
           <kit-icon name="search" />
           <input
             type="search"
@@ -60,7 +60,7 @@ import { Toggle } from '@pico/pico-uikit';
 
       <!-- One row per challenge the project published. The domains are client chips; the
            source and outcome cells keep their two-line shape. -->
-      <kit-data-list class="interactions" [columns]="columns" [label]="'console.interactions.heading' | t" [attr.aria-busy]="paging.loading()">
+      <kit-data-list class="acme-interactions" [columns]="columns" [label]="'console.interactions.heading' | t" [attr.aria-busy]="paging.loading()">
         @for (i of paging.items(); track i.id) {
           <div class="kit-row kit-data-row" role="row">
             <kit-data-cell [column]="cols.when">

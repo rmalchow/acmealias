@@ -53,7 +53,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
         </div>
       </header>
       @if (rolesError(); as e) {
-        <p class="kit-notice bad in-card" role="alert">{{ e }}</p>
+        <p class="kit-notice bad acme-in-card" role="alert">{{ e }}</p>
       }
       <div class="kit-card-body">
         <!-- A matrix, one column per area of the product and one pill per level held in it, so every
@@ -69,16 +69,16 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
               </kit-data-cell>
               @if (r.unrestricted) {
                 <kit-data-cell [column]="matrixCols.grants" [style.grid-column]="'span ' + areas().length">
-                  <span class="kit-pill span" [appTooltip]="'console.roles.everything_tip' | t">{{ 'console.roles.everything' | t }}</span>
+                  <span class="kit-pill acme-span" [appTooltip]="'console.roles.everything_tip' | t">{{ 'console.roles.everything' | t }}</span>
                 </kit-data-cell>
               } @else {
                 @for (a of areas(); track a.labelKey; let i = $index) {
                   <!-- An area the role holds nothing in: a muted dash in the matrix, and no line at
                        all when stacked, where a bare label read as a value that failed to load. -->
-                  <kit-data-cell [column]="areaColumns()[i]" class="cell" [class.none]="!held(r, a).length">
-                    <span class="levels">
+                  <kit-data-cell [column]="areaColumns()[i]" class="acme-cell" [class.acme-none]="!held(r, a).length">
+                    <span class="acme-levels">
                       @for (l of held(r, a); track l.action) {
-                        <span class="kit-pill" [class]="l.tone" [class.scoped]="l.scope" [appTooltip]="(l.titleKey | t) + (l.scope ? ' — ' + l.scope : '')">{{ l.labelKey | t }}</span>
+                        <span class="kit-pill" [class]="l.tone" [class.acme-scoped]="l.scope" [appTooltip]="(l.titleKey | t) + (l.scope ? ' — ' + l.scope : '')">{{ l.labelKey | t }}</span>
                       } @empty {
                         <span class="kit-hint" [attr.aria-label]="'console.roles.none' | t">—</span>
                       }
@@ -86,7 +86,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                   </kit-data-cell>
                 }
               }
-              <kit-data-cell [column]="matrixCols.actions" class="row-actions">
+              <kit-data-cell [column]="matrixCols.actions" class="acme-row-actions">
                 <!--
                   Nothing for the unrestricted role, not merely disabled buttons: there is nothing
                   to edit. The role's authority is a property of the account, not a list of rows
@@ -117,7 +117,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
         </div>
       </header>
       @if (membersError(); as e) {
-        <p class="kit-notice bad in-card" role="alert">{{ e }}</p>
+        <p class="kit-notice bad acme-in-card" role="alert">{{ e }}</p>
       }
       <div class="kit-card-body">
         <kit-data-list [columns]="memberColumns" [label]="'console.roles.heading_members' | t">
@@ -156,7 +156,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                   account and authorised for nothing in it. Moving somebody between roles is the
                   same act, so nobody has to be removed and added back to get a new role.
                 -->
-                <span class="assign">
+                <span class="acme-assign">
                   @if (editing() === m.id) {
                     <select
                       [ngModel]="draft()"
@@ -172,7 +172,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                     <button type="button" class="kit-btn primary" [disabled]="!draft() || draft() === m.roleId || saving()" (click)="assign(m)">{{ 'console.roles.save' | t }}</button>
                     <button type="button" class="kit-btn ghost" (click)="cancelEdit()">{{ 'console.common.cancel' | t }}</button>
                   } @else {
-                    <span class="current">
+                    <span class="acme-current">
                       @if (roleOf(m); as r) {
                         <span class="kit-clip" [appTooltip]="r.name">{{ roleLabel(r.name) }}</span>
                       } @else {
@@ -187,11 +187,11 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                         version, picking the wrong row and locking yourself out, is the one that
                         actually happens. The service refuses it too.
                       -->
-                      <span class="lock" tabindex="0" [attr.aria-label]="'console.roles.own_role_lock' | t" [appTooltip]="'console.roles.own_role_lock' | t">
+                      <span class="acme-lock" tabindex="0" [attr.aria-label]="'console.roles.own_role_lock' | t" [appTooltip]="'console.roles.own_role_lock' | t">
                         <kit-icon name="lock" />
                       </span>
                     } @else if (m.owner) {
-                      <span class="lock" tabindex="0" [attr.aria-label]="'console.roles.owner_lock' | t" [appTooltip]="'console.roles.owner_lock' | t">
+                      <span class="acme-lock" tabindex="0" [attr.aria-label]="'console.roles.owner_lock' | t" [appTooltip]="'console.roles.owner_lock' | t">
                         <kit-icon name="lock" />
                       </span>
                     } @else {
@@ -204,11 +204,11 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
                 </span>
                 @if (rowError(); as re) {
                   @if (re.id === m.id) {
-                    <p class="kit-field-error row-error" role="alert">{{ re.message }}</p>
+                    <p class="kit-field-error acme-row-error" role="alert">{{ re.message }}</p>
                   }
                 }
               </kit-data-cell>
-              <kit-data-cell [column]="memberCols.actions" class="row-actions">
+              <kit-data-cell [column]="memberCols.actions" class="acme-row-actions">
                 @if (removable(m)) {
                   <button type="button" class="kit-btn icon danger" [attr.aria-label]="'console.roles.remove_named' | t: { name: m.displayName }" [appTooltip]="'console.roles.remove_named' | t: { name: m.displayName }" (click)="removeMember(m)">
                     <kit-icon name="delete" />
@@ -237,12 +237,12 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
         <form class="kit-card-foot" (ngSubmit)="invite()">
           <!-- A real label, not only a placeholder that is gone once somebody types. -->
           <label class="invite-label" for="invite-email">{{ 'console.roles.email' | t }}</label>
-          <input id="invite-email" class="email" type="email" name="inviteEmail" [(ngModel)]="inviteEmail" [placeholder]="'console.roles.email_placeholder' | t" autocomplete="off" />
+          <input id="invite-email" class="acme-email" type="email" name="inviteEmail" [(ngModel)]="inviteEmail" [placeholder]="'console.roles.email_placeholder' | t" autocomplete="off" />
           <!-- One label in both states, so the button keeps its width; disabled while sending. -->
           <button type="submit" class="kit-btn primary" [disabled]="!inviteEmail() || inviting()" [attr.aria-busy]="inviting()"><kit-icon name="mail" /> {{ 'console.roles.invite' | t }}</button>
         </form>
         @if (inviteError(); as e) {
-          <p class="kit-notice bad in-card" role="alert">{{ e }}</p>
+          <p class="kit-notice bad acme-in-card" role="alert">{{ e }}</p>
         }
       }
 
@@ -264,7 +264,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
         </div>
       </header>
       @if (invitesError(); as e) {
-        <p class="kit-notice bad in-card" role="alert">{{ e }}</p>
+        <p class="kit-notice bad acme-in-card" role="alert">{{ e }}</p>
       }
       <div class="kit-card-body">
         <kit-data-list [columns]="inviteColumns" [label]="'console.roles.pending_invitations' | t">
@@ -276,7 +276,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
               </kit-data-cell>
               <kit-data-cell [column]="inviteCols.lastSent">{{ i.lastSentAt | date: 'mediumDate' }}</kit-data-cell>
               <kit-data-cell [column]="inviteCols.expires">{{ i.expiresAt | date: 'mediumDate' }}</kit-data-cell>
-              <kit-data-cell [column]="inviteCols.actions" class="row-actions">
+              <kit-data-cell [column]="inviteCols.actions" class="acme-row-actions">
                 <!--
                   ANY ADMINISTRATOR, not only whoever sent it. An invitation is the account's
                   business rather than the inviter's — the person who needs it cancelled is

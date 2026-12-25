@@ -3,7 +3,7 @@
 }
 
 /* Target size 24px (F12); the glyph sits in the middle of it. */
-.hint {
+.acme-hint {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -21,8 +21,8 @@
   vertical-align: middle;
 }
 
-.hint:hover,
-.hint:focus-visible {
+.acme-hint:hover,
+.acme-hint:focus-visible {
   background: none;
   color: var(--color-text);
 }
@@ -54,6 +54,6 @@
 }
 
 /* The box's title. */
-.kit-help-pop .title {
+.kit-help-pop .acme-title {
   font-weight: 600;
 }

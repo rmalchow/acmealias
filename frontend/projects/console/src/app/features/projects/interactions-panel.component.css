@@ -2,7 +2,7 @@
  * narrow-screen reset (kit-table-stack sets it to 0), and the stacked rows would stay wide. A bare
  * class, so the kit's table.kit-table.kit-table-stack outranks it. Stacked cells hold one child, which
  * may shrink below its content (min-width: 0) so it wraps. */
-.interactions .kit-data-cell > div {
+.acme-interactions .kit-data-cell > div {
   min-width: 0;
 }
 

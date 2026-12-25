@@ -1,11 +1,11 @@
-.cols {
+.acme-cols {
   display: grid;
   gap: var(--space-5);
   grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   align-items: start;
 }
 
-.team p {
+.acme-team p {
   margin: 0 0 var(--space-4);
 }
 
@@ -26,6 +26,6 @@ nav.kit-tabs {
 }
 
 /* Account facts: the label a third of the row, the value two thirds. */
-.account-facts {
+.acme-account-facts {
   grid-template-columns: 1fr 2fr;
 }

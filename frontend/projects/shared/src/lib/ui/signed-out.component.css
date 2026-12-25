@@ -1,4 +1,4 @@
-.out {
+.acme-out {
   max-width: 26rem;
   margin: max(8vh, var(--space-7)) auto;
   padding-inline: var(--space-4);
@@ -28,20 +28,20 @@ p {
  * which one BEFORE they press, not discover it in the address bar afterwards: that is the whole
  * difference between a hand-off and a redirect. It is small because it is reassurance, not an
  * instruction. */
-button.large {
+button.acme-large {
   min-height: 2.75rem;
   padding-inline: var(--space-5);
   font-size: var(--font-size-l);
 }
 
 /* F3: the sign-out line is muted text at full opacity. Opacity below 1 dropped it to 3.62:1 (6.1.4). */
-.where {
+.acme-where {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 
 /* An uploaded logo fills the same 3rem square as the built-in mark, contained: the spacing inside it is the admin's. */
-.logo {
+.acme-logo {
   height: 3rem;
   width: 3rem;
   object-fit: contain;

@@ -4,7 +4,7 @@
 
 /* The group gives way before the ☰ and the mark do: at 360px the account name shortens to an
  * ellipsis and the user menu shrinks to its avatar. */
-.identity {
+.acme-identity {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -12,18 +12,18 @@
   min-width: 0;
 }
 
-.user-menu {
+.acme-user-menu {
   flex: none;
 }
 
-.who {
+.acme-who {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
 }
 
-.who-name {
+.acme-who-name {
   max-width: 12rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -32,7 +32,7 @@
 
 /* The menu's header: who is signed in and what they hold here. Not an item, so it takes no hover
  * and no arrow-key stop; ordinary ink, so it reads in both themes. */
-.menu-me {
+.acme-menu-me {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -40,21 +40,21 @@
   white-space: normal;
 }
 
-.roles {
+.acme-roles {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
 }
 
 @media (max-width: 48rem) {
-  .who-name {
+  .acme-who-name {
     display: none;
   }
 }
 
 /* The banners span the window under the bar, as a condition of the account rather than a
  * paragraph of the page; the kit's tones give the colour. */
-.banner {
+.acme-banner {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -64,14 +64,14 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-.banner a {
+.acme-banner a {
   margin-left: auto;
   color: inherit;
   font-weight: 500;
 }
 
 @media (max-width: 48rem) {
-  .banner {
+  .acme-banner {
     padding-inline: var(--space-3);
   }
 }
@@ -89,6 +89,6 @@ app-root > .kit-shell {
   flex: 1 0 auto;
 }
 
-.kit-shell:not(.has-nav) {
+.kit-shell:not(.acme-has-nav) {
   display: block;
 }

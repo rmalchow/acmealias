@@ -44,19 +44,19 @@ import { InstanceTheme } from '../core/instance-theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AcmeMark, Icon, TranslatePipe],
   template: `
-    <main class="out">
+    <main class="acme-out">
       @if (instance.logoUrl(); as src) {
-        <img class="logo" [src]="src" alt="" />
+        <img class="acme-logo" [src]="src" alt="" />
       } @else {
         <app-acme-mark size="3rem" />
       }
       <h1>{{ product() ?? instance.wordmark() }}</h1>
       <p>{{ blurb() }}</p>
-      <button type="button" class="kit-btn primary large" (click)="session.signIn()">
+      <button type="button" class="kit-btn primary acme-large" (click)="session.signIn()">
         <kit-icon name="log-in" />
         {{ action() }}
       </button>
-      <p class="where">{{ 'shared.signed_out.continue_at' | t: { idp: idpLabel() } }}</p>
+      <p class="acme-where">{{ 'shared.signed_out.continue_at' | t: { idp: idpLabel() } }}</p>
     </main>
   `,
   styleUrl: './signed-out.component.css',

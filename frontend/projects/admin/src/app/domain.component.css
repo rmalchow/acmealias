@@ -1,48 +1,48 @@
-.use {
+.acme-use {
   margin-bottom: var(--space-5);
   display: grid;
   gap: var(--space-2);
 }
 
-.figures {
+.acme-figures {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-3) var(--space-6);
 }
 
-.fig {
+.acme-fig {
   display: grid;
   gap: var(--space-1);
   min-width: 5rem;
 }
 
-.fig .n {
+.acme-fig .acme-n {
   font-size: var(--font-size-l);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.75rem;
 }
 
-.fig.warn .n {
+.acme-fig.warn .acme-n {
   color: var(--tone-warn);
 }
 
-.period {
+.acme-period {
   margin-left: auto;
 }
 
-.chart {
+.acme-chart {
   margin-top: var(--space-3);
 }
 
-.axis {
+.acme-axis {
   display: flex;
   justify-content: space-between;
   font-size: var(--font-size-xs);
 }
 
-.where {
+.acme-where {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: var(--space-1) var(--space-4);
@@ -51,27 +51,27 @@
   border-top: 1px solid var(--color-border);
 }
 
-.where dt {
+.acme-where dt {
   color: var(--color-text-muted);
   font-size: var(--font-size-s);
 }
 
-.where dd {
+.acme-where dd {
   margin: 0;
   min-width: 0;
 }
 
-.where dd.row {
+.acme-where dd.acme-row {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.where dd.row > .kit-pill {
+.acme-where dd.acme-row > .kit-pill {
   flex: none;
 }
 
-.tabs {
+.acme-tabs {
   margin-bottom: var(--space-3);
 }
 
@@ -84,17 +84,17 @@ a:hover {
 }
 
 @media (max-width: 37.5rem) {
-  .figures {
+  .acme-figures {
     gap: var(--space-3) var(--space-4);
   }
 
-  .period {
+  .acme-period {
     margin-left: 0;
   }
 }
 
 /* The names a publication was for: chips in a row, wrapping. */
-.names {
+.acme-names {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);

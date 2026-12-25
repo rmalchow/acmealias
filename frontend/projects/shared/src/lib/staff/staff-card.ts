@@ -10,13 +10,13 @@ import { t } from '../i18n/i18n';
  *
  *     <td>                                    the row's first cell holds both layouts
  *       …the wide cell's own content, each element .wide-only…
- *       <div class="m-only stack-card">
- *         <span class="line">name, pills <span class="end">a state pill</span></span>
- *         <span class="sub">where it lives</span>
- *         <span class="sub">{{ dots(count(3, 'account'), …) }}</span>
+ *       <div class="acme-m-only acme-stack-card">
+ *         <span class="acme-line">name, pills <span class="end">a state pill</span></span>
+ *         <span class="acme-sub">where it lives</span>
+ *         <span class="acme-sub">{{ dots(count(3, 'account'), …) }}</span>
  *       </div>
  *     </td>
- *     <td class="wide-only">…</td>            every other cell
+ *     <td class="acme-wide-only">…</td>            every other cell
  *
  * The classes are global (lib/staff/staff-cards.css, loaded by the staff console's styles.css), so each
  * screen writes its lines and none restyles them. Each layout shows only its own, so a screen reader
@@ -70,11 +70,11 @@ export function dots(...parts: (string | null | undefined | false)[]): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'cell' },
   template: `
-    <span class="use" [appTooltip]="n() ? hint() : none()" [appTooltipTruncated]="false">
+    <span class="acme-use" [appTooltip]="n() ? hint() : none()" [appTooltipTruncated]="false">
       @if (n()) { <app-sparkline [values]="daily()" [label]="hint()" /> }
-      <span class="figures">
-        <span class="count" [class.kit-hint]="!n()">{{ n() ? countText() : '—' }}</span>
-        <span class="sub"><ng-content /></span>
+      <span class="acme-figures">
+        <span class="acme-count" [class.kit-hint]="!n()">{{ n() ? countText() : '—' }}</span>
+        <span class="acme-sub"><ng-content /></span>
       </span>
     </span>
   `,

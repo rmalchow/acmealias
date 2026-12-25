@@ -10,16 +10,16 @@ select {
   margin-top: var(--space-2);
 }
 
-.pin {
+.acme-pin {
   display: flex;
   align-items: center;
 }
 
-.pin-hint {
+.acme-pin-hint {
   margin: var(--space-1) 0 0;
 }
 
-.chips {
+.acme-chips {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
@@ -27,7 +27,7 @@ select {
 }
 
 /* Target size 24px (F12): the remove control is at least that big. */
-.chip-x {
+.acme-chip-x {
   min-width: 1.5rem;
   min-height: 1.5rem;
   padding: 0;
@@ -37,7 +37,7 @@ select {
   cursor: pointer;
 }
 
-.cidr-row {
+.acme-cidr-row {
   display: flex;
   align-items: center;
   gap: var(--space-2);

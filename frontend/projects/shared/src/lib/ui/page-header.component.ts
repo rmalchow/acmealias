@@ -26,8 +26,8 @@ export interface Crumb {
   imports: [RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="page-head">
-      <nav class="crumbs" [attr.aria-label]="'shared.page.breadcrumb' | t">
+    <header class="acme-page-head">
+      <nav class="acme-crumbs" [attr.aria-label]="'shared.page.breadcrumb' | t">
         <ol>
           @for (c of crumbs(); track $index; let last = $last) {
             <li>
@@ -40,14 +40,14 @@ export interface Crumb {
           }
         </ol>
       </nav>
-      <div class="head-row">
+      <div class="acme-head-row">
         <h1>{{ title() }}</h1>
-        <span class="badges"><ng-content select="[pageBadges]" /></span>
-        <div class="actions"><ng-content select="[pageActions]" /></div>
+        <span class="acme-badges"><ng-content select="[pageBadges]" /></span>
+        <div class="acme-actions"><ng-content select="[pageActions]" /></div>
       </div>
-      <p class="subtitle">{{ subtitle() }}<ng-content select="[pageSubtitle]" /></p>
+      <p class="acme-subtitle">{{ subtitle() }}<ng-content select="[pageSubtitle]" /></p>
       @if (tabs()) {
-        <div class="tabs"><ng-content select="[pageTabs]" /></div>
+        <div class="acme-tabs"><ng-content select="[pageTabs]" /></div>
       }
     </header>
   `,

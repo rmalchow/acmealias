@@ -40,13 +40,13 @@ import { InvitationOffer } from "./invitations.models";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Icon, TranslatePipe],
   template: `
-    <div class="invite">
+    <div class="acme-invite">
       @if (loading()) {
         <p class="kit-hint">{{ 'console.invitations.looking_up' | t }}</p>
       } @else {
         @if (offer(); as o) {
           <section class="kit-card">
-            <kit-icon name="mail" class="mark" />
+            <kit-icon name="mail" class="acme-mark" />
             <h1>{{ 'console.invitations.join_question' | t: { account: o.account } }}</h1>
             <p>{{ 'console.invitations.invited_as' | t }} <strong>{{ o.email }}</strong>.</p>
             <!--
@@ -61,7 +61,7 @@ import { InvitationOffer } from "./invitations.models";
               </button>
               <button type="button" [disabled]="busy()" (click)="decline()">{{ 'console.invitations.decline' | t }}</button>
             </div>
-            <p class="kit-hint expiry">{{ 'console.invitations.lapses_on' | t: { date: expiry(o) } }}</p>
+            <p class="kit-hint acme-expiry">{{ 'console.invitations.lapses_on' | t: { date: expiry(o) } }}</p>
           </section>
         } @else {
           @if (error(); as e) {

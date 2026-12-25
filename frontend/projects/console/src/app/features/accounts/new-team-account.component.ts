@@ -25,7 +25,7 @@ import { AccountsService } from './accounts.service';
   template: `
     <app-page-header [title]="'console.team.title' | t" [subtitle]="'console.team.subtitle' | t" />
 
-    <div class="up">
+    <div class="acme-up">
       @if (from()) {
         <!--
           Somebody followed a link to a screen a personal account does not have. The sentence is
@@ -39,7 +39,7 @@ import { AccountsService } from './accounts.service';
         </ng-template>
       }
 
-      <ul class="kit-card rows">
+      <ul class="kit-card acme-rows">
         <li><kit-icon name="users" /><strong>{{ 'console.team.people' | t }}</strong><span class="kit-hint">{{ 'console.team.people_hint' | t }}</span></li>
         <li><kit-icon name="shield" /><strong>{{ 'console.team.roles' | t }}</strong><span class="kit-hint">{{ 'console.team.roles_hint' | t }}</span></li>
         <li><kit-icon name="folders" /><strong>{{ 'console.team.projects' | t }}</strong><span class="kit-hint">{{ 'console.team.projects_hint' | t }}</span></li>

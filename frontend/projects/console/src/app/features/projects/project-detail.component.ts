@@ -85,7 +85,7 @@ type TabId = (typeof TABS)[number]['id'];
         @for (t of TABS; track t.id) {
           <a [routerLink]="[]" [queryParams]="{ tab: t.id === 'overview' ? null : t.id }"
             [class.active]="current() === t.id" [attr.aria-current]="current() === t.id ? 'page' : null">
-            @if ('shortKey' in t) {<span class="wide">{{ t.labelKey | t }}</span><span class="narrow">{{ t.shortKey | t }}</span>} @else {{{ t.labelKey | t }}}
+            @if ('shortKey' in t) {<span class="wide">{{ t.labelKey | t }}</span><span class="acme-narrow">{{ t.shortKey | t }}</span>} @else {{{ t.labelKey | t }}}
           </a>
         }
       </nav>
@@ -112,7 +112,7 @@ type TabId = (typeof TABS)[number]['id'];
         CNAME step it says this itself, so the line waits until then.
       -->
       @if (attention().length && nextStep() !== 'domain' && nextStep() !== 'cname') {
-        <p class="kit-notice warn attention" role="status">
+        <p class="kit-notice warn acme-attention" role="status">
           <kit-icon name="warning" />
           @if (attention().length === 1) {
             <span>{{ 'console.project.attention_one' | t: { name: attention()[0].name } }}</span>
@@ -127,13 +127,13 @@ type TabId = (typeof TABS)[number]['id'];
       @if (project() && keyCount() !== null && nextStep()) {
         <section class="kit-card flush" aria-labelledby="setup-h">
           <header class="kit-card-head"><div class="kit-bar-start"><h2 id="setup-h">{{ 'console.project.setup' | t }}</h2></div></header>
-          <ol class="steps">
+          <ol class="acme-steps">
             @for (s of steps(); track s.id; let i = $index) {
-              <li [class.next]="s.id === nextStep()" [class.todo]="!s.done">
-                <span class="n">{{ i + 1 }}</span>
-                <span class="what">{{ s.label }}</span>
+              <li [class.acme-next]="s.id === nextStep()" [class.acme-todo]="!s.done">
+                <span class="acme-n">{{ i + 1 }}</span>
+                <span class="acme-what">{{ s.label }}</span>
                 <span class="kit-pill" [class.ok]="s.done">{{ s.done ? ('console.project.done' | t) : ('console.project.to_do' | t) }}</span>
-                <span class="go">
+                <span class="acme-go">
                   @if (!s.done) {
                     @switch (s.id) {
                       @case ('domain') {
@@ -197,7 +197,7 @@ type TabId = (typeof TABS)[number]['id'];
                   <div>{{ n.label }}</div>
                   <div class="kit-mono kit-hint" [appTooltip]="addresses(n)">{{ addresses(n) }}</div>
                 </kit-data-cell>
-                <kit-data-cell [column]="nodeCols.actions" class="row-actions">
+                <kit-data-cell [column]="nodeCols.actions" class="acme-row-actions">
                   <app-menu align="end" triggerClass="ghost icon" [disabled]="!canWrite()"
                     [appTooltip]="canWrite() ? null : NOT_PERMITTED" [label]="('console.common.actions' | t) + ': ' + n.label">
                     <kit-icon trigger name="more" />
@@ -230,9 +230,9 @@ type TabId = (typeof TABS)[number]['id'];
         409 is still shown here should the list be stale.
       -->
       @if (project(); as p) {
-        <section class="kit-card danger-zone" [class.armed]="!deleteBlocked()" aria-labelledby="delete-h">
-          <div class="kit-card-body-padded danger-row">
-            <div class="danger-text">
+        <section class="kit-card acme-danger-zone" [class.acme-armed]="!deleteBlocked()" aria-labelledby="delete-h">
+          <div class="kit-card-body-padded acme-danger-row">
+            <div class="acme-danger-text">
               <h2 id="delete-h">{{ 'console.project.delete_project' | t }}</h2>
               <p class="kit-hint">{{ deleteHint() }}</p>
               @if (deleteError(); as msg) {
@@ -275,7 +275,7 @@ type TabId = (typeof TABS)[number]['id'];
             -->
             <button type="button" class="kit-btn ghost" [disabled]="verifying() || !project()?.domains?.length" [attr.aria-busy]="verifying()"
               [appTooltip]="'console.project.check_dns_tip' | t" (click)="checkNow()">
-              <kit-icon name="refresh" [class.spin]="verifying()" /> {{ 'console.project.check_dns' | t }}
+              <kit-icon name="refresh" [class.acme-spin]="verifying()" /> {{ 'console.project.check_dns' | t }}
             </button>
             <span [appTooltip]="canWrite() ? null : NOT_PERMITTED">
               <button type="button" class="kit-btn" [class.primary]="nextStep() === 'domain'" [disabled]="!canWrite() || !project()" (click)="addDomain()">
@@ -288,7 +288,7 @@ type TabId = (typeof TABS)[number]['id'];
         <!-- A failure somebody PRESSED for, under the table whose dots it concerns. A check nobody
              asked for still gets no banner (design D1) — it degrades the dots and never the page. -->
         @if (verifyError(); as msg) {
-          <p class="kit-notice bad verify-error">{{ msg }}</p>
+          <p class="kit-notice bad acme-verify-error">{{ msg }}</p>
         }
 
         <div class="kit-card-body">
@@ -312,8 +312,8 @@ type TabId = (typeof TABS)[number]['id'];
                      true" without spending a line of every row on a date most rows never need.
                      One cell, one group: the pill and the dots after it, under the one Status heading. -->
                 <kit-data-cell [column]="domainCols.status" class="status-cell">
-                    <div class="status">
-                  <span class="pill-slot">
+                    <div class="acme-status">
+                  <span class="acme-pill-slot">
                     @if (activation(d); as act) {
                       @if (act.colour === 'green') {
                         <span class="kit-pill" [class]="'kit-pill ' + tone(act.colour)" tabindex="0" [appTooltip]="act.tooltip + lookedAt(d)">{{ act.label }}</span>
@@ -337,17 +337,17 @@ type TabId = (typeof TABS)[number]['id'];
                      only when something is wrong teaches people to read its presence as an alarm.
                      Each is a real <button>, so keyboard and screen reader reach it too. -->
                   @if (checks(d); as ch) {
-                    <div class="dots">
-                      <button type="button" class="dot-btn" [appTooltip]="title(ch.delegation)" [attr.aria-label]="'console.project.dot_cname_label' | t: { label: ch.delegation.label }" (click)="explainDelegation(d)">
+                    <div class="acme-dots">
+                      <button type="button" class="acme-dot-btn" [appTooltip]="title(ch.delegation)" [attr.aria-label]="'console.project.dot_cname_label' | t: { label: ch.delegation.label }" (click)="explainDelegation(d)">
                         <span class="kit-dot" [class]="'kit-dot ' + tone(ch.delegation.colour)"></span>{{ 'console.project.dot_cname' | t }}
                       </button>
                       @if (ch.caa; as caa) {
-                        <button type="button" class="dot-btn" [appTooltip]="title(caa)" [attr.aria-label]="'console.project.dot_caa_label' | t: { label: caa.label }" (click)="explainCaa(d)">
+                        <button type="button" class="acme-dot-btn" [appTooltip]="title(caa)" [attr.aria-label]="'console.project.dot_caa_label' | t: { label: caa.label }" (click)="explainCaa(d)">
                           <span class="kit-dot" [class]="'kit-dot ' + tone(caa.colour)"></span>{{ 'console.project.dot_caa' | t }}
                         </button>
                       }
                       @if (ch.tls; as tls) {
-                        <button type="button" class="dot-btn" [appTooltip]="title(tls)" [attr.aria-label]="'console.project.dot_tls_label' | t: { label: tls.label }" (click)="explainCertificate(d)">
+                        <button type="button" class="acme-dot-btn" [appTooltip]="title(tls)" [attr.aria-label]="'console.project.dot_tls_label' | t: { label: tls.label }" (click)="explainCertificate(d)">
                           <span class="kit-dot" [class]="'kit-dot ' + tone(tls.colour)"></span>{{ 'console.project.dot_tls' | t }}
                         </button>
                       }
@@ -355,7 +355,7 @@ type TabId = (typeof TABS)[number]['id'];
                   }
                   </div>
                 </kit-data-cell>
-                <kit-data-cell [column]="domainCols.actions" class="row-actions">
+                <kit-data-cell [column]="domainCols.actions" class="acme-row-actions">
                     <!-- NO acme-dns CREDENTIALS ACTION HERE. Minting belongs where the other keys are
                        minted; a domain row is for looking at a domain. -->
                   <button type="button" class="kit-btn icon" [disabled]="!canWrite()"

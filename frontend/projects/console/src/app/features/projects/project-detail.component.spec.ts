@@ -378,7 +378,7 @@ describe('ProjectDetailComponent', () => {
     expect(fixture.componentInstance.nextStep()).toBe('node');
     const primaries = Array.from(fixture.nativeElement.querySelectorAll('button.kit-btn.primary') as NodeListOf<HTMLElement>);
     expect(primaries.length).toBe(1);
-    expect(primaries[0].closest('.steps')).not.toBeNull();
+    expect(primaries[0].closest('.acme-steps')).not.toBeNull();
     expect(primaries[0].textContent?.trim()).toBe('Add node');
     // One Add node on the screen while the step is to do: the Nodes card's waits until there is a node.
     const addNodes = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLElement>).filter((b) => b.textContent?.trim() === 'Add node');
@@ -404,7 +404,7 @@ describe('ProjectDetailComponent', () => {
     document.body.appendChild(fixture.nativeElement);
     const node = { id: 'n-1', label: 'edge-1', ipv4: '192.0.2.10', ipv6: '' };
     vi.spyOn(TestBed.inject(Dialogs), 'open').mockReturnValue({ closed: Promise.resolve(node) } as unknown as DialogRef<unknown>);
-    const step = fixture.nativeElement.querySelector('.steps button.kit-btn.primary') as HTMLButtonElement;
+    const step = fixture.nativeElement.querySelector('.acme-steps button.kit-btn.primary') as HTMLButtonElement;
     step.focus();
     step.click();
     await Promise.resolve();
@@ -422,7 +422,7 @@ describe('ProjectDetailComponent', () => {
     const tabs = Array.from(fixture.nativeElement.querySelectorAll('nav.kit-tabs a') as NodeListOf<HTMLElement>).map((a) => a.textContent?.trim());
     expect(tabs).not.toContain('Settings');
     const cards = Array.from(fixture.nativeElement.querySelectorAll('.kit-stack > section') as NodeListOf<HTMLElement>);
-    expect(cards[cards.length - 1].classList).toContain('danger-zone');
+    expect(cards[cards.length - 1].classList).toContain('acme-danger-zone');
   });
 
   // --- deleting the project ------------------------------------------------
@@ -500,18 +500,18 @@ describe('ProjectDetailComponent', () => {
     // Said in the visible hint line, not only in a hover tooltip a touch screen never shows.
     const fixture = open(adminProject(), 'settings');
     expect(fixture.componentInstance.deleteBlocked()).toBe('Delete its 1 domain first');
-    expect(fixture.nativeElement.querySelector('.danger-text .kit-hint').textContent).toContain('Delete its 1 domain first');
+    expect(fixture.nativeElement.querySelector('.acme-danger-text .kit-hint').textContent).toContain('Delete its 1 domain first');
     // Blocked, the card is a plain one and the button not a danger button: red only when it can act.
-    expect(fixture.nativeElement.querySelector('.danger-zone').classList).not.toContain('armed');
-    expect(fixture.nativeElement.querySelector('.danger-zone button').classList).not.toContain('danger');
+    expect(fixture.nativeElement.querySelector('.acme-danger-zone').classList).not.toContain('acme-armed');
+    expect(fixture.nativeElement.querySelector('.acme-danger-zone button').classList).not.toContain('danger');
     const two = open({ ...adminProject(), domains: [domain(), domain({ id: 'd-2', name: 'b.example.com' })] } as Project, 'settings');
     expect(two.componentInstance.deleteHint()).toBe('Delete its 2 domains first');
     const empty = open({ ...adminProject(), domains: [] } as Project, 'settings');
     expect(empty.componentInstance.deleteBlocked()).toBeNull();
     expect(empty.componentInstance.deleteHint()).toContain('Cannot be undone');
     empty.detectChanges();
-    expect(empty.nativeElement.querySelector('.danger-zone').classList).toContain('armed');
-    expect(empty.nativeElement.querySelector('.danger-zone button').classList).toContain('danger');
+    expect(empty.nativeElement.querySelector('.acme-danger-zone').classList).toContain('acme-armed');
+    expect(empty.nativeElement.querySelector('.acme-danger-zone button').classList).toContain('danger');
   });
 
   // --- the one domain that needs somebody -----------------------------------
@@ -533,7 +533,7 @@ describe('ProjectDetailComponent', () => {
     fixture.componentInstance.keyCount.set(1);
     fixture.detectChanges();
     expect(fixture.componentInstance.nextStep()).toBeNull();
-    const line = fixture.nativeElement.querySelector('.attention') as HTMLElement;
+    const line = fixture.nativeElement.querySelector('.acme-attention') as HTMLElement;
     expect(line.textContent).toContain('waiting.example.com');
     expect(line.textContent).toContain('needs its CNAME');
 
@@ -590,7 +590,7 @@ describe('ProjectDetailComponent', () => {
     const fixture = open(project([domain()]), 'overview');
     const tab = Array.from(fixture.nativeElement.querySelectorAll('nav.kit-tabs a') as NodeListOf<HTMLElement>)[1];
     expect(tab.querySelector('.wide')?.textContent).toBe('Domains & DNS');
-    expect(tab.querySelector('.narrow')?.textContent).toBe('DNS');
+    expect(tab.querySelector('.acme-narrow')?.textContent).toBe('DNS');
     // Deleting the last node removes the focused button's row; the dialog hands focus to the Nodes
     // heading (the card's Add node goes away with the last node: step 4 has its own).
     const fallback = fixture.nativeElement.querySelector('[data-focus-fallback]') as HTMLElement;

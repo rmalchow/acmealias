@@ -1,21 +1,21 @@
 :host { display: block; }
 
-.role-pill { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+.acme-role-pill { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
 
 /* A revoked key is history: its text is muted, not faded (6.1.4: no opacity on text). */
-.kit-data-row.inactive > :not(.row-actions) { color: var(--color-text-muted); }
+.kit-data-row.acme-inactive > :not(.acme-row-actions) { color: var(--color-text-muted); }
 
 /* The revoked list is the card's last band: edge to edge, its summary aligned with the rows. */
-details.revoked {
+details.acme-revoked {
   border: 0;
   border-top: 1px solid var(--color-border);
   border-radius: 0;
   background: var(--color-surface-sunken);
 }
-details.revoked > summary {
+details.acme-revoked > summary {
   padding: var(--space-2) var(--space-4);
   font-size: var(--font-size-s);
   color: var(--color-text-muted);
 }
-details.revoked > :not(summary) { padding: 0; }
-details.revoked kit-data-list { background: var(--color-surface); }
+details.acme-revoked > :not(summary) { padding: 0; }
+details.acme-revoked kit-data-list { background: var(--color-surface); }

@@ -51,7 +51,7 @@ export interface KeyRestrictionsLike {
   imports: [DatePipe, Tooltip, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span class="pills">
+    <span class="acme-pills">
       @if (key().restrictToNodes) {
         <span class="kit-pill" [appTooltip]="'console.keys.restrict_nodes_tip' | t">{{ 'console.keys.restrict_nodes' | t }}</span>
       }
@@ -63,7 +63,7 @@ export interface KeyRestrictionsLike {
       }
     </span>
     @if (key().lastRefusedIp) {
-      <span class="refused" [appTooltip]="'console.keys.refused_tip' | t">
+      <span class="acme-refused" [appTooltip]="'console.keys.refused_tip' | t">
         {{ 'console.keys.refused_from' | t }} <span class="kit-mono">{{ key().lastRefusedIp }}</span>
         @if (key().lastRefusedAt) {
           · {{ key().lastRefusedAt | date: 'medium' }}

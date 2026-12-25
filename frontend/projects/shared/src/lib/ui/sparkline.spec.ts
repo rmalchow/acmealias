@@ -28,6 +28,6 @@ describe('Sparkline', () => {
   it('gives each bar its own tooltip when labelled', () => {
     const el = render({ values: [1, 0], labels: ['3 Dec · 1', '4 Dec · 0'], fluid: true });
     expect(el.querySelector('rect title')!.textContent).toBe('3 Dec · 1');
-    expect(el.classList).toContain('fluid');
+    expect(el.classList).toContain('acme-fluid');
   });
 });

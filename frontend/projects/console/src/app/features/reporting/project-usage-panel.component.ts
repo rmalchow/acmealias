@@ -83,29 +83,29 @@ const OUTCOME_KEYS: Record<Outcome, string> = {
                like the interactions panel's empty state above. -->
           <p class="kit-empty">{{ 'console.usage.none_yet' | t }}</p>
         } @else {
-          <div class="body">
-            <div class="chart" role="group" [attr.aria-label]="(bucket === 'month' ? 'console.usage.chart_month' : 'console.usage.chart_day') | t">
+          <div class="acme-body">
+            <div class="acme-chart" role="group" [attr.aria-label]="(bucket === 'month' ? 'console.usage.chart_month' : 'console.usage.chart_day') | t">
               @for (b of u.buckets; track b.start) {
-                <div class="col">
-                  <div class="bar" role="img" [attr.aria-label]="barLabel(b)" [appTooltip]="barLabel(b)" [style.height.%]="heightPercent(b)">
+                <div class="acme-col">
+                  <div class="acme-bar" role="img" [attr.aria-label]="barLabel(b)" [appTooltip]="barLabel(b)" [style.height.%]="heightPercent(b)">
                     @for (o of outcomes; track o) {
                       @if (count(b, o); as n) {
-                        <span class="seg" [class]="'o-' + o" [style.flex]="n"></span>
+                        <span class="acme-seg" [class]="'o-' + o" [style.flex]="n"></span>
                       }
                     }
                   </div>
-                  <div class="tick">{{ b.start | date: tickFormat() }}</div>
+                  <div class="acme-tick">{{ b.start | date: tickFormat() }}</div>
                 </div>
               }
             </div>
 
-            <ul class="legend">
+            <ul class="acme-legend">
               @for (o of outcomes; track o) {
-                <li><span class="swatch" [class]="'o-' + o"></span>{{ outcomeLabel(o) }} <b>{{ totalFor(o) }}</b></li>
+                <li><span class="acme-swatch" [class]="'o-' + o"></span>{{ outcomeLabel(o) }} <b>{{ totalFor(o) }}</b></li>
               }
             </ul>
 
-            <p class="kit-hint total">{{ (measure === 'issuance' ? 'console.usage.total_issuance' : 'console.usage.total_challenge') | t: { n: total() } }}</p>
+            <p class="kit-hint acme-total">{{ (measure === 'issuance' ? 'console.usage.total_issuance' : 'console.usage.total_challenge') | t: { n: total() } }}</p>
           </div>
         }
       }

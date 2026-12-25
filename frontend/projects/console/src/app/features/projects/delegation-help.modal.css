@@ -2,7 +2,7 @@ p {
   margin: 0 0 var(--space-3);
 }
 
-.label {
+.acme-label {
   margin-bottom: var(--space-1);
 }
 
@@ -10,6 +10,6 @@ p {
   margin-bottom: var(--space-3);
 }
 
-.found {
+.acme-found {
   color: var(--tone-bad);
 }

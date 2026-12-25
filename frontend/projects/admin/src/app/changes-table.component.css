@@ -1,16 +1,16 @@
-.what {
+.acme-what {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
 }
 
-.what > .kit-pill,
-.what > .type {
+.acme-what > .kit-pill,
+.acme-what > .acme-type {
   flex: none;
 }
 
-.what > .label {
+.acme-what > .acme-label {
   min-width: 0;
 }
 

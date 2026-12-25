@@ -32,7 +32,7 @@ import { InvitationOffer } from '../invitations/invitations.models';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink, Icon, PageHeaderComponent, TranslatePipe],
   template: `
-    <div class="picker">
+    <div class="acme-picker">
       <app-page-header [title]="'console.accounts.picker_title' | t" />
 
       <!--
@@ -47,9 +47,9 @@ import { InvitationOffer } from '../invitations/invitations.models';
         screen shows the same offer in the same card.
       -->
       @for (i of invitations.mine(); track i.accountId) {
-        <section class="kit-card invite">
-          <kit-icon name="mail" class="invite-icon" />
-          <div class="invite-text">
+        <section class="kit-card acme-invite">
+          <kit-icon name="mail" class="acme-invite-icon" />
+          <div class="acme-invite-text">
             <strong>{{ 'console.invitations.invited_to' | t: { account: i.account } }}</strong>
             <span class="kit-hint">{{ 'console.invitations.as_until' | t: { email: i.email, expires: expiry(i) } }}</span>
           </div>
@@ -63,7 +63,7 @@ import { InvitationOffer } from '../invitations/invitations.models';
       @if (accounts.accounts().length > 0) {
         <!-- A filter rather than a scroll, once there are enough of them to scroll (C12). -->
         @if (accounts.accounts().length > 5) {
-          <label class="kit-search filter">
+          <label class="kit-search acme-filter">
             <kit-icon name="search" />
             <input
               type="search"
@@ -77,20 +77,20 @@ import { InvitationOffer } from '../invitations/invitations.models';
           </label>
         }
 
-        <div class="cards">
+        <div class="acme-cards">
           @for (a of shown(); track a.id) {
             <!--
               The whole card is the control: a button, so it is focusable and Enter/Space choose it.
               The icon and the word come from accountLabel/accountIcon in shared, the same pair the
               switcher renders.
             -->
-            <button type="button" class="kit-card acct" [attr.title]="a.kind === 'team' ? a.slug : null" [disabled]="a.suspended" (click)="choose(a)">
-              <span class="acct-icon"><kit-icon [name]="icon(a)" /></span>
-              <span class="acct-body">
-                <span class="acct-name">
-                  @if (a.kind === 'team') { <span class="visually-hidden">{{ 'console.accounts.team_account' | t }} </span> }{{ label(a) }}
+            <button type="button" class="kit-card acme-acct" [attr.title]="a.kind === 'team' ? a.slug : null" [disabled]="a.suspended" (click)="choose(a)">
+              <span class="acme-acct-icon"><kit-icon [name]="icon(a)" /></span>
+              <span class="acme-acct-body">
+                <span class="acme-acct-name">
+                  @if (a.kind === 'team') { <span class="acme-visually-hidden">{{ 'console.accounts.team_account' | t }} </span> }{{ label(a) }}
                 </span>
-                <span class="acct-meta">
+                <span class="acme-acct-meta">
                   @if (a.suspended) {
                     <span class="kit-pill warn">{{ 'console.accounts.suspended' | t }}</span>
                   }
@@ -104,7 +104,7 @@ import { InvitationOffer } from '../invitations/invitations.models';
                   }
                 </span>
               </span>
-              <kit-icon name="chevron-right" class="acct-go" />
+              <kit-icon name="chevron-right" class="acme-acct-go" />
             </button>
           } @empty {
             <p class="kit-empty">{{ 'console.accounts.no_match' | t: { query: query() } }}</p>

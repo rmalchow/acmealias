@@ -72,7 +72,7 @@ export interface ApiKeyCreateData {
       @if (!system) {
       <div>
         @if (nodeAddresses().length) {
-          <div class="pin">
+          <div class="acme-pin">
             <kit-toggle [checked]="restrictToNodes" (changed)="restrictToNodes = $event">{{ 'console.keys.only_from_nodes' | t }}</kit-toggle>
             <app-help-hint
               [heading]="'console.keys.only_from_nodes' | t"
@@ -90,23 +90,23 @@ export interface ApiKeyCreateData {
             only correct — somebody's first act on a new project may well be to make a key before
             adding a node, and they would meet a refusal that reads as a broken key.
           -->
-          <p class="kit-hint pin-hint">{{ 'console.keys.add_node_hint' | t }}</p>
+          <p class="kit-hint acme-pin-hint">{{ 'console.keys.add_node_hint' | t }}</p>
         }
       </div>
       }
 
       <app-field [label]="'console.keys.allowed_networks' | t" [optional]="true">
         @if (networks().length) {
-          <div class="chips">
+          <div class="acme-chips">
             @for (n of networks(); track n; let i = $index) {
               <span class="kit-pill kit-mono">
                 {{ n }}
-                <button type="button" class="chip-x" [attr.aria-label]="'console.keys.remove_network' | t: { network: n }" (click)="removeNetwork(i)"><kit-icon name="x" /></button>
+                <button type="button" class="acme-chip-x" [attr.aria-label]="'console.keys.remove_network' | t: { network: n }" (click)="removeNetwork(i)"><kit-icon name="x" /></button>
               </span>
             }
           </div>
         }
-        <div class="cidr-row">
+        <div class="acme-cidr-row">
           <input
             name="cidr"
             class="kit-mono"

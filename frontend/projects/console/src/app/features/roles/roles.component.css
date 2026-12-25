@@ -4,13 +4,13 @@
   gap: var(--space-5);
 }
 
-.in-card {
+.acme-in-card {
   margin: var(--space-3) var(--space-4) 0;
 }
 
 /* The role and its pencil, or the picker with Save and Cancel: one fixed box either way, so opening
  * the editor moves nothing in the row or the column. */
-.assign {
+.acme-assign {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -19,70 +19,70 @@
 
 /* The picker has the fixed width; the role as text only its own, so the pencil or the lock follows
  * the name rather than standing off at the end of an empty box. */
-.assign select {
+.acme-assign select {
   width: 11rem;
   flex: none;
   min-width: 0;
 }
 
-.assign .current {
+.acme-assign .acme-current {
   flex: 0 1 auto;
   max-width: 11rem;
   min-width: 0;
 }
 
-.assign .current > .kit-clip {
+.acme-assign .acme-current > .kit-clip {
   display: block;
 }
 
-.lock {
+.acme-lock {
   display: inline-flex;
   color: var(--color-text-muted);
 }
 
-.row-error {
+.acme-row-error {
   margin: var(--space-1) 0 0;
 }
 
 
 
-.kit-pill.scoped {
+.kit-pill.acme-scoped {
   background: transparent;
   outline: 1px solid currentColor;
   outline-offset: -1px;
 }
 
-.kit-card-foot .email {
+.kit-card-foot .acme-email {
   flex: 1 1 16rem;
   width: auto;
   max-width: 22rem;
 }
 
 /* The unrestricted role's one pill spans every area column, so it reads as all of them. */
-.kit-pill.span {
+.kit-pill.acme-span {
   display: flex;
   justify-content: center;
   width: 100%;
   box-sizing: border-box;
 }
 
-.levels > .kit-pill + .kit-pill {
+.acme-levels > .kit-pill + .kit-pill {
   margin-left: var(--space-1);
 }
 
 /* Stacked (below the list's 64rem columns) the role has the row's width: the picker takes its line and Save
  * and Cancel wrap under it. An area the role holds nothing in is no line at all when stacked. */
-@media (max-width: 63.9375rem) {
-  .assign {
+@media (max-width: 64rem) {
+  .acme-assign {
     flex-wrap: wrap;
   }
 
-  .assign select {
+  .acme-assign select {
     width: auto;
     flex: 1 1 8rem;
   }
 
-  .kit-data-cell.cell.none {
+  .kit-data-cell.acme-cell.acme-none {
     display: none;
   }
 }

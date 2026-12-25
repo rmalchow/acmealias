@@ -49,18 +49,18 @@ const ICONS_BY_TYPE: Record<'info' | 'warning' | 'error' | 'success', IconName> 
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet, Icon],
   template: `
-    <div class="kit-notice box" [class]="tone()" [class.collapsed]="!open()">
+    <div class="kit-notice acme-box" [class]="tone()" [class.collapsed]="!open()">
       <!--
         The heading IS the control: a separate chevron button beside it would be a second target for
         one action. aria-expanded makes that legible to a screen reader; the chevron is decoration.
       -->
-      <button type="button" class="toggle" [attr.aria-expanded]="open()" (click)="toggle()">
+      <button type="button" class="acme-toggle" [attr.aria-expanded]="open()" (click)="toggle()">
         <kit-icon class="lead" [name]="icon()" />
-        <span class="heading">{{ heading() }}</span>
-        <kit-icon class="chevron" name="chevron-down" />
+        <span class="acme-heading">{{ heading() }}</span>
+        <kit-icon class="acme-chevron" name="chevron-down" />
       </button>
       @if (open()) {
-        <div class="text">
+        <div class="acme-text">
           @if (body(); as tpl) {
             <ng-container *ngTemplateOutlet="tpl" />
           } @else {

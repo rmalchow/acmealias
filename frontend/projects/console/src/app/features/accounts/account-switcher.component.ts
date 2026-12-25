@@ -43,15 +43,15 @@ import { accountIconName, filterAccounts } from './account-view';
       [disabled]="switching()"
       (opened)="opened()"
     >
-      <span trigger class="current">
+      <span trigger class="acme-current">
         @if (current(); as a) {
           <kit-icon [name]="icon(a)" />
-          <span class="name" [attr.title]="label(a)">{{ label(a) }}</span>
+          <span class="acme-name" [attr.title]="label(a)">{{ label(a) }}</span>
         } @else {
           <!-- No selection: the picker is the only screen reachable in that state. -->
-          <span class="name">{{ 'console.accounts.picker_title' | t }}</span>
+          <span class="acme-name">{{ 'console.accounts.picker_title' | t }}</span>
         }
-        <kit-icon name="chevron-down" class="chev" />
+        <kit-icon name="chevron-down" class="acme-chev" />
       </span>
 
       @if (error(); as e) {
@@ -60,7 +60,7 @@ import { accountIconName, filterAccounts } from './account-view';
 
       <!-- A filter rather than a scroll, once there are enough accounts to scroll. -->
       @if (searchable()) {
-        <label class="kit-search filter">
+        <label class="kit-search acme-filter">
           <kit-icon name="search" />
           <input
             #filter
@@ -84,12 +84,12 @@ import { accountIconName, filterAccounts } from './account-view';
           (click)="choose(a.id)"
         >
           <kit-icon [name]="icon(a)" />
-          <span class="item-name">{{ label(a) }}</span>
+          <span class="acme-item-name">{{ label(a) }}</span>
           @if (a.suspended) {
             <span class="kit-pill warn">{{ 'console.accounts.suspended' | t }}</span>
           }
           @if (a.id === current()?.id) {
-            <kit-icon name="check" class="tick" />
+            <kit-icon name="check" class="acme-tick" />
           }
         </button>
       } @empty {

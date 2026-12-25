@@ -44,22 +44,22 @@ const OUTCOMES: Record<StaffPublication['outcome'], { label: string; tone: Tone 
     @if (error(); as e) {
       <p class="kit-notice bad" role="alert">{{ e }}</p>
     } @else {
-      <section class="kit-card use" [attr.aria-busy]="loading()">
-        <div class="figures">
-          <div class="fig"><span class="n">{{ d()?.use?.challenges ?? '\u00a0' }}</span><span class="kit-hint">{{ 'admin.figure.challenges' | t }}</span></div>
-          <div class="fig"><span class="n">{{ d()?.use?.queries ?? '\u00a0' }}</span><span class="kit-hint">{{ 'admin.figure.queries' | t }}</span></div>
-          <div class="fig" [class.warn]="!!d()?.use?.unqueried"><span class="n">{{ d()?.use?.unqueried ?? '\u00a0' }}</span><span class="kit-hint">{{ 'admin.status.unqueried' | t }}</span></div>
-          <div class="fig"><span class="n" [appTooltip]="exact(d()?.use?.lastPublishedAt ?? null)" [appTooltipTruncated]="false">{{ d() ? ago(d()!.use.lastPublishedAt) : '\u00a0' }}</span><span class="kit-hint">{{ 'admin.figure.last_use' | t }}</span></div>
-          <div class="fig"><span class="n">{{ d() ? signed(d()!.use.challenges - d()!.use.previous) : '\u00a0' }}</span><span class="kit-hint">{{ 'admin.domain.vs_days' | t: { days: days() } }}</span></div>
-          <app-staff-period class="period" [days]="days()" (daysChange)="days.set($event)" />
+      <section class="kit-card acme-use" [attr.aria-busy]="loading()">
+        <div class="acme-figures">
+          <div class="acme-fig"><span class="acme-n">{{ d()?.use?.challenges ?? '\u00a0' }}</span><span class="kit-hint">{{ 'admin.figure.challenges' | t }}</span></div>
+          <div class="acme-fig"><span class="acme-n">{{ d()?.use?.queries ?? '\u00a0' }}</span><span class="kit-hint">{{ 'admin.figure.queries' | t }}</span></div>
+          <div class="acme-fig" [class.warn]="!!d()?.use?.unqueried"><span class="acme-n">{{ d()?.use?.unqueried ?? '\u00a0' }}</span><span class="kit-hint">{{ 'admin.status.unqueried' | t }}</span></div>
+          <div class="acme-fig"><span class="acme-n" [appTooltip]="exact(d()?.use?.lastPublishedAt ?? null)" [appTooltipTruncated]="false">{{ d() ? ago(d()!.use.lastPublishedAt) : '\u00a0' }}</span><span class="kit-hint">{{ 'admin.figure.last_use' | t }}</span></div>
+          <div class="acme-fig"><span class="acme-n">{{ d() ? signed(d()!.use.challenges - d()!.use.previous) : '\u00a0' }}</span><span class="kit-hint">{{ 'admin.domain.vs_days' | t: { days: days() } }}</span></div>
+          <app-staff-period class="acme-period" [days]="days()" (daysChange)="days.set($event)" />
         </div>
-        <app-sparkline class="chart" [values]="d()?.use?.daily ?? zeros()" [labels]="dayLabels()" [fluid]="true" [height]="64"
+        <app-sparkline class="acme-chart" [values]="d()?.use?.daily ?? zeros()" [labels]="dayLabels()" [fluid]="true" [height]="64"
           [label]="tr('admin.domain.chart_label', { n: d()?.use?.challenges ?? 0, days: days() })" />
-        <div class="axis kit-hint"><span>{{ 'admin.domain.days_ago' | t: { days: days() } }}</span><span>{{ 'admin.domain.today' | t }}</span></div>
+        <div class="acme-axis kit-hint"><span>{{ 'admin.domain.days_ago' | t: { days: days() } }}</span><span>{{ 'admin.domain.today' | t }}</span></div>
         @if (d(); as x) {
-          <dl class="where">
+          <dl class="acme-where">
             <dt>{{ 'admin.col.account' | t }}</dt>
-            <dd class="row"><a class="kit-clip" [routerLink]="['/accounts', x.account.id]">{{ x.account.name }}</a><span class="kit-pill">{{ x.account.kind }}</span>
+            <dd class="acme-row"><a class="kit-clip" [routerLink]="['/accounts', x.account.id]">{{ x.account.name }}</a><span class="kit-pill">{{ x.account.kind }}</span>
               @if (x.account.suspended) { <span class="kit-pill bad">{{ 'admin.status.suspended' | t }}</span> }</dd>
             <dt>{{ 'admin.col.project' | t }}</dt>
             <dd class="kit-clip" [appTooltip]="x.project.name">{{ x.project.slug }} · {{ x.project.name }}</dd>
@@ -75,7 +75,7 @@ const OUTCOMES: Record<StaffPublication['outcome'], { label: string; tone: Tone 
       </section>
 
       <!-- The tabs sit right above the table they switch; the period above belongs to the card. -->
-      <nav class="kit-tabs tabs" [attr.aria-label]="'admin.domain.nav_label' | t">
+      <nav class="kit-tabs acme-tabs" [attr.aria-label]="'admin.domain.nav_label' | t">
         @for (t of tabs; track t.id) {
           <a [routerLink]="[]" [queryParams]="{ tab: t.id === 'publications' ? null : t.id, days: days() === 30 ? null : days() }" [attr.aria-current]="current() === t.id ? 'page' : null">
             <kit-icon [name]="t.icon" />{{ t.label }}
@@ -97,7 +97,7 @@ const OUTCOMES: Record<StaffPublication['outcome'], { label: string; tone: Tone 
                       <span [appTooltip]="exact(p.publishedAt)" [appTooltipTruncated]="false">{{ ago(p.publishedAt) }}</span>
                     </kit-data-cell>
                     <kit-data-cell [column]="cols.names">
-                      <span class="names">
+                      <span class="acme-names">
                         @for (n of p.names; track n) {
                           <app-chip kind="client" icon="globe" [name]="n" />
                         } @empty {

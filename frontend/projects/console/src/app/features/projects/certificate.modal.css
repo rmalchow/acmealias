@@ -7,12 +7,12 @@ h3 {
   font-size: var(--font-size-m);
 }
 
-.address {
+.acme-address {
   padding: var(--space-3) 0;
   border-top: 1px solid var(--color-border);
 }
 
-.head {
+.acme-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -20,7 +20,7 @@ h3 {
   margin-bottom: var(--space-2);
 }
 
-.stamp {
+.acme-stamp {
   margin-left: auto;
 }
 

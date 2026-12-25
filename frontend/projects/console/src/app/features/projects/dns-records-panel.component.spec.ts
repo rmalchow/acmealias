@@ -70,12 +70,12 @@ describe('DnsRecordsPanelComponent', () => {
     fixture.componentRef.setInput('checks', null);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('textarea.zone-text')).toBeNull();
-    expect(el.querySelector('.zone-toggle')!.getAttribute('aria-expanded')).toBe('false');
+    expect(el.querySelector('textarea.acme-zone-text')).toBeNull();
+    expect(el.querySelector('.acme-zone-toggle')!.getAttribute('aria-expanded')).toBe('false');
 
-    el.querySelector<HTMLButtonElement>('.zone-toggle')!.click();
+    el.querySelector<HTMLButtonElement>('.acme-zone-toggle')!.click();
     fixture.detectChanges();
-    const area = el.querySelector<HTMLTextAreaElement>('textarea.zone-text')!;
+    const area = el.querySelector<HTMLTextAreaElement>('textarea.acme-zone-text')!;
     expect(area.readOnly).toBe(true);
     expect(area.rows).toBe(6);
     const lines = area.value.split('\n');
@@ -97,8 +97,8 @@ describe('DnsRecordsPanelComponent', () => {
     const fixture = TestBed.createComponent(DnsRecordsPanelComponent);
     fixture.componentRef.setInput('domains', [domain()]);
     fixture.detectChanges();
-    const name = fixture.nativeElement.querySelector('.kit-data-row[data-record] .kit-data-cell .wrap') as HTMLElement;
-    const segs = Array.from(name.querySelectorAll('.seg')).map((e) => e.textContent);
+    const name = fixture.nativeElement.querySelector('.kit-data-row[data-record] .kit-data-cell .acme-wrap') as HTMLElement;
+    const segs = Array.from(name.querySelectorAll('.acme-seg')).map((e) => e.textContent);
     expect(segs).toEqual(['_acme-challenge.', 'shop.', 'example.', 'com']);
     expect(name.querySelectorAll('wbr').length).toBe(4);
   });
@@ -247,11 +247,11 @@ describe('DnsRecordsPanelComponent', () => {
     // CAA is marked optional beside its heading.
     expect(Array.from(el.querySelectorAll('h3 .kit-pill')).map((p) => p.textContent?.trim())).toContain('optional');
     const caaRow = el.querySelector('.kit-data-row[data-record="example.com"]')!;
-    const marks = caaRow.querySelectorAll('mark.ph');
+    const marks = caaRow.querySelectorAll('mark.acme-ph');
     expect(marks.length).toBe(2);
     expect(marks[0].textContent).toBe('YOUR-ACME-ACCOUNT-URL');
     // The copied value is still the whole value, placeholder included.
-    expect(caaRow.querySelector('.values .wrap')!.textContent).toBe('0 issue "letsencrypt.org; accounturi=YOUR-ACME-ACCOUNT-URL"');
+    expect(caaRow.querySelector('.acme-values .acme-wrap')!.textContent).toBe('0 issue "letsencrypt.org; accounturi=YOUR-ACME-ACCOUNT-URL"');
     // The delegation target has no placeholder and no pill.
     expect(el.querySelector('.kit-data-row[data-record^="_acme"] button.kit-pill')).toBeNull();
 
@@ -280,7 +280,7 @@ describe('DnsRecordsPanelComponent', () => {
     await fixture.whenStable();
     vi.runAllTimers();
     const row = fixture.nativeElement.querySelector('.kit-data-row[data-record="_acme-challenge.shop.example.com"]');
-    expect(row.classList).toContain('flash');
+    expect(row.classList).toContain('acme-flash');
     expect(document.activeElement).toBe(row);
     fixture.nativeElement.remove();
     vi.useRealTimers();

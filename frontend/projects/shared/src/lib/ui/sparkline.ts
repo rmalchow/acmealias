@@ -27,7 +27,7 @@ interface Bar {
 @Component({
   selector: 'app-sparkline',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.fluid]': 'fluid()', '[style.height.px]': 'height()', '[style.width.px]': 'fluid() ? null : width()' },
+  host: { '[class.acme-fluid]': 'fluid()', '[style.height.px]': 'height()', '[style.width.px]': 'fluid() ? null : width()' },
   template: `
     <svg [attr.viewBox]="'0 0 ' + vw() + ' ' + height()" preserveAspectRatio="none" role="img" [attr.aria-label]="label()" focusable="false">
       <line class="kit-sparkline-base" x1="0" [attr.x2]="vw()" [attr.y1]="height() - 0.5" [attr.y2]="height() - 0.5" />
