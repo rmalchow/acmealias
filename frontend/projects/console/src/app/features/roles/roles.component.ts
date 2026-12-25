@@ -45,7 +45,7 @@ import { GRANT_AREAS, GrantArea, Member, Role } from './roles.models';
         <div class="kit-bar-start">
           <h2>{{ 'console.roles.heading_roles' | t }}<app-help-hint [heading]="'console.roles.heading_roles' | t" [paragraphs]="[('console.roles.roles_hint' | t)]" /></h2>
         </div>
-        <div class="kit-actions">
+        <div class="kit-bar-end">
           <button type="button" class="kit-btn primary" (click)="newRole()">
             <kit-icon name="plus" />
             {{ 'console.roles.new_role' | t }}

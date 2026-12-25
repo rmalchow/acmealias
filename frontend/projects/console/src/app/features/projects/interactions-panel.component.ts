@@ -32,7 +32,7 @@ import type { Tone } from '@acme/shared';
             />
           </h2>
         </div>
-        <div class="kit-actions">
+        <div class="kit-bar-end">
           <button type="button" [disabled]="paging.loading()" (click)="load()"><kit-icon name="refresh" /> {{ 'console.common.refresh' | t }}</button>
         </div>
       </header>

@@ -43,7 +43,7 @@ import { revokeKey, rotateKey } from './key-actions';
             />
           </h2>
         </div>
-        <div class="kit-actions">
+        <div class="kit-bar-end">
           <button type="button" class="kit-btn primary" [disabled]="!canWrite()" [appTooltip]="canWrite() ? null : NOT_PERMITTED" (click)="create()">
             <kit-icon name="plus" /> {{ 'console.keys.new_key' | t }}
           </button>

@@ -393,7 +393,7 @@ describe('ProjectDetailComponent', () => {
     const node = { id: 'n-1', label: 'edge-1', ipv4: '192.0.2.10', ipv6: '' };
     const fixture = open({ ...project(), nodes: [node], permittedActions: [CAN_WRITE] } as unknown as Project, 'overview');
     fixture.detectChanges();
-    const btn = fixture.nativeElement.querySelector('section[aria-labelledby="nodes-h"] .kit-actions button') as HTMLElement;
+    const btn = fixture.nativeElement.querySelector('section[aria-labelledby="nodes-h"] .kit-bar-end button') as HTMLElement;
     expect(btn.textContent).toContain('Add node');
   });
 

@@ -179,7 +179,7 @@ type TabId = (typeof TABS)[number]['id'];
           <!-- Not while the checklist's fourth step is still to do: that step has its own Add node,
                and two of them on one screen read as two different things (review round 5). -->
           @if (project()?.nodes?.length) {
-            <div class="kit-actions">
+            <div class="kit-bar-end">
               <span [appTooltip]="canWrite() ? null : NOT_PERMITTED">
                 <button type="button" [disabled]="!canWrite()" (click)="createNode()">
                   <kit-icon name="plus" /> {{ 'console.nodes.add_node' | t }}
@@ -261,7 +261,7 @@ type TabId = (typeof TABS)[number]['id'];
               />
             </h2>
           </div>
-          <div class="kit-actions">
+          <div class="kit-bar-end">
             <!--
               ONE CHECK FOR THE WHOLE TAB (review round 2). There were three: Recheck here, and a
               Check DNS on each of the two record tables below, each asking a different subset and
