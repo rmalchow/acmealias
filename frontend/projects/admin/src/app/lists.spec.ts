@@ -174,7 +174,7 @@ describe('Staff lists', () => {
     fixture.detectChanges();
     const cell = (fixture.nativeElement as HTMLElement).querySelector('.kit-data-cell.end app-staff-use-cell')!.closest<HTMLElement>('.kit-data-cell')!;
     expect(cell.querySelector('app-sparkline')).not.toBeNull();
-    expect(cell.textContent).toContain('+5');
+    expect(cell.textContent).toContain('9 challenges');
     expect([...cell.querySelectorAll('.kit-pill.warn')].map((p) => p.textContent?.trim())).toEqual(['2 not resolving']);
   });
 });

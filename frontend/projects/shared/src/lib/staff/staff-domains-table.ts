@@ -13,7 +13,7 @@ import { ago, day, exactTime } from '../ui/when';
 import { TranslatePipe, t } from '../i18n/i18n';
 import { apiErrorMessage } from '../core/api.service';
 import { API_ROOT } from '../core/api-root';
-import { StaffUseCell, trendOf } from './staff-card';
+import { StaffUseCell } from './staff-card';
 import { countOf, parseStateCounts, staffListWithHeaders, unfilteredCount } from './staff-controls';
 import { bindListToUrl } from './staff-url-state';
 import type { StaffDomain, StaffDomainFilterState, StaffDomainState, StaffDomainStateCounts, StaffPeriod } from './staff.models';
@@ -43,11 +43,6 @@ export function addedByLabel(d: StaffDomain): string {
     default:
       return '—';
   }
-}
-
-/** "+3" / "−2" against the previous period, or "" when there is nothing to compare. */
-export function trend(d: StaffDomain): string {
-  return trendOf(d.use.challenges, d.use.previous);
 }
 
 /**
@@ -80,9 +75,9 @@ export function trend(d: StaffDomain): string {
             <input type="search" name="q" size="16" [attr.aria-label]="'shared.domains.filter_label' | t" [attr.placeholder]="'shared.domains.filter' | t" autocomplete="off"
               [ngModel]="q()" (ngModelChange)="typed($event)" />
           </label>
-          <div class="kit-seg" role="group">
+          <div role="group">
             @for (s of stateFilters; track s.value) {
-              <button type="button" [class.is-active]="state() === s.value"
+              <button type="button" class="kit-pill" [class]="'kit-pill ' + s.tone + (state() === s.value ? ' is-active' : '')"
                 [attr.aria-pressed]="state() === s.value" [appTooltip]="s.hint | t" [appTooltipTruncated]="false" (click)="pickState(s.value)">
                 {{ counts() ? countOf(s.value) : '' }} {{ s.label | t }}
               </button>

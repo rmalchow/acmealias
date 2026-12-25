@@ -312,3 +312,11 @@ th.num .kit-sort { flex-direction: row-reverse;
 }
 }
 
+
+/* A status pill that is a button (the Domains filter). The kit draws the pill; a button needs its
+   own font, border and cursor. Until the kit draws button pills itself. */
+button.kit-pill {
+  font-family: inherit;
+  border: 0;
+  cursor: pointer;
+}

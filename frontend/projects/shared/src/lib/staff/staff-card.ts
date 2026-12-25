@@ -56,13 +56,6 @@ export function dots(...parts: (string | null | undefined | false)[]): string {
   return parts.filter(Boolean).join(' · ');
 }
 
-/** "+3" / "−2" against the previous period, or "" when there is nothing to compare. */
-export function trendOf(n: number, previous: number | null | undefined): string {
-  const delta = n - (previous ?? 0);
-  if (delta === 0 || (n === 0 && !previous)) return '';
-  return delta > 0 ? `+${delta}` : `−${-delta}`;
-}
-
 /**
  * <app-staff-use-cell [daily]="d.use.daily" [n]="d.use.challenges" [previous]="d.use.previous"
  * [days]="30" unit="challenge">second line</app-staff-use-cell>: the "how often" cell every staff list
@@ -77,16 +70,13 @@ export function trendOf(n: number, previous: number | null | undefined): string 
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'cell' },
   template: `
-    @if (n()) {
-      <span class="line" [appTooltip]="hint()" [appTooltipTruncated]="false">
-        <app-sparkline [values]="daily()" [label]="hint()" />
-        <span class="count">{{ n() }}</span>
-        <span class="kit-hint delta">{{ delta() }}</span>
+    <span class="use" [appTooltip]="n() ? hint() : none()" [appTooltipTruncated]="false">
+      @if (n()) { <app-sparkline [values]="daily()" [label]="hint()" /> }
+      <span class="figures">
+        <span class="count" [class.kit-hint]="!n()">{{ n() ? countText() : '—' }}</span>
+        <span class="sub"><ng-content /></span>
       </span>
-    } @else {
-      <span class="line kit-hint" [appTooltip]="none()" [appTooltipTruncated]="false">—</span>
-    }
-    <span class="sub"><ng-content /></span>
+    </span>
   `,
   styleUrl: './staff-card.css',
 })
@@ -98,7 +88,8 @@ export class StaffUseCell {
   /** The plural noun of what is counted: "challenges", "changes". */
   readonly unit = input<CountUnit>('challenge');
 
-  protected readonly delta = computed(() => trendOf(this.n(), this.previous()));
+  /** "8 challenges", beside the graph; the change against the period before is in the tooltip. */
+  protected readonly countText = computed(() => count(this.n(), this.unit()));
   /** The tooltip and what a screen reader hears for the cell. */
   protected readonly hint = computed(() => {
     const busiest = Math.max(0, ...(this.daily() ?? []));
