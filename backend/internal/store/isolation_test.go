@@ -49,6 +49,12 @@ var crossAccountReaders = map[string]string{
 	"AppendAuditEntry":             "the entry carries its own account and is written inside the caller's transaction",
 	"CrossAccount":                 "the escape itself",
 	"StampSignIn":                  "a user is global (design P18); it stamps the person's own row at sign-in, before any scope exists",
+	// The instance theme is one row for the whole deployment (id = 1): public branding that
+	// belongs to no account. It is read signed in or not, and written only by the staff guard.
+	"GetStaffTheme":        "the instance theme is one row for the deployment, not an account's data; read publicly",
+	"PatchStaffTheme":      "the instance theme is one row for the deployment; written only behind the staff guard",
+	"SetStaffThemeLogo":    "the instance theme's logo is the same one row; written only behind the staff guard",
+	"DeleteStaffThemeLogo": "the instance theme's logo is the same one row; written only behind the staff guard",
 
 	// The staff console reads every account by construction (staff-activity
 	// D6); each of these runs inside CrossAccount and is reached only through
