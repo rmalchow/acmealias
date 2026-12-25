@@ -19,7 +19,7 @@
   sent, and the one screen that answers "which account am I about to work in". The mark is the way out of
   wherever you are, and out of an account is the picker.
 -->
-<kit-top-bar href="/accounts" name="AcmeAlias" [brand]="brand()" [style.--accent]="accent()" [sub]="'console.shell.sub' | t" [skipLabel]="'shared.shell.skip' | t" skipTarget="main">
+<kit-top-bar href="/accounts" name="AcmeAlias" [brand]="brand()" [sub]="'console.shell.sub' | t" [skipLabel]="'shared.shell.skip' | t" skipTarget="main">
   <kit-global-search [label]="'console.search.label' | t" />
   <kit-lang-menu end [languages]="languages" [current]="lang" (choose)="switchLanguage($event)" [buttonLabel]="'shared.shell.language' | t"
     [menuLabel]="'shared.shell.languages' | t" />

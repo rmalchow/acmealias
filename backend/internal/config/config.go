@@ -231,9 +231,9 @@ type Config struct {
 	// press sign in", which on a shared machine is not what anybody means by it
 	// — and RP-initiated logout returns the browser to this URL.
 	//
-	// It is the marketing site rather than the console: the console's every
-	// route now answers 401, so landing there shows a signed-out shell whose
-	// only useful control is the one that signs you back in.
+	// It is the console's own root unless the marketing site is switched on by
+	// naming it here: the console answers a signed-out visitor with its sign-in
+	// screen, so that is where a sign-out belongs. Default: the console's root.
 	//
 	// A setting and not a constant because the identity provider must have the
 	// exact string registered as a post-logout redirect URI (it refuses an

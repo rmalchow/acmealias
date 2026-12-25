@@ -137,9 +137,9 @@ oidc:
   # the identity provider as well as here, and this is the URL the provider
   # returns the browser to — so the exact string below has to be registered on
   # the OIDC application as a post-logout redirect URI, or the provider refuses
-  # it. The marketing site rather than the console: the console has just
-  # started answering 401 to everything.
-  post_logout_redirect_url: '${ACME_POST_LOGOUT_REDIRECT_URL:http://www.localhost}'
+  # it. The console's own root by default. The marketing site is OFF unless
+  # ACME_POST_LOGOUT_REDIRECT_URL names it; then sign-out goes there instead.
+  post_logout_redirect_url: '${ACME_POST_LOGOUT_REDIRECT_URL:http://console.localhost/}'
 
   session_idle_timeout: '${ACME_SESSION_IDLE_TIMEOUT:1h}'
   session_max_lifetime: '${ACME_SESSION_MAX_LIFETIME:8h}'

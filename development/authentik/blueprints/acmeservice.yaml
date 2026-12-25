@@ -883,6 +883,10 @@ entries:
         # unregistered post_logout_redirect_uri, so the marketing site has to be
         # named — but it is named as a LOGOUT uri (below), which is a separate
         # list from the authorization one the callback is registered in.
+        # The console's own root: where sign-out lands by default (ACME_POST_LOGOUT_REDIRECT_URL).
+        - url: http://console.localhost/
+          matching_mode: strict
+          redirect_uri_type: logout
         - url: http://www.localhost
           matching_mode: strict
           # `logout`, NOT the default `authorization` — authentik 2026.8 types
@@ -983,6 +987,10 @@ entries:
         # unregistered post_logout_redirect_uri, so the marketing site has to be
         # named — but it is named as a LOGOUT uri (below), which is a separate
         # list from the authorization one the callback is registered in.
+        # The console's own root: where sign-out lands by default (ACME_POST_LOGOUT_REDIRECT_URL).
+        - url: http://console.localhost/
+          matching_mode: strict
+          redirect_uri_type: logout
         - url: http://www.localhost
           matching_mode: strict
           # `logout`, NOT the default `authorization` — authentik 2026.8 types

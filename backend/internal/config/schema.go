@@ -153,11 +153,11 @@ func (oidcBlock) Defaults() map[string]any {
 		"groups_claim":         "groups",
 		"session_idle_timeout": time.Hour,
 		"session_max_lifetime": 8 * time.Hour,
-		// The development stack's marketing site (the `www` service). A default
-		// rather than a required setting because every deployment needs SOME
-		// landing page and "/" — today's behaviour — is the one answer that is
-		// wrong everywhere: it is the console the person has just left.
-		"post_logout_redirect_url": "http://www.localhost",
+		// The console's own root. Signing out lands there, always, unless the
+		// deployment switches the marketing site on by naming it here (the
+		// marketing site is off by default). The development stack registers
+		// this address with the identity provider as a logout URI.
+		"post_logout_redirect_url": "http://console.localhost/",
 	}
 }
 

@@ -104,7 +104,6 @@ export class AppComponent {
   private readonly instance = inject(InstanceTheme);
   /** The customer bar: the instance's logo and wordmark on the light or dark bar the scheme picks; the default mark takes the accent. */
   readonly brand = computed<ThemeBrand>(() => ({ wordmark: this.instance.wordmark(), logo_url: this.instance.logoUrl(), topbar: 'follow' }));
-  readonly accent = this.instance.accent;
 
   constructor() {
     inject(KIT_LANGUAGE).set(this.lang);

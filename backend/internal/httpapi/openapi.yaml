@@ -384,6 +384,57 @@ paths:
                   staff: { type: boolean }
                   staffConsoleUrl: { type: string, nullable: true, format: uri }
 
+  /theme:
+    get:
+      summary: The instance's theme, for everybody, signed in or not
+      description: |
+        The wordmark and accent in effect, the factory default, and which of them the instance has set
+        itself. Public on purpose: the sign-in screen shows the instance's branding before anybody is
+        signed in. `logo.url` is the public logo address, or `null` when no logo is uploaded.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [wordmark, accent, logo, factory, own]
+                properties:
+                  wordmark: { type: string }
+                  accent: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
+                  logo:
+                    nullable: true
+                    type: object
+                    required: [url, content_type]
+                    properties:
+                      url: { type: string }
+                      content_type: { type: string, enum: [image/png, image/jpeg, image/webp] }
+                  factory:
+                    type: object
+                    properties:
+                      wordmark: { type: string }
+                      accent: { type: string }
+                  own:
+                    type: object
+                    properties:
+                      wordmark: { type: boolean }
+                      accent: { type: boolean }
+                      logo: { type: boolean }
+  /theme/logo:
+    get:
+      summary: The instance's logo image, for everybody, signed in or not
+      description: |
+        The uploaded logo, as the image it was uploaded as. `404` when no logo is uploaded, in which case
+        the built-in mark is shown.
+      responses:
+        "200":
+          description: The logo image
+          content:
+            image/png: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+        "404":
+          $ref: "#/components/responses/NotFound"
   /accounts:
     get:
       summary: The accounts this person belongs to

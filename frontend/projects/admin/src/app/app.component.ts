@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import {
@@ -52,7 +52,7 @@ export function staffNav(): StaffNavItem[] {
     @if (session.signedOut()) {
       <app-signed-out [blurb]="'admin.signed_out.blurb' | t" [action]="'admin.signed_out.action' | t" idpLabel="auth.localhost" />
     } @else if (session.me(); as me) {
-      <kit-top-bar href="/" name="AcmeAlias" [brand]="brand()" [style.--accent]="accent()" [sub]="'admin.staff_badge' | t" [skipLabel]="'shared.shell.skip' | t" skipTarget="main">
+      <kit-top-bar href="/" name="AcmeAlias" [brand]="brand()" [sub]="'admin.staff_badge' | t" [skipLabel]="'shared.shell.skip' | t" skipTarget="main">
         <kit-global-search [label]="'admin.search.label' | t" (chosen)="open($event.provider, $event.result)" />
         <kit-lang-menu end [languages]="languages" [current]="lang" (choose)="switchLanguage($event)" [buttonLabel]="'shared.shell.language' | t"
           [menuLabel]="'shared.shell.languages' | t" />
@@ -95,9 +95,8 @@ export class AppComponent {
   private readonly router = inject(Router);
   protected readonly nav = staffNav();
   private readonly instance = inject(InstanceTheme);
-  /** The staff bar: the instance's logo and wordmark, on the accent bar. */
-  protected readonly brand = computed<ThemeBrand>(() => ({ wordmark: this.instance.wordmark(), logo_url: this.instance.logoUrl(), topbar: 'accent' }));
-  protected readonly accent = this.instance.accent;
+  /** The staff bar is the same bar as the customer's: the instance's logo and wordmark on the light or dark bar. */
+  protected readonly brand = computed<ThemeBrand>(() => ({ wordmark: this.instance.wordmark(), logo_url: this.instance.logoUrl(), topbar: 'follow' }));
 
   /** The sign-out link: the same address the session's sign-out goes to, which a menu item can link to. */
   protected readonly signOutHref = logoutUrl(inject(API_ROOT));
@@ -110,10 +109,8 @@ export class AppComponent {
     inject(KIT_LANGUAGE).set(this.lang);
     // The browser's tab title is a text too (ci-ux 5.1): it is set here, not in index.html.
     inject(Title).setTitle(t('admin.page_title'));
-    // Only staff read the theme. A failed read leaves the factory default on the bar.
-    effect(() => {
-      if (this.session.me()?.staff) void this.instance.reload().catch(() => undefined);
-    });
+    // The theme is public, so it is read for everybody. A failed read keeps the factory default.
+    void this.instance.reload().catch(() => undefined);
   }
 
   /** The language is read when the page loads (provideLocale), so the switch keeps the pick and loads the page again. */

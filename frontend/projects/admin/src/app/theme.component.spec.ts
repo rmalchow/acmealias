@@ -11,6 +11,8 @@ provideLocale(KIT_MESSAGES, SHARED_MESSAGES, ADMIN_MESSAGES);
 
 const settle = () => new Promise((r) => setTimeout(r));
 const at = (path: string) => (r: { url: string }) => r.url === `/api/admin${path}`;
+// The read is the public one (the shared theme service reads it for everyone); the saves go to the staff API.
+const readTheme = (r: { url: string; method: string }) => r.method === 'GET' && r.url === '/api/v1/theme';
 
 const saved: InstanceThemeState = {
   wordmark: 'Acme Web', accent: '#1e7d3a', logo: null,
@@ -36,7 +38,7 @@ describe('Instance theme page', () => {
   it('shows the saved wordmark, and an empty field shows the factory default as its hint', async () => {
     const f = TestBed.createComponent(ThemePage);
     f.detectChanges();
-    http.expectOne(at('/theme')).flush({ ...saved, own: { ...saved.own, wordmark: false } });
+    http.expectOne(readTheme).flush({ ...saved, own: { ...saved.own, wordmark: false } });
     await settle();
     f.detectChanges();
     const el: HTMLElement = f.nativeElement;
@@ -47,7 +49,7 @@ describe('Instance theme page', () => {
   it('saves only the field that changed, then reads the theme back', async () => {
     const f = TestBed.createComponent(ThemePage);
     f.detectChanges();
-    http.expectOne(at('/theme')).flush(saved);
+    http.expectOne(readTheme).flush(saved);
     await settle();
     f.detectChanges();
     const el: HTMLElement = f.nativeElement;
@@ -65,7 +67,7 @@ describe('Instance theme page', () => {
     expect(patch.request.body).toEqual({ wordmark: 'Mint Ops' });
     patch.flush({});
     await settle();
-    http.expectOne(at('/theme')).flush({ ...saved, wordmark: 'Mint Ops' });
+    http.expectOne(readTheme).flush({ ...saved, wordmark: 'Mint Ops' });
     await settle();
     f.detectChanges();
     expect(el.querySelector<HTMLInputElement>('#theme-wordmark')!.value).toBe('Mint Ops');

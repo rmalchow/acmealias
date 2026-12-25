@@ -3,6 +3,7 @@ import { AcmeMark } from './acme-mark';
 import { Icon } from '@pico/pico-uikit';
 import { TranslatePipe, t } from '../i18n/i18n';
 import { SessionService } from '../core/session.service';
+import { InstanceTheme } from '../core/instance-theme';
 
 /**
  * What somebody sees when they are not signed in.
@@ -44,8 +45,12 @@ import { SessionService } from '../core/session.service';
   imports: [AcmeMark, Icon, TranslatePipe],
   template: `
     <main class="out">
-      <app-acme-mark size="3rem" />
-      <h1>{{ product() }}</h1>
+      @if (instance.logoUrl(); as src) {
+        <img class="logo" [src]="src" alt="" />
+      } @else {
+        <app-acme-mark size="3rem" />
+      }
+      <h1>{{ product() ?? instance.wordmark() }}</h1>
       <p>{{ blurb() }}</p>
       <button type="button" class="kit-btn primary large" (click)="session.signIn()">
         <kit-icon name="log-in" />
@@ -58,8 +63,10 @@ import { SessionService } from '../core/session.service';
 })
 export class SignedOutComponent {
   protected readonly session = inject(SessionService);
+  protected readonly instance = inject(InstanceTheme);
 
-  readonly product = input<string>('AcmeAlias');
+  /** The name shown above the blurb; the instance's wordmark when none is given. */
+  readonly product = input<string | null>(null);
   readonly blurb = input<string>(t('shared.signed_out.blurb'));
 
   /** The button's label. The staff console says "Sign in": nobody signs up to be staff. */

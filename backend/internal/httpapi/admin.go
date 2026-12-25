@@ -154,8 +154,8 @@ func RegisterAdmin(e *echo.Echo, o AdminOptions) error {
 	//
 	// Where the GET sends the browser is the identity provider's end-session
 	// endpoint, so that signing out of the console signs the person out of the
-	// provider too; the provider then returns them to the marketing site
-	// (ACME_POST_LOGOUT_REDIRECT_URL). Ending only OUR session left the
+	// provider too; the provider then returns them to the console's root, or to
+	// the marketing site when ACME_POST_LOGOUT_REDIRECT_URL names it. Ending only OUR session left the
 	// provider's cookie standing, which made "sign out" mean "signed out until
 	// you press sign in" — fine alone at a desk, wrong on a shared machine.
 	//
