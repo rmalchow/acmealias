@@ -126,10 +126,6 @@ interface RecordRow {
               <span class="kit-pill optional">{{ 'console.dns.optional' | t }}</span>
             }
           </h3>
-          <span class="end zone kit-hint">
-            {{ 'console.dns.zone_file' | t }}
-            <app-copy-button [value]="zoneFile(t.rows)" [label]="'console.dns.copy_zone' | t: { table: t.title }" />
-          </span>
         </div>
         <!-- The same columns on both lists, so Delegation and CAA line up under each other, and fixed
              widths so a check that fills the Found column moves nothing. -->
@@ -298,10 +294,6 @@ export class DnsRecordsPanelComponent {
   protected readonly zoneOpen = signal(false);
   /** Every line of both lists, as one zone file. */
   protected readonly zoneText = computed(() => this.tables().flatMap((t) => t.rows.flatMap((r) => r.expected)).join('\n'));
-  /** Every line of one table, as a zone file takes them. */
-  protected zoneFile(rows: RecordRow[]): string {
-    return rows.flatMap((r) => r.expected).join('\n');
-  }
 
   /** The two tables, each only when it has rows: the template draws both from one block. */
   /**
