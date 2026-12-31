@@ -1,9 +1,9 @@
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, OnChanges, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ApiKey, ApiService, CAAStatus, CAN_ADMIN_PROJECT, CAN_WRITE, CertificateState, DelegationStatus, Dialogs, Domain, EntityChip, HelpHintComponent, Menu, LBNode, NOT_PERMITTED, PageHeaderComponent, Project, RecordCheck, Tooltip, VerificationResult, apiErrorMessage, confirm, exactTime, may, t, TranslatePipe } from '@acme/shared';
+import { ApiKey, ApiService, CAAStatus, CAN_ADMIN_PROJECT, CAN_WRITE, CertificateState, DelegationStatus, Dialogs, Domain, EntityChip, HelpHintComponent, Menu, LBNode, NOT_PERMITTED, PageHeaderComponent, Project, RecordCheck, Tooltip, VerificationResult, apiErrorMessage, confirm, exactTime, may, t, TranslatePipe } from '@picoalias/shared';
 import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
-import { toneOf } from '@acme/shared';
+import { toneOf } from '@picoalias/shared';
 import { openDomainEditor } from '../domains/domain-editor.component';
 import { ApiKeysPanelComponent } from '../apikeys/apikeys-panel.component';
 import { ProjectUsagePanelComponent } from '../reporting/project-usage-panel.component';
@@ -221,7 +221,7 @@ type TabId = (typeof TABS)[number]['id'];
         nothing else (review round 4); an old ?tab=settings link lands here.
 
         Disabled rather than hidden for somebody without the grant, like every other control in this
-        console (NOT_PERMITTED in @acme/shared): they learn where the capability lives. The server
+        console (NOT_PERMITTED in @picoalias/shared): they learn where the capability lives. The server
         refuses it regardless — project.admin follows membership of the account's unrestricted role.
 
         And disabled while the project holds domains, because the API declines that delete

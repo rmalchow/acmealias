@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@acme/shared';
+import { TranslatePipe } from '@picoalias/shared';
 import { AccountsService } from './accounts.service';
 
 /**

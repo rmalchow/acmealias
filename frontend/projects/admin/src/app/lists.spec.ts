@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
-import { API_ROOT, KIT_MESSAGES, SHARED_MESSAGES, SessionService, type Me, provideLocale } from '@acme/shared';
+import { API_ROOT, KIT_MESSAGES, SHARED_MESSAGES, SessionService, type Me, provideLocale } from '@picoalias/shared';
 import { AccountsComponent } from './accounts.component';
 import { PeopleComponent } from './people.component';
 import { StaffLogComponent } from './staff-log.component';

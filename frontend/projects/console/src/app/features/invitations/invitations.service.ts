@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { ApiService } from '@acme/shared';
+import { ApiService } from '@picoalias/shared';
 import { Invitation, InvitationOffer } from './invitations.models';
 
 /**

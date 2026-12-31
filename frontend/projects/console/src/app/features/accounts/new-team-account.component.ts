@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import { Account, Dialogs, InfoBoxComponent, NOT_IN_PERSONAL_ACCOUNT, PageHeaderComponent, TranslatePipe, openNameSlugModal, t } from '@acme/shared';
+import { Account, Dialogs, InfoBoxComponent, NOT_IN_PERSONAL_ACCOUNT, PageHeaderComponent, TranslatePipe, openNameSlugModal, t } from '@picoalias/shared';
 import { Icon } from '@pico/pico-uikit';
 import { AccountsService } from './accounts.service';
 

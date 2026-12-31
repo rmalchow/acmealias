@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { ApiService, AuditEntry } from '@acme/shared';
+import { ApiService, AuditEntry } from '@picoalias/shared';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AuditComponent } from './audit.component';
 import { ACTION_GROUPS } from './audit-vocab';
-import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@picoalias/shared';
 import { CONSOLE_MESSAGES } from '../../messages';
 
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);

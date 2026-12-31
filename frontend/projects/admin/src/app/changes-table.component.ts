@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { ApiService, type ChipKind, EntityChip, OffsetPaging, Pager, type StaffChange, type Tone, Tooltip, TranslatePipe, ago, bindListToUrl, exactTime, listFields, t } from '@acme/shared';
+import { ApiService, type ChipKind, EntityChip, OffsetPaging, Pager, type StaffChange, type Tone, Tooltip, TranslatePipe, ago, bindListToUrl, exactTime, listFields, t } from '@picoalias/shared';
 import { DataCell, DataList } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
 

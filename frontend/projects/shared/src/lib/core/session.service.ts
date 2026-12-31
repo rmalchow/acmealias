@@ -11,7 +11,7 @@ import { firstValueFrom } from 'rxjs';
  * The name of a role held IN THE SELECTED ACCOUNT.
  *
  * It was a union of four literals — the global vocabulary configured by
- * `ACME_ADMIN_GROUP` and its siblings. There is no such vocabulary any more
+ * `PICOALIAS_ADMIN_GROUP` and its siblings. There is no such vocabulary any more
  * (design C10): the four names survive as the default roles seeded into each new
  * team account, where the account's owner may rename, edit or delete them, so
  * any fixed set of literals here would be a claim the service no longer makes.
@@ -66,7 +66,7 @@ export const logoutUrl = (root: string) => `${root}/auth/logout`;
 export const LOGIN_URL = loginUrl('/api/v1');
 export const LOGOUT_URL = logoutUrl('/api/v1');
 
-const RETURN_TO = 'acmeservice.returnTo';
+const RETURN_TO = 'picoalias.returnTo';
 
 function currentUrl(): string {
   return location.pathname + location.search + location.hash;

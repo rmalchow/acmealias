@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { MessageComponent, accountGuard, t } from '@acme/shared';
+import { MessageComponent, accountGuard, t } from '@picoalias/shared';
 import { usableAccountGuard } from './features/accounts/account-kind.guard';
 
 /**

@@ -13,7 +13,7 @@ export interface InstanceThemeState {
 }
 
 /** Shown before the first answer, and when the read fails. It matches the server's factory default. */
-const FACTORY = { wordmark: 'AcmeAlias', accent: '#55ffdd' };
+const FACTORY = { wordmark: 'PicoAlias', accent: '#0b5cad' };
 
 /** The branding is public: both consoles read it signed in or not, so it has one address that does not depend on the app. */
 const THEME_URL = '/api/v1/theme';

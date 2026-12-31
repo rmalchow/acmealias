@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import {
-  Footer, Icon as KitIcon, KIT_LANGUAGE, KitGlobalSearch, KitLangMenu, Theme, TopBar, UserMenu,
+  Icon as KitIcon, KIT_LANGUAGE, KitGlobalSearch, KitLangMenu, Theme, TopBar, UserMenu,
   type IconName, type KitSearchResult, type LangOption, type ThemeBrand,
 } from '@pico/pico-uikit';
 import {
-  API_ROOT, InstanceTheme, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, TranslatePipe, currentLocale, logoutUrl, pickLanguage, t,
-} from '@acme/shared';
+  API_ROOT, AppFooterComponent, InstanceTheme, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, TranslatePipe, currentLocale, logoutUrl, pickLanguage, t,
+} from '@picoalias/shared';
 import { RefusalComponent } from './refusal.component';
 import { searchKinds } from './search-providers';
 
@@ -46,13 +46,13 @@ export function staffNav(): StaffNavItem[] {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink, RouterLinkActive, RouterOutlet, SignedOutComponent, RefusalComponent, TranslatePipe, Toasts,
-    TopBar, KitGlobalSearch, KitLangMenu, UserMenu, KitIcon, Footer,
+    TopBar, KitGlobalSearch, KitLangMenu, UserMenu, KitIcon, AppFooterComponent,
   ],
   template: `
     @if (session.signedOut()) {
       <app-signed-out [blurb]="'admin.signed_out.blurb' | t" [action]="'admin.signed_out.action' | t" idpLabel="auth.localhost" />
     } @else if (session.me(); as me) {
-      <kit-top-bar href="/" name="AcmeAlias" [brand]="brand()" [sub]="'admin.staff_badge' | t" [skipLabel]="'shared.shell.skip' | t" skipTarget="main">
+      <kit-top-bar href="/" name="PicoAlias" [brand]="brand()" [sub]="'admin.staff_badge' | t" [skipLabel]="'shared.shell.skip' | t" skipTarget="main">
         <kit-global-search [label]="'admin.search.label' | t" (chosen)="open($event.provider, $event.result)" />
         <kit-lang-menu end [languages]="languages" [current]="lang" (choose)="switchLanguage($event)" [buttonLabel]="'shared.shell.language' | t"
           [menuLabel]="'shared.shell.languages' | t" />
@@ -83,7 +83,7 @@ export function staffNav(): StaffNavItem[] {
         </main>
       }
 
-      <kit-footer name="AcmeAlias" />
+      <app-footer />
     }
     <app-toasts />
   `,

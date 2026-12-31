@@ -1,20 +1,9 @@
 /*
- * The staff console's global styles: the app-only staff tokens, the app's own kit classes, and the accent contract
- * (CI/UX guideline 2.3.1, 3.4). The staff violet is the one thing that sets this console apart
- * (redesign-ui-idp-kit, design D7): no status tone uses violet, so a warning never looks like the chrome.
+ * The staff console's global styles: the app's own kit classes and the shared tokens, the accent included
+ * (CI/UX guideline 2.3.1, 3.4). The staff console is told apart by its Staff badge, not by its colour.
  */
 @import './acme-tokens.css';
 @import '../../shared/src/lib/styles/app-kit.css';
 @import '../../shared/src/lib/staff/staff-cards.css';
 
-/* Accent contract (3.4.1): the names the kit reads, set from this console's violet. */
-:root {
-  --accent: var(--acme-staff);
-  --accent-hover: var(--acme-staff-hover);
-  --accent-on: var(--white);
-  --accent-text: var(--acme-staff);
-  --accent-subtle: var(--acme-staff-subtle);
-  --accent-text-dark: var(--acme-staff-dark);
-  --accent-subtle-dark: var(--acme-staff-subtle-dark);
-}
 

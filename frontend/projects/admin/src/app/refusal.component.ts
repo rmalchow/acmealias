@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { SessionService, TranslatePipe } from '@acme/shared';
+import { SessionService, TranslatePipe } from '@picoalias/shared';
 import { Icon } from '@pico/pico-uikit';
 
 /**

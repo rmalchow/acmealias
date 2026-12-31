@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { Account, type Me, SessionService, accountLabel } from '@acme/shared';
+import { Account, type Me, SessionService, accountLabel } from '@picoalias/shared';
 import { AccountSwitcherComponent } from './account-switcher.component';
 import { AccountsService } from './accounts.service';
-import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@picoalias/shared';
 import { CONSOLE_MESSAGES } from '../../messages';
 
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);

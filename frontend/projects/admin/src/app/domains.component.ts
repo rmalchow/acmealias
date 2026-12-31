@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, viewChild } from '@angular/core';
-import { PageHeaderComponent, StaffDomainsTable, TranslatePipe, t, type Crumb } from '@acme/shared';
+import { PageHeaderComponent, StaffDomainsTable, TranslatePipe, t, type Crumb } from '@picoalias/shared';
 
 /** The start screen (staff-activity D11): every domain, across accounts. */
 @Component({

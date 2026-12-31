@@ -1,4 +1,4 @@
-import { Account, accountIcon, accountLabel } from '@acme/shared';
+import { Account, accountIcon, accountLabel } from '@picoalias/shared';
 import { IconName } from '@pico/pico-uikit';
 
 /**

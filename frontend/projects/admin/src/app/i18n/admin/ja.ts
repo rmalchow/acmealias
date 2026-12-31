@@ -14,7 +14,7 @@ export const messages: Catalog = {
   "admin.user_menu": "{name}、ユーザーメニュー",
   "admin.theme.light": "ライトモード",
   "admin.theme.dark": "ダークモード",
-  "admin.page_title": "acmeservice — 運用",
+  "admin.page_title": "picoalias — 運用",
   "admin.sign_out": "サインアウト",
   "admin.status.suspended": "停止中",
   "admin.status.abandoned": "放棄",

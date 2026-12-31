@@ -1,5 +1,5 @@
 import type { IconName } from '@pico/pico-uikit';
-import { t } from '@acme/shared';
+import { t } from '@picoalias/shared';
 
 /**
  * The audit vocabulary in people's words (backend/internal/authz/vocab.go is the source).

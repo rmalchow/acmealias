@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { EmptyState } from '@acme/shared';
+import { EmptyState } from '@picoalias/shared';
 import { FormsModule } from '@angular/forms';
-import { apiErrorMessage, ApiService, CAN_ADMIN_PROJECT, Dialogs, EntityChip, may, OffsetPaging, openNameSlugModal, PageHeaderComponent, Pager, Project, SessionService, t, Tooltip, TranslatePipe } from '@acme/shared';
+import { apiErrorMessage, ApiService, CAN_ADMIN_PROJECT, Dialogs, EntityChip, may, OffsetPaging, openNameSlugModal, PageHeaderComponent, Pager, Project, SessionService, t, Tooltip, TranslatePipe } from '@picoalias/shared';
 import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
 /** 19.1 — the project list: filter, page, and create through a modal (creation is ADMIN-only, D10). */

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, input, OnChanges, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService, HelpHintComponent, Tooltip, apiErrorMessage, day, t, TranslatePipe } from '@acme/shared';
-import { DateRange } from '@acme/shared';
+import { ApiService, HelpHintComponent, Tooltip, apiErrorMessage, day, t, TranslatePipe } from '@picoalias/shared';
+import { DateRange } from '@picoalias/shared';
 import { Outcome, UsageBucket, UsageResponse } from './reporting.models';
 
 /** The words the legend and the bar labels give each outcome (the service names them in machine words). */

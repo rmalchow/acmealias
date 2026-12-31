@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiKeyCreated, ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, HelpHintComponent, LBNode, TranslatePipe, apiErrorMessage, roleLabel, t } from '@acme/shared';
+import { ApiKeyCreated, ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, HelpHintComponent, LBNode, TranslatePipe, apiErrorMessage, roleLabel, t } from '@picoalias/shared';
 import { Icon } from '@pico/pico-uikit';
 import { Role } from '../roles/roles.models';
 import { Toggle } from '@pico/pico-uikit';

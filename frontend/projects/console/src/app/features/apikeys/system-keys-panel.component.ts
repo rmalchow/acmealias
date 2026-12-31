@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { ApiKey, ApiService, apiErrorMessage, Dialogs, HelpHintComponent, TranslatePipe } from '@acme/shared';
+import { ApiKey, ApiService, apiErrorMessage, Dialogs, HelpHintComponent, TranslatePipe } from '@picoalias/shared';
 import { Icon } from '@pico/pico-uikit';
 import { ApiKeyRowLike, ApiKeyTable } from './api-key-table';
 import { Role } from '../roles/roles.models';

@@ -1,6 +1,6 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { ApiKeyCreated, DIALOG_DATA, DialogRef, Dialogs, t, TranslatePipe } from '@acme/shared';
-import { CopyButton } from '@acme/shared';
+import { ApiKeyCreated, DIALOG_DATA, DialogRef, Dialogs, t, TranslatePipe } from '@picoalias/shared';
+import { CopyButton } from '@picoalias/shared';
 
 /**
  * The once-only reveal of a freshly minted key: its IDENTIFIER and its SECRET.

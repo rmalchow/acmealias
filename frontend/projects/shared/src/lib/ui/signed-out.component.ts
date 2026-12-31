@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { AcmeMark } from './acme-mark';
+import { PicoAliasMark } from './pico-alias-mark';
 import { Icon } from '@pico/pico-uikit';
 import { TranslatePipe, t } from '../i18n/i18n';
 import { SessionService } from '../core/session.service';
@@ -35,20 +35,20 @@ import { InstanceTheme } from '../core/instance-theme';
  * behaviour is a promise the page cannot keep — so it is one control, labelled with both, which is
  * also literally what happens next.
  *
- * The marketing site's "Sign Up Now" does NOT land here; it links straight to the redirect. Somebody
+ * A sign-up link from outside the app does NOT land here; it links straight to the redirect. Somebody
  * who has already pressed a button saying what they want should not be shown a second button
  * saying it again.
  */
 @Component({
   selector: 'app-signed-out',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AcmeMark, Icon, TranslatePipe],
+  imports: [PicoAliasMark, Icon, TranslatePipe],
   template: `
     <main class="acme-out">
       @if (instance.logoUrl(); as src) {
         <img class="acme-logo" [src]="src" alt="" />
       } @else {
-        <app-acme-mark size="3rem" />
+        <pico-alias-mark size="3rem" />
       }
       <h1>{{ product() ?? instance.wordmark() }}</h1>
       <p>{{ blurb() }}</p>

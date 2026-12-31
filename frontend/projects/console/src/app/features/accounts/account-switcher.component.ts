@@ -3,7 +3,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Menu, accountLabel, apiErrorMessage, t, TranslatePipe } from '@acme/shared';
+import { Menu, accountLabel, apiErrorMessage, t, TranslatePipe } from '@picoalias/shared';
 import { Icon } from '@pico/pico-uikit';
 import { AccountsService } from './accounts.service';
 import { accountIconName, filterAccounts } from './account-view';

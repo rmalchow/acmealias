@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import {
   ApiService, DIALOG_DATA, DialogRef, Dialogs, DomainCreateRequest, DomainCreated, Field, HelpHintComponent, WILDCARD_NOTES,
   apiErrorMessage, wildcardOf, domainNameProblem, normalizeDomain, t, TranslatePipe,
-} from '@acme/shared';
+} from '@picoalias/shared';
 
 export interface DomainCreateData {
   projectId: string;

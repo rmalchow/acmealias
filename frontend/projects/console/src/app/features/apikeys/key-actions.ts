@@ -1,5 +1,5 @@
 import { firstValueFrom } from 'rxjs';
-import { ApiKeyCreated, ApiService, confirm, Dialogs, t } from '@acme/shared';
+import { ApiKeyCreated, ApiService, confirm, Dialogs, t } from '@picoalias/shared';
 import { ApiKeyRowLike } from './api-key-table';
 import { openApiKeyRevealModal } from './apikey-reveal.modal';
 

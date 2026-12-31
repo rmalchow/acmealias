@@ -1,15 +1,8 @@
 /*
- * acmealias app-only tokens (CI/UX guideline 2.1.3, 3.4.3). The staff console's violet accent
- * (decision D14: app-only, not a shared token). Loaded after the kit's tokens.css, from admin/src/styles.css.
- * Values are the staff violet scale that the kit's tokens.css used before the conversion.
+ * picoalias app-only tokens (CI/UX guideline 2.1.3). Loaded after the kit's tokens.css, from admin/src/styles.css.
+ * The accent is the shared default (shared/src/lib/styles/acme-tokens.css); the staff console has no accent of its own.
  */
 :root {
-  --acme-staff: #6b3fc4;
-  --acme-staff-hover: #5a32a8;
-  --acme-staff-dark: #b9a0ff;
-  --acme-staff-subtle: #f3effc;
-  --acme-staff-subtle-dark: #251d3d;
-
   /* Stacking for a row's own links and buttons above a stretched row link (the kit table's overlay). */
   --z-row-raise: 1;
 }

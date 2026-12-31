@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { AddressObservation, ApiService, CertificateState, DIALOG_DATA, DialogRef, Dialogs, Domain, Tooltip, t, TranslatePipe } from '@acme/shared';
-import { toneOf } from '@acme/shared';
+import { AddressObservation, ApiService, CertificateState, DIALOG_DATA, DialogRef, Dialogs, Domain, Tooltip, t, TranslatePipe } from '@picoalias/shared';
+import { toneOf } from '@picoalias/shared';
 import { certificateChip } from './domain-status';
 
 /** What the TLS dot describes: the domain, and the state that coloured the dot. */

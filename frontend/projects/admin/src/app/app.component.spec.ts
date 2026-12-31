@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { Theme } from '@pico/pico-uikit';
-import { API_ROOT, InstanceTheme, KIT_MESSAGES, SHARED_MESSAGES, type Me, SessionService, provideLocale } from '@acme/shared';
+import { API_ROOT, InstanceTheme, KIT_MESSAGES, SHARED_MESSAGES, type Me, SessionService, provideLocale } from '@picoalias/shared';
 import { signal } from '@angular/core';
 import { AppComponent } from './app.component';
 import { ADMIN_MESSAGES } from './messages';
@@ -16,7 +16,7 @@ function staffMe(staff: boolean): Me {
   return {
     subject: 'idp|admin',
     displayName: 'Admin Example',
-    groups: ['acme-admin', 'authentik Admins'],
+    groups: ['acme-admin', 'picoidp Admins'],
     staff,
     adminGroups: ['acmealias-admins'],
   } as unknown as Me;
@@ -38,7 +38,7 @@ describe('Staff AppComponent', () => {
         provideHttpClientTesting(),
         { provide: API_ROOT, useValue: '/api/admin' },
         // The shell's brand is the instance theme; this spec is about the shell, so the theme is a fixed factory default.
-        { provide: InstanceTheme, useValue: { wordmark: signal('AcmeAlias'), logoUrl: signal(null), accent: signal('#55ffdd'), reload: () => Promise.resolve() } },
+        { provide: InstanceTheme, useValue: { wordmark: signal('PicoAlias'), logoUrl: signal(null), accent: signal('#0b5cad'), reload: () => Promise.resolve() } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -72,7 +72,7 @@ describe('Staff AppComponent', () => {
     expect(refusal).not.toBeNull();
     expect(refusal.textContent).toContain('Admin Example');
     const pills = (sel: string) => [...refusal.querySelectorAll(sel)].map((p) => p.textContent?.trim());
-    expect(pills('dd:nth-of-type(1) .kit-pill')).toEqual(['acme-admin', 'authentik Admins']);
+    expect(pills('dd:nth-of-type(1) .kit-pill')).toEqual(['acme-admin', 'picoidp Admins']);
     expect(pills('dd:nth-of-type(2) .kit-pill')).toEqual(['acmealias-admins']);
     expect([...refusal.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['Sign out']);
     expect(el.querySelector('aside.kit-sidenav')).toBeNull();

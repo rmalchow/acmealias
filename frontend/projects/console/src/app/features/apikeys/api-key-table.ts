@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { KeyRestrictions, KeyRestrictionsLike, KeyStatus, KeyStatusLike } from './api-key-cells';
-import { EntityChip, roleLabel, t, Tooltip, TranslatePipe } from '@acme/shared';
+import { EntityChip, roleLabel, t, Tooltip, TranslatePipe } from '@picoalias/shared';
 import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
 

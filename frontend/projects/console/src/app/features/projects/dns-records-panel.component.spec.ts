@@ -1,8 +1,8 @@
-import { HelpHintComponent } from '@acme/shared';
+import { HelpHintComponent } from '@picoalias/shared';
 import { TestBed } from '@angular/core/testing';
-import { Domain, DomainCheck } from '@acme/shared';
+import { Domain, DomainCheck } from '@picoalias/shared';
 import { DnsRecordsPanelComponent } from './dns-records-panel.component';
-import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@picoalias/shared';
 import { CONSOLE_MESSAGES } from '../../messages';
 
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { API_ROOT, KIT_MESSAGES, type Me, SHARED_MESSAGES, SessionService, provideLocale, type InstanceThemeState } from '@acme/shared';
+import { API_ROOT, KIT_MESSAGES, type Me, SHARED_MESSAGES, SessionService, provideLocale, type InstanceThemeState } from '@picoalias/shared';
 import { ThemePage } from './theme.component';
 import { ADMIN_MESSAGES } from './messages';
 
@@ -16,7 +16,7 @@ const readTheme = (r: { url: string; method: string }) => r.method === 'GET' && 
 
 const saved: InstanceThemeState = {
   wordmark: 'Acme Web', accent: '#1e7d3a', logo: null,
-  factory: { wordmark: 'AcmeAlias', accent: '#55ffdd' },
+  factory: { wordmark: 'PicoAlias', accent: '#0b5cad' },
   own: { wordmark: true, accent: true, logo: false },
 };
 
@@ -43,7 +43,7 @@ describe('Instance theme page', () => {
     f.detectChanges();
     const el: HTMLElement = f.nativeElement;
     expect(el.querySelector<HTMLInputElement>('#theme-wordmark')!.value).toBe('');
-    expect(el.textContent).toContain('AcmeAlias');
+    expect(el.textContent).toContain('PicoAlias');
   });
 
   it('saves only the field that changed, then reads the theme back', async () => {

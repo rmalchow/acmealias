@@ -327,6 +327,11 @@ kit-top-bar kit-brand-mark {
   color: var(--accent);
 }
 
+/* The PicoAlias mark in the top bar is 70% of the bar's height (it was the whole bar's height); the wordmark is live text beside it. */
+kit-top-bar {
+  --pico-alias-mark-height: calc(var(--topbar-height) * 0.7);
+}
+
 /* Shared app-level rules, once: used by more than one component or app. */
 .acme-in-card {
   margin: var(--space-3) var(--space-4) 0;

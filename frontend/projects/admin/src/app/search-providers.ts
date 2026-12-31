@@ -1,5 +1,5 @@
 import { type KitSearchProvider, type KitSearchResult } from '@pico/pico-uikit';
-import { ApiService, t, until, type StaffAccount, type StaffDomain, type StaffUser } from '@acme/shared';
+import { ApiService, t, until, type StaffAccount, type StaffDomain, type StaffUser } from '@picoalias/shared';
 
 /** The staff list endpoints take `q` (the filter) and `limit`. A failed request rejects, so its group says so. */
 const SEARCH_LIMIT = '8';
