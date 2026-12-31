@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build && pagefind --site ../../backend/internal/docs/dist/site"
+    "dev": "astro dev",
+    "build": "astro build",
+    "test": "node --test"
   },
   "dependencies": {
     "astro": "7.4.14"

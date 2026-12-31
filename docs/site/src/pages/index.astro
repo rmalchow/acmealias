@@ -2,6 +2,9 @@
 import { getEntry, render } from 'astro:content';
 import Page from '../layouts/Page.astro';
 
-const { Content, headings } = await render((await getEntry('users', 'README'))!);
+// The start page is README.md: its introduction and the menu.
+const { Content } = await render((await getEntry('public', 'README'))!);
 ---
-<Page title={headings[0].text} current="README"><Content /></Page>
+<Page title="PicoAlias documentation" current="README">
+  <Content />
+</Page>
