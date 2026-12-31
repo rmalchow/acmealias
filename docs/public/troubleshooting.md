@@ -230,9 +230,9 @@ compare the two rows:
 
 - **The group you expect is missing from what was sent.** The identity provider did not put it in
   the groups claim: the person is not in the group, or the claim is not mapped onto the staff
-  client's configuration in picoidp: the `picoalias-admin` client must release the `groups` claim,
+  client's configuration in PicoIDP: the `picoalias-admin` client must release the `groups` claim,
   the group must be among the client's allowed members, and the service asks for the `groups` scope,
-  which picoidp needs before it sends the claim at all. Group
+  which PicoIDP needs before it sends the claim at all. Group
   changes reach the service at the next sign-in, so sign out and in again after changing them.
 - **It was sent with a different spelling.** Comparison is exact and case-sensitive, after
   `PICOALIAS_OIDC_GROUP_PREFIX` is stripped. A full path such as `/acme/acmealias-admins` needs the

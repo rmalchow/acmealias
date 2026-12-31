@@ -145,6 +145,7 @@ export const messages: Catalog = {
   "admin.instance_theme.wordmark": "워드마크",
   "admin.instance_theme.accent": "강조 색",
   "admin.instance_theme.accent_picker": "강조 색 고르기",
+  "admin.instance_theme.accent_reset": "기본값으로 되돌리기",
   "admin.instance_theme.accent_invalid": "#55ffdd 같은 색을 입력하세요",
   "admin.instance_theme.default_hint": "비워 두면 공장 기본값({value})을 사용합니다.",
   "admin.instance_theme.logo": "로고",

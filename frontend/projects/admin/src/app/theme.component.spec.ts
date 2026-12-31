@@ -69,6 +69,38 @@ describe('Instance theme page', () => {
     expect(el.querySelector<HTMLInputElement>('#theme-wordmark')!.value).toBe('Mint Ops');
   });
 
+  it('offers Reset only while the accent differs from the default, and Save then sends the default', async () => {
+    const f = TestBed.createComponent(ThemePage);
+    f.detectChanges();
+    http.expectOne(at).flush(look);
+    await settle();
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('.acme-accent-reset')).not.toBeNull();
+
+    el.querySelector<HTMLButtonElement>('button.kit-btn:not(.ghost):not(.primary)')!.click();
+    f.detectChanges();
+    el.querySelector<HTMLButtonElement>('.acme-accent-reset')!.click();
+    f.detectChanges();
+    el.querySelector<HTMLButtonElement>('button.kit-btn.primary')!.click();
+
+    const patch = http.expectOne(at);
+    expect(patch.request.body).toEqual({ rev: 3, accent: '#0b5cad' });
+    patch.flush({ ...look, accent: '#0b5cad', rev: 4, brand: { ...look.brand, accent: '#0b5cad' } });
+    await settle();
+    f.detectChanges();
+    expect(el.querySelector('.acme-accent-reset')).toBeNull();
+  });
+
+  it('hides Reset when the accent is already the default', async () => {
+    const f = TestBed.createComponent(ThemePage);
+    f.detectChanges();
+    http.expectOne(at).flush({ ...look, accent: '#0b5cad', brand: { ...look.brand, accent: '#0b5cad' } });
+    await settle();
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('.acme-accent-reset')).toBeNull();
+  });
+
   it('a staff member who may not read the appearance sees the read-only note', async () => {
     const f = TestBed.createComponent(ThemePage);
     f.detectChanges();
