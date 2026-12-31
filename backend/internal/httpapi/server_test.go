@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"git.rand0m.me/share/picoalias/backend/internal/appearance"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -36,6 +37,10 @@ func newServers(t *testing.T) (*Servers, *gorm.DB) {
 	}
 	m := obs.New()
 
+	brand, err := appearance.Load(t.Context(), db, "PicoAlias")
+	if err != nil {
+		t.Fatal(err)
+	}
 	s, err := NewServers(t.Context(), ServerOptions{
 		Challenge: ChallengeOptions{
 			DB: db, Zone: cfg.Zone, View: zoneview.New(zoneview.FromDB(db)),
@@ -43,7 +48,7 @@ func newServers(t *testing.T) (*Servers, *gorm.DB) {
 		},
 		Admin: AdminOptions{
 			DB: db, Guard: &authz.Guard{Auth: &testAuth{db: db}, Log: discard()},
-			Auth: testConsoleAuth{}, Config: cfg, Log: discard(),
+			Auth: testConsoleAuth{}, Brand: brand, Config: cfg, Log: discard(),
 		},
 		Console:   webui.Handler(cfg.StaffHost),
 		Liveness:  obs.Liveness(),

@@ -23,6 +23,7 @@ import (
 
 	"git.rand0m.me/share/picoalias/backend/internal/activation"
 	"git.rand0m.me/share/picoalias/backend/internal/apikey"
+	"git.rand0m.me/share/picoalias/backend/internal/appearance"
 	"git.rand0m.me/share/picoalias/backend/internal/authz"
 	"git.rand0m.me/share/picoalias/backend/internal/certobserve"
 	"git.rand0m.me/share/picoalias/backend/internal/config"
@@ -159,6 +160,12 @@ func runService(cfg config.Config, log *slog.Logger) error {
 		return err
 	}
 
+	// The instance's look is read once, here, and kept in memory: every page load asks for it (picogit's appearance store).
+	brand, err := appearance.Load(ctx, db, "PicoAlias")
+	if err != nil {
+		return err
+	}
+
 	servers, err := httpapi.NewServers(ctx, httpapi.ServerOptions{
 		Challenge: httpapi.ChallengeOptions{
 			DB:                db,
@@ -175,6 +182,7 @@ func runService(cfg config.Config, log *slog.Logger) error {
 			DB:      db,
 			Metrics: metrics,
 			Guard:   &authz.Guard{Auth: auth, Log: log},
+			Brand:   brand,
 			Auth:    auth,
 			Staff:   auth,
 			View:    view,

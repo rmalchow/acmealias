@@ -10,6 +10,7 @@ import (
 	"github.com/labstack/echo/v4"
 	"gorm.io/gorm"
 
+	"git.rand0m.me/share/picoalias/backend/internal/appearance"
 	"git.rand0m.me/share/picoalias/backend/internal/authz"
 	"git.rand0m.me/share/picoalias/backend/internal/config"
 	"git.rand0m.me/share/picoalias/backend/internal/inventory"
@@ -71,6 +72,10 @@ type AdminOptions struct {
 	// alias appears or disappears, so a newly onboarded domain answers
 	// without waiting for the periodic reload. nil skips that.
 	View *zoneview.View
+
+	// Brand is the instance's look: its wordmark, accent and logo (picogit's appearance store). It is read by GET /api/me, by
+	// the 401 answer of that route, and by the Appearance page; it is loaded once at start-up. Required.
+	Brand *appearance.Store
 
 	// Config is the effective configuration: the DNS plan reads the zone and
 	// the CAA issuers from it, verification reads the resolver, and
@@ -184,9 +189,8 @@ func RegisterAdmin(e *echo.Echo, o AdminOptions) error {
 	api.GET("/auth/logout", logout(true))
 	api.POST("/auth/logout", logout(false))
 
-	// The instance theme is branding, so it is public: the console draws it for everybody, signed in or not.
-	api.GET("/theme", a.instanceTheme)
-	api.GET("/theme/logo", a.instanceThemeLogo)
+	// The logo is branding, so it is public: the sign-in page shows it to people who are not signed in.
+	e.GET("/api/brand/logo", a.brandLogo)
 
 	// CSRF first, so even a 401 carries a fresh XSRF-TOKEN cookie for the
 	// console to send back after signing in. Echo validates the token on
@@ -199,7 +203,7 @@ func RegisterAdmin(e *echo.Echo, o AdminOptions) error {
 	// for its own clients. Outside /api/v1, so not in the published document.
 	// PATCH is refused because picoalias lets a user change none of the
 	// contract's fields through the API; see account.go.
-	e.GET("/api/me", a.accountMe, o.Guard.Authenticated())
+	e.GET("/api/me", a.accountMe, a.signedOutBrand, o.Guard.Authenticated())
 	e.PATCH("/api/me", a.accountMePatch)
 
 	// No permission middleware on the routes (design P7). The check moved into
