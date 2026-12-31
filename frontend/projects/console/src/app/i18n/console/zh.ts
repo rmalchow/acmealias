@@ -664,7 +664,6 @@ export const messages: Catalog = {
   "console.user.dark_mode": "深色模式",
   "console.user.light_mode": "浅色模式",
   "console.user.menu_label": "{name}，用户菜单",
-  "console.user.no_role_here": "此账户中没有角色",
   "console.user.sign_out": "退出登录",
   "console.user.staff_console": "运维控制台",
   "console.shell.sub": "控制台",

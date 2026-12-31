@@ -103,8 +103,8 @@ func TestAccountMeAnswersTheContractShapeForASignedInUser(t *testing.T) {
 	if !regexp.MustCompile(`^#[0-9a-f]{6}$`).MatchString(me.Brand.Accent) {
 		t.Errorf("brand.accent %q is not #rrggbb in lower case", me.Brand.Accent)
 	}
-	if me.Brand.Accent != "#b5672e" {
-		t.Errorf("brand.accent %q, want the shared token #b5672e", me.Brand.Accent)
+	if me.Brand.Accent != "#0b5cad" {
+		t.Errorf("brand.accent %q, want the built-in blue #0b5cad", me.Brand.Accent)
 	}
 	if me.Brand.LogoURL != nil || me.Brand.BackgroundURL != nil {
 		t.Errorf("logo_url %v / background_url %v, want both null", me.Brand.LogoURL, me.Brand.BackgroundURL)
@@ -168,16 +168,5 @@ func TestV1MeStillAnswersItsOwnShape(t *testing.T) {
 	}
 	if _, ok := raw["username"]; ok {
 		t.Error("/api/v1/me grew contract fields; it must keep its own shape")
-	}
-}
-
-// The accent falls back to the built-in blue when an app sets none, and is
-// never an empty string.
-func TestBrandAccentFallsBackToTheBuiltInBlue(t *testing.T) {
-	if got := brandAccent(""); got != "#0b5cad" {
-		t.Errorf("brandAccent(\"\") = %q, want the built-in blue #0b5cad", got)
-	}
-	if got := brandAccent("#b5672e"); got != "#b5672e" {
-		t.Errorf("brandAccent(set) = %q, want the app's own accent", got)
 	}
 }

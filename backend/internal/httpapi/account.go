@@ -1,10 +1,12 @@
 package httpapi
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/labstack/echo/v4"
 
+	"git.rand0m.me/share/picoalias/backend/internal/appearance"
 	"git.rand0m.me/share/picoalias/backend/internal/authz"
 	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
@@ -13,38 +15,12 @@ import (
 // shell reads (picorules/api-account.md). It sits BESIDE GET /api/v1/me, which
 // keeps its own shape for its own clients; nothing here renames it.
 //
-// Sections 1 and 2 of the contract are answered from what picoalias stores.
-// Fields it has no value for take the contract's defaults, and the list is
-// written out on contractAccount below so the proposal can point at it.
+// The brand is the instance's look (appearance store), as picogit carries it. Fields it has no value for take the
+// contract's defaults, and the list is written out on contractAccount below so the proposal can point at it.
 
-const (
-	// accountDefaultLanguage is i18n/config.json's defaultLanguage. picoalias has
-	// no per-user language choice yet, so every user is answered this.
-	accountDefaultLanguage = "en"
-
-	// accountWordmark is the name the shell shows in its top bar
-	// (frontend/projects/shared/src/lib/ui/shell.component.ts, the `product`
-	// input's default).
-	accountWordmark = "PicoAlias"
-
-	// accountAccent is the accent of the shared token file
-	// (frontend/projects/shared/src/kit/styles/acme-tokens.css). The backend
-	// has no theme editor, so the value is fixed here and must move with it.
-	accountAccent = "#b5672e"
-
-	// accountDefaultAccent is the built-in blue, used whenever an app sets no
-	// accent. It is never an empty string.
-	accountDefaultAccent = "#0b5cad"
-)
-
-// brandAccent is the accent the shell receives: the app's own when it sets one,
-// otherwise the built-in blue.
-func brandAccent(set string) string {
-	if set == "" {
-		return accountDefaultAccent
-	}
-	return set
-}
+// accountDefaultLanguage is i18n/config.json's defaultLanguage. picoalias has
+// no per-user language choice yet, so every user is answered this.
+const accountDefaultLanguage = "en"
 
 // contractAccount is the contract's shape, field for field.
 type contractAccount struct {
@@ -60,11 +36,23 @@ type contractAccount struct {
 	Brand         contractBrand `json:"brand"`
 }
 
-type contractBrand struct {
-	Wordmark      string  `json:"wordmark"`
-	LogoURL       *string `json:"logo_url"`
-	Accent        string  `json:"accent"`
-	BackgroundURL *string `json:"background_url"`
+// contractBrand is the brand as the appearance store has it (picogit's Brand): the same four fields.
+type contractBrand = appearance.Brand
+
+// signedOutBrand adds the brand to the 401 that GET /api/me answers without a session, as picogit does, so that the sign-in
+// page can show the instance's name and logo. It wraps the guard, so it sees the guard's refusal and answers in its place.
+func (a *admin) signedOutBrand(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		err := next(c)
+		var he *echo.HTTPError
+		if errors.As(err, &he) && he.Code == http.StatusUnauthorized {
+			return c.JSON(http.StatusUnauthorized, map[string]any{
+				"error": map[string]any{"code": "unauthenticated", "message": "not signed in"},
+				"brand": a.opts.Brand.Current(),
+			})
+		}
+		return err
+	}
 }
 
 // accountMe answers the signed-in person. The session guard has already run, so
@@ -99,14 +87,8 @@ func (a *admin) accountMe(c echo.Context) error {
 		AvatarURL: nil,
 		// DEFAULT: no per-user language is stored.
 		Language: accountDefaultLanguage,
-		Brand: contractBrand{
-			// DEFAULT: fixed constants, see the const block above.
-			Wordmark: accountWordmark,
-			LogoURL:  nil,
-			Accent:   brandAccent(accountAccent),
-			// DEFAULT: no background image is configured.
-			BackgroundURL: nil,
-		},
+		// REAL: the instance's look, from the appearance store.
+		Brand: a.opts.Brand.Current(),
 	}
 	if user.Email != nil {
 		v.Email = *user.Email

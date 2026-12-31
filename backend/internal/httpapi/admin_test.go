@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"git.rand0m.me/share/picoalias/backend/internal/appearance"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -168,10 +169,15 @@ func newAdminEnv(t *testing.T) *adminEnv {
 		DatabaseURL:        "postgres://user:hunter2@db:5432/acme",
 	}
 
+	brand, err := appearance.Load(t.Context(), db, "PicoAlias")
+	if err != nil {
+		t.Fatal(err)
+	}
 	opts := AdminOptions{
 		DB:     db,
 		Guard:  &authz.Guard{Auth: &testAuth{db: db}, Log: discard()},
 		Auth:   testConsoleAuth{},
+		Brand:  brand,
 		Config: cfg,
 		Log:    discard(),
 	}

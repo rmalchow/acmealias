@@ -165,4 +165,8 @@ export const messages: Catalog = {
   "admin.instance_theme.unsaved": "未保存的更改",
   "admin.instance_theme.saved": "已保存。此实例上的所有人现在都会看到新主题。",
   "admin.instance_theme.read_only": "只有员工管理员可以更改主题。",
+  "admin.instance_theme.conflict": "您编辑时，其他人修改了主题。您未改动的项显示对方的值；您自己的改动予以保留。",
+  "admin.instance_theme.wordmark_too_long": "最多 64 个字符。",
+  "admin.instance_theme.wordmark_format": "标识文字包含顶部栏无法显示的字符。",
+  "admin.instance_theme.logo_too_many_pixels": "像素过大",
 };
