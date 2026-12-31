@@ -1,1 +1,37 @@
-[]
+[
+  {
+    "file": "console-user-menu.webp",
+    "as": "owner",
+    "open": "the console, signed in",
+    "part": "the user menu open, with the profile and sign-out entries",
+    "width": 1280
+  },
+  {
+    "file": "console-projects.webp",
+    "as": "owner",
+    "open": "the console's projects page",
+    "part": "the list of projects of an account",
+    "width": 1280
+  },
+  {
+    "file": "console-project.webp",
+    "as": "owner",
+    "open": "one project in the console",
+    "part": "the project page with its nodes and domains",
+    "width": 1280
+  },
+  {
+    "file": "admin-domains.webp",
+    "as": "staff",
+    "open": "the staff console, domains",
+    "part": "the domains list of the instance",
+    "width": 1280
+  },
+  {
+    "file": "admin-appearance.webp",
+    "as": "staff",
+    "open": "the staff console, appearance",
+    "part": "the instance appearance settings",
+    "width": 1280
+  }
+]

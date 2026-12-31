@@ -1,11 +1,10 @@
 {
-  "name": "picoalias-docs",
+  "name": "picogit-docs",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "test": "node --test"
   },
   "dependencies": {

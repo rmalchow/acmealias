@@ -1,5 +1,4 @@
 ---
-// The menu: README.md's groups and their pages, in the order of the file (check.mjs, menuOf).
 import { getEntry } from 'astro:content';
 import { menuOf } from '../../check.mjs';
 
@@ -8,9 +7,9 @@ const groups = menuOf((await getEntry('public', 'README'))!.body!);
 const here = (id: string) => (id === current ? 'page' : undefined);
 ---
 <nav aria-label="Documentation">
-  <a class="top-link" href="/docs/" aria-current={here('README')}>Start</a>
+  <a href="/docs/" aria-current={here('README')}>Overview</a>
   {groups.map((group) => (
-    <p class="group">{group.title}</p>
+    <p>{group.title}</p>
     <ul>
       {group.pages.map((page) => <li><a href={`/docs/${page.id}/`} aria-current={here(page.id)}>{page.title}</a></li>)}
     </ul>

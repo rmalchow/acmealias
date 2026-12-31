@@ -28,17 +28,17 @@ One `compose.yaml` brings up the service and its database; every operational tas
 
 ## Before you start
 
-- [ ] A host with Docker Engine and the Compose plugin, and a dedicated static public IPv4 and
+- A host with Docker Engine and the Compose plugin, and a dedicated static public IPv4 and
       IPv6 address — not shared with any other nameserver or resolver — with UDP/53 and TCP/53
       open to the whole internet. TCP/53 is not optional: a wildcard certificate needs two TXT
       values at one name, the answer is truncated, and the client retries over TCP.
-- [ ] Nothing else on that host bound to port 53 — check with
+- Nothing else on that host bound to port 53 — check with
       `ss -lnup 'sport = :53'`; on a systemd host this is usually
       `systemd-resolved`, which must be moved off the address or configured with
       `DNSStubListener=no`
-- [ ] PicoIDP, with the two OIDC clients registered (see [PicoIDP](#picoidp))
-- [ ] Two hostnames on our existing proxy, *not* inside the delegated zone
-- [ ] The zone name agreed — the [delegation itself](dns-zone-setup.md) can come after
+- PicoIDP, with the two OIDC clients registered (see [PicoIDP](#picoidp))
+- Two hostnames on our existing proxy, *not* inside the delegated zone
+- The zone name agreed — the [delegation itself](dns-zone-setup.md) can come after
       this, and should be verified before any customer is onboarded
 
 ## 1 · Deployment layout

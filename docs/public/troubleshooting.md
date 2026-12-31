@@ -301,12 +301,12 @@ warning](installation.md#3--configuration).
 
 If the cause is not one of the above, or the fix does not stick, escalate with:
 
-- [ ] Which domain, and which alias it maps to
-- [ ] Which project
-- [ ] The key identifier involved (the display prefix, never the secret)
-- [ ] Timestamps of the failing renewal attempts
-- [ ] Output of the three commands from the top of this page
-- [ ] Relevant audit log entries around the time the symptom started
+- Which domain, and which alias it maps to
+- Which project
+- The key identifier involved (the display prefix, never the secret)
+- Timestamps of the failing renewal attempts
+- Output of the three commands from the top of this page
+- Relevant audit log entries around the time the symptom started
 
 ---
 
