@@ -140,7 +140,7 @@ export const messages: Catalog = {
   "admin.menu.administration": "Verwaltung",
   "admin.shell.sections": "Bereiche",
   "admin.people.never_signed_in": "Nie angemeldet",
-  "admin.nav.theme": "Design",
+  "admin.nav.theme": "Erscheinungsbild",
   "admin.instance_theme.title": "Instanz-Design",
   "admin.instance_theme.wordmark": "Wortmarke",
   "admin.instance_theme.accent": "Akzentfarbe",

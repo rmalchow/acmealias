@@ -162,7 +162,7 @@
   "admin.menu.administration": "Administration",
   "admin.shell.sections": "Sections",
   "admin.people.never_signed_in": "Never signed in",
-  "admin.nav.theme": "Theme",
+  "admin.nav.theme": "Appearance",
   "admin.instance_theme.title": "Instance theme",
   "admin.instance_theme.wordmark": "Wordmark",
   "admin.instance_theme.accent": "Accent colour",

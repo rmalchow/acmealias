@@ -153,7 +153,7 @@
   "admin.menu.administration": "관리",
   "admin.shell.sections": "섹션",
   "admin.people.never_signed_in": "로그인한 적 없음",
-  "admin.nav.theme": "테마",
+  "admin.nav.theme": "모양",
   "admin.instance_theme.title": "인스턴스 테마",
   "admin.instance_theme.wordmark": "워드마크",
   "admin.instance_theme.accent": "강조 색",

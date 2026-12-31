@@ -140,7 +140,7 @@ export const messages: Catalog = {
   "admin.menu.administration": "管理",
   "admin.shell.sections": "セクション",
   "admin.people.never_signed_in": "サインインしたことがありません",
-  "admin.nav.theme": "テーマ",
+  "admin.nav.theme": "外観",
   "admin.instance_theme.title": "インスタンスのテーマ",
   "admin.instance_theme.wordmark": "ワードマーク",
   "admin.instance_theme.accent": "アクセントカラー",
