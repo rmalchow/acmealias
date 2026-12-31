@@ -664,7 +664,6 @@ export const messages: Catalog = {
   "console.user.dark_mode": "Mode sombre",
   "console.user.light_mode": "Mode clair",
   "console.user.menu_label": "{name}, menu utilisateur",
-  "console.user.no_role_here": "Aucun rôle dans ce compte",
   "console.user.sign_out": "Se déconnecter",
   "console.user.staff_console": "Console d'exploitation",
   "console.shell.sub": "Console",

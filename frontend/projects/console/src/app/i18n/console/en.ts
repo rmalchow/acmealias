@@ -664,7 +664,6 @@ export const en = {
   "console.user.dark_mode": "Dark mode",
   "console.user.light_mode": "Light mode",
   "console.user.menu_label": "{name}, user menu",
-  "console.user.no_role_here": "No role in this account",
   "console.user.sign_out": "Sign out",
   "console.user.staff_console": "Staff console",
   "console.shell.sub": "Console",

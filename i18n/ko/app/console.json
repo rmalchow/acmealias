@@ -687,7 +687,6 @@
   "console.user.dark_mode": "다크 모드",
   "console.user.light_mode": "라이트 모드",
   "console.user.menu_label": "{name}, 사용자 메뉴",
-  "console.user.no_role_here": "이 계정에는 역할이 없습니다",
   "console.user.sign_out": "로그아웃",
   "console.user.staff_console": "운영 콘솔",
   "console.shell.sub": "콘솔",
