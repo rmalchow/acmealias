@@ -18,6 +18,7 @@
 #
 # Secrets and variables (org level on "share"): vars.REGISTRY_USER, secrets.REGISTRY_TOKEN (packages),
 # vars.HARBOR_USER, secrets.HARBOR_PASSWORD (Harbor).
+name: ci
 on:
   push:
     branches: [main]
@@ -29,6 +30,7 @@ env:
 
 jobs:
   ci:
+    name: ci
     runs-on: ondaire   # the runner that runs buildah (seccomp and apparmor unconfined), as picoidp's build does
     container: { image: "git.rand0m.me/share/ci-go:latest" }   # Go, node, buildah, crane, jq
     timeout-minutes: 120
