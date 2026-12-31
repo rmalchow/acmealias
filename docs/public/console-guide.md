@@ -23,6 +23,8 @@ for, and the handful of recipes that cover almost everything you will actually d
 
 ## Signing in, and what you can do
 
+![The console's user menu, open, with the profile and sign-out entries](images/console-user-menu.webp)
+
 There is no password to remember. Opening the console redirects you to the identity provider and
 back; a deep link you followed is preserved, so a link to a specific project still lands you there
 after signing in.
@@ -96,6 +98,8 @@ Settings
 
 ## Projects and nodes
 
+![The console's projects page: the list of projects of an account](images/console-projects.webp)
+
 A **project** is one set of Traefik nodes and the domains they answer for — typically one
 environment of a customer engagement or of one of our own products. Its nodes, domains and keys
 all live directly inside it; there is nothing to create in between before you can add a node or a
@@ -118,6 +122,8 @@ deliberate, because deleting a project silently would stop certificate renewals 
 it. Once the domains are gone, deleting the project takes its nodes and keys with it.
 
 ## Domains
+
+![One project in the console, with its nodes and domains](images/console-project.webp)
 
 Add the exact name the certificate will cover. The editor validates as you type and explains any
 rejection.
@@ -569,6 +575,10 @@ decides who is in it, so there is no group-to-role mapping to show either.
 > immediately, remove the membership and ask them to sign out.
 
 ## Staff console
+
+![The staff console's appearance settings for the instance](images/admin-appearance.webp)
+
+![The staff console's domains list for the whole instance](images/admin-domains.webp)
 
 For the people who run the service, not for customers. Members of the staff group — by default
 `acmealias-admins`, set with `PICOALIAS_STAFF_ADMIN_GROUPS` (see [Installation](installation.md)) — get a

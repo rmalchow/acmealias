@@ -1,0 +1,78 @@
+/* The look of the website. Colours and spaces come from the kit's tokens.css; the text looks like Markdown in the
+   console (shared/markdown-styles.ts). openspec change user-docs, visual.md. */
+/* The picoapps default blue, with its shades derived the way the console derives them (frontend/src/app/brand.ts, accentVars):
+   the text shade is the accent darkened until it keeps 4.5:1 on white, the dark one is the accent lightened until it keeps 4.5:1
+   on the dark surface #161a20. The logo and links use these. */
+:root { --accent: #0b5cad; --accent-hover: #094e93; --accent-text: #0b5cad; --accent-text-dark: #4b87c3; --accent-on: #ffffff; }
+@font-face { font-family: 'Roboto Condensed Variable'; src: url('@fontsource-variable/roboto-condensed/files/roboto-condensed-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--color-bg); color: var(--color-text); font: var(--font-size-m)/1.6 var(--font-sans); }
+a { color: var(--color-link); text-underline-offset: .15em; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: var(--radius-s); }
+main:focus { outline: none; }
+.skip { position: absolute; left: -999rem; padding: var(--space-2) var(--space-3); background: var(--color-surface); }
+.skip:focus { left: var(--space-2); top: var(--space-2); z-index: 1; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); height: 3.25rem; padding: 0 var(--space-5) 0 var(--space-4); background: var(--color-topbar-bg); border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text); text-decoration: none; font-weight: 700; font-size: var(--font-size-l); }
+.brand svg { width: 2.25rem; color: var(--color-primary); }
+.brand span { font-weight: 400; color: var(--color-text-muted); }
+.back { display: flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-m); color: var(--color-text-muted); }
+.back svg { width: 1.25rem; height: 1.25rem; }
+
+.shell { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: calc(100vh - 3.25rem); }
+.side { background: var(--color-sidenav-bg); border-right: 1px solid var(--color-border); }
+.side nav { position: sticky; top: 0; max-height: 100vh; overflow: auto; padding: var(--space-4) var(--space-3); }
+nav p { margin: var(--space-4) 0 var(--space-1); padding: 0 var(--space-3); font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-muted); }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav a { display: flex; align-items: center; min-height: 2.25rem; padding: 0 var(--space-3); border-radius: var(--radius-m); color: var(--color-text); text-decoration: none; font-weight: 500; }
+nav a:hover { background: var(--color-surface-hover); }
+nav a[aria-current] { background: var(--color-primary-subtle); color: var(--color-primary); }
+.menu { display: none; }
+
+main { min-width: 0; max-width: 50rem; padding: var(--space-6) var(--space-6) var(--space-7); overflow-wrap: anywhere; }
+h1, h2, h3, h4 { scroll-margin-top: var(--space-4); margin: 1.5em 0 .5em; line-height: 1.3; font-weight: 600; }
+h1 { margin: 0 0 var(--space-4); font-size: var(--font-size-2xl); }
+h2 { margin-top: var(--space-6); font-size: var(--font-size-xl); }
+h3 { font-size: 1.1rem; }
+h4 { font-size: 1rem; }
+p, ol, ul, pre, table, blockquote { margin: 0 0 1em; }
+li > :is(ul, ol) { margin-bottom: 0; }
+blockquote { padding-inline-start: 1em; border-inline-start: 3px solid var(--color-border-strong); color: var(--color-text-muted); }
+blockquote strong:first-child { color: var(--color-text); }
+blockquote > :last-child { margin-bottom: 0; }
+code { padding: .1em .3em; border-radius: 4px; background: var(--color-surface-hover); font: .9em var(--font-mono); }
+pre { overflow-x: auto; padding: var(--space-3); border-radius: var(--radius-m); background: var(--color-surface-hover); overflow-wrap: normal; }
+pre code { padding: 0; background: none; }
+table { display: block; overflow-x: auto; border-collapse: collapse; overflow-wrap: normal; }
+th, td { min-width: 7rem; padding: .35rem .75rem; border: 1px solid var(--color-border); text-align: start; vertical-align: top; }
+th { background: var(--color-surface-hover); }
+.align-center { text-align: center; }
+.align-right { text-align: end; }
+.picture { display: block; }
+.picture img { display: block; max-width: 100%; height: auto; border: 1px solid var(--color-border); border-radius: var(--radius-m); }
+
+/* Where the console's menu goes to the side. */
+@media (max-width: 47.99rem) {
+  .top { padding: 0 var(--space-4); }
+  .shell { display: block; }
+  .side { display: none; }
+  .menu { display: block; background: var(--color-sidenav-bg); border-bottom: 1px solid var(--color-border); }
+  .menu summary { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: 0 var(--space-4); font-weight: 600; cursor: pointer; list-style: none; }
+  .menu summary:focus-visible { outline-offset: -2px; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu summary svg { width: 1.1em; }
+  .menu nav { padding: 0 var(--space-1) var(--space-4); }
+  .menu nav a { min-height: 2.75rem; }
+  main { padding: var(--space-5) var(--space-4) var(--space-7); }
+}
+@media print { .top, .side, .menu { display: none; } .shell { display: block; } }
+/* The search in the header. Its results hang below it, over the page. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.find { position: relative; flex: 1; max-width: 26rem; min-width: 0; }
+.find input { width: 100%; height: 2.25rem; padding: 0 var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-m); background: var(--color-bg); color: var(--color-text); font: inherit; }
+.results { position: absolute; top: calc(100% + var(--space-1)); left: 0; right: 0; z-index: 2; max-height: 70vh; overflow: auto; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-m); background: var(--color-surface); box-shadow: 0 8px 24px rgb(0 0 0 / .12); }
+.results a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); color: var(--color-text); text-decoration: none; font-weight: 600; }
+.results a:hover { background: var(--color-surface-hover); }
+.results a p, .results > p { margin: .15rem 0 0; color: var(--color-text-muted); font-size: .9em; font-weight: 400; }
+.results mark { background: var(--color-primary-subtle); color: var(--color-primary); }

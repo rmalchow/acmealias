@@ -22,10 +22,12 @@ version=$sha8
 login_all
 
 step "frontend: the two consoles, embedded by the Go build (backend/internal/webui/dist)"
+packages frontend
 ( cd frontend && npx ng build console && npx ng build admin )
 
 step "documentation: docs/public built by Astro into backend/internal/docs/dist/site, embedded by the Go build"
-( cd docs/site && { [ -d node_modules ] || npm ci --ignore-scripts; } && ASTRO_TELEMETRY_DISABLED=1 npm run build )
+packages docs/site --ignore-scripts
+( cd docs/site && ASTRO_TELEMETRY_DISABLED=1 npm run build )
 [ -s backend/internal/docs/dist/site/index.html ] || die "no documentation in backend/internal/docs/dist/site (the docs build wrote nothing)"
 
 step "binaries: picoalias for linux/amd64 and linux/arm64, stamped $version"

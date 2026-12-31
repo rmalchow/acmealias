@@ -329,13 +329,13 @@ future retry needs no further contact with them.
 
 ## Checklist per project
 
-- [ ] Project and every node address registered
-- [ ] API key created, limited to the nodes' egress addresses, secret stored
-- [ ] Traefik static config on every node: `httpreq` provider, public resolvers
-- [ ] `HTTPREQ_MODE` unset, CNAME support not disabled
-- [ ] Challenge API reachable from every node (`curl -u` returns 400, not 401 — see below)
-- [ ] First domain added, `CNAME` sent, verification green
-- [ ] One router switched over and a full present → issue → cleanup cycle observed
+- Project and every node address registered
+- API key created, limited to the nodes' egress addresses, secret stored
+- Traefik static config on every node: `httpreq` provider, public resolvers
+- `HTTPREQ_MODE` unset, CNAME support not disabled
+- Challenge API reachable from every node (`curl -u` returns 400, not 401 — see below)
+- First domain added, `CNAME` sent, verification green
+- One router switched over and a full present → issue → cleanup cycle observed
 
 > **Quick credential test**
 >

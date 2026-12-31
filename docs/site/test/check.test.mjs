@@ -1,115 +1,127 @@
-// The rules of check.mjs, on small fixtures. Run with `npm test` in docs/site.
 import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
-import { checkPage, checkSources, finishPage, menuOf, pictureName } from '../check.mjs';
+import { MOST_BYTES, checkPage, checkSources, finish, finishPage, menuOf, readSources } from '../check.mjs';
 
-const README = `# PicoIDP documentation
+const README = '# picogit\n\nText with [a link](b.md).\n\n## Start\n\n- [First](a.md): one\n- [Second](b.md): two\n\n## Empty\n\n## Pipelines\n\n- [Third](c-d.md)\n';
+const sources = (files = {}, pictures = [], shots = pictures) => ({
+  files: new Map(Object.entries({ 'README.md': README, 'a.md': '# A\n', 'b.md': '# B\n', 'c-d.md': '# C\n', ...files })), pictures: new Map(pictures.map((name) => [name, Buffer.from(name)])), shots,
+});
 
-Intro.
-
-## Using PicoIDP
-
-- [Overview](overview.md): what it is
-- [Permissions](permissions.md): who may do what
-
-## Running PicoIDP
-
-- [Overview](run-overview.md): what runs
-`;
-
-/** A set of fixtures that passes every rule; each test changes one thing of it. */
-function sources(change = {}) {
-  const files = new Map([
-    ['README.md', README],
-    ['overview.md', '# Overview\n\nSee [permissions](permissions.md#principals).\n\n![What it serves](images/overview-idp.webp)\n'],
-    ['permissions.md', '# Permissions\n\n## Principals\n\nText.\n'],
-    ['run-overview.md', '# Running PicoIDP\n\nText.\n'],
-    ...Object.entries(change.files ?? {}),
-  ]);
-  const pictures = new Map([['overview-idp.webp', Buffer.from('x')], ...Object.entries(change.pictures ?? {}).map(([k]) => [k, Buffer.from('x')])]);
-  const shots = change.shots ?? [{ file: 'overview-idp.webp', shows: 'the pieces of the idp', drawn: true, width: 1280 }];
-  return { files, pictures, shots, links: change.links ?? [] };
-}
-
-test('the menu is README.md: groups, pages and their order', () => {
+test('the menu is the list in README.md', () => {
   assert.deepEqual(menuOf(README), [
-    { title: 'Using PicoIDP', pages: [{ id: 'overview', title: 'Overview' }, { id: 'permissions', title: 'Permissions' }] },
-    { title: 'Running PicoIDP', pages: [{ id: 'run-overview', title: 'Overview' }] },
+    { title: 'Start', pages: [{ id: 'a', title: 'First' }, { id: 'b', title: 'Second' }] },
+    { title: 'Pipelines', pages: [{ id: 'c-d', title: 'Third' }] },
   ]);
 });
 
-test('a complete set passes', () => {
-  assert.deepEqual(checkSources(sources()), []);
+test('files without a mistake', () => {
+  assert.deepEqual(checkSources(sources({ 'a.md': '# A\n\n![The list](images/x.webp)\n\n`<token>` and <https://example.org>\n\n```sh\necho <name> ![x](y.png)\n```\n\na < b\n' }, ['x.webp'])), []);
 });
 
-test('front matter is named as a mistake', () => {
-  const s = sources({ files: { 'permissions.md': '---\ntitle: "Permissions"\n---\n\n# Permissions\n' } });
-  const mistakes = checkSources(s);
-  assert.ok(mistakes.some((m) => m.startsWith('permissions.md: front matter')), mistakes.join('\n'));
+test('each mistake is named, and all at once', () => {
+  const cases = [
+    [{ 'a.md': '---\ntitle: A\n---\n' }, 'a.md: the first line must be the title, "# …"'],
+    [{ 'a.md': '# A\n\n<br>\n' }, 'a.md: HTML, <br>'],
+    [{ 'a.md': '# A\n\n<!-- x -->\n' }, 'a.md: HTML, <!-- x -->'],
+    [{ 'a.md': '# A\n\n![x](images/no.webp)\n' }, 'a.md: there is no picture images/no.webp'],
+    [{ 'a.md': '# A\n\n![x](https://example.org/x.png)\n' }, 'a.md: there is no picture https://example.org/x.png'],
+    [{ 'a.md': '# A\n\n![](images/x.webp)\n' }, 'a.md: the picture images/x.webp has no description', ['x.webp']],
+    [{}, 'images/x.webp: no page shows it', ['x.webp']],
+    [{ 'a.md': '# A\n\n![x](images/x.webp)\n' }, 'images/x.webp: not in shots.json', ['x.webp'], []],
+    [{}, 'shots.json: there is no picture y.webp', [], ['y.webp']],
+    [{ 'README.md': `${README}- [Fourth](no.md)\n- [Again](a.md)\n` }, 'README.md: there is no page no.md'],
+    [{ 'README.md': `${README}- [Again](a.md)\n` }, 'README.md: a.md is there twice'],
+    [{ 'Bad Name.md': '# X\n' }, 'Bad Name.md: a name has only a-z, 0-9 and -'],
+  ];
+  for (const [files, mistake, pictures, shots] of cases) assert.ok(checkSources(sources(files, pictures, shots)).includes(mistake), mistake);
+  assert.equal(checkSources(sources({ 'a.md': 'no title\n\n![](images/no.webp)\n<b>x</b>' })).length, 4);
 });
 
-test('a page that the menu does not name is a mistake', () => {
-  const s = sources({ files: { 'theming.md': '# Theming\n\nText.\n' } });
-  assert.ok(checkSources(s).includes('theming.md: it is not in the menu of README.md'));
+test('links become addresses, and a picture a link to itself', () => {
+  assert.equal(
+    finishPage('<a href="b.md#x">b</a> <a class="y" href="README.md">r</a> <a href="https://example.org/b.md">o</a><td style="text-align: right">1</td><p><img src="/docs/_astro/x.webp" alt="X"></p>'),
+    '<a href="/docs/b/#x">b</a> <a class="y" href="/docs/">r</a> <a href="https://example.org/b.md">o</a><td class="align-right">1</td><p><a class="picture" href="/docs/_astro/x.webp"><img src="/docs/_astro/x.webp" alt="X"></a></p>',
+  );
 });
 
-test('a page that the menu names and does not exist is a mistake', () => {
-  const s = sources();
-  s.files.delete('run-overview.md');
-  assert.ok(checkSources(s).includes('README.md: there is no page run-overview.md'));
+test('the search script is the one script allowed, and no other', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'picogit-docs-'));
+  t.after(() => rm(dir, { recursive: true }));
+  const page = (head) => `<html><head>${head}</head><body><main><h2 id="here">x</h2></main></body></html>`;
+  await writeFile(join(dir, 'search.js'), '');
+  await writeFile(join(dir, 'index.html'), page('<script src="/docs/search.js" defer></script>'));
+  assert.deepEqual((await finish(dir, sources())).mistakes, []);
+  await writeFile(join(dir, 'index.html'), page('<script type="module" src="/docs/search.js"></script>'));
+  assert.deepEqual((await finish(dir, sources())).mistakes, ['/docs/: a script or a style in the page']);
+  await writeFile(join(dir, 'index.html'), page('<script>alert(1)</script>'));
+  assert.deepEqual((await finish(dir, sources())).mistakes, ['/docs/: a script or a style in the page']);
 });
 
-test('a picture without a description, or a picture from elsewhere, is a mistake', () => {
-  const blank = sources({ files: { 'overview.md': '# Overview\n\n![ ](images/overview-idp.webp)\n' } });
-  assert.ok(checkSources(blank).some((m) => m.includes('has no description')));
-  const elsewhere = sources({ files: { 'overview.md': '# Overview\n\n![Pic](../brand/logo.svg)\n' } });
-  assert.ok(checkSources(elsewhere).some((m) => m.includes('there is no picture ../brand/logo.svg')));
+test('the built pages', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'picogit-docs-'));
+  t.after(() => rm(dir, { recursive: true }));
+  await mkdir(join(dir, 'a'));
+  await writeFile(join(dir, 'index.html'), '<main><h2 id="here">x</h2><a href="a.md#there">1</a><a href="#here">2</a><a href="#no">3</a><a href="/docs/c/">4</a><a href="a.md#no">5</a></main>');
+  await writeFile(join(dir, 'a', 'index.html'), '<main><h2 id="there">x</h2><p style="color: red">x</p></main>');
+  const { pages, mistakes } = await finish(dir, sources());
+  assert.equal(pages, 2);
+  assert.deepEqual(mistakes.sort(), [
+    '/docs/: a link to #no, but the page has no such heading',
+    '/docs/: a link to /docs/a/#no, but the page has no such heading',
+    '/docs/: a link to /docs/c/, which does not exist',
+    '/docs/a/: a script or a style in the page',
+    '/docs/a/: not from Markdown: <p style="color: red">x',
+  ]);
+  assert.match(await readFile(join(dir, 'index.html'), 'utf8'), /href="\/docs\/a\/#there"/);
+  await writeFile(join(dir, 'large.webp'), Buffer.alloc(MOST_BYTES));
+  assert.match((await finish(dir, sources())).mistakes.at(-1), /the largest: \/docs\/large\.webp/);
 });
 
-test('a picture no page shows, or one missing from shots.json, is a mistake', () => {
-  const unused = sources({ pictures: { 'idle.webp': 1 } });
-  assert.ok(checkSources(unused).includes('images/idle.webp: no page shows it'));
-  assert.ok(checkSources(unused).includes('images/idle.webp: not in shots.json'));
+test('the text of a page is what Markdown makes, and nothing else', () => {
+  const own = new Set(['/docs/_astro/x.1.webp']);
+  const page = (text) => `<html><body><nav onclick="x"></nav><main id="text">${text}</main></body></html>`;
+  const fine = '<h2 id="a">A &#x3C;b></h2><p>a > b<br>c<br /><code>&#x3C;x></code></p><ol start="3"><li><a class="picture" href="/docs/_astro/x.1.webp"><img src="/docs/_astro/x.1.webp" alt="a > b"></a></li></ol><pre><code class="language-sh">x</code></pre><td class="align-right">1</td>';
+  assert.deepEqual(checkPage(page(fine), own), []);
+  for (const text of [
+    '<iframe src="https://example.org"></iframe>',
+    `<img src='https://example.org/p.png' onerror='alert(1)'>`,
+    '<meta http-equiv="refresh" content="0;url=https://example.org">',
+    `<p>x</p><div onclick='x' `,
+    `<p onclick='x'>x</p>`,
+    '<p onclick=x>x</p>',
+    '<P>x</P>',
+    '<!-- x -->',
+    '<p>x</p',
+    '<constructor>',
+    '</main><iframe></iframe><main>',
+    '</main ><meta http-equiv="refresh">',
+    '<img src="https://example.org/p.png" alt="x">',
+    '<img src="/docs/_astro/outside.2.svg" alt="x">',
+    '<img alt="x">',
+  ]) assert.ok(checkPage(page(text), own).length, text);
 });
 
-test('a shots.json entry without a picture, or without what it shows, is a mistake', () => {
-  const s = sources({ shots: [{ file: 'overview-idp.webp', shows: 'x', drawn: true }, { file: 'gone.webp', shows: 'y' }, { file: 'overview-idp.webp', shows: ' ' }] });
-  const mistakes = checkSources(s);
-  assert.ok(mistakes.includes('shots.json: there is no picture gone.webp'));
-});
-
-test('HTML in a page, outside code, is a mistake; inside code it is not', () => {
-  const drawing = '\n\n![Drawing](images/overview-idp.webp)\n';
-  assert.ok(checkSources(sources({ files: { 'overview.md': `# Overview\n\n<div>x</div>${drawing}` } })).some((m) => m.includes('HTML')));
-  assert.deepEqual(checkSources(sources({ files: { 'overview.md': `# Overview\n\n\`<div>x</div>\`${drawing}` } })), []);
-});
-
-test('a page name outside a-z, 0-9 and - is a mistake', () => {
-  assert.ok(checkSources(sources({ files: { 'Passkeys_2.md': '# Passkeys\n' } })).some((m) => m.startsWith('Passkeys_2.md: a name')));
-});
-
-test('checkPage accepts only what Markdown makes, and pictures of docs/public/images', () => {
-  const page = (body) => `<!doctype html><html><body><main>${body}</main></body></html>`;
-  const own = new Set(['/docs/_astro/overview-idp.Ab12Cd34.webp']);
-  assert.deepEqual(checkPage(page('<h1 id="overview">Overview</h1><p>x</p>'), own), []);
-  assert.ok(checkPage(page('<div class="x">y</div>'), own)[0].startsWith('not from Markdown'));
-  assert.ok(checkPage(page('<img src="/static/x.webp" alt="x">'), own)[0].startsWith('a picture that is not in docs/public/images'));
-});
-
-test('pictureName drops the content hash Astro puts before the extension', () => {
-  assert.equal(pictureName('/docs/_astro/overview-idp.Ab12Cd34.webp'), 'overview-idp');
-  assert.equal(pictureName('/docs/_astro/signing-in-profile.Zz9Yy8Xx.webp'), 'signing-in-profile');
-  assert.equal(pictureName('/docs/_astro/plain.webp'), null);
-});
-
-test('finishPage: links to files become addresses, drawings get their class, screenshots do not', () => {
-  const html = '<p><a href="permissions.md#principals">P</a> <a href="README.md">D</a></p>' +
-    '<img src="/docs/_astro/overview-idp.Ab12Cd34.webp" alt="drawing"><img src="/docs/_astro/signing-in-profile.Zz9Yy8Xx.webp" alt="shot">' +
-    '<table><tr><td style="text-align: right;">n</td></tr></table>';
-  const out = finishPage(html, new Set(['overview-idp']));
-  assert.ok(out.includes('<a href="/docs/permissions/#principals">P</a>'), out);
-  assert.ok(out.includes('<a href="/docs/">D</a>'), out);
-  assert.ok(out.includes('<a class="picture drawing" href="/docs/_astro/overview-idp.Ab12Cd34.webp">'), out);
-  assert.ok(out.includes('<a class="picture" href="/docs/_astro/signing-in-profile.Zz9Yy8Xx.webp">'), out);
-  assert.ok(out.includes('<td class="align-right">n</td>'), out);
+test('only the pictures of docs/public/images, and no symbolic links', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'picogit-docs-'));
+  t.after(() => rm(dir, { recursive: true }));
+  const [users, site] = [join(dir, 'public'), join(dir, 'site')];
+  await mkdir(join(users, 'images'), { recursive: true });
+  await mkdir(join(site, '_astro'), { recursive: true });
+  await writeFile(join(dir, 'shots.json'), '[{ "file": "x.webp" }]');
+  await writeFile(join(dir, 'secret.md'), '# Secret\n');
+  await writeFile(join(users, 'README.md'), '# picogit\n\n![X](images/x.webp)\n\n## All\n\n- [L](linked.md)\n');
+  await writeFile(join(users, 'images', 'x.webp'), 'inside');
+  await symlink('../secret.md', join(users, 'linked.md'));
+  await symlink('../../secret.md', join(users, 'images', 'y.webp'));
+  const read = await readSources(users, join(dir, 'shots.json'));
+  assert.deepEqual([...read.files.keys()], ['README.md']);
+  assert.deepEqual(checkSources(read).sort(), ['README.md: there is no page linked.md', 'images/y.webp: a symbolic link', 'linked.md: a symbolic link']);
+  await writeFile(join(site, '_astro', 'x.1.webp'), 'inside');
+  await writeFile(join(site, '_astro', 'x.2.webp'), 'beside');
+  await writeFile(join(site, 'index.html'), '<main><img src="/docs/_astro/x.1.webp" alt="X"><img src="/docs/_astro/x.2.webp" alt="X"></main>');
+  const found = (await finish(site, { ...read, links: [] })).mistakes.filter((one) => one.startsWith('/docs/'));
+  assert.deepEqual(found, ['/docs/: a picture that is not in docs/public/images: <img src="/docs/_astro/x.2.webp" alt="X">']);
 });

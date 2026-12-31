@@ -10,6 +10,4 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 ---
-<Page title={headings[0]?.text ?? entry.id} current={entry.id}>
-  <Content />
-</Page>
+<Page title={headings[0]?.text ?? entry.id} current={entry.id}><Content /></Page>

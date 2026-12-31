@@ -15,3 +15,14 @@ need() { command -v "$1" >/dev/null 2>&1 || die "$1 is not installed${2:+ — $2
 chrome_bin() {
   command -v google-chrome || command -v chromium || command -v chromium-browser || true
 }
+
+# packages FOLDER [npm's arguments]: installs them where there are none. Installed ones stay, because a running
+# `ng serve` may read them.
+packages() {
+  at=$1; shift
+  if [ ! -e "$at/node_modules/.package-lock.json" ]; then
+    (cd "$at" && npm ci --no-audit --no-fund "$@")
+  elif [ "$at/package-lock.json" -nt "$at/node_modules/.package-lock.json" ]; then
+    die "$at/package-lock.json is newer than the installed packages. Run npm install in $at/."
+  fi
+}

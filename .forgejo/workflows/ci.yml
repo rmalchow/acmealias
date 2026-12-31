@@ -61,6 +61,9 @@ jobs:
           NG_CLI_ANALYTICS: "false"
         run: scripts/test.sh
 
+      - name: Tests of the documentation's website
+        run: sh development/ci/docs.sh
+
       - name: Stage (scripts/release/main-build.sh, main only)
         if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
         env:
