@@ -4,7 +4,7 @@
 #
 #   stage.sh <project> <dist-dir> <image-ref>...
 #
-# <image-ref> is an image pushed with the short hash as its tag, e.g. harbor.rand0m.me/public/acmealias:2a054eb6.
+# <image-ref> is an image pushed with the short hash as its tag, e.g. harbor.rand0m.me/public/picoalias:2a054eb6.
 # Env: GITHUB_SHA (full commit), REG_USER, REG_TOKEN, plus the lib.sh settings.
 . "$(dirname "$0")/lib.sh"
 

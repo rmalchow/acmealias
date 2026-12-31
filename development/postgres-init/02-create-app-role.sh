@@ -14,15 +14,15 @@
 set -eu
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<-SQL
-	CREATE ROLE ${ACME_DB_ROLE:-acmeservice_app} LOGIN
-	  PASSWORD '${ACME_DB_PASSWORD:-acmeservice_app}'
+	CREATE ROLE ${PICOALIAS_DB_ROLE:-acmeservice_app} LOGIN
+	  PASSWORD '${PICOALIAS_DB_PASSWORD:-acmeservice_app}'
 	  NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
 SQL
 
 for db in "$POSTGRES_DB" acmeservice_test; do
 	psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$db" <<-SQL
-		GRANT ALL ON DATABASE $db TO ${ACME_DB_ROLE:-acmeservice_app};
-		ALTER SCHEMA public OWNER TO ${ACME_DB_ROLE:-acmeservice_app};
-		GRANT ALL ON SCHEMA public TO ${ACME_DB_ROLE:-acmeservice_app};
+		GRANT ALL ON DATABASE $db TO ${PICOALIAS_DB_ROLE:-acmeservice_app};
+		ALTER SCHEMA public OWNER TO ${PICOALIAS_DB_ROLE:-acmeservice_app};
+		GRANT ALL ON SCHEMA public TO ${PICOALIAS_DB_ROLE:-acmeservice_app};
 	SQL
 done

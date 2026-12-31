@@ -5,7 +5,7 @@
 # Everything runs in containers, including the Go binary (air) and the Angular
 # dev server (ng serve) — both live-reload off the bind-mounted source.
 #
-#   up.sh            postgres, authentik, mailpit, www, coredns, api, the two
+#   up.sh            postgres, picoidp, mailpit, coredns, api, the two
 #                    Angular dev servers, dev traefik
 #   up.sh --acme     the above plus the `acme` profile: pebble (a fake CA),
 #                    a customer-like traefik-lb and a whoami behind it, so a
@@ -44,12 +44,6 @@ if [ "$want_acme" = 1 ]; then
   fi
 fi
 
-# The marketing site is served from build output, so it has to exist before the
-# container that mounts it starts — a missing directory becomes a root-owned one
-# created by Docker, and then an empty site.
-say "building the marketing site"
-"$REPO_DIR/site/build.sh"
-
 # BEFORE `compose up`, not after. Compose creates containers from whatever image
 # exists at the moment it runs, so building afterwards leaves the containers on
 # the PREVIOUS image — and the new one only takes effect at the next recreate.
@@ -58,16 +52,17 @@ say "building the marketing site"
 say "building the dev images"
 compose build api frontend-install
 
+# The identity provider is started and seeded BEFORE the rest, because seeding is what writes the
+# client secrets (data/idp.env) that the api reads when it starts. The seed waits until picoidp answers.
+say "starting picoidp, its mail and the proxy"
+compose up -d picoidp mailpit traefik
+say "seeding picoidp (users, groups, clients, sign-up)"
+seed_idp
+
 say "starting containers"
 compose up -d --remove-orphans
 
 wait_healthy postgres
-# The server answering is not the same thing as the stack being configured: the
-# WORKER applies the blueprint, and it does so after the server is healthy. A
-# sign-in attempted in that window fails with "client not found", which reads as
-# a configuration mistake and is a race (design K2).
-wait_healthy authentik-server
-wait_blueprint
 
 migrate_up
 

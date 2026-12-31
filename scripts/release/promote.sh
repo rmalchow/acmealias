@@ -1,7 +1,7 @@
 #!/bin/sh
 # Promote the staged build of a tagged commit to a release. Never builds anything.
 #
-#   promote.sh <project> <tag>        e.g. promote.sh acmealias v0.2.0
+#   promote.sh <project> <tag>        e.g. promote.sh picoalias v0.2.0
 #
 # Run from a checkout of the project at the tag, with full history (fetch-depth 0).
 # The tag is the release version: the images get it as a tag (and latest), the Helm chart is packaged at that version and

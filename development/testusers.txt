@@ -1,0 +1,7 @@
+admin	Admin	admin@example.test	devpassword	picoidp administrator (its own admin app); not a PicoAlias user
+admin-example	Admin Example	admin@example.com	devpassword	acme-admin, acmealias-admins (staff console)
+user-example	User Example	user@example.com	devpassword	acme-read-only
+admin-user	Admin Dev	admin-user@picoalias.internal	devpassword	acme-admin
+config-admin-user	Config Admin Dev	config-admin-user@picoalias.internal	devpassword	acme-config-admin
+key-rotation-user	Key Rotation Dev	key-rotation-user@picoalias.internal	devpassword	acme-key-rotation
+read-only-user	Read Only Dev	read-only-user@picoalias.internal	devpassword	acme-read-only

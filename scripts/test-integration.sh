@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 need go
 
-: "${TEST_DATABASE_URL:=postgres://acmeservice:acmeservice@localhost:5432/acmeservice_test?sslmode=disable}"
+: "${TEST_DATABASE_URL:=postgres://picoalias:picoalias@localhost:5432/acmeservice_test?sslmode=disable}"
 export TEST_DATABASE_URL
 say "TEST_DATABASE_URL=${TEST_DATABASE_URL%%\?*}"
 

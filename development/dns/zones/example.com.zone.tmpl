@@ -9,7 +9,7 @@
 ; The contents mirror what development/scripts/seed.sh puts in the inventory:
 ; project `demo`, load balancer `prod`, domains `demo.example.com` and
 ; `*.demo.example.com`. Change the seed and this file must change with it —
-; `acmeservice adminctl loadbalancer dns demo/prod` prints exactly what belongs here.
+; `picoalias adminctl loadbalancer dns demo/prod` prints exactly what belongs here.
 $ORIGIN example.com.
 $TTL 60
 
@@ -45,7 +45,7 @@ alt     IN A 172.28.0.30
 ; authorizations at this single name.
 ;
 ; The target label is NOT written here and cannot be: with the shipped default
-; (ACME_ALIAS_USE_DOMAIN unset) the service generates a random label such as
+; (PICOALIAS_ALIAS_USE_DOMAIN unset) the service generates a random label such as
 ; jxet64y6bngq4j37, and only the running system knows which one it picked.
 ; development/scripts/seed.sh reads it back out of
 ; `adminctl loadbalancer dns demo/prod` and substitutes the CNAME records —

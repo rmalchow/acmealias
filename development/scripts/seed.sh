@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Seeds a fresh clone up to a populated console: a sample project, its
-# nodes, a wildcard domain and an API key, through `acmeservice adminctl` —
+# nodes, a wildcard domain and an API key, through `picoalias adminctl` —
 # the same code path an operator uses, so a seed that works proves the CLI
 # works. Keycloak needs no seeding here: its realm, four groups and four test
 # users are imported from realm/ when its data directory is empty.
@@ -33,19 +33,19 @@ resolve_cname() {
 # dot. Every challenge alias is a label inside it, so it is the second half of
 # every target published below.
 #
-# ACME_ZONE_NAME wins, exactly as it does for the service; otherwise it is the
+# PICOALIAS_ZONE_NAME wins, exactly as it does for the service; otherwise it is the
 # one line of development/config-development.yaml that names it. That file's own
 # header says seed.sh cannot read YAML, and this is not a reader: it is the one
 # key this script cannot do without, taken with a `die` behind it so a moved
 # key fails here rather than three steps later as an NXDOMAIN.
 zone_name() {
-  local z="${ACME_ZONE_NAME:-}"
+  local z="${PICOALIAS_ZONE_NAME:-}"
   [ -n "$z" ] || z="$(awk '
     /^zone:/ { in_zone = 1; next }
     /^[^[:space:]#]/ { in_zone = 0 }
     in_zone && $1 == "name:" { print $2; exit }' "$DEV_DIR/config-development.yaml")"
   z="${z%.}"
-  [ -n "$z" ] || die "no zone name: set ACME_ZONE_NAME, or restore zone.name in development/config-development.yaml"
+  [ -n "$z" ] || die "no zone name: set PICOALIAS_ZONE_NAME, or restore zone.name in development/config-development.yaml"
   printf '%s\n' "$z"
 }
 
@@ -56,8 +56,8 @@ zone_name() {
 # literal `Zone snippet:`. That subcommand is gone (domain-diagnostics 11.6):
 # what a domain needs published is a property of the DOMAIN now, served as
 # `cnameTarget` on the domain read. Nothing in a shell script can reach that
-# read — every management route is behind an OIDC console session, and walking
-# authentik's flow executor is what the Go acceptance suite exists for — so the
+# read — every management route is behind an OIDC console session, and driving
+# the sign-in is what the Go acceptance suite exists for — so the
 # seed takes the same two facts out of the database it is already talking to.
 #
 # ONE CNAME PER ALIAS BY CONSTRUCTION, which is why the select is over aliases
@@ -89,7 +89,7 @@ delegation_targets() {
 # Publishes the customer side of the delegation: the _acme-challenge CNAMEs
 # that development/dns/zones/example.com.zone serves, taken from the alias the
 # service ACTUALLY created rather than from a label guessed in advance. With
-# the shipped default (ACME_ALIAS_USE_DOMAIN unset) that label is random, so
+# the shipped default (PICOALIAS_ALIAS_USE_DOMAIN unset) that label is random, so
 # this is the only way the fake internet can point at it.
 publish_delegation() {
   say "publishing the challenge delegation into the fake internet's example.com"
@@ -138,11 +138,11 @@ fi
 # --- the account --------------------------------------------------------------
 #
 # The migration no longer seeds one (design C10): every account belongs to a
-# person, and the first one on a fresh deployment is made here. ACME_ADMINCTL_ACCOUNT
+# person, and the first one on a fresh deployment is made here. PICOALIAS_ADMINCTL_ACCOUNT
 # in development/.env names it, and every adminctl call below acts inside it.
 #
 # The owner is a STAND-IN, and that is a known gap rather than a shortcut. The
-# authentik provider uses sub_mode: hashed_user_id, so a person's subject is a
+# clients use sub_mode: hashed_user_id, so a person's subject is a
 # hash this script cannot know until they have signed in once — there is nothing
 # to name here. Personal accounts ARE materialized at sign-in now, so a developer
 # who signs in lands somewhere they can work — but not in THIS account, which
@@ -152,14 +152,14 @@ fi
 # To reach it from the CONSOLE: sign in once so the provider issues your subject,
 # read it off /api/v1/me, and then hand the account over:
 #
-#   acmectl adminctl account transfer --owner "<subject from /me>"
+#   picoctl adminctl account transfer --owner "<subject from /me>"
 #
 # or, to join without taking ownership:
 #
-#   acmectl adminctl account member-add --subject "<subject>" --role ADMIN
+#   picoctl adminctl account member-add --subject "<subject>" --role ADMIN
 say "creating the account"
-acmectl adminctl account create \
-  --slug "$ACME_ADMINCTL_ACCOUNT" --name "Internal" \
+picoctl adminctl account create \
+  --slug "$PICOALIAS_ADMINCTL_ACCOUNT" --name "Internal" \
   --owner "system:dev-seed-owner"
 
 # --- inventory ---------------------------------------------------------------
@@ -167,18 +167,18 @@ say "seeding inventory"
 # One object where there were two: the seed used to create the project `demo`
 # and then the load balancer `prod` inside it, and everything below hung off
 # `prod`. A project IS that object now.
-acmectl adminctl project create --slug demo --name "Demo Project"
-acmectl adminctl node add --project demo --label a --ipv4 203.0.113.10
-acmectl adminctl node add --project demo --label b --ipv4 203.0.113.11
-acmectl adminctl domain create --project demo --name "demo.example.com"
-acmectl adminctl domain create --project demo --name "*.demo.example.com"
+picoctl adminctl project create --slug demo --name "Demo Project"
+picoctl adminctl node add --project demo --label a --ipv4 203.0.113.10
+picoctl adminctl node add --project demo --label b --ipv4 203.0.113.11
+picoctl adminctl domain create --project demo --name "demo.example.com"
+picoctl adminctl domain create --project demo --name "*.demo.example.com"
 # A third domain, for the OTHER dialect. traefik-lb obtains one certificate for
 # demo.example.com through lego's httpreq protocol and a second for this one
 # through acme-dns — same Traefik, same key, same challenge API, two spellings
 # (acme-dns-protocol task 6.1). It is a separate name because two routers cannot
 # share a Host rule, and a separate name means a separate alias and its own
 # CNAME, which publish_delegation picks up for free.
-acmectl adminctl domain create --project demo --name "alt.example.com"
+picoctl adminctl domain create --project demo --name "alt.example.com"
 # demo.example.com and *.demo.example.com deliberately share one alias and one
 # CNAME — the wildcard case the whole design turns on. publish_delegation below
 # therefore writes TWO records for THREE domains, not three.
@@ -190,7 +190,7 @@ publish_delegation
 # to hand it to the `acme` profile's load balancer is right here. Basic auth:
 # the key identifier is the username, the secret is the password.
 say "minting an API key"
-key_out="$(acmectl adminctl key create --project demo --name "demo")"
+key_out="$(picoctl adminctl key create --project demo --name "demo")"
 printf '%s\n' "$key_out"
 
 # Matches on `api key "..."` rather than on the whole opening phrase. The CLI
@@ -232,7 +232,7 @@ say "writing the acme-dns credentials for traefik-lb"
 alt_target="$(delegation_targets |
   awk '$1 == "_acme-challenge.alt.example.com." { print $NF }' | tail -n1)"
 [ -n "$alt_target" ] || die "no _acme-challenge CNAME for alt.example.com — did its domain get created?"
-alt_full="${alt_target%.}"          # jxet64y6bngq4j37.dev.acmeservice.internal
+alt_full="${alt_target%.}"          # jxet64y6bngq4j37.dev.picoalias.internal
 alt_label="${alt_full%%.*}"         # jxet64y6bngq4j37
 
 umask 077
@@ -258,12 +258,12 @@ fi
 
 # --- identity provider -------------------------------------------------------
 say "verifying the identity provider"
-if curl -fsS --max-time 5 "${ACME_OIDC_ISSUER%/}/.well-known/openid-configuration" >/dev/null 2>&1; then
-  say "console application ready at ${ACME_OIDC_ISSUER}"
+if curl -fsS --max-time 5 "${PICOALIAS_OIDC_ISSUER%/}/.well-known/openid-configuration" >/dev/null 2>&1; then
+  say "console application ready at ${PICOALIAS_OIDC_ISSUER}"
 else
-  warn "the console application is not answering at ${ACME_OIDC_ISSUER}"
-  warn "blueprints are applied by the WORKER, not the server, so look there first:"
-  warn "  development/scripts/logs.sh authentik-worker"
+  warn "the console application is not answering at ${PICOALIAS_OIDC_ISSUER}"
+  warn "the seed writes the clients, so look at it first: development/scripts/up.sh (seed_idp)"
+  warn "  and the identity provider's own log: development/scripts/logs.sh picoidp"
 fi
 
 # --- wait for the delegation to be seen ---------------------------------------
@@ -278,7 +278,7 @@ n=0
 until [ "$(compose exec -T postgres psql -qtAX -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
         -c "select count(*) from domains where last_success_at is not null" 2>/dev/null | tr -d ' ')" != "0" ]; do
   n=$((n + 2))
-  [ "$n" -ge 120 ] && { warn "no domain activated after ${n}s — is ACME_VERIFY_RESOLVER set, and is the worker running?"; break; }
+  [ "$n" -ge 120 ] && { warn "no domain activated after ${n}s — is PICOALIAS_VERIFY_RESOLVER set, and is the worker running?"; break; }
   sleep 2; printf '.'
 done
 printf ' ok\n'
@@ -288,4 +288,4 @@ say "the delegation the demo project's domains need published:"
 delegation_targets | sed 's/^/    /' || warn "could not read the delegation back"
 
 echo
-say "seeded — sign in at http://console.localhost as admin@example.com / devpass"
+say "seeded — sign in at https://acme.test.acmealias.org as admin@example.com / devpass"
