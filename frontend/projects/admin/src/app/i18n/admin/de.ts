@@ -165,4 +165,8 @@ export const messages: Catalog = {
   "admin.instance_theme.unsaved": "Ungespeicherte Änderungen",
   "admin.instance_theme.saved": "Gespeichert. Alle auf dieser Instanz sehen jetzt das neue Design.",
   "admin.instance_theme.read_only": "Nur Staff-Administratoren können das Design ändern.",
+  "admin.instance_theme.conflict": "Jemand anders hat das Design geändert, während Sie bearbeiten. Wo Sie nichts geändert haben, wird dessen Wert angezeigt; Ihre eigenen Änderungen bleiben erhalten.",
+  "admin.instance_theme.wordmark_too_long": "Höchstens 64 Zeichen verwenden.",
+  "admin.instance_theme.wordmark_format": "Die Wortmarke enthält ein Zeichen, das die Kopfleiste nicht anzeigen kann.",
+  "admin.instance_theme.logo_too_many_pixels": "es hat zu viele Pixel",
 };

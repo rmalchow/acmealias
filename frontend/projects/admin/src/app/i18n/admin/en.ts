@@ -165,6 +165,10 @@ export const en = {
   "admin.instance_theme.unsaved": "Unsaved changes",
   "admin.instance_theme.saved": "Saved. Everyone on this instance now sees the new theme.",
   "admin.instance_theme.read_only": "Only staff administrators can change the theme.",
+  "admin.instance_theme.conflict": "Somebody else changed the theme while you were editing. Where you had changed nothing, their value is shown; your own changes are kept.",
+  "admin.instance_theme.wordmark_too_long": "Use 64 characters at most.",
+  "admin.instance_theme.wordmark_format": "The wordmark has a character the top bar cannot show.",
+  "admin.instance_theme.logo_too_many_pixels": "it is too large in pixels",
 } as const;
 
 /** A catalogue in another language: the keys of English, each a text (or the plural forms English has). */

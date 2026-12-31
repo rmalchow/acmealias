@@ -165,4 +165,8 @@ export const messages: Catalog = {
   "admin.instance_theme.unsaved": "保存されていない変更",
   "admin.instance_theme.saved": "保存しました。このインスタンスの全員に新しいテーマが表示されます。",
   "admin.instance_theme.read_only": "テーマを変更できるのはスタッフ管理者だけです。",
+  "admin.instance_theme.conflict": "編集中に別の人がテーマを変更しました。あなたが変更していない項目は相手の値を表示し、あなたの変更は残しています。",
+  "admin.instance_theme.wordmark_too_long": "64文字以内で入力してください。",
+  "admin.instance_theme.wordmark_format": "ワードマークに、上部バーで表示できない文字が含まれています。",
+  "admin.instance_theme.logo_too_many_pixels": "ピクセル数が大きすぎます",
 };

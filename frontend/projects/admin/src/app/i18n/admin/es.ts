@@ -165,4 +165,8 @@ export const messages: Catalog = {
   "admin.instance_theme.unsaved": "Cambios sin guardar",
   "admin.instance_theme.saved": "Guardado. Todas las personas de esta instancia ven ahora el nuevo tema.",
   "admin.instance_theme.read_only": "Solo los administradores del personal pueden cambiar el tema.",
+  "admin.instance_theme.conflict": "Otra persona cambió el tema mientras editaba. Donde no había cambiado nada, se muestra su valor; sus propios cambios se conservan.",
+  "admin.instance_theme.wordmark_too_long": "Use 64 caracteres como máximo.",
+  "admin.instance_theme.wordmark_format": "La marca contiene un carácter que la barra superior no puede mostrar.",
+  "admin.instance_theme.logo_too_many_pixels": "es demasiado grande en píxeles",
 };

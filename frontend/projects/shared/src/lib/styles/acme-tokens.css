@@ -1,20 +1,13 @@
 /*
- * picoalias's app-only tokens (CI/UX guideline 2.1.3, 3.4). Loaded AFTER tokens.css; defines only the
- * accent contract (3.4.1), with the default accent every app uses. Not part of the kit's copied token file.
- *
- * Accent: the default accent, the same one the other apps use (the kit's default blue, --blue-600 in the kit's
- * tokens.css, which PicoIDP's default theme also takes). --accent-default is the one value; every app's accent
- * starts from it. The instance theme can replace --accent at run time (instance-theme.ts). The text shade and the
- * hover shades are derived from --accent here.
+ * picoalias's app-only tokens (CI/UX guideline 2.1.3, 3.4). Loaded AFTER tokens.css; defines only the base of the
+ * accent contract (3.4.1): the default accent every app starts from. The instance's accent replaces these at run time:
+ * instance-theme.ts (accentVars, picogit's derivation) sets --accent, --accent-hover, --accent-text, --accent-text-dark
+ * and --accent-on on the root element, and the kit derives the rest from them. The derived shades are therefore not
+ * declared here, so nothing on :root can disagree with the instance's values.
  */
 
 :root {
   --accent-default: #0b5cad;
   --accent: var(--accent-default);
-  --accent-hover: color-mix(in srgb, var(--accent), black 12%);
   --accent-on: #ffffff;
-  --accent-text: color-mix(in srgb, var(--accent), black 12%);
-  --accent-text-dark: color-mix(in srgb, var(--accent), white 40%);
-  --accent-subtle: color-mix(in srgb, var(--accent) 10%, white);
-  --accent-subtle-dark: color-mix(in srgb, var(--accent) 22%, var(--color-surface));
 }

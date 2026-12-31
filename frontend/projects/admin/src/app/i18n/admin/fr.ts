@@ -165,4 +165,8 @@ export const messages: Catalog = {
   "admin.instance_theme.unsaved": "Modifications non enregistrées",
   "admin.instance_theme.saved": "Enregistré. Tout le monde sur cette instance voit maintenant le nouveau thème.",
   "admin.instance_theme.read_only": "Seuls les administrateurs du personnel peuvent modifier le thème.",
+  "admin.instance_theme.conflict": "Quelqu'un d'autre a modifié le thème pendant votre édition. Là où vous n'aviez rien changé, sa valeur s'affiche ; vos propres modifications sont conservées.",
+  "admin.instance_theme.wordmark_too_long": "Utilisez 64 caractères au maximum.",
+  "admin.instance_theme.wordmark_format": "La marque contient un caractère que la barre supérieure ne peut pas afficher.",
+  "admin.instance_theme.logo_too_many_pixels": "elle est trop grande en pixels",
 };

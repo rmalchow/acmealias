@@ -165,4 +165,8 @@ export const messages: Catalog = {
   "admin.instance_theme.unsaved": "저장되지 않은 변경 사항",
   "admin.instance_theme.saved": "저장했습니다. 이 인스턴스의 모든 사용자가 이제 새 테마를 봅니다.",
   "admin.instance_theme.read_only": "스태프 관리자만 테마를 바꿀 수 있습니다.",
+  "admin.instance_theme.conflict": "편집하는 동안 다른 사람이 테마를 바꿨습니다. 변경하지 않은 항목은 그 사람의 값을 보여 주고, 직접 바꾼 내용은 유지합니다.",
+  "admin.instance_theme.wordmark_too_long": "최대 64자까지 입력할 수 있습니다.",
+  "admin.instance_theme.wordmark_format": "워드마크에 상단 막대에 표시할 수 없는 문자가 있습니다.",
+  "admin.instance_theme.logo_too_many_pixels": "픽셀 수가 너무 큽니다",
 };
