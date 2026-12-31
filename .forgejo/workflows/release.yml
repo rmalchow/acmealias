@@ -8,14 +8,12 @@
 #
 # Secrets and variables (org level on "share"): vars.REGISTRY_USER, secrets.REGISTRY_TOKEN (packages),
 # vars.HARBOR_USER, secrets.HARBOR_PASSWORD (Harbor), secrets.RELEASE_TOKEN (repo write, to create the release).
-name: release
 on:
   push:
     tags: ["v*"]
 
 jobs:
   promote:
-    name: promote
     runs-on: ondaire
     container: { image: "git.rand0m.me/share/ci-go:latest" }   # crane, jq
     steps:
