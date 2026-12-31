@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { t, Tooltip, TranslatePipe } from '@acme/shared';
+import { t, Tooltip, TranslatePipe } from '@picoalias/shared';
 import { Icon } from '@pico/pico-uikit';
 import { ACTIONS, ANY, Grant, OBJECT_TYPES } from './roles.models';
 

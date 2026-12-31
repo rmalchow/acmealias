@@ -27,20 +27,20 @@ import (
 
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/resolvercheck"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/resolvercheck"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // Options is what one pass needs beyond the database and the resolver.
 type Options struct {
-	// Zone is the zone this service is authoritative for (ACME_ZONE). A
+	// Zone is the zone this service is authoritative for (PICOALIAS_ZONE). A
 	// delegation must point at "<alias label>.<zone>", the same string
 	// inventory.Plan puts in front of the customer.
 	Zone string
 
 	// FreshInterval and SettledInterval are the two cadences of A2, straight
-	// from configuration (ACME_ACTIVATION_FRESH_INTERVAL and
-	// ACME_ACTIVATION_SETTLED_INTERVAL, task 2.4).
+	// from configuration (PICOALIAS_ACTIVATION_FRESH_INTERVAL and
+	// PICOALIAS_ACTIVATION_SETTLED_INTERVAL, task 2.4).
 	FreshInterval   time.Duration
 	SettledInterval time.Duration
 
@@ -200,7 +200,7 @@ func lookup(ctx context.Context, checker *resolvercheck.Checker, zone string, du
 // same way inventory.buildPlan assembles it, because the customer was shown
 // that string and a check asking for any other one would refuse a delegation
 // that is in fact correct. The zone is trimmed the same way for the same
-// reason: ACME_ZONE set with a trailing dot would otherwise ask for a name with
+// reason: PICOALIAS_ZONE set with a trailing dot would otherwise ask for a name with
 // two, which resolves to nothing and would leave every domain in the deployment
 // offline for ever.
 func target(label, zone string) string {

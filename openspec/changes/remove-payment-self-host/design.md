@@ -5,7 +5,7 @@
 The payment machinery was built in `personal-and-team-accounts` and `public-edition`, and then
 switched off in `monetization-switch-and-membership` (both are archived under
 `openspec/changes/archive/`). "Switched off" is literal: one boolean, `config.Config.Monetized`
-(environment variable `ACME_MONETIZED`, default `false`), decides whether any of it has an effect.
+(environment variable `PICOALIAS_MONETIZED`, default `false`), decides whether any of it has an effect.
 All the code still ships and still runs. Here is what that machinery consists of, using the names
 it has in the code:
 
@@ -21,7 +21,7 @@ it has in the code:
 - **Buying a team account.** `POST /api/v1/accounts` takes `{slug, name, amount}`. With
   the switch on, the amount must be one of the offered ones and becomes the opening balance. With
   it off, the amount is forced to 0. The CLI equivalent is
-  `acmeservice adminctl account create --credits N`, and `adminctl account credit` adds more.
+  `picoalias adminctl account create --credits N`, and `adminctl account credit` adds more.
 - **Usability.** `store.Usable(acc, monetized)` is the single function that answers "does this
   account work":
 
@@ -34,7 +34,7 @@ it has in the code:
   `httpapi/challenge.go`). An unusable account gets HTTP `402 Payment Required`. The account's
   *owner* is let through selection anyway, so that they can reach the checkout and pay.
 - **Two limits on personal accounts that exist to make a team account worth buying.** A personal
-  account may hold at most `ACME_PROJECT_QUOTA` projects (default 5), and over that it gets a `409`
+  account may hold at most `PICOALIAS_PROJECT_QUOTA` projects (default 5), and over that it gets a `409`
   with "use a team account, which has no project limit". It also cannot read certificate-observation
   history: `GET …/certificate/history` answers `418` with "this is part of a team account".
 - **Console screens.** `/upgrade` sells a team account. `/suspended` asks the owner to add credit.
@@ -67,7 +67,7 @@ should be held back to make something else worth buying.
 
 - No code path, API field, configuration key, CLI flag, console string or live document refers to
   payment, credit, a balance, a price, billing, an invoice or a commercial or SaaS offering.
-- Behaviour for an existing deployment is exactly what it is today with `ACME_MONETIZED=false`,
+- Behaviour for an existing deployment is exactly what it is today with `PICOALIAS_MONETIZED=false`,
   plus the two personal-account limits lifted.
 - The README and the site describe a product an organisation runs on its own infrastructure.
 
@@ -80,7 +80,7 @@ should be held back to make something else worth buying.
   belong to `staff-plane`.
 - Removing account kinds. Personal and team accounts remain; they now differ only in membership
   (see D5).
-- Changing `ACME_ALLOW_ACCOUNT_CREATION`. It decides whether signed-in users may create team
+- Changing `PICOALIAS_ALLOW_ACCOUNT_CREATION`. It decides whether signed-in users may create team
   accounts at all. That is an operator choice in a self-hosted deployment too, and it has nothing
   to do with money.
 
@@ -165,7 +165,7 @@ churn. The column is not payment machinery; it only lived next to it.
 ### D4. A team account is created with a name and a slug, and nothing else
 
 `POST /api/v1/accounts` takes `{slug, name}`. A slug is the short, URL-safe identifier, for example
-`platform-team` for the name "Platform Team". It still requires `ACME_ALLOW_ACCOUNT_CREATION`, still
+`platform-team` for the name "Platform Team". It still requires `PICOALIAS_ALLOW_ACCOUNT_CREATION`, still
 creates the caller as owner, and still selects the new account. The audit trail records one
 `account.create` entry, whose `after` no longer carries `credits`. The second `account.checkout`
 entry is not written.
@@ -188,7 +188,7 @@ payment-named identifier left in the code, kept for rows that are, by D2's argum
 
 | Limit | Today | After |
 | --- | --- | --- |
-| Project quota | `ACME_PROJECT_QUOTA`, default 5; the sixth project is a `409` saying "use a team account" | none; `inventory.ErrNoRoom`, `checkProjectQuota` and the config key are deleted |
+| Project quota | `PICOALIAS_PROJECT_QUOTA`, default 5; the sixth project is a `409` saying "use a team account" | none; `inventory.ErrNoRoom`, `checkProjectQuota` and the config key are deleted |
 | Observation history | `418` "this is part of a team account" | readable on every account; `requireTeamAccountFeature` and `errTeamAccountFeature` are deleted |
 
 Both limits existed so that a paid team account offered something a free personal account did not.
@@ -252,13 +252,13 @@ The following look like ordinary text but come from the billing model, and are r
   deleted.
 - `memberView.Owner` comment, `model.go` comments, `mail.go` and `main.go` comments naming
   `metering-and-credits` or a credit warning.
-- `development/authentik/blueprints/acmeservice.yaml`: "per-domain billing on a team one".
-- `production/docker-compose.yml` and both example compose files lose `ACME_MONETIZED`. The
-  `ACME_ALLOW_ACCOUNT_CREATION` comment is rewritten. It currently speaks of buying, customers and
+- `development/picoidp/blueprints/picoalias.yaml`: "per-domain billing on a team one".
+- `production/docker-compose.yml` and both example compose files lose `PICOALIAS_MONETIZED`. The
+  `PICOALIAS_ALLOW_ACCOUNT_CREATION` comment is rewritten. It currently speaks of buying, customers and
   a stand-in payment processor; it will say that it lets signed-in people create team accounts.
 
 The following are **not** changed, because they are not about money: "hosted DNS-01 responder" on
-the site (a technical term for a DNS answering service), "hosted URL" in the authentik templates,
+the site (a technical term for a DNS answering service), "hosted URL" in the picoidp templates,
 `.gitlab-ci.yml`'s "the cost being paid", and `admin_plan.go`. "Plan" there means the DNS
 verification plan, and the proposal's first draft listed it by mistake. The legal-imprint notes
 (`§5 DDG`, `§5 TMG`) are reworded only where they say "once this site takes money".
@@ -302,8 +302,8 @@ becomes one about running it yourself.
 
 ## Risks / Trade-offs
 
-- **[A deployment sets `ACME_MONETIZED` or `ACME_PROJECT_QUOTA` and expects it to matter]** → An
-  `ACME_*` variable the schema does not know is ignored by the loader (`envMapper` returns `""`), so
+- **[A deployment sets `PICOALIAS_MONETIZED` or `PICOALIAS_PROJECT_QUOTA` and expects it to matter]** → An
+  `PICOALIAS_*` variable the schema does not know is ignored by the loader (`envMapper` returns `""`), so
   startup succeeds. That is the right outcome, since both now describe the behaviour the deployment
   gets anyway, but it is silent. The upgrade note in `docs/installation.md` names both variables as
   removed. A mounted config file that still has `limits.monetized` or
@@ -322,11 +322,11 @@ becomes one about running it yourself.
 
 ## Migration Plan
 
-1. Ship the binary with migration `000013`. `ACME_MIGRATE_ON_START` (default true) applies it on
-   startup; otherwise run `acmeservice migrate up` first.
-2. Operators may remove `ACME_MONETIZED` and `ACME_PROJECT_QUOTA` from their environment. Leaving
+1. Ship the binary with migration `000013`. `PICOALIAS_MIGRATE_ON_START` (default true) applies it on
+   startup; otherwise run `picoalias migrate up` first.
+2. Operators may remove `PICOALIAS_MONETIZED` and `PICOALIAS_PROJECT_QUOTA` from their environment. Leaving
    them in place has no effect.
-3. Rollback: `acmeservice migrate down 1`, then deploy the previous image. Every team account comes
+3. Rollback: `picoalias migrate down 1`, then deploy the previous image. Every team account comes
    back with a balance of 0. That is what it had before, in every deployment that never turned the
    switch on.
 

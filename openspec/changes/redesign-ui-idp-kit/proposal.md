@@ -31,7 +31,7 @@ It has a light and a dark theme, follows the operating system's preference unles
 sets everything in Roboto Condensed, and draws its icons with Lucide (an open-source SVG icon set,
 used as plain imported data with no icon font).
 
-acmealias's two consoles look and are built like nothing else the owner maintains:
+picoalias's two consoles look and are built like nothing else the owner maintains:
 
 - **The customer console** (`frontend/projects/console`, served at `console.localhost`) and **the
   staff console** (`frontend/projects/admin`) are built on **ng-zorro-antd**. That is the Angular port
@@ -69,7 +69,7 @@ acmealias's two consoles look and are built like nothing else the owner maintain
 ### Why now
 
 The owner has decided the two products should look like one family and be built one way. The idp's
-kit is already written, small and proven. Porting acmealias onto the same approach, rather than
+kit is already written, small and proven. Porting picoalias onto the same approach, rather than
 restyling ng-zorro to look like the idp, is a deliberate choice: a re-skin would keep every cost
 listed above and add a second override layer on top of the first one.
 
@@ -88,7 +88,7 @@ listed above and add a second override layer on top of the first one.
   since only ng-zorro needed it.
 - **A kit is added at `frontend/projects/shared/src/kit/`**, adapted from the idp's kit, not depended
   on (design D1). It holds the tokens and base, form and table stylesheets, plus components for what the
-  idp's kit lacks and acmealias needs: a modal dialog on the native `<dialog>` element, a confirm dialog,
+  idp's kit lacks and picoalias needs: a modal dialog on the native `<dialog>` element, a confirm dialog,
   success toasts, a popover/menu/tooltip primitive on the browser's Popover API, a pager for offset-paged
   lists, a switch, a segmented control, a field wrapper and an icon component on Lucide.
 - **The shared shell is rebuilt** (`shared/src/lib/ui/shell.component.ts`): a top bar (mark, account
@@ -138,8 +138,8 @@ rely on from it (themes, keyboard use, contrast, small screens) is written into 
   `upgrade.component.ts`, the low-balance strip and the Credits panel. It should land **first**, so
   this change does not port about 600 lines that are about to be deleted. `staff-plane` will add
   screens to `frontend/projects/admin`; once this change lands it builds them on the kit.
-- **Not in this change, but the same direction:** the marketing site (`site/`) and the authentik
-  sign-in brand (`development/authentik/branding/custom.css`) go calm in a sibling change,
+- **Not in this change, but the same direction:** the marketing site (`site/`) and the picoidp
+  sign-in brand (`development/picoidp/branding/custom.css`) go calm in a sibling change,
   `calm-outward-surfaces`. The shaping proposal with sketches of every surface is
   `docs/proposals/redesign-ui/`.
 - **Docs:** `docs/console-guide.md`, wherever it names a colour, a control by its ng-zorro look, or

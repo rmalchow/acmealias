@@ -1,6 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { DIALOG_DATA, DelegationStatus, DialogRef, Dialogs, Domain, RecordCheck, t, TranslatePipe } from '@acme/shared';
-import { CopyButton } from '@acme/shared';
+import { DIALOG_DATA, DelegationStatus, DialogRef, Dialogs, Domain, RecordCheck, t, TranslatePipe } from '@picoalias/shared';
+import { CopyButton } from '@picoalias/shared';
 
 /** What the CNAME dot describes, handed to the modal so it needs no fetch of its own. */
 export interface DelegationHelpData {

@@ -1,8 +1,8 @@
 # Static configuration for the dev-only Traefik overlay — design D12.
 #
 # Port 80, so every dev URL is a bare hostname with no port on it:
-# http://acme-console.localhost, http://acme-api.localhost,
-# http://acme-challenge.localhost, http://keycloak.localhost. Names ending in
+# https://acme.test.acmealias.org, https://acme-api.test.acmealias.org,
+# https://acme-challenge.test.acmealias.org, http://keycloak.localhost. Names ending in
 # `.localhost` resolve to loopback on the host by themselves (RFC 6761) and
 # are answered inside the stack by CoreDNS from development/dns/hosts, so one
 # URL works from both sides.
@@ -17,14 +17,25 @@
 # The socket is mounted read-only. Traefik only ever lists containers and
 # watches events; it never creates or execs anything.
 entryPoints:
+  # Plain HTTP only redirects: every dev name is HTTPS.
   web:
     address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+  # HTTPS: the dev certificate for *.test.acmealias.org (from picoidp's DNS-challenge credentials, development/traefik.env).
+  websecure:
+    address: ":443"
+    http:
+      tls: {}
 
 providers:
   docker:
     endpoint: "unix:///var/run/docker.sock"
     exposedByDefault: false
-    network: acmeservice-dev
+    network: picoalias-dev
     watch: true
     # Only this stack's containers. The socket shows EVERY container on the
     # host, including other Compose projects, and Traefik merges what it finds
@@ -34,7 +45,23 @@ providers:
     # page: `/api` quietly falls through to the SPA catch-all and the console
     # answers HTML to its own API calls. Found when another project on this
     # host did exactly that.
-    constraints: "Label(`com.docker.compose.project`,`acmeservice-dev`)"
+    constraints: "Label(`com.docker.compose.project`,`picoalias-dev`)"
 
 log:
   level: INFO
+
+# The dev certificate, from Let's Encrypt over the DNS challenge (the httpreq provider, credentials in
+# development/traefik.env). The default TLS store asks for *.test.acmealias.org once (labels on the traefik
+# service); routers say tls=true and no more, so Let's Encrypt is asked once rather than once per name.
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: acme@acmealias.org
+      storage: /letsencrypt/acme.json
+      dnsChallenge:
+        provider: httpreq
+        resolvers:
+          - "1.1.1.1:53"
+          - "8.8.8.8:53"
+        propagation:
+          disableANSChecks: true

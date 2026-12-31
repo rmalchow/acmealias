@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnChanges, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { apiErrorMessage, ApiService, EntityChip, HelpHintComponent, Interaction, OffsetPaging, Pager, t, Tooltip, TranslatePipe } from '@acme/shared';
+import { apiErrorMessage, ApiService, EntityChip, HelpHintComponent, Interaction, OffsetPaging, Pager, t, Tooltip, TranslatePipe } from '@picoalias/shared';
 import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
-import type { Tone } from '@acme/shared';
+import type { Tone } from '@picoalias/shared';
 import { Toggle } from '@pico/pico-uikit';
 /**
  * Recent interactions: every challenge this project published, who published it and from where, and

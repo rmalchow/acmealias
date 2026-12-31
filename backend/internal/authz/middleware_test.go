@@ -10,7 +10,7 @@ import (
 
 	"github.com/labstack/echo/v4"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // What is left of this file after design C10 is worth stating, because most of

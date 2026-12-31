@@ -195,8 +195,8 @@ func TestDiscoveryIsLazyAndRetried(t *testing.T) {
 // TestEmailClaimIsTakenAsGiven pins the decision recorded on emailClaim.
 //
 // It USED to require `email_verified: true`, which sounded right and, against
-// authentik, discarded every address there is: the stock scope mapping hardcodes
-// that claim to false even for a user whose address authentik itself confirmed
+// picoidp, discarded every address there is: the stock scope mapping hardcodes
+// that claim to false even for a user whose address picoidp itself confirmed
 // by emailing them a link. The result was an empty users.email column, and
 // invitations — which are bound to an address — that could never match anybody.
 //

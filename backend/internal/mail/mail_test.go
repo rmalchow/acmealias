@@ -7,10 +7,10 @@ import (
 
 func testIdentity() Identity {
 	return Identity{
-		From:    "no-reply@acmealias.com",
-		Name:    "AcmeAlias",
-		ReplyTo: "support@acmealias.com",
-		Footer:  "AcmeAlias\nsupport@acmealias.com",
+		From:    "no-reply@picoalias.com",
+		Name:    "PicoAlias",
+		ReplyTo: "support@picoalias.com",
+		Footer:  "PicoAlias\nsupport@picoalias.com",
 	}
 }
 
@@ -22,8 +22,8 @@ func TestRenderCarriesTheSenderIdentity(t *testing.T) {
 	got := string(s.Render(Message{To: "dana@corp.example", Subject: "Invitation to cloudpowered", Body: "hello"}))
 
 	for _, want := range []string{
-		`From: "AcmeAlias" <no-reply@acmealias.com>`,
-		"Reply-To: support@acmealias.com",
+		`From: "PicoAlias" <no-reply@picoalias.com>`,
+		"Reply-To: support@picoalias.com",
 		"Subject: Invitation to cloudpowered",
 		"To: dana@corp.example",
 	} {
@@ -31,7 +31,7 @@ func TestRenderCarriesTheSenderIdentity(t *testing.T) {
 			t.Errorf("rendered message is missing %q:\n%s", want, got)
 		}
 	}
-	if !strings.Contains(got, "\r\n-- \r\nAcmeAlias") {
+	if !strings.Contains(got, "\r\n-- \r\nPicoAlias") {
 		t.Errorf("the footer is missing or not delimited:\n%s", got)
 	}
 }
@@ -41,7 +41,7 @@ func TestRenderCarriesTheSenderIdentity(t *testing.T) {
 // the shape they see in their own mail client.
 func TestRenderDoesNotDoubleTheDisplayName(t *testing.T) {
 	id := testIdentity()
-	id.From = `AcmeAlias <no-reply@acmealias.com>`
+	id.From = `PicoAlias <no-reply@picoalias.com>`
 	got := string((&SMTP{Identity: id}).Render(Message{To: "a@b.example", Subject: "x"}))
 
 	from := ""
@@ -50,8 +50,8 @@ func TestRenderDoesNotDoubleTheDisplayName(t *testing.T) {
 			from = line
 		}
 	}
-	if strings.Count(from, "AcmeAlias") != 1 {
-		t.Errorf("From names the sender %d times, want once: %q", strings.Count(from, "AcmeAlias"), from)
+	if strings.Count(from, "PicoAlias") != 1 {
+		t.Errorf("From names the sender %d times, want once: %q", strings.Count(from, "PicoAlias"), from)
 	}
 }
 

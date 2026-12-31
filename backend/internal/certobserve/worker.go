@@ -9,8 +9,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // Options is what one pass needs beyond the database.
@@ -18,7 +18,7 @@ import (
 // There is no Batch and no Parallelism here, and that is deliberate — see the
 // two constants below.
 type Options struct {
-	// Interval is the observation cadence (ACME_OBSERVATION_INTERVAL, default
+	// Interval is the observation cadence (PICOALIAS_OBSERVATION_INTERVAL, default
 	// six hours). It is both how often the ticker comes round and the age at
 	// which an address becomes due, which is why it is one setting and not two:
 	// two would let a deployment configure a worker that wakes up hourly and
@@ -32,7 +32,7 @@ type Options struct {
 	Interval time.Duration
 
 	// HandshakeTimeout bounds ONE attempt, dial and handshake together
-	// (ACME_OBSERVATION_HANDSHAKE_TIMEOUT, default five seconds). A node that
+	// (PICOALIAS_OBSERVATION_HANDSHAKE_TIMEOUT, default five seconds). A node that
 	// has started blackholing must cost one bounded pass, not an unbounded one.
 	HandshakeTimeout time.Duration
 }

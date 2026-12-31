@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { ApiService, type Crumb, InstanceTheme, accentOn, PageHeaderComponent, SessionService, TranslatePipe, apiErrorMessage, t } from '@acme/shared';
+import { ApiService, type Crumb, InstanceTheme, accentOn, PageHeaderComponent, SessionService, TranslatePipe, apiErrorMessage, t } from '@picoalias/shared';
 import { ColorPicker, Icon, ImageField, Notice, TopBar, type ThemeBrand } from '@pico/pico-uikit';
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;

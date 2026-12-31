@@ -31,7 +31,7 @@ type auditRow struct {
 func TestTheTeamAccountArc(t *testing.T) {
 	owner := mustSignIn(t, adminUser, devPassword)
 	// The person to be invited signs in FIRST, and not for convenience: a member
-	// is named by identity-provider subject, and authentik's provider hashes it
+	// is named by identity-provider subject, and picoidp's provider hashes it
 	// (sub_mode: hashed_user_id), so nobody knows what to write down until that
 	// person has signed in once. It is the same fact that makes
 	// development/scripts/seed.sh own its account with a stand-in.
@@ -48,7 +48,7 @@ func TestTheTeamAccountArc(t *testing.T) {
 	if status == http.StatusForbidden {
 		t.Fatalf("POST /api/v1/accounts was refused: %s\n"+
 			"this deployment has account creation closed; the dev stack sets "+
-			"ACME_ALLOW_ACCOUNT_CREATION=true in development/.env, which is what makes "+
+			"PICOALIAS_ALLOW_ACCOUNT_CREATION=true in development/.env, which is what makes "+
 			"the console's Create team account reachable at all", raw)
 	}
 	if status != http.StatusCreated {

@@ -3,7 +3,7 @@
 ### Requirement: Staff are the members of configured identity-provider groups
 
 The service SHALL read a configured list of admin groups (`staff.admin_groups`,
-`ACME_STAFF_ADMIN_GROUPS`), defaulting to `acmealias-admins`.
+`PICOALIAS_STAFF_ADMIN_GROUPS`), defaulting to `acmealias-admins`.
 
 A session SHALL be staff when the groups recorded for it at sign-in, after the configured group
 prefix is stripped, contain at least one listed group, compared exactly and case-sensitively. An

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { t, Tooltip, TranslatePipe } from '@acme/shared';
+import { t, Tooltip, TranslatePipe } from '@picoalias/shared';
 
 /** The part of an API key the status pill reads. Structural, so the kit does not import the models. */
 export interface KeyStatusLike {

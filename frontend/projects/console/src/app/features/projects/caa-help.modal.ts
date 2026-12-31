@@ -1,6 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { CAAStatus, DIALOG_DATA, DialogRef, Dialogs, Domain, RecordCheck, t, TranslatePipe } from '@acme/shared';
-import { CopyButton } from '@acme/shared';
+import { CAAStatus, DIALOG_DATA, DialogRef, Dialogs, Domain, RecordCheck, t, TranslatePipe } from '@picoalias/shared';
+import { CopyButton } from '@picoalias/shared';
 
 /** What the CAA dot describes. `caa` is null until a check has answered for this domain. */
 export interface CaaHelpData {

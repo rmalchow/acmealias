@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// TestPasswordRecoveryCannotSignAnybodyIn covers authentik-and-self-signup task
+// TestPasswordRecoveryCannotSignAnybodyIn covers picoidp-and-self-signup task
 // 5c.4, and the property it pins is the one that would otherwise be a silent
 // hole in the approval gate.
 //
@@ -30,7 +30,7 @@ import (
 // added anywhere in the flow fails this, whether or not a particular walk
 // happens to reach it.
 func TestPasswordRecoveryCannotSignAnybodyIn(t *testing.T) {
-	const flowSlug = "acmeservice-recovery"
+	const flowSlug = "picoalias-recovery"
 
 	stages := flowStageComponents(t, flowSlug)
 	if len(stages) == 0 {
@@ -72,7 +72,7 @@ func TestPasswordRecoveryCannotSignAnybodyIn(t *testing.T) {
 func flowStageComponents(t *testing.T, slug string) map[int]string {
 	t.Helper()
 
-	raw := authentikAPI(t, http.MethodGet,
+	raw := picoidpAPI(t, http.MethodGet,
 		"/api/v3/flows/instances/?slug="+url.QueryEscape(slug), "")
 	var flows struct {
 		Results []struct {
@@ -86,7 +86,7 @@ func flowStageComponents(t *testing.T, slug string) map[int]string {
 		t.Fatalf("looking up flow %q found %d, expected 1", slug, len(flows.Results))
 	}
 
-	raw = authentikAPI(t, http.MethodGet,
+	raw = picoidpAPI(t, http.MethodGet,
 		"/api/v3/flows/bindings/?target="+url.QueryEscape(flows.Results[0].PK), "")
 	var bindings struct {
 		Results []struct {

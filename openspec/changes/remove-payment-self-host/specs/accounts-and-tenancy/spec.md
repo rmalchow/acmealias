@@ -95,7 +95,7 @@ reported as a payment being required.
 
 **Reason**: The quota existed so that a paid team account offered something a free personal account
 did not. With team accounts free to create, it limits nobody who wants more.
-**Migration**: None. `ACME_PROJECT_QUOTA` is ignored if still set; personal accounts hold any
+**Migration**: None. `PICOALIAS_PROJECT_QUOTA` is ignored if still set; personal accounts hold any
 number of projects.
 
 ### Requirement: Credit is added through a checkout that records a real charge
@@ -108,5 +108,5 @@ number of projects.
 
 **Reason**: There is no funding. Its only surviving content, operator suspension, is restated in
 "A team account works unless the operator has suspended it".
-**Migration**: `ACME_MONETIZED` is ignored if still set. The `accounts.credits` column is dropped
+**Migration**: `PICOALIAS_MONETIZED` is ignored if still set. The `accounts.credits` column is dropped
 by migration `000013`.

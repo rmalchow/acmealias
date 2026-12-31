@@ -1,5 +1,5 @@
 ---
-# AcmeAlias — production stack on vps-euc.
+# PicoAlias — production stack on vps-euc.
 #
 #   docker compose pull && docker compose up -d
 #
@@ -16,9 +16,10 @@
 #   * HTTP is 127.0.0.1 only, like everything else, and traefik terminates TLS
 #     in front of it (/docker/traefik/config/config/acme.yml).
 #
-#   * One postgres, two databases. authentik's schema and ours share a server
-#     and never a database; the service connects as a non-superuser role so
-#     row-level security actually applies to it.
+#   * One postgres, for PicoAlias alone. The identity provider (picoidp) keeps
+#     its own SQLite file under ./picoidp/data, so it needs no database role.
+#     The service connects as a non-superuser role so row-level security
+#     actually applies to it.
 
 networks:
   default:
@@ -28,69 +29,6 @@ networks:
         # Recorded in /docker/networks.txt. Was listed free there before this.
         - subnet: 192.168.235.96/28
 
-x-authentik: &authentik
-  image: ghcr.io/goauthentik/server:2026.8.0
-  restart: unless-stopped
-  environment:
-    AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
-    AUTHENTIK_POSTGRESQL__HOST: postgres
-    AUTHENTIK_POSTGRESQL__NAME: ${AUTHENTIK_DB_NAME}
-    AUTHENTIK_POSTGRESQL__USER: ${AUTHENTIK_DB_ROLE}
-    AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_DB_PASSWORD}
-    AUTHENTIK_REDIS__HOST: redis
-    # Behind traefik on plain HTTP. Without this authentik builds its redirect
-    # and issuer URLs from its own :9000 and every sign-in bounces somewhere the
-    # browser cannot reach.
-    AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS: 192.168.235.96/28
-    AUTHENTIK_DISABLE_STARTUP_ANALYTICS: "true"
-    AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
-    AUTHENTIK_LOG_LEVEL: warning
-    AUTHENTIK_BOOTSTRAP_EMAIL: ${AUTHENTIK_BOOTSTRAP_EMAIL}
-    AUTHENTIK_BOOTSTRAP_PASSWORD: ${AUTHENTIK_BOOTSTRAP_PASSWORD}
-    AUTHENTIK_BOOTSTRAP_TOKEN: ${AUTHENTIK_BOOTSTRAP_TOKEN}
-    AUTHENTIK_EMAIL__HOST: ${AUTHENTIK_EMAIL__HOST}
-    AUTHENTIK_EMAIL__PORT: ${AUTHENTIK_EMAIL__PORT}
-    AUTHENTIK_EMAIL__USERNAME: ${AUTHENTIK_EMAIL__USERNAME}
-    AUTHENTIK_EMAIL__PASSWORD: ${AUTHENTIK_EMAIL__PASSWORD}
-    AUTHENTIK_EMAIL__USE_TLS: ${AUTHENTIK_EMAIL__USE_TLS}
-    AUTHENTIK_EMAIL__USE_SSL: ${AUTHENTIK_EMAIL__USE_SSL}
-    AUTHENTIK_EMAIL__FROM: ${AUTHENTIK_EMAIL__FROM}
-    # Read by the blueprint's !Env tags, so the providers it creates carry the
-    # same client credentials the service authenticates with.
-    ACME_OIDC_CLIENT_ID: ${ACME_OIDC_CLIENT_ID}
-    ACME_OIDC_CLIENT_SECRET: ${ACME_OIDC_CLIENT_SECRET}
-    ACME_ADMIN_OIDC_CLIENT_ID: ${ACME_ADMIN_OIDC_CLIENT_ID}
-    ACME_ADMIN_OIDC_CLIENT_SECRET: ${ACME_ADMIN_OIDC_CLIENT_SECRET}
-  volumes:
-    - ./authentik/blueprints:/blueprints/custom:ro
-    # /templates is authentik's default `email.template_dir`, so mounting it is
-    # the whole of the configuration — no environment variable names it.
-    #
-    # BOTH SERVICES NEED IT, and this anchor is why they get it. The server is
-    # what globs the directory to build the list of templates an email stage may
-    # name; the WORKER is what renders and sends. A template mounted on one and
-    # not the other is a stage that validates in the API and then fails at send
-    # time with a configuration-error event and no mail — a person who signed up
-    # and never heard from us.
-    #
-    # This mount was missing in production while it existed in development, so
-    # every address confirmation this deployment has ever sent used authentik's
-    # own template: an authentik wordmark as the header image, "Powered by
-    # authentik" under it, and the account being confirmed described as "your
-    # authentik account" — software the recipient never signed up for and does
-    # not know we run.
-    - ./authentik/templates:/templates:ro
-    - ./authentik/media:/media
-    # The brand names these by URL, so the files must exist where the server
-    # publishes /static/dist from. Bind-mounts rather than uploads: an uploaded
-    # logo lives in ./authentik/media and a blueprint naming a file nobody can
-    # serve is a page with a broken image.
-    - ./authentik/branding/logo.png:/web/dist/brand/logo.png:ro
-    - ./authentik/branding/flow_background.jpg:/web/dist/assets/images/flow_background.jpg:ro
-  depends_on:
-    postgres: { condition: service_healthy }
-    redis: { condition: service_healthy }
-
 services:
   postgres:
     image: postgres:16-alpine
@@ -99,11 +37,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
-      ACME_DB_ROLE: ${ACME_DB_ROLE}
-      ACME_DB_PASSWORD: ${ACME_DB_PASSWORD}
-      AUTHENTIK_DB_NAME: ${AUTHENTIK_DB_NAME}
-      AUTHENTIK_DB_ROLE: ${AUTHENTIK_DB_ROLE}
-      AUTHENTIK_DB_PASSWORD: ${AUTHENTIK_DB_PASSWORD}
+      PICOALIAS_DB_ROLE: ${PICOALIAS_DB_ROLE}
+      PICOALIAS_DB_PASSWORD: ${PICOALIAS_DB_PASSWORD}
     volumes:
       - ./database:/var/lib/postgresql/data
       - ./postgres-init:/docker-entrypoint-initdb.d:ro
@@ -113,61 +48,48 @@ services:
       timeout: 5s
       retries: 30
 
-  redis:
-    image: redis:alpine
+  # --- the identity provider ------------------------------------------------
+  #
+  # picoidp, at https://auth.picoalias.com. One issuer serves both OIDC clients
+  # (the customer console and the staff console), so the two issuers below are
+  # the same address. Its database is one SQLite file under ./picoidp/data.
+  #
+  # The two clients, picoalias-console and picoalias-admin, must exist in
+  # picoidp before the service can sign anyone in. production/README.md says how.
+  picoidp:
+    image: harbor.rand0m.me/public/picoidp:v0.9.4
     restart: unless-stopped
-    command: --save 60 1 --loglevel warning
+    environment:
+      IDP_BASE_URL: https://auth.picoalias.com
+      IDP_DATABASE_URL: sqlite:/data/idp.db
+      IDP_LOG_FORMAT: text
+      IDP_SHUTDOWN_GRACE: 5s
+      IDP_BOOTSTRAP_ADMIN_USERNAME: ${PICOIDP_BOOTSTRAP_ADMIN_USERNAME}
+      IDP_BOOTSTRAP_ADMIN_EMAIL: ${PICOIDP_BOOTSTRAP_ADMIN_EMAIL}
+      IDP_PASSWORD_PEPPER: ${PICOIDP_PASSWORD_PEPPER}
+      IDP_KEY_ENCRYPTION_KEY: ${PICOIDP_KEY_ENCRYPTION_KEY}
+      IDP_SMTP_URL: ${PICOIDP_SMTP_URL}
+      IDP_MAIL_FROM: ${PICOIDP_MAIL_FROM}
+      # Traefik is on the compose network, so its X-Forwarded-For is believed.
+      IDP_TRUSTED_PROXIES: 192.168.235.96/28
     volumes:
-      - ./redis:/data
-    healthcheck:
-      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
-      interval: 30s
-      timeout: 3s
-      retries: 5
-
-  # --- the identity provider -------------------------------------------------
-  #
-  # Two containers from one definition. THE SHARED BLOCK CARRIES NO `ports`, and
-  # that is the fix for a fault worth recording because its symptom pointed
-  # three steps away from its cause.
-  #
-  # It used to be an anchor on the SERVER — `authentik-server: &authentik` —
-  # with the worker saying `ports: !reset []` to drop the inherited publish.
-  # This Compose does not honour `!reset` there, so the worker inherited
-  # 127.0.0.1:18000, tried to bind a port the server already held, and had its
-  # networking torn down when the bind failed. A container whose network setup
-  # failed has no embedded DNS, so what it logged, forever, was
-  # `failed to resolve host 'postgres'` — which reads as a DNS or depends_on
-  # problem and is neither.
-  #
-  # Hoisting the shared part into an extension field that never had a port in it
-  # removes the class of mistake rather than the instance.
-  authentik-server:
-    <<: *authentik
-    command: server
+      - ./picoidp/data:/data
     ports:
-      - 127.0.0.1:18000:9000
-
-  # The worker is what APPLIES BLUEPRINTS. Without it the providers, flows and
-  # brand under authentik/blueprints/ are files nobody reads, and the symptom is
-  # a 404 on OIDC discovery that looks like our service is misconfigured.
-  authentik-worker:
-    <<: *authentik
-    command: worker
+      - 127.0.0.1:18000:8080
 
   # --- the service -----------------------------------------------------------
-  acmealias:
-    image: harbor.rand0m.me/public/acmealias:${IMAGE_TAG:-latest}
+  picoalias:
+    image: harbor.rand0m.me/public/picoalias:${IMAGE_TAG:-latest}
     labels:
       - diun.enable=false   # own image, changes on every CI deploy; not watched by Diun (image-update notifications)
     restart: unless-stopped
     environment:
-      ACME_DATABASE_URL: "postgres://${ACME_DB_ROLE}:${ACME_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable"
-      ACME_DB_ROLE: ${ACME_DB_ROLE}
-      ACME_DB_PASSWORD: ${ACME_DB_PASSWORD}
+      PICOALIAS_DATABASE_URL: "postgres://${PICOALIAS_DB_ROLE}:${PICOALIAS_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable"
+      PICOALIAS_DB_ROLE: ${PICOALIAS_DB_ROLE}
+      PICOALIAS_DB_PASSWORD: ${PICOALIAS_DB_PASSWORD}
 
-      # THE WHOLE DOMAIN, not a subzone of acmealias.com, and that is what made
-      # this work at all. Delegating `acme.acmealias.com` failed for a reason no
+      # THE WHOLE DOMAIN, not a subzone of picoalias.com, and that is what made
+      # this work at all. Delegating `acme.picoalias.com` failed for a reason no
       # amount of retrying would fix: IONOS accepted the NS records into its UI
       # and never emitted them into the zone — confirmed by three public
       # resolvers and by the authoritative servers themselves returning no NS
@@ -176,37 +98,36 @@ services:
       # hands the whole domain to our nameservers and no managed-DNS product
       # sits in between.
       #
-      # The nameserver NAMES stay under acmealias.com deliberately: they are
+      # The nameserver NAMES stay under picoalias.com deliberately: they are
       # out-of-zone, so they need no glue records and resolve normally.
-      ACME_ZONE: edgedns.cloud.
-      ACME_SOA_PRIMARY_NS: ns1.acmealias.com.
-      ACME_SOA_HOSTMASTER: hostmaster@acmealias.com
-      ACME_NS_NAMES: ns1.acmealias.com.,ns2.acmealias.com.
-      ACME_CAA_ISSUER: letsencrypt.org
+      PICOALIAS_ZONE: edgedns.cloud.
+      PICOALIAS_SOA_PRIMARY_NS: ns1.picoalias.com.
+      PICOALIAS_SOA_HOSTMASTER: hostmaster@picoalias.com
+      PICOALIAS_NS_NAMES: ns1.picoalias.com.,ns2.picoalias.com.
+      PICOALIAS_CAA_ISSUER: letsencrypt.org
 
-      ACME_DNS_LISTEN: ":53"
-      ACME_LISTEN: ":8080"
+      PICOALIAS_DNS_LISTEN: ":53"
+      PICOALIAS_LISTEN: ":8080"
 
-      ACME_OIDC_ISSUER: https://auth.acmealias.com/application/o/acmeservice-console/
-      ACME_OIDC_CLIENT_ID: ${ACME_OIDC_CLIENT_ID}
-      ACME_OIDC_CLIENT_SECRET: ${ACME_OIDC_CLIENT_SECRET}
-      ACME_OIDC_REDIRECT_URL: https://console.acmealias.com/api/v1/auth/callback
-      ACME_POST_LOGOUT_REDIRECT_URL: https://www.acmealias.com
+      PICOALIAS_OIDC_ISSUER: https://auth.picoalias.com
+      PICOALIAS_OIDC_CLIENT_ID: ${PICOALIAS_OIDC_CLIENT_ID}
+      PICOALIAS_OIDC_CLIENT_SECRET: ${PICOALIAS_OIDC_CLIENT_SECRET}
+      PICOALIAS_OIDC_REDIRECT_URL: https://console.picoalias.com/api/v1/auth/callback
+      PICOALIAS_POST_LOGOUT_REDIRECT_URL: https://console.picoalias.com/
 
-      # The staff console on its own host, signed in through its own authentik
-      # application (authentik issues per application, so the issuer differs
-      # from the console's). Only members of acmealias-admins get in; the
-      # blueprint creates that group and the application's binding to it.
-      ACME_STAFF_HOST: admin.acmealias.com
-      ACME_STAFF_OIDC_ISSUER: https://auth.acmealias.com/application/o/acmeservice-admin/
-      ACME_STAFF_OIDC_CLIENT_ID: ${ACME_ADMIN_OIDC_CLIENT_ID}
-      ACME_STAFF_OIDC_CLIENT_SECRET: ${ACME_ADMIN_OIDC_CLIENT_SECRET}
-      ACME_STAFF_OIDC_REDIRECT_URL: https://admin.acmealias.com/api/admin/auth/callback
-      ACME_STAFF_ADMIN_GROUPS: acmealias-admins
+      # The staff console on its own host, signed in through its own picoidp
+      # client (picoalias-admin). Only members of acmealias-admins get in; that
+      # group and its access are configured in picoidp, not here.
+      PICOALIAS_STAFF_HOST: admin.picoalias.com
+      PICOALIAS_STAFF_OIDC_ISSUER: https://auth.picoalias.com
+      PICOALIAS_STAFF_OIDC_CLIENT_ID: ${PICOALIAS_ADMIN_OIDC_CLIENT_ID}
+      PICOALIAS_STAFF_OIDC_CLIENT_SECRET: ${PICOALIAS_ADMIN_OIDC_CLIENT_SECRET}
+      PICOALIAS_STAFF_OIDC_REDIRECT_URL: https://admin.picoalias.com/api/admin/auth/callback
+      PICOALIAS_STAFF_ADMIN_GROUPS: acmealias-admins
 
       # traefik reaches us from the compose network, so its address is what
       # X-Forwarded-For must be believed from — and only from.
-      ACME_TRUSTED_PROXY_CIDRS: 192.168.235.96/28
+      PICOALIAS_TRUSTED_PROXY_CIDRS: 192.168.235.96/28
 
       # ANYONE SIGNED IN MAY CREATE A TEAM ACCOUNT HERE, which is the opposite
       # of the default — so the reason is written down rather than left as a
@@ -216,37 +137,37 @@ services:
       # organisation may not want every person in it able to create a team.
       # Here, creating a team account is how people start working together,
       # and closed, "Create team account" dead-ends on a 403.
-      ACME_ALLOW_ACCOUNT_CREATION: "true"
+      PICOALIAS_ALLOW_ACCOUNT_CREATION: "true"
 
       # A public resolver, for checking customers' delegations. It must NOT be
       # our own server: asking ourselves whether a customer published a CNAME
       # into our zone answers a different question.
-      ACME_VERIFY_RESOLVER: 1.1.1.1:53
+      PICOALIAS_VERIFY_RESOLVER: 1.1.1.1:53
 
       # support@, NOT no-reply@ — design T3 rejects a sender that discards
       # replies for a product whose every message is something a recipient may
       # reasonably answer, and Reply-To below is the same address.
       #
-      # authentik sends from a DIFFERENT address in the SAME domain:
-      # AUTHENTIK_EMAIL__FROM in .env is `AcmeAlias <accounts@acmealias.com>`
+      # picoidp sends from a DIFFERENT address in the SAME domain:
+      # PICOIDP_MAIL_FROM in .env is `PicoAlias <accounts@picoalias.com>`
       # (change split-sender-addresses). Account mail — confirmations, resets,
       # enrolment — is then recognisable at a glance and does not thread into
       # the support conversation. What the two programs must still share is the
-      # display name below (ACME_MAIL_SENDER), the footer, and the DOMAIN: DMARC
+      # display name below (PICOALIAS_MAIL_SENDER), the footer, and the DOMAIN: DMARC
       # alignment is per domain, and a message that fails it is filed as spam
       # rather than bounced.
       #
       # This works because the relay is our own Stalwart (mail.rand0m.me), on
       # which support@ and accounts@ are aliases of ONE monitored mailbox and
-      # everything sent for acmealias.com is DKIM-signed as acmealias.com. On a
+      # everything sent for picoalias.com is DKIM-signed as picoalias.com. On a
       # relay that only sends as its login (IONOS, which this deployment used
       # before) the split is refused at submission; use one address there.
-      ACME_MAIL_FROM: support@acmealias.com
-      ACME_MAIL_SENDER: AcmeAlias
-      ACME_MAIL_REPLY_TO: support@acmealias.com
-      ACME_MAIL_SMTP_ADDR: ${ACME_MAIL_SMTP_ADDR}
-      ACME_MAIL_SMTP_USER: ${ACME_MAIL_SMTP_USER}
-      ACME_MAIL_SMTP_PASSWORD: ${ACME_MAIL_SMTP_PASSWORD}
+      PICOALIAS_MAIL_FROM: support@picoalias.com
+      PICOALIAS_MAIL_SENDER: PicoAlias
+      PICOALIAS_MAIL_REPLY_TO: support@picoalias.com
+      PICOALIAS_MAIL_SMTP_ADDR: ${PICOALIAS_MAIL_SMTP_ADDR}
+      PICOALIAS_MAIL_SMTP_USER: ${PICOALIAS_MAIL_SMTP_USER}
+      PICOALIAS_MAIL_SMTP_PASSWORD: ${PICOALIAS_MAIL_SMTP_PASSWORD}
     ports:
       # THE PUBLIC ADDRESSES, NAMED EXPLICITLY, and not `53:53`. Two reasons and
       # both are load-bearing:
@@ -275,26 +196,4 @@ services:
       - 127.0.0.1:18080:8080
     depends_on:
       postgres: { condition: service_healthy }
-
-  # --- the marketing site ----------------------------------------------------
-  acmesite:
-    image: harbor.rand0m.me/public/acmesite:${IMAGE_TAG:-latest}
-    labels:
-      - diun.enable=false   # own image, changes on every CI deploy; not watched by Diun (image-update notifications)
-    restart: unless-stopped
-    environment:
-      # WHERE THE SIGN IN AND SIGN UP BUTTONS GO, and the reason this variable
-      # exists at all: the site's markup names `http://console.localhost`,
-      # because that is where the development stack serves the console — and
-      # this image shipped those three links verbatim. A visitor who pressed
-      # Sign up on the production site was sent to a host on their own machine.
-      #
-      # The image is built once by CI and deployed to whichever host has it, so
-      # the address is configuration read at start-up rather than a value baked
-      # in at build time. It must be scheme and host with no path; acmesite
-      # refuses to start on anything else, and also refuses if it is set and
-      # matches nothing in the site — which is what catches somebody editing the
-      # markup out from under the substitution.
-      ACMESITE_CONSOLE_ORIGIN: https://console.acmealias.com
-    ports:
-      - 127.0.0.1:18081:8080
+      picoidp: { condition: service_started }

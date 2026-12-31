@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiService, DIALOG_DATA, DialogRef, Dialogs, Domain, Field, apiErrorMessage, coveredByWildcard, domainNameProblem, t, TranslatePipe } from '@acme/shared';
+import { ApiService, DIALOG_DATA, DialogRef, Dialogs, Domain, Field, apiErrorMessage, coveredByWildcard, domainNameProblem, t, TranslatePipe } from '@picoalias/shared';
 import { Toggle } from '@pico/pico-uikit';
 
 export interface DomainSettingsData {

@@ -1,11 +1,11 @@
-// Package config reads acmeservice's settings and validates them before any
+// Package config reads picoalias's settings and validates them before any
 // listener opens.
 //
 // Settings come from layers: built-in defaults, then a base YAML file, then one
-// overlay per active profile, then the ACME_* environment (design G1). The
+// overlay per active profile, then the PICOALIAS_* environment (design G1). The
 // environment sits on top rather than underneath, which is what makes the file
 // mechanism a migration and not a cutover — a deployment configured entirely by
-// ACME_*, as every deployment is today, behaves exactly as it did.
+// PICOALIAS_*, as every deployment is today, behaves exactly as it did.
 //
 // Two shapes live here. Config, below, is the runtime type every other package
 // sees: flat, and unchanged by this. fileConfig in schema.go is what a
@@ -25,30 +25,30 @@ import (
 )
 
 // Config is the service's complete runtime configuration. Every
-// service-owned variable carries the ACME_ prefix; HTTPREQ_* and LEGO_* are
+// service-owned variable carries the PICOALIAS_ prefix; HTTPREQ_* and LEGO_* are
 // lego's own and are read by Traefik, not by us.
 type Config struct {
 	// Zone is the DNS zone this service is authoritative for, e.g.
-	// "acmeservice.cloudpowered.services." (ACME_ZONE).
+	// "acmeservice.cloudpowered.services." (PICOALIAS_ZONE).
 	Zone string
 
 	// SOA fields for the zone apex (design: "the SOA serial does not change
 	// when challenge records change", so Serial is a fixed configured value,
 	// not derived from data).
-	SOAMName   string        // ACME_SOA_PRIMARY_NS: primary nameserver name
-	SOARName   string        // ACME_SOA_HOSTMASTER: responsible-party mailbox, DNS-encoded
-	SOASerial  uint32        // ACME_SOA_SERIAL
-	SOARefresh time.Duration // ACME_SOA_REFRESH
-	SOARetry   time.Duration // ACME_SOA_RETRY
-	SOAExpire  time.Duration // ACME_SOA_EXPIRE
-	SOAMinimum time.Duration // ACME_SOA_MINIMUM: also the negative-cache TTL (design D7)
+	SOAMName   string        // PICOALIAS_SOA_PRIMARY_NS: primary nameserver name
+	SOARName   string        // PICOALIAS_SOA_HOSTMASTER: responsible-party mailbox, DNS-encoded
+	SOASerial  uint32        // PICOALIAS_SOA_SERIAL
+	SOARefresh time.Duration // PICOALIAS_SOA_REFRESH
+	SOARetry   time.Duration // PICOALIAS_SOA_RETRY
+	SOAExpire  time.Duration // PICOALIAS_SOA_EXPIRE
+	SOAMinimum time.Duration // PICOALIAS_SOA_MINIMUM: also the negative-cache TTL (design D7)
 
 	// NSNames are the nameserver names published for the zone
-	// (ACME_NS_NAMES, comma-separated; the runbook publishes two, D24.3).
+	// (PICOALIAS_NS_NAMES, comma-separated; the runbook publishes two, D24.3).
 	NSNames []string
 
 	// Listen addresses.
-	DNSListenAddr string // ACME_DNS_LISTEN: UDP+TCP, e.g. ":53"
+	DNSListenAddr string // PICOALIAS_DNS_LISTEN: UDP+TCP, e.g. ":53"
 
 	// ListenAddr is the one HTTP listener (design P16). It serves every path
 	// group: the management API, the staff tree, the challenge protocol, the
@@ -62,9 +62,9 @@ type Config struct {
 	// What moves to the reverse proxy is exposure control — /metrics and the
 	// staff tree are on the same port as everything else, so a deployment that
 	// wants them unreachable from outside must say so in front of the service.
-	ListenAddr string // ACME_LISTEN
+	ListenAddr string // PICOALIAS_LISTEN
 
-	// DatabaseURL is a postgres:// connection string (ACME_DATABASE_URL).
+	// DatabaseURL is a postgres:// connection string (PICOALIAS_DATABASE_URL).
 	DatabaseURL string
 
 	// AllowAccountCreation opens POST /api/v1/accounts to any authenticated
@@ -91,17 +91,17 @@ type Config struct {
 	// ACROSS accounts, because any authenticated user may create accounts
 	// freely and a per-account limit is therefore defeated by creating
 	// accounts.
-	InvitationsPerAccountPerHour int           // ACME_INVITATIONS_PER_ACCOUNT_PER_HOUR
-	InvitationsPerAddressPerDay  int           // ACME_INVITATIONS_PER_ADDRESS_PER_DAY
-	InvitationResendInterval     time.Duration // ACME_INVITATION_RESEND_INTERVAL
+	InvitationsPerAccountPerHour int           // PICOALIAS_INVITATIONS_PER_ACCOUNT_PER_HOUR
+	InvitationsPerAddressPerDay  int           // PICOALIAS_INVITATIONS_PER_ADDRESS_PER_DAY
+	InvitationResendInterval     time.Duration // PICOALIAS_INVITATION_RESEND_INTERVAL
 
 	// MigrateOnStart runs migrations at startup unless set to false
-	// (ACME_MIGRATE_ON_START), see design D8.
+	// (PICOALIAS_MIGRATE_ON_START), see design D8.
 	MigrateOnStart bool
 
 	// AliasUseDomain derives a new alias label from its challenge name —
 	// `_acme-challenge.demo.example.com` becomes `demo-example-com` — instead
-	// of generating a random one (ACME_ALIAS_USE_DOMAIN, default false; design
+	// of generating a random one (PICOALIAS_ALIAS_USE_DOMAIN, default false; design
 	// A2). A derived label is readable in a log line but computable from the
 	// domain by anyone, which turns the served zone into a membership oracle,
 	// so it is for deployments serving a single organisation only.
@@ -111,11 +111,11 @@ type Config struct {
 	// published in a CNAME the service does not control (design A3).
 	AliasUseDomain bool
 
-	// ChallengeTTL is the TTL on published TXT answers (ACME_CHALLENGE_TTL).
+	// ChallengeTTL is the TTL on published TXT answers (PICOALIAS_CHALLENGE_TTL).
 	ChallengeTTL time.Duration
 
 	// ChallengeLifetime bounds how long a published challenge value is
-	// answered before the sweep may remove it (ACME_CHALLENGE_LIFETIME).
+	// answered before the sweep may remove it (PICOALIAS_CHALLENGE_LIFETIME).
 	//
 	// IT IS A MECHANISM NOW AND NOT ONLY A BACKSTOP, and anybody lowering it
 	// should know why (design N4, task 5.3). With lego's httpreq dialect a
@@ -132,17 +132,17 @@ type Config struct {
 	ChallengeLifetime time.Duration
 
 	// ZoneViewRefreshInterval is how often the in-memory zone view reloads
-	// from the database on its own (ACME_VIEW_REFRESH_INTERVAL); writes
+	// from the database on its own (PICOALIAS_VIEW_REFRESH_INTERVAL); writes
 	// also trigger a synchronous refresh (design D-zoneview).
 	ZoneViewRefreshInterval time.Duration
 
 	// SweepInterval is how often expired challenge rows are deleted
-	// (ACME_SWEEP_INTERVAL).
+	// (PICOALIAS_SWEEP_INTERVAL).
 	SweepInterval time.Duration
 
 	// InteractionRetention is how long a CLOSED challenge_interactions row
 	// (withdrawn_at IS NOT NULL) is kept before the sweep deletes it
-	// (ACME_INTERACTION_RETENTION). An OPEN row is never deleted at any age,
+	// (PICOALIAS_INTERACTION_RETENTION). An OPEN row is never deleted at any age,
 	// regardless of this setting.
 	//
 	// Defaults to 0, meaning keep forever: challenge_interactions holds a
@@ -155,22 +155,22 @@ type Config struct {
 	// Encrypt renewal cycles, so "did this domain validate last time, and the
 	// time before" is always answerable from the raw rows, while
 	// add-audit-and-usage-reporting's daily project snapshot preserves the
-	// long-run trend after they age out. To adopt it: ACME_INTERACTION_RETENTION=4320h.
+	// long-run trend after they age out. To adopt it: PICOALIAS_INTERACTION_RETENTION=4320h.
 	InteractionRetention time.Duration
 
 	// TrustedProxyCIDRs are the networks whose X-Forwarded-For header is
 	// trusted for both API-key CIDR scoping and general RealIP resolution
-	// (ACME_TRUSTED_PROXY_CIDRS, comma-separated; design D3).
+	// (PICOALIAS_TRUSTED_PROXY_CIDRS, comma-separated; design D3).
 	TrustedProxyCIDRs []string
 
 	// VerificationResolver is the resolver address (host:port) used for
-	// live DNS verification of customer records (ACME_VERIFY_RESOLVER).
+	// live DNS verification of customer records (PICOALIAS_VERIFY_RESOLVER).
 	// Empty means use the system resolver.
 	VerificationResolver string
 
 	// ActivationFreshInterval and ActivationSettledInterval are how often the
 	// activation worker re-checks a domain's delegation
-	// (ACME_ACTIVATION_FRESH_INTERVAL, ACME_ACTIVATION_SETTLED_INTERVAL;
+	// (PICOALIAS_ACTIVATION_FRESH_INTERVAL, PICOALIAS_ACTIVATION_SETTLED_INTERVAL;
 	// domain-activation A2). Fresh is a domain whose delegation has never been
 	// seen, settled is one whose has.
 	//
@@ -182,13 +182,13 @@ type Config struct {
 	ActivationSettledInterval time.Duration
 
 	// ObservationEnabled is the whole-deployment off switch for certificate
-	// observation (ACME_OBSERVATION_ENABLED, default true; design G14). Off
+	// observation (PICOALIAS_OBSERVATION_ENABLED, default true; design G14). Off
 	// costs a stale dialog and nothing else: nothing downstream acts on an
 	// observation, so there is no other path that changes.
 	ObservationEnabled bool
 
 	// ObservationInterval is how often a domain's node addresses are checked,
-	// and also the age at which one becomes due (ACME_OBSERVATION_INTERVAL,
+	// and also the age at which one becomes due (PICOALIAS_OBSERVATION_INTERVAL,
 	// default 6h; design G13).
 	//
 	// IT TAKES A FLOOR OF ONE HOUR, enforced in Validate and refused rather
@@ -198,15 +198,15 @@ type Config struct {
 	ObservationInterval time.Duration
 
 	// ObservationHandshakeTimeout bounds one TLS handshake attempt, dial and
-	// handshake together (ACME_OBSERVATION_HANDSHAKE_TIMEOUT, default 5s). A
+	// handshake together (PICOALIAS_OBSERVATION_HANDSHAKE_TIMEOUT, default 5s). A
 	// node that has started blackholing must cost one bounded pass, not an
 	// unbounded one.
 	ObservationHandshakeTimeout time.Duration
 
 	// ObservationFullResolutionWindow and ObservationRetention are the two
 	// retention windows the sweeper downsamples against
-	// (ACME_OBSERVATION_FULL_RESOLUTION_WINDOW, default 336h;
-	// ACME_OBSERVATION_RETENTION, default 4320h; design G16). Full resolution
+	// (PICOALIAS_OBSERVATION_FULL_RESOLUTION_WINDOW, default 336h;
+	// PICOALIAS_OBSERVATION_RETENTION, default 4320h; design G16). Full resolution
 	// is kept for the first window; beyond it, at most one observation per
 	// domain per address per day survives until the second window, past which
 	// even that is dropped.
@@ -218,27 +218,27 @@ type Config struct {
 	ObservationRetention            time.Duration
 
 	// OIDC settings (design D10).
-	OIDCIssuer       string // ACME_OIDC_ISSUER
-	OIDCClientID     string // ACME_OIDC_CLIENT_ID
-	OIDCClientSecret string // ACME_OIDC_CLIENT_SECRET
-	OIDCRedirectURL  string // ACME_OIDC_REDIRECT_URL
-	OIDCGroupClaim   string // ACME_OIDC_GROUPS_CLAIM, default "groups"
-	OIDCGroupPrefix  string // ACME_OIDC_GROUP_PREFIX, stripped from each group value
+	OIDCIssuer       string // PICOALIAS_OIDC_ISSUER
+	OIDCClientID     string // PICOALIAS_OIDC_CLIENT_ID
+	OIDCClientSecret string // PICOALIAS_OIDC_CLIENT_SECRET
+	OIDCRedirectURL  string // PICOALIAS_OIDC_REDIRECT_URL
+	OIDCGroupClaim   string // PICOALIAS_OIDC_GROUPS_CLAIM, default "groups"
+	OIDCGroupPrefix  string // PICOALIAS_OIDC_GROUP_PREFIX, stripped from each group value
 
 	// PostLogoutRedirectURL is where the browser lands after a sign-out
-	// (ACME_POST_LOGOUT_REDIRECT_URL). Signing out ends the session at the
+	// (PICOALIAS_POST_LOGOUT_REDIRECT_URL). Signing out ends the session at the
 	// identity provider too — otherwise "sign out" means "signed out until you
 	// press sign in", which on a shared machine is not what anybody means by it
 	// — and RP-initiated logout returns the browser to this URL.
 	//
-	// It is the console's own root unless the marketing site is switched on by
-	// naming it here: the console answers a signed-out visitor with its sign-in
-	// screen, so that is where a sign-out belongs. Default: the console's root.
+	// It is the console's own root unless a deployment names another address
+	// here: the console answers a signed-out visitor with its sign-in screen,
+	// so that is where a sign-out belongs. Default: the console's root.
 	//
 	// A setting and not a constant because the identity provider must have the
 	// exact string registered as a post-logout redirect URI (it refuses an
 	// unregistered one), and that value differs per deployment.
-	PostLogoutRedirectURL string // ACME_POST_LOGOUT_REDIRECT_URL
+	PostLogoutRedirectURL string // PICOALIAS_POST_LOGOUT_REDIRECT_URL
 
 	// The staff surface (public-edition U7). One deployment, two hostnames, two
 	// applications at the identity provider — a token for one is not a token for
@@ -248,27 +248,27 @@ type Config struct {
 	// which console the embedded web UI serves and which OIDC client a sign-in
 	// uses. Empty means this deployment has no staff surface at all, and
 	// everything answers as the customer plane.
-	StaffHost string // ACME_STAFF_HOST, e.g. admin.acmealias.com
-	// StaffOIDCIssuer is the staff application's issuer. authentik issues per
-	// application (…/application/o/acmeservice-admin/), so it differs from
-	// OIDCIssuer there; empty means OIDCIssuer, for providers with one issuer.
-	StaffOIDCIssuer       string // ACME_STAFF_OIDC_ISSUER
-	StaffOIDCClientID     string // ACME_STAFF_OIDC_CLIENT_ID
-	StaffOIDCClientSecret string // ACME_STAFF_OIDC_CLIENT_SECRET
-	StaffOIDCRedirectURL  string // ACME_STAFF_OIDC_REDIRECT_URL
+	StaffHost string // PICOALIAS_STAFF_HOST, e.g. admin.picoalias.com
+	// StaffOIDCIssuer is the staff client's issuer. picoidp serves one issuer for
+	// both clients; empty means OIDCIssuer, and only a provider that gives each
+	// client its own issuer needs it set.
+	StaffOIDCIssuer       string // PICOALIAS_STAFF_OIDC_ISSUER
+	StaffOIDCClientID     string // PICOALIAS_STAFF_OIDC_CLIENT_ID
+	StaffOIDCClientSecret string // PICOALIAS_STAFF_OIDC_CLIENT_SECRET
+	StaffOIDCRedirectURL  string // PICOALIAS_STAFF_OIDC_REDIRECT_URL
 
-	// StaffAdminGroups is who is staff (ACME_STAFF_ADMIN_GROUPS, comma-separated,
+	// StaffAdminGroups is who is staff (PICOALIAS_STAFF_ADMIN_GROUPS, comma-separated,
 	// default acmealias-admins): a session whose recorded groups name at least
 	// one of these may read the staff API (staff-activity D1). Compared exactly,
-	// after ACME_OIDC_GROUP_PREFIX is stripped; empty means nobody is staff.
+	// after PICOALIAS_OIDC_GROUP_PREFIX is stripped; empty means nobody is staff.
 	StaffAdminGroups []string
 
 	// StaffSessionMaxLifetime is the absolute lifetime of a staff-surface
-	// session (ACME_STAFF_SESSION_MAX_LIFETIME, default 2h). Shorter than the
+	// session (PICOALIAS_STAFF_SESSION_MAX_LIFETIME, default 2h). Shorter than the
 	// console's, because a staff session reads across every account.
 	StaffSessionMaxLifetime time.Duration
 
-	// There is deliberately no role-group mapping here. ACME_ADMIN_GROUP and its
+	// There is deliberately no role-group mapping here. PICOALIAS_ADMIN_GROUP and its
 	// three siblings named the identity-provider group that granted each of four
 	// global roles; design C10 removed the global roles, so there is nothing for
 	// a group to grant. Authority is a membership row in one account.
@@ -277,11 +277,11 @@ type Config struct {
 	// StaffAdminGroups above.
 
 	// Session lifetimes (design D10).
-	SessionIdleTimeout time.Duration // ACME_SESSION_IDLE_TIMEOUT
-	SessionMaxLifetime time.Duration // ACME_SESSION_MAX_LIFETIME
+	SessionIdleTimeout time.Duration // PICOALIAS_SESSION_IDLE_TIMEOUT
+	SessionMaxLifetime time.Duration // PICOALIAS_SESSION_MAX_LIFETIME
 
 	// CAAIssuers are the CA identifiers CAA records authorize, e.g.
-	// "letsencrypt.org" (ACME_CAA_ISSUER, comma-separated). Empty emits no
+	// "letsencrypt.org" (PICOALIAS_CAA_ISSUER, comma-separated). Empty emits no
 	// CAA rows at all (design D6).
 	CAAIssuers []string
 
@@ -302,19 +302,19 @@ type Config struct {
 	//
 	// MailReplyTo is deliberately not a no-reply address (T3): everything sent
 	// here is something a recipient may reasonably want to answer.
-	MailFrom     string // ACME_MAIL_FROM
-	MailSender   string // ACME_MAIL_SENDER — the display name
-	MailReplyTo  string // ACME_MAIL_REPLY_TO
-	MailFooter   string // ACME_MAIL_FOOTER
-	MailSMTPAddr string // ACME_MAIL_SMTP_ADDR — host:port
-	MailSMTPUser string // ACME_MAIL_SMTP_USER
-	MailSMTPPass string // ACME_MAIL_SMTP_PASSWORD
+	MailFrom     string // PICOALIAS_MAIL_FROM
+	MailSender   string // PICOALIAS_MAIL_SENDER — the display name
+	MailReplyTo  string // PICOALIAS_MAIL_REPLY_TO
+	MailFooter   string // PICOALIAS_MAIL_FOOTER
+	MailSMTPAddr string // PICOALIAS_MAIL_SMTP_ADDR — host:port
+	MailSMTPUser string // PICOALIAS_MAIL_SMTP_USER
+	MailSMTPPass string // PICOALIAS_MAIL_SMTP_PASSWORD
 
-	// LogLevel is one of debug, info, warn, error (ACME_LOG_LEVEL).
+	// LogLevel is one of debug, info, warn, error (PICOALIAS_LOG_LEVEL).
 	LogLevel string
 
 	// ShutdownGracePeriod bounds how long in-flight work gets to finish on
-	// SIGTERM/SIGINT before a forced exit (ACME_SHUTDOWN_GRACE).
+	// SIGTERM/SIGINT before a forced exit (PICOALIAS_SHUTDOWN_GRACE).
 	ShutdownGracePeriod time.Duration
 }
 
@@ -360,7 +360,7 @@ func load(opts Options) (Config, error) {
 	// that knows what it read. It goes to the default logger, which at this
 	// point is still the standard one writing to stderr: Load runs before
 	// obs.NewLogger, since the log level is one of the settings being read
-	// (see cmd/acmeservice.serve, which reports configuration failures the
+	// (see cmd/picoalias.serve, which reports configuration failures the
 	// same way and for the same reason).
 	logSources(sources)
 
@@ -369,7 +369,7 @@ func load(opts Options) (Config, error) {
 
 // withDefaults fills in the two options this package always sets. The schema
 // does the environment mapping wherever a variable's name already spells its
-// path — ACME_OIDC_CLIENT_ID reaches oidc.client_id unaided — and the aliases
+// path — PICOALIAS_OIDC_CLIENT_ID reaches oidc.client_id unaided — and the aliases
 // cover the rest, derived from the binding table rather than written out so
 // the two cannot drift (G5, task 2.4).
 func withDefaults(opts Options, errs *loadErrors) Options {
@@ -399,24 +399,24 @@ func isSetIn(opts Options) func(string) bool {
 	}
 }
 
-// typeCheck reads back every leaf an ACME_* variable can reach and converts
+// typeCheck reads back every leaf an PICOALIAS_* variable can reach and converts
 // the ones that arrived as text. It is the Inspect hook of the loader, and it
 // exists for two things the unmarshaller cannot do.
 //
 // It names WHERE THE VALUE CAME FROM. mapstructure would report `cannot parse
 // 'challenge.ttl'`, which is a path in a file the deployment may not even
-// have; the old loader reported `ACME_CHALLENGE_TTL: time: invalid duration
-// "5 minutes"`, error strings the runbook and cmd/acmeservice quote by name,
+// have; the old loader reported `PICOALIAS_CHALLENGE_TTL: time: invalid duration
+// "5 minutes"`, error strings the runbook and cmd/picoalias quote by name,
 // and that contract is kept here — but only for a value the environment
 // actually set. Naming the variable unconditionally gets it exactly as wrong
 // in the other direction: `ttl: "5 minutes"` typed into config.yaml would send
-// the operator hunting for an ACME_CHALLENGE_TTL nobody exported. So isSet
+// the operator hunting for an PICOALIAS_CHALLENGE_TTL nobody exported. So isSet
 // decides, and a file-borne value is reported against its path, which is the
 // thing the operator can go and find.
 //
 // And it treats an empty value as absent, restoring the default. Every setting
 // behaved that way before this change; a file written as
-// `level: "${ACME_LOG_LEVEL:info}"` cannot produce an empty string, but one
+// `level: "${PICOALIAS_LOG_LEVEL:info}"` cannot produce an empty string, but one
 // written as `level: ""` can, and the two should not mean different things.
 // A secret is the deliberate exception: it has no default, so empty stays
 // empty and Validate is what refuses to start.

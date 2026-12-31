@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, si
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
-import { apiErrorMessage, ApiService, confirm, Dialogs, EntityChip, HelpHintComponent, Menu, NOT_PERMITTED, Notices, roleLabel, SessionService, t, Tooltip, TranslatePipe } from '@acme/shared';
+import { apiErrorMessage, ApiService, confirm, Dialogs, EntityChip, HelpHintComponent, Menu, NOT_PERMITTED, Notices, roleLabel, SessionService, t, Tooltip, TranslatePipe } from '@picoalias/shared';
 import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
 import { openRoleEditor } from './role-editor.modal';

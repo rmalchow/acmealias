@@ -11,11 +11,11 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/miekg/dns"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/config"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/inventory"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/resolvercheck"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/config"
+	"git.rand0m.me/share/picoalias/backend/internal/inventory"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/resolvercheck"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // Verification: what a project's domains need published in somebody else's
@@ -111,7 +111,7 @@ type recordCheck struct {
 // otherwise.
 //
 // CAA is absent, rather than some fifth status, when the plan holds no CAA row
-// for this domain: with no issuer configured (ACME_CAA_ISSUER unset) there is
+// for this domain: with no issuer configured (PICOALIAS_CAA_ISSUER unset) there is
 // nothing to authorize and therefore nothing to say.
 type domainCheck struct {
 	DomainID      model.ID     `json:"domainId"`
@@ -169,7 +169,7 @@ func (a *admin) verifyPlan(c echo.Context) error {
 // "not checked" (domain-setup-feedback D4). The route used to answer 503 here,
 // which was tolerable for a button somebody chose to press and is not for a
 // check that runs whenever a screen opens — a deployment that never set
-// ACME_VERIFY_RESOLVER has declined the feature, and telling a customer their
+// PICOALIAS_VERIFY_RESOLVER has declined the feature, and telling a customer their
 // setup is broken is the one thing that answer does not mean.
 func (a *admin) ask(c echo.Context, exps []inventory.DomainExpectation) map[string]recordCheck {
 	if a.resolver == "" {
@@ -346,7 +346,7 @@ func groupForChecks(exps []inventory.DomainExpectation, issuers []string, want r
 // verificationResolver decides which resolver live checks query, once, at
 // registration.
 //
-// ACME_VERIFY_RESOLVER wins. When it is unset the design says "the system
+// PICOALIAS_VERIFY_RESOLVER wins. When it is unset the design says "the system
 // resolver", which for a DNS library means reading the same /etc/resolv.conf
 // the stdlib would: resolvercheck speaks to a named server, it has no "ask the
 // OS" mode. When neither is available every check reads "not checked" rather
@@ -355,7 +355,7 @@ func groupForChecks(exps []inventory.DomainExpectation, issuers []string, want r
 func verificationResolver(cfg config.Config, log *slog.Logger) string {
 	addr, err := resolvercheck.ResolverAddress(strings.TrimSpace(cfg.VerificationResolver))
 	if err != nil {
-		log.Warn("no DNS verification resolver: ACME_VERIFY_RESOLVER is unset and no system resolver could be read",
+		log.Warn("no DNS verification resolver: PICOALIAS_VERIFY_RESOLVER is unset and no system resolver could be read",
 			slog.Any("error", err))
 		return ""
 	}

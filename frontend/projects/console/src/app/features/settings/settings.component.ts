@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
-import { ApiService, HelpHintComponent, PageHeaderComponent, TranslatePipe } from '@acme/shared';
+import { ApiService, HelpHintComponent, PageHeaderComponent, TranslatePipe } from '@picoalias/shared';
 import { Icon } from '@pico/pico-uikit';
 import { Member } from '../roles/roles.models';
 import { AccountsService } from '../accounts/accounts.service';

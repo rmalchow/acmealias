@@ -27,7 +27,7 @@ import (
 // back: NO ROW IS WRITTEN IN OUR DATABASE FOR SOMEBODY WE HAVE NOT ADMITTED
 // (design S5).
 //
-// The gate is authentik's, not ours, and that is the decision the test pins.
+// The gate is picoidp's, not ours, and that is the decision the test pins.
 // Held inactive at the provider, an unapproved person never reaches us — no
 // session, no `accounts` row, no slug, no audit entry. If approval lived in our
 // service instead, anybody able to fill in a signup form could make us write
@@ -37,16 +37,16 @@ import (
 // existence rather than about a flag on it.
 
 // The identity provider's admin token, from development/.env
-// (AUTHENTIK_BOOTSTRAP_TOKEN). Approving somebody is setting `is_active` on
+// (PICOIDP_BOOTSTRAP_TOKEN). Approving somebody is setting `is_active` on
 // their user, and there is deliberately no mechanism of ours to do it with: the
 // decision is about an identity, so it is taken in the provider's own interface
 // and recorded in the provider's own event log (design S9).
-const authentikAdminToken = "dev-only-authentik-bootstrap-token"
+const picoidpAdminToken = "dev-only-picoidp-bootstrap-token"
 
 // The enrolment flow's slug, as the blueprint names it. Hard-coded rather than
 // discovered, because the *Sign up* link resolving to this exact flow is part of
 // what is being asserted.
-const enrollmentFlowSlug = "acmeservice-enrollment"
+const enrollmentFlowSlug = "picoalias-enrollment"
 
 // TestSelfEnrolmentWaitsForApproval walks the whole of it: register, confirm the
 // address, be refused, be approved, sign in, and hold exactly one account that
@@ -55,7 +55,7 @@ func TestSelfEnrolmentWaitsForApproval(t *testing.T) {
 	username := fmt.Sprintf("stranger-%d", time.Now().UnixNano())
 	address := username + "@corp.example"
 	password := "enrol-" + username
-	t.Cleanup(func() { deleteAuthentikUser(t, username) })
+	t.Cleanup(func() { deletePicoidpUser(t, username) })
 
 	// --- register -----------------------------------------------------------
 	//
@@ -80,7 +80,7 @@ func TestSelfEnrolmentWaitsForApproval(t *testing.T) {
 			step.Component)
 	}
 
-	if got := authentikUser(t, username); got.IsActive {
+	if got := picoidpUser(t, username); got.IsActive {
 		t.Fatalf("%s was created ACTIVE; `create_users_as_inactive` on the "+
 			"enrolment flow's user_write stage IS the approval gate (design S3)", username)
 	}
@@ -102,7 +102,7 @@ func TestSelfEnrolmentWaitsForApproval(t *testing.T) {
 	}
 	// A CONSENT STAGE STANDS IN FRONT OF THE LINK, AND IT IS NOT OURS.
 	//
-	// authentik injects one at the head of any flow plan restored from an
+	// picoidp injects one at the head of any flow plan restored from an
 	// emailed token ("Continue to confirm this email address."), because mail
 	// security scanners open links in a real browser and would otherwise consume
 	// a one-time token before the recipient ever saw it. The token is deleted
@@ -114,7 +114,7 @@ func TestSelfEnrolmentWaitsForApproval(t *testing.T) {
 	// that dropped it would be a regression nothing else here would notice.
 	if step.Component != "ak-stage-consent" {
 		t.Fatalf("after following the confirmation link the flow is at %q, expected "+
-			"authentik's email-token consent stage — the interstitial that stops a mail "+
+			"picoidp's email-token consent stage — the interstitial that stops a mail "+
 			"scanner consuming a one-time link", step.Component)
 	}
 	step, err = enrolStep(confirm, "flow_token="+tok, map[string]string{"component": "ak-stage-consent"})
@@ -127,13 +127,13 @@ func TestSelfEnrolmentWaitsForApproval(t *testing.T) {
 			"one part of this design that must not be skipped (design S3)", step.Component)
 	}
 	// Finishing the flow moves them into the reviewer's queue. The path is the
-	// queue: authentik renders paths as a tree, so users/pending-approval is a
+	// queue: picoidp renders paths as a tree, so users/pending-approval is a
 	// folder containing exactly the people whose address is proved and whose
 	// admission is not.
 	if _, err := enrolStep(confirm, "", map[string]string{"component": "ak-stage-prompt"}); err != nil {
 		t.Fatalf("finishing enrolment: %v", err)
 	}
-	user := authentikUser(t, username)
+	user := picoidpUser(t, username)
 	if user.IsActive {
 		t.Fatalf("confirming the address ACTIVATED %s. `is_active` here means "+
 			"\"we have admitted this person\", not \"they proved their address\" — "+
@@ -155,7 +155,7 @@ func TestSelfEnrolmentWaitsForApproval(t *testing.T) {
 
 	// --- approved -----------------------------------------------------------
 	approvedAt := time.Now().UTC()
-	approveAuthentikUser(t, user.PK)
+	approvePicoidpUser(t, user.PK)
 
 	s, err := signIn(username, password)
 	if err != nil {
@@ -272,14 +272,14 @@ func enrolStep(client *http.Client, query string, payload map[string]string) (fl
 	return step, nil
 }
 
-type authentikUserView struct {
+type picoidpUserView struct {
 	PK       int    `json:"pk"`
 	Username string `json:"username"`
 	IsActive bool   `json:"is_active"`
 	Path     string `json:"path"`
 }
 
-func authentikAPI(t *testing.T, method, path string, body string) []byte {
+func picoidpAPI(t *testing.T, method, path string, body string) []byte {
 	t.Helper()
 	var r io.Reader
 	if body != "" {
@@ -289,7 +289,7 @@ func authentikAPI(t *testing.T, method, path string, body string) []byte {
 	if err != nil {
 		t.Fatalf("%s %s: %v", method, path, err)
 	}
-	req.Header.Set("Authorization", "Bearer "+authentikAdminToken)
+	req.Header.Set("Authorization", "Bearer "+picoidpAdminToken)
 	if body != "" {
 		req.Header.Set("Content-Type", "application/json")
 	}
@@ -305,11 +305,11 @@ func authentikAPI(t *testing.T, method, path string, body string) []byte {
 	return raw
 }
 
-func authentikUser(t *testing.T, username string) authentikUserView {
+func picoidpUser(t *testing.T, username string) picoidpUserView {
 	t.Helper()
-	raw := authentikAPI(t, http.MethodGet, "/api/v3/core/users/?username="+url.QueryEscape(username), "")
+	raw := picoidpAPI(t, http.MethodGet, "/api/v3/core/users/?username="+url.QueryEscape(username), "")
 	var page struct {
-		Results []authentikUserView `json:"results"`
+		Results []picoidpUserView `json:"results"`
 	}
 	if err := json.Unmarshal(raw, &page); err != nil {
 		t.Fatalf("decoding the user list: %v", err)
@@ -320,23 +320,23 @@ func authentikUser(t *testing.T, username string) authentikUserView {
 	return page.Results[0]
 }
 
-// approveAuthentikUser is the whole of what a reviewer does: tick `Active`.
-func approveAuthentikUser(t *testing.T, pk int) {
+// approvePicoidpUser is the whole of what a reviewer does: tick `Active`.
+func approvePicoidpUser(t *testing.T, pk int) {
 	t.Helper()
-	authentikAPI(t, http.MethodPatch, fmt.Sprintf("/api/v3/core/users/%d/", pk), `{"is_active":true,"path":"users"}`)
+	picoidpAPI(t, http.MethodPatch, fmt.Sprintf("/api/v3/core/users/%d/", pk), `{"is_active":true,"path":"users"}`)
 }
 
-func deleteAuthentikUser(t *testing.T, username string) {
+func deletePicoidpUser(t *testing.T, username string) {
 	t.Helper()
-	raw := authentikAPI(t, http.MethodGet, "/api/v3/core/users/?username="+url.QueryEscape(username), "")
+	raw := picoidpAPI(t, http.MethodGet, "/api/v3/core/users/?username="+url.QueryEscape(username), "")
 	var page struct {
-		Results []authentikUserView `json:"results"`
+		Results []picoidpUserView `json:"results"`
 	}
 	if err := json.Unmarshal(raw, &page); err != nil {
 		return
 	}
 	for _, u := range page.Results {
-		authentikAPI(t, http.MethodDelete, fmt.Sprintf("/api/v3/core/users/%d/", u.PK), "")
+		picoidpAPI(t, http.MethodDelete, fmt.Sprintf("/api/v3/core/users/%d/", u.PK), "")
 	}
 }
 
@@ -385,7 +385,7 @@ func confirmationLink(t *testing.T, address string) *url.URL {
 		}
 		if time.Now().After(deadline) {
 			t.Fatalf("no confirmation message reached %s within 20s. Enrolment sends "+
-				"mail through AUTHENTIK_EMAIL__HOST, which must be the compose "+
+				"mail through PICOIDP_EMAIL__HOST, which must be the compose "+
 				"service name `mailpit` and NOT mail.localhost: that name is the web "+
 				"interface, served through the HTTP overlay, which SMTP does not "+
 				"traverse", address)

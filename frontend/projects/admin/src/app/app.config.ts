@@ -4,7 +4,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { registerLocaleData } from '@angular/common';
 import en from '@angular/common/locales/en';
 import { routes } from './app.routes';
-import { API_ROOT, ApiService, AcmeMark, KIT_MESSAGES, SHARED_MESSAGES, SessionService, authInterceptor, provideLocale, t } from '@acme/shared';
+import { API_ROOT, ApiService, PicoAliasMark, KIT_MESSAGES, SHARED_MESSAGES, SessionService, authInterceptor, provideLocale, t } from '@picoalias/shared';
 import { BUILTIN_BRAND, KIT_PAGER_TEXTS, KIT_SEARCH_PROVIDERS, THEME_KEY } from '@pico/pico-uikit';
 import { accountSearch, domainSearch, peopleSearch } from './search-providers';
 import { ADMIN_MESSAGES } from './messages';
@@ -21,7 +21,7 @@ registerLocaleData(en);
  * screen pulling in a charting library should not enlarge what a customer
  * downloads — and a shared `appConfig` would quietly re-couple exactly that. What
  * IS shared is the part that must not diverge: the interceptor, the session
- * service and the XSRF convention, all from `@acme/shared`.
+ * service and the XSRF convention, all from `@picoalias/shared`.
  */
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -41,7 +41,7 @@ export const appConfig: ApplicationConfig = {
     { provide: KIT_SEARCH_PROVIDERS, multi: true, useFactory: accountSearch, deps: [ApiService] },
     { provide: KIT_SEARCH_PROVIDERS, multi: true, useFactory: peopleSearch, deps: [ApiService] },
     // The app's own mark in the top bar, and the theme's storage key, which is the one the copied theme used.
-    { provide: BUILTIN_BRAND, useValue: { mark: AcmeMark } },
+    { provide: BUILTIN_BRAND, useValue: { mark: PicoAliasMark } },
     { provide: KIT_PAGER_TEXTS, useValue: () => ({ label: t('pager.pages'), size: t('pager.rows_per_page'), prev: t('pager.previous'), next: t('pager.next') }) },
     { provide: THEME_KEY, useValue: 'acme.theme' },
     provideAppInitializer(() => inject(SessionService).load()),

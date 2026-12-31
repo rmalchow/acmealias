@@ -19,7 +19,7 @@
   sent, and the one screen that answers "which account am I about to work in". The mark is the way out of
   wherever you are, and out of an account is the picker.
 -->
-<kit-top-bar href="/accounts" name="AcmeAlias" [brand]="brand()" [sub]="'console.shell.sub' | t" [skipLabel]="'shared.shell.skip' | t" skipTarget="main">
+<kit-top-bar href="/accounts" name="PicoAlias" [brand]="brand()" [sub]="'console.shell.sub' | t" [skipLabel]="'shared.shell.skip' | t" skipTarget="main">
   <kit-lang-menu end [languages]="languages" [current]="lang" (choose)="switchLanguage($event)" [buttonLabel]="'shared.shell.language' | t"
     [menuLabel]="'shared.shell.languages' | t" />
   <div end class="acme-identity">
@@ -29,38 +29,11 @@
         does not change shape the day a second one is added (design C12).
       -->
       <app-account-switcher />
-      <app-menu class="acme-user-menu" triggerClass="ghost" [label]="'console.user.menu_label' | t: { name: me.displayName }">
-        <span trigger class="acme-who">
-          <kit-avatar [name]="me.displayName" />
-          <span class="acme-who-name">{{ me.displayName }}</span>
-        </span>
-        <!-- Who this is, not an item: text in the ordinary inks, out of the arrow-key order. -->
-        <div class="acme-menu-me">
-          <strong>{{ me.displayName }}</strong>
-          @if (rolesHere().length) {
-            <span class="acme-roles">
-              @for (r of rolesHere(); track r) {
-                <span class="kit-pill">{{ r }}</span>
-              }
-            </span>
-          } @else if (accounts.current()?.kind === 'team') {
-            <span class="kit-hint">{{ 'console.user.no_role_here' | t }}</span>
-          }
-        </div>
-        <div role="separator"></div>
-        <!-- Staff only, and absent rather than disabled for everybody else (staff-activity D5). -->
-        @if (me.staffConsoleUrl; as url) {
-          <a role="menuitem" class="staff" [href]="theme.link(url)" target="_blank" rel="noopener"><kit-icon name="shield" />{{ 'console.user.staff_console' | t }}<kit-icon class="ext" name="external-link" /></a>
-          <div role="separator"></div>
-        }
-        <!-- One item, offering the other mode (owner): what is on screen needs no naming. -->
-        @if (theme.mode() === 'dark') {
-          <button type="button" role="menuitem" (click)="theme.toggle()"><kit-icon name="sun" />{{ 'console.user.light_mode' | t }}</button>
-        } @else {
-          <button type="button" role="menuitem" (click)="theme.toggle()"><kit-icon name="moon" />{{ 'console.user.dark_mode' | t }}</button>
-        }
-        <button type="button" role="menuitem" (click)="session.signOut()"><kit-icon name="logout" />{{ 'console.user.sign_out' | t }}</button>
-      </app-menu>
+      <kit-user-menu class="acme-user-menu" end [user]="{ display_name: me.displayName, avatar_url: null }"
+        [accountLabel]="'console.user.menu_label' | t: { name: me.displayName }"
+        [adminHref]="me.staffConsoleUrl ? theme.link(me.staffConsoleUrl) : ''" [adminLabel]="'console.user.staff_console' | t"
+        [dark]="theme.mode() === 'dark'" [darkLabel]="'console.user.dark_mode' | t" [lightLabel]="'console.user.light_mode' | t"
+        [signOutHref]="signOutHref" [signOutLabel]="'console.user.sign_out' | t" (themeSwitch)="theme.toggle()" />
     }
   </div>
 </kit-top-bar>
@@ -108,7 +81,7 @@
   </main>
 </div>
 
-<kit-footer name="AcmeAlias" />
+<app-footer />
 
 <app-toasts />
 

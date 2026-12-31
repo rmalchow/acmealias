@@ -7,10 +7,10 @@ import (
 
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/authz"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/dnsname"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/authz"
+	"git.rand0m.me/share/picoalias/backend/internal/dnsname"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // DefaultTTL is the TTL suggested for the records the customer publishes in
@@ -18,8 +18,8 @@ import (
 const DefaultTTL = 300
 
 // PlanOptions is the configuration an expectation depends on: the zone this
-// service serves (ACME_ZONE), and the CA identifiers CAA entries should
-// authorize (ACME_CAA_ISSUER) — empty means expect no CAA at all.
+// service serves (PICOALIAS_ZONE), and the CA identifiers CAA entries should
+// authorize (PICOALIAS_CAA_ISSUER) — empty means expect no CAA at all.
 type PlanOptions struct {
 	Zone       string
 	CAAIssuers []string

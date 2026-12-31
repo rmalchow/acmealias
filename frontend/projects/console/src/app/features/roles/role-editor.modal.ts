@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, HelpHintComponent, TranslatePipe, apiErrorMessage, roleLabel, t } from '@acme/shared';
+import { ApiService, DIALOG_DATA, DialogRef, Dialogs, Field, HelpHintComponent, TranslatePipe, apiErrorMessage, roleLabel, t } from '@picoalias/shared';
 import { GrantComposerComponent } from './grant-composer.component';
 import { Grant, Role } from './roles.models';
 

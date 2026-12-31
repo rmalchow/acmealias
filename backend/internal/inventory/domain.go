@@ -8,10 +8,10 @@ import (
 
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/authz"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/dnsname"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/authz"
+	"git.rand0m.me/share/picoalias/backend/internal/dnsname"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // DomainCreation is what adding a domain produced: the domain, the alias it
@@ -48,7 +48,7 @@ type DomainCreation struct {
 // either row is written, and both rows are written in the one transaction, so
 // the request creates two domains or none (design B3).
 //
-// useDomainLabel is deployment configuration (ACME_ALIAS_USE_DOMAIN), not
+// useDomainLabel is deployment configuration (PICOALIAS_ALIAS_USE_DOMAIN), not
 // operator input: no caller may choose a label, at any entry point (design
 // A5). It is consulted only when an alias is actually created. When the
 // challenge name already has one — the wildcard-and-apex case, and every case
@@ -358,7 +358,7 @@ func coverageWarnings(name string, siblings []model.Domain) []dnsname.Warning {
 }
 
 // resolveLabel picks the label of a new alias: a fresh random one, or — with
-// ACME_ALIAS_USE_DOMAIN — the one derived from the challenge name, with
+// PICOALIAS_ALIAS_USE_DOMAIN — the one derived from the challenge name, with
 // today's numeric suffix if that is taken (design A4).
 func resolveLabel(ctx context.Context, db *gorm.DB, sc store.Scope, challenge string, useDomainLabel bool) (string, error) {
 	// ponytail: every alias is loaded to test the label for collisions.

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AcmeAlias API</title>
+    <title>PicoAlias API</title>
 
     <!--
       Every URL on this page is absolute and same-origin, and that is the property the
@@ -61,7 +61,7 @@
          projects/shared/src/theme/brand.less at BUILD time, into a stylesheet whose
          name is content-hashed, and this page is served by Go with no build step
          (task 1.2) and no way to name that file. So this is a fourth copy of the
-         palette, alongside site/src/styles.css and development/authentik/branding/
+         palette, alongside site/src/styles.css and development/picoidp/branding/
          custom.css — and, exactly as those two say of themselves, there is no mechanism
          keeping them in step.
 
@@ -174,7 +174,7 @@
         display: block;
       }
 
-      /* Two weights in one word — `Acme` light, `Alias` regular — inside one span, so the
+      /* Two weights in one word — `Pico` light, `Alias` regular — inside one span, so the
          name stays a single selectable string. White beside the mark, because the bar is
          allowed exactly one green thing and it is the glyph. */
       .mark-word {
@@ -245,9 +245,9 @@
 
   <body>
     <header class="bar">
-      <a class="mark" href="/" aria-label="AcmeAlias — home">
+      <a class="mark" href="/" aria-label="PicoAlias — home">
         <img class="mark-logo" src="/brand/logo.svg" alt="" />
-        <span class="mark-word"><b>Acme</b>Alias</span>
+        <span class="mark-word"><b>Pico</b>Alias</span>
         <span class="mark-badge">API</span>
       </a>
       <p class="context" id="context">Working out which account you are signed in to…</p>
@@ -300,7 +300,7 @@
         //   hostname is localhost or ends in .test/.example/.invalid/.localhost —
         //   an "Ask AI" control whose chat talks to api.scalar.com.
         //
-        // Neither would appear on acmealias.com, so neither is a leak in
+        // Neither would appear on picoalias.com, so neither is a leak in
         // production. They are turned off anyway, and stated, because a page whose
         // whole argument is "no third party sees who reads our documentation"
         // cannot rest that on a hostname check inside a vendored bundle — and

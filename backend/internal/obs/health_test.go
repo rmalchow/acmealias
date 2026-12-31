@@ -34,7 +34,7 @@ func TestReadinessFailsWhenDatabaseDown(t *testing.T) {
 	if err != nil {
 		t.Fatalf("gather: %v", err)
 	}
-	if got := gaugeValue(t, families, "acmeservice_database_up"); got != 0 {
+	if got := gaugeValue(t, families, "picoalias_database_up"); got != 0 {
 		t.Errorf("database_up after failed ping = %v, want 0 — readiness and the metric must agree", got)
 	}
 }
@@ -68,7 +68,7 @@ func TestReadinessOKWhenEverythingUp(t *testing.T) {
 	if err != nil {
 		t.Fatalf("gather: %v", err)
 	}
-	if got := gaugeValue(t, families, "acmeservice_database_up"); got != 1 {
+	if got := gaugeValue(t, families, "picoalias_database_up"); got != 1 {
 		t.Errorf("database_up after successful ping = %v, want 1", got)
 	}
 }

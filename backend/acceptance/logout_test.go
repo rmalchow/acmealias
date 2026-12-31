@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// TestSignOutEndsBothSessions covers authentik-and-self-signup task 5b.5.
+// TestSignOutEndsBothSessions covers picoidp-and-self-signup task 5b.5.
 //
 // SIGNING OUT IS TWO SESSIONS, and only one of them is ours. Revoking our own
 // and leaving the provider's standing turns sign-out into "signed out until you
@@ -22,8 +22,8 @@ import (
 //
 //   - The provider's invalidation flow was `default-provider-invalidation-flow`,
 //     which ships with NO stages: it ends the application session, leaves
-//     authentik's own, and redirects. Correct for an SSO estate, wrong here.
-//   - authentik refuses a logout carrying a post_logout_redirect_uri without an
+//     picoidp's own, and redirects. Correct for an SSO estate, wrong here.
+//   - picoidp refuses a logout carrying a post_logout_redirect_uri without an
 //     `id_token_hint` and does not accept client_id in its place, citing OIDC
 //     certification. Without the hint the request is a 400 — a visible "bad
 //     request" rather than a silent wrong landing.
@@ -68,7 +68,7 @@ func TestSignOutEndsBothSessions(t *testing.T) {
 	}
 	q := u.Query()
 	if q.Get("id_token_hint") == "" {
-		t.Error("no id_token_hint on the end-session request. authentik requires it whenever a " +
+		t.Error("no id_token_hint on the end-session request. picoidp requires it whenever a " +
 			"post_logout_redirect_uri is present (OIDC certification) and refuses the request " +
 			"outright without it — the symptom is a bare \"bad request\" page")
 	}
@@ -83,7 +83,7 @@ func TestSignOutEndsBothSessions(t *testing.T) {
 
 	// AND THE PROVIDER ACTUALLY ACCEPTS IT. This is the half that was a 400 for
 	// most of the afternoon: the request being well-formed on our side says
-	// nothing about whether authentik will honour it.
+	// nothing about whether picoidp will honour it.
 	endResp, err := noFollow.Do(mustRequest(t, http.MethodGet, loc))
 	if err != nil {
 		t.Fatalf("visiting end-session: %v", err)

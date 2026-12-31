@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { ApiService, type Crumb, EntityChip, OffsetPaging, PageHeaderComponent, Pager, type StaffAccount, StaffDomainsTable, type StaffMember, Tooltip, ago, apiErrorMessage, bindListToUrl, day, exactTime, listFields, roleLabel, t, TranslatePipe } from '@acme/shared';
+import { ApiService, type Crumb, EntityChip, OffsetPaging, PageHeaderComponent, Pager, type StaffAccount, StaffDomainsTable, type StaffMember, Tooltip, ago, apiErrorMessage, bindListToUrl, day, exactTime, listFields, roleLabel, t, TranslatePipe } from '@picoalias/shared';
 import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
 import { StaffChangesComponent } from './changes-table.component';

@@ -2,11 +2,11 @@ import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core'
 import { provideHttpClient, withInterceptors, withXsrfConfiguration, withXhr } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
 import { BUILTIN_BRAND, THEME_KEY } from '@pico/pico-uikit';
-import { AcmeMark, ApiService } from '@acme/shared';
+import { PicoAliasMark, ApiService } from '@picoalias/shared';
 import { registerLocaleData } from '@angular/common';
 import en from '@angular/common/locales/en';
 import { routes } from './app.routes';
-import { KIT_MESSAGES, SHARED_MESSAGES, SessionService, authInterceptor, provideLocale, t } from '@acme/shared';
+import { KIT_MESSAGES, SHARED_MESSAGES, SessionService, authInterceptor, provideLocale, t } from '@picoalias/shared';
 import { AccountsService } from './features/accounts/accounts.service';
 import { CONSOLE_MESSAGES } from './messages';
 
@@ -18,7 +18,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     // The app's own mark in the top bar (the kit's placeholder otherwise), and the theme's storage key, which is
     // the one the copied theme used, so a choice already made stays made.
-    { provide: BUILTIN_BRAND, useValue: { mark: AcmeMark } },
+    { provide: BUILTIN_BRAND, useValue: { mark: PicoAliasMark } },
     { provide: THEME_KEY, useValue: 'acme.theme' },
     ...provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES),
     provideRouter(routes, withComponentInputBinding(), withRouterConfig({ paramsInheritanceStrategy: 'always' })),

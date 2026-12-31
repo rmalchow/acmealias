@@ -3,7 +3,7 @@ package authz
 import (
 	"fmt"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // The subset rule: a subject may grant only what it holds.

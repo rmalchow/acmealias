@@ -1,6 +1,6 @@
 package store
 
-import "gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+import "git.rand0m.me/share/picoalias/backend/internal/model"
 
 // The role set a new team account starts with (design C10, task 2.5).
 //

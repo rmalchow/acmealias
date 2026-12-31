@@ -17,6 +17,6 @@ export const routes: Routes = [
   { path: 'people', title: 'People', loadComponent: () => import('./people.component').then((m) => m.PeopleComponent) },
   { path: 'people/:id', title: 'Person', loadComponent: () => import('./person.component').then((m) => m.PersonComponent) },
   { path: 'log', title: 'Staff log', loadComponent: () => import('./staff-log.component').then((m) => m.StaffLogComponent) },
-  { path: 'theme', title: 'Theme', loadComponent: () => import('./theme.component').then((m) => m.ThemePage) },
+  { path: 'theme', title: 'Appearance', loadComponent: () => import('./theme.component').then((m) => m.ThemePage) },
   { path: '**', redirectTo: 'domains' },
 ];

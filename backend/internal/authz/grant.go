@@ -3,7 +3,7 @@ package authz
 import (
 	"fmt"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // A grant is [object type, object identifier, action] plus a flag saying whether

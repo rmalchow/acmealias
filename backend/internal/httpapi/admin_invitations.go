@@ -12,12 +12,12 @@ import (
 	"github.com/labstack/echo/v4"
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/authz"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/inventory"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/invitation"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/mail"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/authz"
+	"git.rand0m.me/share/picoalias/backend/internal/inventory"
+	"git.rand0m.me/share/picoalias/backend/internal/invitation"
+	"git.rand0m.me/share/picoalias/backend/internal/mail"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // The two halves of this file sit on opposite sides of one line, and the line is
@@ -549,7 +549,7 @@ func (a *admin) recordRateRefusal(c echo.Context, sc store.Scope, email string, 
 // The subject follows the grammar in mail.Message's comment — the noun the
 // message concerns FIRST, and no constant prefix identifying us, because a
 // prefix spends the most valuable characters in an inbox on what the sender
-// column already shows. "Invitation to cloudpowered", not "[acmealias] You have
+// column already shows. "Invitation to cloudpowered", not "[picoalias] You have
 // been invited".
 func (a *admin) sendInvitation(c echo.Context, sc store.Scope, inv *model.Invitation, token string) {
 	ctx := c.Request().Context()

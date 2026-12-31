@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom, map, tap } from 'rxjs';
-import { API_ROOT, EntityChip, PageHeaderComponent, SortState, type StaffPeriod, type StaffUser, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, staffListWithHeaders, t, TranslatePipe, unfilteredCount, type Crumb } from '@acme/shared';
+import { API_ROOT, EntityChip, PageHeaderComponent, SortState, type StaffPeriod, type StaffUser, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, staffListWithHeaders, t, TranslatePipe, unfilteredCount, type Crumb } from '@picoalias/shared';
 import { DataCell, DataList, Icon, Paging, Pager as KitPager } from '@pico/pico-uikit';
 import type { Fetch, KitColumn } from '@pico/pico-uikit';
 

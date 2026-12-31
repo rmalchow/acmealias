@@ -15,10 +15,10 @@ import (
 
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/authz"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/obs"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/authz"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/obs"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // Run ticks every interval, deleting expired challenge rows and recording the
@@ -26,7 +26,7 @@ import (
 // caller runs it in its own goroutine and cancels ctx as part of shutdown.
 //
 // interactionRetention is config.Config.InteractionRetention
-// (ACME_INTERACTION_RETENTION): how long a CLOSED interaction row is kept
+// (PICOALIAS_INTERACTION_RETENTION): how long a CLOSED interaction row is kept
 // after withdrawal before this sweep deletes it. 0 means keep forever, and
 // is the default until a human signs off on a shorter period.
 //

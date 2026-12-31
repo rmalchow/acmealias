@@ -7,14 +7,14 @@ import (
 
 // placeholderRE matches ${VAR}, ${VAR:default} and ${VAR:-default}. The default
 // part may contain anything except a closing brace — a colon included, which is
-// what lets ${ACME_VERIFY_RESOLVER:127.0.0.1:53} and ${ACME_OIDC_ISSUER:https://idp}
+// what lets ${PICOALIAS_VERIFY_RESOLVER:127.0.0.1:53} and ${PICOALIAS_OIDC_ISSUER:https://idp}
 // mean what they look like.
 var placeholderRE = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-?([^}]*))?\}`)
 
 // resolvePlaceholders expands ${VAR} / ${VAR:default} references in raw config
 // bytes, before the YAML is parsed. Resolving pre-parse rather than on the
 // decoded values is a typing decision, not a style one (G2): with
-// `port: ${ACME_PORT:8080}` YAML sees `port: 8080` and the value is an integer,
+// `port: ${PICOALIAS_PORT:8080}` YAML sees `port: 8080` and the value is an integer,
 // where substituting into the decoded string would leave it the string "8080"
 // and every consumer would have to coerce or fail. Booleans, durations and
 // lists have the same problem.
@@ -29,7 +29,7 @@ var placeholderRE = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-?([^}]*
 // shipped files write, G2). Neither reaches the merge: loadFile prunes an
 // absent value so the key falls back to whatever an earlier layer provided,
 // which is the only reading of "${VAR}" in an overlay that is not a trap. A
-// secret written as ${ACME_OIDC_CLIENT_SECRET} with no default therefore
+// secret written as ${PICOALIAS_OIDC_CLIENT_SECRET} with no default therefore
 // reaches Validate empty, and Validate is what refuses to start.
 //
 // Quote the substituted value in the file, always, and prefer SINGLE quotes.

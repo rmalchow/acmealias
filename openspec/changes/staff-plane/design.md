@@ -522,7 +522,7 @@ plane's guard rather than the tenant's.
 ## Migration Plan
 
 1. Replace the `Action` constants and permission matrix in `internal/authz` with the staff vocabulary;
-   repoint the `ACME_*_GROUP` settings at staff permissions.
+   repoint the `PICOALIAS_*_GROUP` settings at staff permissions.
 2. Create `staff_access` and the staff activity store.
 3. Add `presented_actor`, `presented_reason` and `tenant_visible` to `audit_entries`; backfill
    existing rows as `tenant_visible = true` with a null presented identity, since every existing row

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService, ChallengeEntry, EntityChip, OffsetPaging, PageHeaderComponent, Pager, TranslatePipe, Tooltip, apiErrorMessage, t } from '@acme/shared';
+import { ApiService, ChallengeEntry, EntityChip, OffsetPaging, PageHeaderComponent, Pager, TranslatePipe, Tooltip, apiErrorMessage, t } from '@picoalias/shared';
 import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
 /**

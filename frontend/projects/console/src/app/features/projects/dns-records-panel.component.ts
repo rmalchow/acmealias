@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
-import { CAAStatus, DelegationStatus, Domain, DomainCheck, HelpHintComponent, Tooltip, t, TranslatePipe } from '@acme/shared';
-import { CopyButton } from '@acme/shared';
-import { toneOf } from '@acme/shared';
+import { CAAStatus, DelegationStatus, Domain, DomainCheck, HelpHintComponent, Tooltip, t, TranslatePipe } from '@picoalias/shared';
+import { CopyButton } from '@picoalias/shared';
+import { toneOf } from '@picoalias/shared';
 import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
 import { StatusChip, activationChip, caaChip, delegationChip, dotTitle } from './domain-status';

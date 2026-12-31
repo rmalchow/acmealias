@@ -6,7 +6,7 @@ import {
   signal,
 } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
-import { apiErrorMessage, day, t, TranslatePipe } from "@acme/shared";
+import { apiErrorMessage, day, t, TranslatePipe } from "@picoalias/shared";
 import { Icon } from '@pico/pico-uikit';
 import { AccountsService } from "../accounts/accounts.service";
 import { InvitationsService } from "./invitations.service";

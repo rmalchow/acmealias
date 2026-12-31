@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { Account, ApiService, SessionService } from '@acme/shared';
+import { Account, ApiService, SessionService } from '@picoalias/shared';
 
 /**
  * The accounts a session can act in, which one it is acting in, and what that one is.

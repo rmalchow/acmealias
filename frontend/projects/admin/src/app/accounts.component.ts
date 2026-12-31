@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom, map, tap } from 'rxjs';
-import { API_ROOT, EntityChip, PageHeaderComponent, SortState, type StaffAccount, type StaffPeriod, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, day, exactTime, staffListWithHeaders, t, TranslatePipe, unfilteredCount, type Crumb } from '@acme/shared';
+import { API_ROOT, EntityChip, PageHeaderComponent, SortState, type StaffAccount, type StaffPeriod, StaffUseCell, Tooltip, ago, apiErrorMessage, bindListToUrl, day, exactTime, staffListWithHeaders, t, TranslatePipe, unfilteredCount, type Crumb } from '@picoalias/shared';
 import { DataCell, DataList, Icon, Paging, Pager as KitPager } from '@pico/pico-uikit';
 import type { Fetch, KitColumn } from '@pico/pico-uikit';
 

@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { ApiService } from '@acme/shared';
+import { ApiService } from '@picoalias/shared';
 import { isoDate, ProjectUsagePanelComponent } from './project-usage-panel.component';
-import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@picoalias/shared';
 import { CONSOLE_MESSAGES } from '../../messages';
 
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);

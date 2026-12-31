@@ -20,7 +20,7 @@ cd "$DEV_DIR"
 # A first up.sh after a destroy.sh is therefore slow: empty module cache,
 # empty build cache, full `npm ci`. A warm one is fast. If it is not,
 # something is writing outside these mounts and that is worth finding.
-DATA_DIRS=(postgres authentik_media redis mailpit go_mod go_build air_tmp node_modules npm_cache ng_cache_console ng_cache_admin pebble traefik_lb)
+DATA_DIRS=(postgres picoidp traefik_letsencrypt mailpit go_mod go_build air_tmp node_modules npm_cache ng_cache_console ng_cache_admin pebble traefik_lb)
 
 # The API key handoff: seed.sh writes HTTPREQ_USERNAME/HTTPREQ_PASSWORD here
 # and traefik-lb reads it as an env_file. Compose refuses to run at all when
@@ -37,7 +37,7 @@ ZONE_TMPL="dns/zones/example.com.zone.tmpl"
 ZONE_FILE="dns/zones/example.com.zone"
 
 # The acme-dns credentials file, which is the other half of proving BOTH
-# dialects work. lego reads it at ACME_DNS_STORAGE_PATH and, finding an account
+# dialects work. lego reads it at PICOALIAS_DNS_STORAGE_PATH and, finding an account
 # for the domain, never calls /register — which this service refuses on purpose.
 # Written by seed.sh from the same key it hands traefik-lb for httpreq; a key is
 # a key, and the two protocols differ only in how it is spelled on the wire.
@@ -128,6 +128,9 @@ make_data_dirs() {
   # Postgres refuses to start on a missing mount point rather than creating
   # one, so these must exist before `compose up`.
   for d in "${DATA_DIRS[@]}"; do mkdir -p "$DEV_DIR/data/$d"; done
+  # picoidp runs as uid 65532 (its image's user) and writes its SQLite file here. A root container
+  # gives the directory to that uid, the same way remove_data_dirs deletes: no sudo, and no 0777.
+  docker run --rm -v "$DEV_DIR/data/picoidp:/data" alpine:3 chown -R 65532:65532 /data
 
   # The two mount points that live INSIDE the bind-mounted source trees:
   # ./data/air_tmp lands on /src/tmp and ./data/ng_cache on /app/.angular/cache.
@@ -146,7 +149,7 @@ remove_data_dirs() {
   # The node and go images run as root too, so their caches under data/ land
   # root-owned on the host for the same reason. Same fix covers all of them.
   docker run --rm -v "$DEV_DIR/data:/data" alpine:3 \
-    sh -c 'for d in "$@"; do rm -rf "/data/$d"; done' -- "${DATA_DIRS[@]}" "${KEY_ENV#data/}"
+    sh -c 'for d in "$@"; do rm -rf "/data/$d"; done' -- "${DATA_DIRS[@]}" "${KEY_ENV#data/}" idp.env
 }
 
 # wait_running <service> [timeout-seconds]
@@ -166,8 +169,7 @@ wait_running() {
 # wait_healthy <service> [timeout-seconds]
 # Blocks until compose reports the service healthy. Both services define a
 # healthcheck, so "running" is not good enough: postgres accepts TCP well
-# before it accepts queries, and authentik serves a port for tens of seconds
-# before the realm is importable.
+# before it accepts queries.
 wait_healthy() {
   local svc="$1" timeout="${2:-180}" waited=0 state
   printf '    waiting for %s ' "$svc"
@@ -182,29 +184,13 @@ wait_healthy() {
   done
 }
 
-# wait_blueprint blocks until the identity provider is actually CONFIGURED, which
-# is a later moment than it being healthy.
-#
-# authentik's worker applies blueprints in the background after the server starts
-# answering. In that window the server is up, the hostname resolves, and every
-# sign-in fails with "client not found" — which reads as a wrong client id and is
-# a race. What is waited on is the thing the service itself needs: the console
-# application's discovery document (design K2).
-wait_blueprint() {
-  local timeout="${1:-180}" waited=0
-  # The issuer comes from .env, which up.sh has no other reason to have loaded.
-  [ -n "${ACME_OIDC_ISSUER:-}" ] || load_env
-  printf '    waiting for the authentik blueprint '
-  while :; do
-    if curl -fsS --max-time 3 "${ACME_OIDC_ISSUER%/}/.well-known/openid-configuration" >/dev/null 2>&1; then
-      printf ' ok\n'; return 0
-    fi
-    [ "$waited" -ge "$timeout" ] && {
-      printf '\n'
-      die "the console application never appeared at ${ACME_OIDC_ISSUER} — blueprints are applied by the WORKER, so try: development/scripts/logs.sh authentik-worker"
-    }
-    sleep 2; waited=$((waited + 2)); printf '.'
-  done
+# seed_idp creates or repairs picoidp's users, groups, clients and sign-up policy, and writes the client
+# secrets to data/idp.env. It waits for picoidp itself, so it is the only wait the identity provider needs.
+# It runs on every start: each step is idempotent and leaves what is already right alone.
+seed_idp() {
+  command -v python3 >/dev/null 2>&1 || die "python3 is needed to seed picoidp (development/idp/seed.py)"
+  [ -n "${BASE_DOMAIN:-}" ] || load_env
+  python3 "$DEV_DIR/idp/seed.py" "$DEV_DIR" "$BASE_DOMAIN"
 }
 
 load_env() {
@@ -216,17 +202,17 @@ load_env() {
 
 # The CLI runs INSIDE the api container: that is where the Go toolchain, the
 # module cache and — crucially — the container-network view of
-# ACME_DATABASE_URL live. A fresh clone therefore needs Docker and nothing
+# PICOALIAS_DATABASE_URL live. A fresh clone therefore needs Docker and nothing
 # else, not even Go. `go run` is cheap here because the build cache is a
 # bind mount that survives restarts.
-acmectl() { compose exec -T api go run ./cmd/acmeservice "$@"; }
+picoctl() { compose exec -T api go run ./cmd/picoalias "$@"; }
 
 # Applies migrations without starting the server. The server also migrates at
-# boot (ACME_MIGRATE_ON_START), but seeding happens before any server runs.
+# boot (PICOALIAS_MIGRATE_ON_START), but seeding happens before any server runs.
 migrate_up() {
   wait_running api
   say "applying migrations"
-  if ! acmectl migrate up; then
+  if ! picoctl migrate up; then
     die "migrations failed — if 'migrate' is not a known subcommand yet, the CLI (task group 20) has not landed"
   fi
 }

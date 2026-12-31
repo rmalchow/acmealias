@@ -1,8 +1,0 @@
-# apiVersion v2: Helm 3 and Helm 4 alike. CI sets version (the release tag without "v") and
-# appVersion (the release tag, the image tag the chart runs by default) when it packages a release.
-apiVersion: v2
-name: acmealias
-description: AcmeAlias, an authoritative DNS service for ACME DNS-01 challenges, and its marketing site
-type: application
-version: 0.0.0
-appVersion: latest

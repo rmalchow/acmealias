@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@picoalias/shared';
 import { CONSOLE_MESSAGES } from '../../messages';
 import { ApiKeyRowLike, ApiKeyTable } from './api-key-table';
 

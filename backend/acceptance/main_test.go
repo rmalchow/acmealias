@@ -60,13 +60,13 @@ const (
 )
 
 // The alias the seeded inventory actually got, discovered at start-up rather
-// than assumed: with the shipped default (ACME_ALIAS_USE_DOMAIN unset) the
+// than assumed: with the shipped default (PICOALIAS_ALIAS_USE_DOMAIN unset) the
 // label is randomly generated, so a fresh seed picks a new one every time.
 // The source of truth read here is the customer-side delegation the fake
 // internet serves — the same CNAME a CA would follow — which is what
 // development/scripts/seed.sh generated from the alias the service created.
 var (
-	aliasFQDN  string // "jxet64y6bngq4j37.dev.acmeservice.internal."
+	aliasFQDN  string // "jxet64y6bngq4j37.dev.picoalias.internal."
 	aliasLabel string // "jxet64y6bngq4j37"
 )
 
@@ -97,7 +97,7 @@ func discoverAlias() error {
 //
 // The zone suffix is taken from the alias discovered above rather than written
 // out, for the same reason the label is: it comes from configuration
-// (ACME_DNS_ZONE) and a second copy here would be a second thing to keep in
+// (PICOALIAS_DNS_ZONE) and a second copy here would be a second thing to keep in
 // step. Tests that create their own inventory — the personal and team arcs —
 // need this because their alias is not the seeded one the fake internet
 // delegates to; they query our authoritative listener directly, which is where
@@ -158,7 +158,7 @@ func mustRun(name string, args ...string) {
 }
 
 // run executes a command from the repository root with a generous timeout: a
-// cold `reset` builds the api image, runs `npm ci` and boots authentik.
+// cold `reset` builds the api image, runs `npm ci` and boots picoidp.
 func run(name string, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
 	defer cancel()
@@ -183,19 +183,19 @@ func compose(t *testing.T, args ...string) string {
 // --- readiness -------------------------------------------------------------
 
 // waitUsable blocks until every published surface the suite touches answers.
-// up.sh already waits for postgres and authentik to be ready and applies the
+// up.sh already waits for postgres and picoidp to be ready and applies the
 // migrations; what is left is the api's own listeners and the acme profile.
 func waitUsable(timeout time.Duration) error {
 	checks := map[string]func() error{
 		"admin api": func() error { return expectStatus(consoleURL+"/api/v1/me", http.StatusUnauthorized) },
-		// The identity provider being CONFIGURED, not merely up: authentik's
+		// The identity provider being CONFIGURED, not merely up: picoidp's
 		// worker applies blueprints after the server starts answering, and in
 		// that window every sign-in fails with "client not found" (design K2).
 		"identity provider": func() error {
-			return expectStatus("http://auth.localhost/application/o/acmeservice-console/.well-known/openid-configuration", http.StatusOK)
+			return expectStatus("http://auth.localhost/.well-known/openid-configuration", http.StatusOK)
 		},
 		"authoritative dns": func() error {
-			_, err := query(serviceDNS, "dev.acmeservice.internal.", dns.TypeSOA)
+			_, err := query(serviceDNS, "dev.picoalias.internal.", dns.TypeSOA)
 			return err
 		},
 		"fake internet dns": discoverAlias,

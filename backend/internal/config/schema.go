@@ -1,7 +1,7 @@
 package config
 
 // The configuration schema (design G7): what a configuration FILE looks like,
-// and which ACME_* variable reaches which path inside it (G5).
+// and which PICOALIAS_* variable reaches which path inside it (G5).
 //
 // This is a second struct rather than a reshaped Config, deliberately. Config
 // is the RUNTIME type: flat, named after what each setting does, passed by
@@ -90,7 +90,7 @@ type databaseBlock struct {
 
 	// Role and Password are read by the deployment's bootstrap, not by this
 	// binary: development/postgres-init creates the unprivileged application
-	// role from ACME_DB_ROLE and ACME_DB_PASSWORD, and the binary only ever
+	// role from PICOALIAS_DB_ROLE and PICOALIAS_DB_PASSWORD, and the binary only ever
 	// sees the assembled URL. They are in the schema because G7 puts them
 	// there and because a configuration file that shows half the database
 	// settings is a file an operator has to leave to check the other half.
@@ -113,10 +113,10 @@ func (databaseBlock) Defaults() map[string]any {
 //
 // The staff plane binds four of these six — issuer, client id, secret and
 // redirect URL — and shares the console's group mapping. The issuer is bound
-// because authentik gives every application its own issuer
-// (…/application/o/<slug>/), so a staff token's `iss` is not the console's;
-// empty means "the console's issuer", which is right for a provider with one
-// issuer per realm (staff-activity). The other two exist on staff.oidc and are
+// so that a provider which gives each client its own issuer can be used; a
+// staff token's `iss` is then not the console's. Empty means "the console's
+// issuer", which is right for picoidp and for any provider with one issuer
+// (staff-activity). The other two exist on staff.oidc and are
 // read by nothing; setting one is not an error, it simply has no consumer.
 type OIDCClient struct {
 	Issuer       string `koanf:"issuer"`
@@ -153,10 +153,9 @@ func (oidcBlock) Defaults() map[string]any {
 		"groups_claim":         "groups",
 		"session_idle_timeout": time.Hour,
 		"session_max_lifetime": 8 * time.Hour,
-		// The console's own root. Signing out lands there, always, unless the
-		// deployment switches the marketing site on by naming it here (the
-		// marketing site is off by default). The development stack registers
-		// this address with the identity provider as a logout URI.
+		// The console's own root. Signing out lands there unless the deployment
+		// names another address here. The development stack registers this
+		// address with the identity provider as a logout URI.
 		"post_logout_redirect_url": "http://console.localhost/",
 	}
 }
@@ -299,8 +298,8 @@ func (limitsBlock) Defaults() map[string]any {
 // through.
 //
 // The identity settings look like presentation and are not (transactional-email
-// T1). Mail clients show the display NAME, so two spellings of it — `acmealias`
-// and `AcmeAlias` — read as two correspondents, and a customer looking for an
+// T1). Mail clients show the display NAME, so two spellings of it — `picoalias`
+// and `PicoAlias` — read as two correspondents, and a customer looking for an
 // invitation finds a conversation that does not contain it. More seriously, every host that sends on the domain's behalf has to be
 // authorised by the domain's published sender policy AND to sign with a
 // published key, and the result has to ALIGN with the address a reader sees. A
@@ -313,7 +312,7 @@ func (limitsBlock) Defaults() map[string]any {
 // display name, the footer and the DOMAIN of From, and a test reads both senders
 // back out of the development stack's mail sink to prove they agree (T2). The
 // address itself may differ (split-sender-addresses): in production this service
-// sends as support@ and authentik as accounts@, so account mail is told apart at
+// sends as support@ and picoidp as accounts@, so account mail is told apart at
 // a glance; alignment is per domain, so both still align.
 type mailBlock struct {
 	// From is the address every message from THIS service is sent as, and
@@ -355,10 +354,10 @@ type mailBlock struct {
 // for an unconfigured deployment — failing to send beats failing to serve.
 func (mailBlock) Defaults() map[string]any {
 	return map[string]any{
-		"from":     "support@acmealias.com",
-		"sender":   "AcmeAlias",
-		"reply_to": "support@acmealias.com",
-		"footer":   "AcmeAlias Inc, Example Street 1234, Exampletown, Foobar Province — info@acmealias.com",
+		"from":     "support@picoalias.com",
+		"sender":   "PicoAlias",
+		"reply_to": "support@picoalias.com",
+		"footer":   "PicoAlias Inc, Example Street 1234, Exampletown, Foobar Province — info@picoalias.com",
 	}
 }
 
@@ -466,7 +465,7 @@ const (
 	kindList
 )
 
-// envBinding is one ACME_* variable and the path it reaches (task 2.4).
+// envBinding is one PICOALIAS_* variable and the path it reaches (task 2.4).
 type envBinding struct {
 	env  string
 	path string
@@ -478,84 +477,84 @@ type envBinding struct {
 //
 // The table is not the mapping mechanism — the schema is, and envAliases below
 // derives from this table only the entries the schema cannot reach on its own.
-// ACME_OIDC_GROUPS_CLAIM finds oidc.groups_claim because the loader knows the
-// shape; ACME_SOA_PRIMARY_NS cannot, because nothing in the name says `zone`,
+// PICOALIAS_OIDC_GROUPS_CLAIM finds oidc.groups_claim because the loader knows the
+// shape; PICOALIAS_SOA_PRIMARY_NS cannot, because nothing in the name says `zone`,
 // and G5 forbids guessing where to split a name that could split four ways.
 //
 // What the table IS for is the other half of the old loader's contract: every
-// error names the setting the operator set. `ACME_CHALLENGE_TTL:
+// error names the setting the operator set. `PICOALIAS_CHALLENGE_TTL:
 // time: invalid duration "5 minutes"` is actionable; `cannot parse
 // 'challenge.ttl'` sends them looking for a file that may not exist.
 var envBindings = []envBinding{
-	{"ACME_ZONE", "zone.name", kindString},
-	{"ACME_SOA_PRIMARY_NS", "zone.soa_primary_ns", kindString},
-	{"ACME_SOA_HOSTMASTER", "zone.soa_hostmaster", kindString},
-	{"ACME_SOA_SERIAL", "zone.soa_serial", kindUint32},
-	{"ACME_SOA_REFRESH", "zone.soa_refresh", kindDuration},
-	{"ACME_SOA_RETRY", "zone.soa_retry", kindDuration},
-	{"ACME_SOA_EXPIRE", "zone.soa_expire", kindDuration},
-	{"ACME_SOA_MINIMUM", "zone.soa_minimum", kindDuration},
-	{"ACME_NS_NAMES", "zone.ns_names", kindList},
-	{"ACME_CAA_ISSUER", "zone.caa_issuers", kindList},
-	{"ACME_VIEW_REFRESH_INTERVAL", "zone.view_refresh_interval", kindDuration},
+	{"PICOALIAS_ZONE", "zone.name", kindString},
+	{"PICOALIAS_SOA_PRIMARY_NS", "zone.soa_primary_ns", kindString},
+	{"PICOALIAS_SOA_HOSTMASTER", "zone.soa_hostmaster", kindString},
+	{"PICOALIAS_SOA_SERIAL", "zone.soa_serial", kindUint32},
+	{"PICOALIAS_SOA_REFRESH", "zone.soa_refresh", kindDuration},
+	{"PICOALIAS_SOA_RETRY", "zone.soa_retry", kindDuration},
+	{"PICOALIAS_SOA_EXPIRE", "zone.soa_expire", kindDuration},
+	{"PICOALIAS_SOA_MINIMUM", "zone.soa_minimum", kindDuration},
+	{"PICOALIAS_NS_NAMES", "zone.ns_names", kindList},
+	{"PICOALIAS_CAA_ISSUER", "zone.caa_issuers", kindList},
+	{"PICOALIAS_VIEW_REFRESH_INTERVAL", "zone.view_refresh_interval", kindDuration},
 
-	{"ACME_DNS_LISTEN", "listeners.dns", kindString},
-	{"ACME_LISTEN", "listeners.http", kindString},
-	{"ACME_SHUTDOWN_GRACE", "listeners.shutdown_grace", kindDuration},
+	{"PICOALIAS_DNS_LISTEN", "listeners.dns", kindString},
+	{"PICOALIAS_LISTEN", "listeners.http", kindString},
+	{"PICOALIAS_SHUTDOWN_GRACE", "listeners.shutdown_grace", kindDuration},
 
-	{"ACME_DATABASE_URL", "database.url", kindString},
-	{"ACME_DB_ROLE", "database.role", kindString},
-	{"ACME_DB_PASSWORD", "database.password", kindString},
-	{"ACME_MIGRATE_ON_START", "database.migrate_on_start", kindBool},
+	{"PICOALIAS_DATABASE_URL", "database.url", kindString},
+	{"PICOALIAS_DB_ROLE", "database.role", kindString},
+	{"PICOALIAS_DB_PASSWORD", "database.password", kindString},
+	{"PICOALIAS_MIGRATE_ON_START", "database.migrate_on_start", kindBool},
 
-	{"ACME_OIDC_ISSUER", "oidc.issuer", kindString},
-	{"ACME_OIDC_CLIENT_ID", "oidc.client_id", kindString},
-	{"ACME_OIDC_CLIENT_SECRET", "oidc.client_secret", kindString},
-	{"ACME_OIDC_REDIRECT_URL", "oidc.redirect_url", kindString},
-	{"ACME_OIDC_GROUPS_CLAIM", "oidc.groups_claim", kindString},
-	{"ACME_OIDC_GROUP_PREFIX", "oidc.group_prefix", kindString},
-	{"ACME_POST_LOGOUT_REDIRECT_URL", "oidc.post_logout_redirect_url", kindString},
-	{"ACME_SESSION_IDLE_TIMEOUT", "oidc.session_idle_timeout", kindDuration},
-	{"ACME_SESSION_MAX_LIFETIME", "oidc.session_max_lifetime", kindDuration},
+	{"PICOALIAS_OIDC_ISSUER", "oidc.issuer", kindString},
+	{"PICOALIAS_OIDC_CLIENT_ID", "oidc.client_id", kindString},
+	{"PICOALIAS_OIDC_CLIENT_SECRET", "oidc.client_secret", kindString},
+	{"PICOALIAS_OIDC_REDIRECT_URL", "oidc.redirect_url", kindString},
+	{"PICOALIAS_OIDC_GROUPS_CLAIM", "oidc.groups_claim", kindString},
+	{"PICOALIAS_OIDC_GROUP_PREFIX", "oidc.group_prefix", kindString},
+	{"PICOALIAS_POST_LOGOUT_REDIRECT_URL", "oidc.post_logout_redirect_url", kindString},
+	{"PICOALIAS_SESSION_IDLE_TIMEOUT", "oidc.session_idle_timeout", kindDuration},
+	{"PICOALIAS_SESSION_MAX_LIFETIME", "oidc.session_max_lifetime", kindDuration},
 
-	{"ACME_STAFF_HOST", "staff.host", kindString},
-	{"ACME_STAFF_OIDC_ISSUER", "staff.oidc.issuer", kindString},
-	{"ACME_STAFF_OIDC_CLIENT_ID", "staff.oidc.client_id", kindString},
-	{"ACME_STAFF_OIDC_CLIENT_SECRET", "staff.oidc.client_secret", kindString},
-	{"ACME_STAFF_OIDC_REDIRECT_URL", "staff.oidc.redirect_url", kindString},
-	{"ACME_STAFF_ADMIN_GROUPS", "staff.admin_groups", kindList},
-	{"ACME_STAFF_SESSION_MAX_LIFETIME", "staff.session_max_lifetime", kindDuration},
+	{"PICOALIAS_STAFF_HOST", "staff.host", kindString},
+	{"PICOALIAS_STAFF_OIDC_ISSUER", "staff.oidc.issuer", kindString},
+	{"PICOALIAS_STAFF_OIDC_CLIENT_ID", "staff.oidc.client_id", kindString},
+	{"PICOALIAS_STAFF_OIDC_CLIENT_SECRET", "staff.oidc.client_secret", kindString},
+	{"PICOALIAS_STAFF_OIDC_REDIRECT_URL", "staff.oidc.redirect_url", kindString},
+	{"PICOALIAS_STAFF_ADMIN_GROUPS", "staff.admin_groups", kindList},
+	{"PICOALIAS_STAFF_SESSION_MAX_LIFETIME", "staff.session_max_lifetime", kindDuration},
 
-	{"ACME_CHALLENGE_TTL", "challenge.ttl", kindDuration},
-	{"ACME_CHALLENGE_LIFETIME", "challenge.lifetime", kindDuration},
-	{"ACME_SWEEP_INTERVAL", "challenge.sweep_interval", kindDuration},
-	{"ACME_INTERACTION_RETENTION", "challenge.interaction_retention", kindDuration},
-	{"ACME_TRUSTED_PROXY_CIDRS", "challenge.trusted_proxy_cidrs", kindList},
-	{"ACME_VERIFY_RESOLVER", "challenge.verify_resolver", kindString},
-	{"ACME_ALIAS_USE_DOMAIN", "challenge.alias_use_domain", kindBool},
-	{"ACME_ACTIVATION_FRESH_INTERVAL", "challenge.activation_fresh_interval", kindDuration},
-	{"ACME_ACTIVATION_SETTLED_INTERVAL", "challenge.activation_settled_interval", kindDuration},
+	{"PICOALIAS_CHALLENGE_TTL", "challenge.ttl", kindDuration},
+	{"PICOALIAS_CHALLENGE_LIFETIME", "challenge.lifetime", kindDuration},
+	{"PICOALIAS_SWEEP_INTERVAL", "challenge.sweep_interval", kindDuration},
+	{"PICOALIAS_INTERACTION_RETENTION", "challenge.interaction_retention", kindDuration},
+	{"PICOALIAS_TRUSTED_PROXY_CIDRS", "challenge.trusted_proxy_cidrs", kindList},
+	{"PICOALIAS_VERIFY_RESOLVER", "challenge.verify_resolver", kindString},
+	{"PICOALIAS_ALIAS_USE_DOMAIN", "challenge.alias_use_domain", kindBool},
+	{"PICOALIAS_ACTIVATION_FRESH_INTERVAL", "challenge.activation_fresh_interval", kindDuration},
+	{"PICOALIAS_ACTIVATION_SETTLED_INTERVAL", "challenge.activation_settled_interval", kindDuration},
 
-	{"ACME_OBSERVATION_ENABLED", "observation.enabled", kindBool},
-	{"ACME_OBSERVATION_INTERVAL", "observation.interval", kindDuration},
-	{"ACME_OBSERVATION_HANDSHAKE_TIMEOUT", "observation.handshake_timeout", kindDuration},
-	{"ACME_OBSERVATION_FULL_RESOLUTION_WINDOW", "observation.full_resolution_window", kindDuration},
-	{"ACME_OBSERVATION_RETENTION", "observation.retention", kindDuration},
+	{"PICOALIAS_OBSERVATION_ENABLED", "observation.enabled", kindBool},
+	{"PICOALIAS_OBSERVATION_INTERVAL", "observation.interval", kindDuration},
+	{"PICOALIAS_OBSERVATION_HANDSHAKE_TIMEOUT", "observation.handshake_timeout", kindDuration},
+	{"PICOALIAS_OBSERVATION_FULL_RESOLUTION_WINDOW", "observation.full_resolution_window", kindDuration},
+	{"PICOALIAS_OBSERVATION_RETENTION", "observation.retention", kindDuration},
 
-	{"ACME_ALLOW_ACCOUNT_CREATION", "limits.allow_account_creation", kindBool},
-	{"ACME_INVITATIONS_PER_ACCOUNT_PER_HOUR", "limits.invitations_per_account_per_hour", kindInt},
-	{"ACME_INVITATIONS_PER_ADDRESS_PER_DAY", "limits.invitations_per_address_per_day", kindInt},
-	{"ACME_INVITATION_RESEND_INTERVAL", "limits.invitation_resend_interval", kindDuration},
+	{"PICOALIAS_ALLOW_ACCOUNT_CREATION", "limits.allow_account_creation", kindBool},
+	{"PICOALIAS_INVITATIONS_PER_ACCOUNT_PER_HOUR", "limits.invitations_per_account_per_hour", kindInt},
+	{"PICOALIAS_INVITATIONS_PER_ADDRESS_PER_DAY", "limits.invitations_per_address_per_day", kindInt},
+	{"PICOALIAS_INVITATION_RESEND_INTERVAL", "limits.invitation_resend_interval", kindDuration},
 
-	{"ACME_MAIL_FROM", "mail.from", kindString},
-	{"ACME_MAIL_SENDER", "mail.sender", kindString},
-	{"ACME_MAIL_REPLY_TO", "mail.reply_to", kindString},
-	{"ACME_MAIL_FOOTER", "mail.footer", kindString},
-	{"ACME_MAIL_SMTP_ADDR", "mail.smtp_addr", kindString},
-	{"ACME_MAIL_SMTP_USER", "mail.smtp_user", kindString},
-	{"ACME_MAIL_SMTP_PASSWORD", "mail.smtp_password", kindString},
+	{"PICOALIAS_MAIL_FROM", "mail.from", kindString},
+	{"PICOALIAS_MAIL_SENDER", "mail.sender", kindString},
+	{"PICOALIAS_MAIL_REPLY_TO", "mail.reply_to", kindString},
+	{"PICOALIAS_MAIL_FOOTER", "mail.footer", kindString},
+	{"PICOALIAS_MAIL_SMTP_ADDR", "mail.smtp_addr", kindString},
+	{"PICOALIAS_MAIL_SMTP_USER", "mail.smtp_user", kindString},
+	{"PICOALIAS_MAIL_SMTP_PASSWORD", "mail.smtp_password", kindString},
 
-	{"ACME_LOG_LEVEL", "log.level", kindString},
+	{"PICOALIAS_LOG_LEVEL", "log.level", kindString},
 }
 
 // envAliases is the subset of envBindings the schema cannot resolve on its
@@ -563,8 +562,8 @@ var envBindings = []envBinding{
 //
 // A variable needs an alias exactly when its name, stripped of the prefix, is
 // not the flattened form of its path — which is every variable whose group was
-// not already spelled into its name. ACME_OIDC_CLIENT_ID needs none;
-// ACME_SOA_PRIMARY_NS does, because "soa_primary_ns" names no leaf. ACME_ZONE
+// not already spelled into its name. PICOALIAS_OIDC_CLIENT_ID needs none;
+// PICOALIAS_SOA_PRIMARY_NS does, because "soa_primary_ns" names no leaf. PICOALIAS_ZONE
 // is the case that shows why the alias must be consulted FIRST: "zone" does
 // match the schema, as the whole zone block, and mapping a string onto a block
 // is a worse failure than mapping onto nothing.

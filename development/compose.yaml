@@ -1,4 +1,4 @@
-name: acmeservice-dev
+name: picoalias-dev
 
 # Local development stack — design D12, plus the DNS-01 rehearsal rig of D14.
 #
@@ -15,7 +15,7 @@ name: acmeservice-dev
 # frontend/. See development/scripts/lib.sh, DATA_DIRS.
 #
 # Two profiles:
-#   (default)   postgres, authentik (server+worker+redis), mailpit, www, coredns,
+#   (default)   postgres, picoidp, mailpit, coredns,
 #               api, web-console, web-admin, traefik — the dev loop.
 #   acme        pebble, traefik-lb, whoami — a fake CA and a customer-like load
 #               balancer that really obtains a certificate over DNS-01.
@@ -46,14 +46,13 @@ name: acmeservice-dev
 x-runs-our-code: &runs-our-code
   user: "${DEV_UID:-0}:${DEV_GID:-0}"
   restart: unless-stopped
-  dns: ["172.28.0.53"]
 
 # The two Angular dev servers differ in three things — project, port and
 # hostname — and agreed on everything else by being copied from one another,
 # which is how they drifted apart the first time. One template now.
 x-ng-service: &ng-service
   <<: *runs-our-code
-  image: acmeservice-frontend-dev:latest
+  image: picoalias-frontend-dev:latest
   # Built locally; never published, so compose must not try to pull it.
   pull_policy: never
   working_dir: /app
@@ -77,7 +76,7 @@ x-ng-healthcheck: &ng-healthcheck
 
 networks:
   default:
-    name: acmeservice-dev
+    name: picoalias-dev
     ipam:
       config:
         # Fixed subnet because three addresses in it are written into config
@@ -85,22 +84,21 @@ networks:
         # before any name resolution exists), the api's (CoreDNS's `forward`
         # takes an IP, never a name), traefik-lb's (it is the A record the
         # fake example.com zone hands out) and the dev overlay's (the
-        # *.localhost names resolve to it).
+        # the dev domain's names resolve to it).
         - subnet: 172.28.0.0/24
 
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
-    dns: ["172.28.0.53"]
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
       # The role the service connects as: not a superuser, so row-level
       # security actually applies to it. See postgres-init/02-create-app-role.sh.
-      ACME_DB_ROLE: ${ACME_DB_ROLE}
-      ACME_DB_PASSWORD: ${ACME_DB_PASSWORD}
+      PICOALIAS_DB_ROLE: ${PICOALIAS_DB_ROLE}
+      PICOALIAS_DB_PASSWORD: ${PICOALIAS_DB_PASSWORD}
     volumes:
       - ./data/postgres:/var/lib/postgresql/data
       - ./postgres-init:/docker-entrypoint-initdb.d:ro
@@ -112,183 +110,44 @@ services:
       timeout: 2s
       retries: 30
 
-  # The identity provider (design K1). Reachable as `http://auth.localhost` from
-  # BOTH sides, which is the whole reason for the odd hostname: the OIDC issuer
-  # string has to be one URL that the browser on the host and the api container
-  # can each open, because go-oidc requires the issuer it discovers to match the
-  # one it was configured with.
+  # The identity provider, picoidp, at https://auth.${BASE_DOMAIN} from BOTH sides: the browser on the host and the api
+  # container each open one issuer URL, and go-oidc requires the issuer it discovers to match the one configured.
   #
-  # Three containers where Keycloak was one. The server answers HTTP, the worker
-  # runs the background tasks INCLUDING blueprint application, and Redis is the
-  # queue between them. Its database lives in the postgres container this stack
-  # already runs (postgres-init/03-create-authentik-db.sh), not a second server.
-  #
-  # AUTHENTIK_BOOTSTRAP_* seeds the initial admin on the first start, so nobody
-  # has to walk the out-of-box setup flow to get a usable stack.
-  authentik-server:
-    image: ghcr.io/goauthentik/server:2026.8.0
+  # Served over HTTPS like every dev name: picoidp refuses plain HTTP off localhost. The database is one SQLite file under data/picoidp. The
+  # seed (development/idp/seed.py, run by up.sh on every start) creates the users, groups and clients, turns on
+  # self sign-up with approval, and writes the client secrets to data/idp.env, which the api reads after .env.
+  picoidp:
+    image: harbor.rand0m.me/public/picoidp:v0.9.4
+    pull_policy: missing
     restart: unless-stopped
-    dns: ["172.28.0.53"]
-    command: server
-    networks:
-      default:
-        ipv4_address: 172.28.0.20
-    environment: &authentik-env
-      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
-      AUTHENTIK_POSTGRESQL__HOST: postgres
-      AUTHENTIK_POSTGRESQL__NAME: ${AUTHENTIK_DB_NAME}
-      AUTHENTIK_POSTGRESQL__USER: ${AUTHENTIK_DB_ROLE}
-      AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_DB_PASSWORD}
-      AUTHENTIK_REDIS__HOST: redis
-      # Behind the overlay on plain HTTP. Without this authentik builds its
-      # redirect and issuer URLs from its own :9000 and every sign-in bounces to
-      # a URL the browser cannot reach.
-      AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS: 172.28.0.0/24
-      # NO AUTHENTIK_COOKIE_DOMAIN. Setting it to `localhost` makes authentik
-      # send `Domain=localhost` on its session cookie, and a browser REFUSES
-      # that from auth.localhost: `localhost` is effectively a top-level
-      # domain, and a domain cookie on one is not allowed. The cookie is then
-      # never stored, the flow cannot progress, and the login page re-renders
-      # with no error at all — which reads as a wrong password. Left unset,
-      # the cookie is host-only on auth.localhost, which is what is wanted:
-      # nothing else in this stack should ever see authentik's session.
-      AUTHENTIK_DISABLE_STARTUP_ANALYTICS: "true"
-      AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
-      AUTHENTIK_BOOTSTRAP_EMAIL: ${AUTHENTIK_BOOTSTRAP_EMAIL}
-      AUTHENTIK_BOOTSTRAP_PASSWORD: ${AUTHENTIK_BOOTSTRAP_PASSWORD}
-      AUTHENTIK_BOOTSTRAP_TOKEN: ${AUTHENTIK_BOOTSTRAP_TOKEN}
-      # Everything it sends goes to the stack's mail sink. The service name, not
-      # mail.localhost: SMTP does not traverse the HTTP overlay.
-      AUTHENTIK_EMAIL__HOST: mailpit
-      AUTHENTIK_EMAIL__PORT: "1025"
-      AUTHENTIK_EMAIL__USE_TLS: "false"
-      # THE SAME DISPLAY NAME AND DOMAIN THE SERVICE USES (../config.yaml,
-      # `mail:`, whose `from` defaults to support@acmealias.com), and a
-      # different address on purpose — the same split production runs.
-      #
-      # Two programs send mail to the same person about the same account: this
-      # one about signing in, the service about the product. They cannot share
-      # code — Django templates in Python against Go templates in Go — so what
-      # they share is a specification: one display name, one footer, one DOMAIN.
-      # accounts@ rather than support@ so that account mail (confirmations,
-      # resets) is recognisable at a glance and does not thread into the support
-      # conversation. Same domain because DMARC alignment is per domain: a
-      # second one is filed as spam rather than bounced, which never errors and
-      # is first reported as "I never got it".
-      #
-      # NOT no-reply@, which it used to be. authentik sets no Reply-To, so this
-      # address is where an answer to a password reset goes; in production it is
-      # an alias of the monitored mailbox. backend/acceptance/mail_test.go
-      # (TestBothSendersPresentOneIdentity) reads both senders out of mailpit and
-      # fails on a different name, domain or footer, or a no-reply address.
-      AUTHENTIK_EMAIL__FROM: AcmeAlias <accounts@acmealias.com>
+    depends_on: [mailpit]
+    environment:
+      IDP_BASE_URL: https://auth.${BASE_DOMAIN}
+      IDP_DATABASE_URL: sqlite:/data/idp.db
+      IDP_LOG_FORMAT: text
+      IDP_SHUTDOWN_GRACE: 5s
+      # The first administrator of picoidp itself, not a PicoAlias user. Its first sign-in is a mailed code.
+      IDP_BOOTSTRAP_ADMIN_USERNAME: admin
+      IDP_BOOTSTRAP_ADMIN_EMAIL: admin@example.test
+      IDP_PASSWORD_PEPPER: ${IDP_PASSWORD_PEPPER}
+      IDP_KEY_ENCRYPTION_KEY: ${IDP_KEY_ENCRYPTION_KEY}
+      IDP_SMTP_URL: smtp://mailpit:1025?tls=none
+      # The sender of sign-in and sign-up mail. The acceptance suite reads this address back.
+      IDP_MAIL_FROM: PicoAlias <accounts@picoalias.com>
+      # Traefik is on the stack's network, so its X-Forwarded-For is believed.
+      IDP_TRUSTED_PROXIES: 172.16.0.0/12,192.168.0.0/16,10.0.0.0/8
+      # Passwords only, for every application and the admin app, as in development.
+      IDP_SETTING_SECOND_FACTOR_REQUIRED: "false"
+      IDP_SETTING_SECOND_FACTOR_METHODS: "[]"
+      IDP_SETTING_ADMIN_REQUIRE_SECOND_FACTOR: "false"
     volumes:
-      - ./authentik/blueprints:/blueprints/custom:ro
-      - ./data/authentik_media:/media
-      # /templates is `email.template_dir`, and a custom template is only
-      # OFFERED by the server — the choices an email stage lists are built by
-      # globbing this directory in the process that serves the API. The worker
-      # is what renders and sends, and it needs the same mount; a template
-      # mounted here and not there is a stage that validates and then fails at
-      # send time with a configuration-error event and no mail.
-      #
-      # The templates exist because authentik's own say "Powered by
-      # goauthentik.io" where the footer belongs and call the thing being
-      # recovered "your authentik account" — the name of software the recipient
-      # never signed up for. See ./authentik/templates/README.md.
-      - ./authentik/templates:/templates:ro
-      # Our sign-in page, as two files over two the image already serves.
-      #
-      # /web/dist is what the server publishes at /static/dist, and every flow
-      # page loads /static/dist/custom.css — the image ships that file empty
-      # precisely so it can be replaced. The logo goes in beside it rather than
-      # into /media, because /media is ./data/, which `reset.sh` deletes: an
-      # asset the blueprint names must survive a reset or the login page comes
-      # back with a broken image.
-      - ./authentik/branding/custom.css:/web/dist/custom.css:ro
-      - ./authentik/branding/logo.png:/web/dist/brand/logo.png:ro
-      # And the third file replaces the photograph authentik puts behind the
-      # login card. That one is NOT a setting anywhere: a flow with no background
-      # of its own falls back to this exact path in the image, and a flow field
-      # left empty means "use the default", not "use nothing". So the way to get
-      # rid of the picture is to be the picture — this one is our black with the
-      # highlight painted into it.
-      - ./authentik/branding/flow_background.jpg:/web/dist/assets/images/flow_background.jpg:ro
-    depends_on:
-      postgres: {condition: service_healthy}
-      redis: {condition: service_healthy}
+      - ./data/picoidp:/data
     labels:
       traefik.enable: "true"
-      traefik.http.routers.authentik.rule: "Host(`auth.localhost`)"
-      traefik.http.routers.authentik.entrypoints: web
-      traefik.http.services.authentik.loadbalancer.server.port: "9000"
-    healthcheck:
-      test: ["CMD", "ak", "healthcheck"]
-      interval: 5s
-      timeout: 5s
-      retries: 60
-      start_period: 60s
-
-  # Same image, same environment, different command. The worker is what APPLIES
-  # BLUEPRINTS — so a stack whose worker is unhealthy comes up with an identity
-  # provider that has no groups, no users and no clients, and the failure looks
-  # like a login problem rather than a worker problem.
-  authentik-worker:
-    image: ghcr.io/goauthentik/server:2026.8.0
-    restart: unless-stopped
-    dns: ["172.28.0.53"]
-    command: worker
-    environment: *authentik-env
-    volumes:
-      - ./authentik/blueprints:/blueprints/custom:ro
-      - ./data/authentik_media:/media
-      # The worker is what actually renders and sends, so this mount is the
-      # load-bearing one of the two.
-      - ./authentik/templates:/templates:ro
-    depends_on:
-      postgres: {condition: service_healthy}
-      redis: {condition: service_healthy}
-
-  # The queue between the two above, and nothing else uses it.
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    dns: ["172.28.0.53"]
-    networks:
-      default:
-        ipv4_address: 172.28.0.21
-    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
-    volumes:
-      - ./data/redis:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 3s
-      timeout: 3s
-      retries: 20
-
-  # The marketing site, at http://www.localhost.
-  #
-  # busybox httpd, which is about as small as a web server gets while still being
-  # something you already trust: one static binary, no configuration file, and no
-  # image to keep patched beyond busybox itself. `-f` keeps it in the foreground
-  # so Docker supervises it rather than watching a daemon exit successfully.
-  #
-  # It serves site/dist, which is gitignored build output — so `./site/build.sh`
-  # has to have run. up.sh runs it, and the volume is read-only because nothing
-  # here should ever write back into a build directory.
-  www:
-    image: busybox:1.37
-    restart: unless-stopped
-    dns: ["172.28.0.53"]
-    working_dir: /site
-    command: ["httpd", "-f", "-v", "-p", "8080", "-h", "/site"]
-    volumes:
-      - ../site/dist:/site:ro
-    labels:
-      traefik.enable: "true"
-      traefik.http.routers.www.rule: "Host(`www.localhost`)"
-      traefik.http.routers.www.entrypoints: web
-      traefik.http.services.www.loadbalancer.server.port: "8080"
+      traefik.http.routers.picoidp.rule: "Host(`auth.${BASE_DOMAIN}`)"
+      traefik.http.routers.picoidp.entrypoints: websecure
+      traefik.http.routers.picoidp.tls: "true"
+      traefik.http.services.picoidp.loadbalancer.server.port: "8080"
 
   # Where every mail the stack sends ends up, and where none of it leaves from.
   #
@@ -296,25 +155,24 @@ services:
   # a password reset — and `account-invitations` will send more. In development
   # all of it has to go somewhere that is NOT a real mailbox: a stack that can
   # reach a real SMTP relay is a stack that can mail a real person from a test,
-  # and the addresses in development/authentik/blueprints/acmeservice.yaml are
-  # `@acmeservice.internal` precisely so that nothing would arrive if it tried.
+  # and the test users' addresses in development/idp/seed.py are
+  # `@picoalias.internal` precisely so that nothing would arrive if it tried.
   #
   # mailpit is an SMTP server that accepts everything, delivers nothing, and
-  # shows what it caught in a web interface at http://mail.localhost. It is one
+  # shows what it caught in a web interface at https://mail.${BASE_DOMAIN}. It is one
   # small Go binary with no database.
   #
   # Two ports, and the distinction matters when configuring a sender:
   #   1025  SMTP, reachable inside the network as `mailpit:1025` — this is what
   #         goes in an identity provider's mail settings, NOT the hostname
   #         below, because SMTP does not go through the HTTP overlay.
-  #   8025  the web interface, routed by Traefik as http://mail.localhost.
+  #   8025  the web interface, routed by Traefik as https://mail.${BASE_DOMAIN}.
   #
   # No credentials and no TLS: it accepts anything, which is the point, and it
   # is bound to the stack's own network rather than published to the host.
   mailpit:
     image: axllent/mailpit:v1.21
     restart: unless-stopped
-    dns: ["172.28.0.53"]
     environment:
       # Keep what it caught across a restart, so a link captured before a
       # `dev.sh restart` is still clickable afterwards.
@@ -328,8 +186,9 @@ services:
       - ./data/mailpit:/data
     labels:
       traefik.enable: "true"
-      traefik.http.routers.mailpit.rule: "Host(`mail.localhost`)"
-      traefik.http.routers.mailpit.entrypoints: web
+      traefik.http.routers.mailpit.rule: "Host(`mail.${BASE_DOMAIN}`)"
+      traefik.http.routers.mailpit.entrypoints: websecure
+      traefik.http.routers.mailpit.tls: "true"
       traefik.http.services.mailpit.loadbalancer.server.port: "8025"
     healthcheck:
       test: ["CMD", "/mailpit", "readyz"]
@@ -366,7 +225,7 @@ services:
   # for nothing on Linux.
   api:
     <<: *runs-our-code
-    image: acmeservice-go-dev:latest
+    image: picoalias-go-dev:latest
     build:
       context: .
       dockerfile: Dockerfile.go
@@ -374,7 +233,12 @@ services:
     networks:
       default:
         ipv4_address: 172.28.0.10
-    env_file: [.env]
+    # data/idp.env holds the client secrets that development/idp/seed.py generated. It comes after .env, so it
+    # wins, and it may be absent before the first seed: then the api refuses to start, which says so.
+    env_file:
+      - .env
+      - path: ./data/idp.env
+        required: false
     environment:
       CGO_ENABLED: "0"
       # The base file, named explicitly: an explicitly configured base that is
@@ -382,8 +246,8 @@ services:
       # mount into a loud failure instead of a stack quietly running on
       # defaults nobody chose. The overlay is found beside it, by name —
       # config.yaml + the profile below.
-      ACME_CONFIG_FILE: /etc/acmeservice/config.yaml
-      ACME_PROFILES: development
+      PICOALIAS_CONFIG_FILE: /etc/picoalias/config.yaml
+      PICOALIAS_PROFILES: development
     working_dir: /src
     command: ["air", "-c", ".air.toml"]
     volumes:
@@ -396,8 +260,8 @@ services:
       # zero-byte, root-owned files in backend/ that a developer could not
       # delete without sudo. That is precisely the artefact lib.sh's DATA_DIRS
       # comment exists to prevent, arriving by a route it did not anticipate.
-      - ../config.yaml:/etc/acmeservice/config.yaml:ro
-      - ./config-development.yaml:/etc/acmeservice/config-development.yaml:ro
+      - ../config.yaml:/etc/picoalias/config.yaml:ro
+      - ./config-development.yaml:/etc/picoalias/config-development.yaml:ro
       - ./data/go_mod:/go/pkg/mod
       - ./data/go_build:/gocache
       - ./data/air_tmp:/src/tmp
@@ -411,11 +275,12 @@ services:
       # by it.
       # Both console origins. Each Angular application calls /api on its OWN
       # origin, because the session and CSRF cookies are host-only: a call from
-      # admin.localhost to console.localhost would carry no session, and no CORS
+      # acme-admin.${BASE_DOMAIN} to acme.${BASE_DOMAIN} would carry no session, and no CORS
       # header can put one back.
-      traefik.http.routers.admin-api.rule: "(Host(`console.localhost`) || Host(`admin.localhost`)) && PathPrefix(`/api`)"
+      traefik.http.routers.admin-api.rule: "(Host(`acme.${BASE_DOMAIN}`) || Host(`acme-admin.${BASE_DOMAIN}`)) && PathPrefix(`/api`)"
       traefik.http.routers.admin-api.priority: "100"
-      traefik.http.routers.admin-api.entrypoints: web
+      traefik.http.routers.admin-api.entrypoints: websecure
+      traefik.http.routers.admin-api.tls: "true"
       traefik.http.routers.admin-api.service: admin-api
 
       # The same admin API on a hostname of its own, for everything that is
@@ -424,20 +289,22 @@ services:
       # The console must keep calling its own origin's /api rather than this
       # one. The session and CSRF cookies are host-only and `SameSite=Lax`,
       # and browsers compute "same site" from the registrable domain —
-      # `localhost` is not a public suffix, so `console.localhost` and
-      # `acme-api.localhost` are two different sites, not two hosts of one
+      # `${BASE_DOMAIN}` is not a public suffix, so `acme.${BASE_DOMAIN}` and
+      # `acme-api.${BASE_DOMAIN}` are two different sites, not two hosts of one
       # site. An XHR between them would carry no session cookie, and no CORS
       # header can put it back: SameSite is a browser rule, not a server one.
-      traefik.http.routers.admin-api-host.rule: "Host(`acme-api.localhost`)"
+      traefik.http.routers.admin-api-host.rule: "Host(`acme-api.${BASE_DOMAIN}`)"
       traefik.http.routers.admin-api-host.priority: "100"
-      traefik.http.routers.admin-api-host.entrypoints: web
+      traefik.http.routers.admin-api-host.entrypoints: websecure
+      traefik.http.routers.admin-api-host.tls: "true"
       traefik.http.routers.admin-api-host.service: admin-api
 
       # The ACME challenge API (lego's httpreq endpoint). traefik-lb reaches
       # it as http://api:8080 on the network without going through here; this
       # route exists so a developer can curl /present and /cleanup by hand.
-      traefik.http.routers.challenge-api.rule: "Host(`acme-challenge.localhost`)"
-      traefik.http.routers.challenge-api.entrypoints: web
+      traefik.http.routers.challenge-api.rule: "Host(`acme-challenge.${BASE_DOMAIN}`)"
+      traefik.http.routers.challenge-api.entrypoints: websecure
+      traefik.http.routers.challenge-api.tls: "true"
       traefik.http.routers.challenge-api.service: challenge-api
 
       traefik.http.services.admin-api.loadbalancer.server.port: "8080"
@@ -461,7 +328,7 @@ services:
   # to express and a polling loop in a shell command is not.
   frontend-install:
     <<: *runs-our-code
-    image: acmeservice-frontend-dev:latest
+    image: picoalias-frontend-dev:latest
     build:
       context: .
       dockerfile: Dockerfile.frontend
@@ -483,12 +350,12 @@ services:
   #
   # They share node_modules and the npm cache — one workspace, one install — but
   # NOT the Angular build cache. Two concurrent `ng serve` processes writing one
-  # .angular/cache serve each other's bundles: the symptom is console.localhost
+  # .angular/cache serve each other's bundles: the symptom is acme.${BASE_DOMAIN}
   # answering with the staff application, which looks like a routing mistake and
   # is not. Found exactly that way.
   web-console:
     <<: *ng-service
-    command: npx ng serve console --host 0.0.0.0 --allowed-hosts console.localhost --port 4200
+    command: npx ng serve console --host 0.0.0.0 --allowed-hosts acme.${BASE_DOMAIN} --port 4200
     volumes:
       - ../frontend:/app
       - ./data/node_modules:/app/node_modules
@@ -499,9 +366,10 @@ services:
       # The catch-all for the customer origin: everything the admin-api router
       # above did not claim, HMR websocket included — Traefik forwards
       # `Upgrade`/`Connection` on any matched route by default.
-      traefik.http.routers.spa-console.rule: "Host(`console.localhost`)"
+      traefik.http.routers.spa-console.rule: "Host(`acme.${BASE_DOMAIN}`)"
       traefik.http.routers.spa-console.priority: "1"
-      traefik.http.routers.spa-console.entrypoints: web
+      traefik.http.routers.spa-console.entrypoints: websecure
+      traefik.http.routers.spa-console.tls: "true"
       traefik.http.services.spa-console.loadbalancer.server.port: "4200"
     healthcheck:
       <<: *ng-healthcheck
@@ -509,7 +377,7 @@ services:
 
   web-admin:
     <<: *ng-service
-    command: npx ng serve admin --host 0.0.0.0 --allowed-hosts admin.localhost --port 4201
+    command: npx ng serve admin --host 0.0.0.0 --allowed-hosts acme-admin.${BASE_DOMAIN} --port 4201
     volumes:
       - ../frontend:/app
       - ./data/node_modules:/app/node_modules
@@ -517,22 +385,23 @@ services:
       - ./data/ng_cache_admin:/app/.angular/cache
     labels:
       traefik.enable: "true"
-      traefik.http.routers.spa-admin.rule: "Host(`admin.localhost`)"
+      traefik.http.routers.spa-admin.rule: "Host(`acme-admin.${BASE_DOMAIN}`)"
       traefik.http.routers.spa-admin.priority: "1"
-      traefik.http.routers.spa-admin.entrypoints: web
+      traefik.http.routers.spa-admin.entrypoints: websecure
+      traefik.http.routers.spa-admin.tls: "true"
       traefik.http.services.spa-admin.loadbalancer.server.port: "4201"
     healthcheck:
       <<: *ng-healthcheck
       test: ["CMD", "curl", "-fsS", "http://localhost:4201/"]
 
   # Dev-only reverse proxy. It presents the console and its admin API at one
-  # origin, http://console.localhost — design D12 explains why one origin
+  # origin, https://acme.${BASE_DOMAIN} — design D12 explains why one origin
   # matters (session cookie SameSite=Lax + CSRF, no dev-only CORS branch) — and
   # additionally gives the API and the IdP hostnames of their own,
-  # http://acme-api.localhost and http://auth.localhost. See the labels on
+  # https://acme-api.${BASE_DOMAIN} and https://auth.${BASE_DOMAIN}. See the labels on
   # the `api` service for why the console must NOT call the api hostname.
   #
-  # Static address: the *.localhost names above are answered inside the stack
+  # Static address: the dev domain's names above are answered inside the stack
   # from development/dns/hosts, and CoreDNS's hosts plugin takes an address,
   # never a service name.
   #
@@ -548,8 +417,15 @@ services:
     # traefik-lb touches no socket and stays on v3.1 on purpose: it is the
     # stand-in for whatever a customer already runs.
     image: traefik:v3.6
+    # Public resolvers, not CoreDNS: Traefik asks Let's Encrypt for the certificate, and CoreDNS is not running
+    # in this stack. The dev names are network aliases, which Docker answers for the other containers.
+    dns: ["1.1.1.1", "8.8.8.8"]
+    # The DNS provider's credentials for the dev certificate (see development/README): optional, and without the
+    # file Traefik has no certificate and the HTTPS names do not answer.
+    env_file:
+      - path: ./traefik.env
+        required: false
     restart: unless-stopped
-    dns: ["172.28.0.53"]
     networks:
       default:
         ipv4_address: 172.28.0.40
@@ -558,22 +434,28 @@ services:
         # container consults before the `dns:` server below it) answers these
         # aliases itself, so nothing has to be written into CoreDNS's hosts
         # file and no address is hardcoded anywhere. On the host side the
-        # names need no configuration either: *.localhost is loopback by
+        # names need no configuration either: the dev domain resolves to loopback by
         # definition (RFC 6761), and loopback:80 is this container's
         # published port. One URL, both sides.
         aliases:
-          - console.localhost
-          - admin.localhost
-          - acme-api.localhost
-          - acme-challenge.localhost
-          - auth.localhost
-          - www.localhost
-          - mail.localhost
+          - acme.${BASE_DOMAIN}
+          - acme-admin.${BASE_DOMAIN}
+          - acme-api.${BASE_DOMAIN}
+          - acme-challenge.${BASE_DOMAIN}
+          - auth.${BASE_DOMAIN}
+          - mail.${BASE_DOMAIN}
     command:
       - "--configFile=/etc/traefik/traefik.yaml"
     volumes:
       - ./traefik:/etc/traefik:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./data/traefik_letsencrypt:/letsencrypt
+    labels:
+      traefik.enable: "true"
+      # One certificate for *.${BASE_DOMAIN}, requested once by the default TLS store. Routers say tls=true only:
+      # a certresolver on a router would request one certificate per host, and Let's Encrypt limits those.
+      traefik.tls.stores.default.defaultgeneratedcert.resolver: "letsencrypt"
+      traefik.tls.stores.default.defaultgeneratedcert.domain.main: "*.${BASE_DOMAIN}"
     ports:
       # All interfaces, not just loopback: the console has to be reachable
       # from another machine on the LAN (a phone, a second laptop, a
@@ -581,7 +463,8 @@ services:
       # that only the *port* is open that way; the hostnames still have to
       # resolve, so a visitor needs the names in their own hosts file.
       - "80:80"
-    depends_on: [api, web-console, web-admin, authentik-server]
+      - "443:443"
+    depends_on: [api, web-console, web-admin, picoidp]
 
   # ---------------------------------------------------------------------------
   # profile: acme — the DNS-01 rehearsal rig (design D14, in miniature)
@@ -596,7 +479,6 @@ services:
     image: ghcr.io/letsencrypt/pebble:latest
     profiles: [acme]
     restart: unless-stopped
-    dns: ["172.28.0.53"]
     command: ["-config", "/test/config/pebble-config.json", "-dnsserver", "coredns:53"]
     environment:
       PEBBLE_VA_NOSLEEP: "1"
@@ -614,7 +496,6 @@ services:
     image: traefik:v3.1
     profiles: [acme]
     restart: unless-stopped
-    dns: ["172.28.0.53"]
     networks:
       default:
         ipv4_address: 172.28.0.30
@@ -627,8 +508,8 @@ services:
       # because that is where lego's acme-dns provider looks for them, and
       # finding them there is what stops it calling the /register this service
       # refuses (acme-dns-protocol design N3).
-      ACME_DNS_API_BASE: "http://api:8080"
-      ACME_DNS_STORAGE_PATH: "/data/acmedns.json"
+      PICOALIAS_DNS_API_BASE: "http://api:8080"
+      PICOALIAS_DNS_STORAGE_PATH: "/data/acmedns.json"
       # ...and must trust pebble's throwaway CA to talk to it at all.
       # up.sh --acme copies this out of the pebble image.
       LEGO_CA_CERTIFICATES: /pebble/minica.pem
@@ -650,4 +531,3 @@ services:
     image: traefik/whoami:v1.10
     profiles: [acme]
     restart: unless-stopped
-    dns: ["172.28.0.53"]

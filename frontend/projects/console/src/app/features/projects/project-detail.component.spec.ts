@@ -2,10 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
-import { ApiService, CAN_ADMIN_PROJECT, CAN_WRITE, DIALOG_DATA, DelegationStatus, DialogRef, Dialogs, Domain, Project, RecordCheck, VerificationResult } from '@acme/shared';
+import { ApiService, CAN_ADMIN_PROJECT, CAN_WRITE, DIALOG_DATA, DelegationStatus, DialogRef, Dialogs, Domain, Project, RecordCheck, VerificationResult } from '@picoalias/shared';
 import { DelegationHelpModalComponent } from './delegation-help.modal';
 import { ProjectDetailComponent } from './project-detail.component';
-import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@picoalias/shared';
 import { CONSOLE_MESSAGES } from '../../messages';
 
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);

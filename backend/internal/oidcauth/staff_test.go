@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // Staff sign-in (staff-activity D3): a second OIDC client on the same issuer,
@@ -249,8 +249,8 @@ func TestIntegrationConsoleSignInStampsLastSignIn(t *testing.T) {
 	}
 }
 
-// authentik gives every application its own issuer, so the staff client is
-// discovered at its own; a token whose issuer is the console's is refused.
+// A provider that gives the staff client its own issuer has the staff client
+// discovered at that issuer; a token whose issuer is the console's is refused.
 func TestStaffSignInUsesItsOwnIssuer(t *testing.T) {
 	consoleIDP := newStubIDP(t)
 	staffIDP := newStubIDP(t)

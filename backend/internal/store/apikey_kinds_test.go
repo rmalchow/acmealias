@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // The lifetime rules the two kinds exist to make true (design K2, K6, task 1.7).

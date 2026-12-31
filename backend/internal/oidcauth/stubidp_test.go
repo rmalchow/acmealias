@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/config"
+	"git.rand0m.me/share/picoalias/backend/internal/config"
 )
 
 // stubIDP is an OpenID provider reduced to the three things a sign-in touches:

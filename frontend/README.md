@@ -6,7 +6,7 @@ Two Angular apps and the code they share, in one Angular workspace (`angular.jso
 | --- | --- | --- |
 | `projects/console` | the customer console | `console.localhost` |
 | `projects/admin` | the staff console (read-only, across accounts) | `admin.localhost` |
-| `projects/shared` | the kit, the shell, the session, models and the staff tables, imported as `@acme/shared` | — |
+| `projects/shared` | the kit, the shell, the session, models and the staff tables, imported as `@picoalias/shared` | — |
 
 ## The kit
 
@@ -18,7 +18,7 @@ the menus and the theme are the kit's.
 What the kit does not provide stays in `projects/shared/src/lib`, as the app's own: `lib/ui` (the dialog
 service, confirm, field, pager and paging, toggle, tooltip, sort, notices and the rest), `lib/i18n` (the
 generated texts; see `i18n/README.md`), and `lib/styles/app-kit.css` (the kit classes the app still uses that
-the package does not have). The app's own mark is `lib/ui/acme-mark`.
+the package does not have). The app's own mark is `lib/ui/pico-alias-mark`.
 
 Rules:
 

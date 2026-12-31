@@ -1,4 +1,4 @@
-# acmeservice — the base configuration (design G7).
+# picoalias — the base configuration (design G7).
 #
 # This file is the shape of the configuration and the home of every default.
 # Before it existed, a default lived in Go, inside the call that read the
@@ -10,15 +10,15 @@
 #
 #   1. the defaults compiled into the binary
 #   2. this file
-#   3. config-<profile>.yaml, one per name in ACME_PROFILES, in that order
-#   4. the ACME_* environment
+#   3. config-<profile>.yaml, one per name in PICOALIAS_PROFILES, in that order
+#   4. the PICOALIAS_* environment
 #
 # The environment is LAST and therefore wins. That is deliberate: it is how a
 # container platform injects configuration, and it is what lets a deployment
-# configured entirely by ACME_* — which is every deployment today — keep
+# configured entirely by PICOALIAS_* — which is every deployment today — keep
 # behaving exactly as it did.
 #
-# ${ACME_FOO:fallback} takes the environment variable when it is set and the
+# ${PICOALIAS_FOO:fallback} takes the environment variable when it is set and the
 # fallback when it is not. Every such value is QUOTED (G2, task 3.2):
 # substitution happens before this document is parsed, so an unquoted secret
 # containing ": " would produce either invalid YAML or valid YAML meaning
@@ -33,72 +33,72 @@
 #
 # What quoting costs, since nothing else records it: a quoted placeholder is a
 # STRING, so `soa_serial: '1'` is not typed by the YAML parser the way G2's
-# unquoted `port: ${ACME_PORT:8080}` would be. The loader converts every value
-# an ACME_* variable can reach back to its declared type and reports a bad one
+# unquoted `port: ${PICOALIAS_PORT:8080}` would be. The loader converts every value
+# an PICOALIAS_* variable can reach back to its declared type and reports a bad one
 # by name, which it has to do regardless — an environment value is always a
 # string. G2's typing therefore buys nothing in THIS file and everything in a
 # file that writes its placeholders bare; both are supported, and this file
 # prefers the safety.
 #
-# A secret is written ${ACME_...} with NO fallback, so an unset one arrives
+# A secret is written ${PICOALIAS_...} with NO fallback, so an unset one arrives
 # empty and startup refuses it, rather than the service coming up with a blank
 # password and failing somewhere less obvious.
 #
 # An unset placeholder with no fallback does NOT erase the layer beneath it: it
 # resolves to nothing, and a key with no value is dropped before the merge. The
 # same rule applies to the environment, which is the one exception to "the
-# environment wins": ACME_LOG_LEVEL= means "unset", not "empty", so a setting is
+# environment wins": PICOALIAS_LOG_LEVEL= means "unset", not "empty", so a setting is
 # blanked by removing it from the file rather than by assigning nothing to the
 # variable.
 #
 # This file is NOT copied into the production image. A deployment that wants it
-# mounts it and points ACME_CONFIG_FILE at it; one that does not keeps the
+# mounts it and points PICOALIAS_CONFIG_FILE at it; one that does not keeps the
 # built-in defaults, which are the same ones written here.
 
 # The zone this service is authoritative for, and what it answers at the apex.
 zone:
-  name:           '${ACME_ZONE:}'            # required; there is no sensible default
-  soa_primary_ns: '${ACME_SOA_PRIMARY_NS:}'  # required
-  soa_hostmaster: '${ACME_SOA_HOSTMASTER:}'  # required
+  name:           '${PICOALIAS_ZONE:}'            # required; there is no sensible default
+  soa_primary_ns: '${PICOALIAS_SOA_PRIMARY_NS:}'  # required
+  soa_hostmaster: '${PICOALIAS_SOA_HOSTMASTER:}'  # required
 
   # The serial is a configured constant, not derived from data: publishing a
   # challenge record must not bump it.
-  soa_serial:  '${ACME_SOA_SERIAL:1}'
-  soa_refresh: '${ACME_SOA_REFRESH:1h}'
-  soa_retry:   '${ACME_SOA_RETRY:15m}'
-  soa_expire:  '${ACME_SOA_EXPIRE:168h}'
+  soa_serial:  '${PICOALIAS_SOA_SERIAL:1}'
+  soa_refresh: '${PICOALIAS_SOA_REFRESH:1h}'
+  soa_retry:   '${PICOALIAS_SOA_RETRY:15m}'
+  soa_expire:  '${PICOALIAS_SOA_EXPIRE:168h}'
 
   # Also the negative-cache TTL (design D7).
-  soa_minimum: '${ACME_SOA_MINIMUM:30s}'
+  soa_minimum: '${PICOALIAS_SOA_MINIMUM:30s}'
 
   # How often the in-memory zone view reloads on its own. A write refreshes it
   # synchronously regardless.
-  view_refresh_interval: '${ACME_VIEW_REFRESH_INTERVAL:30s}'
+  view_refresh_interval: '${PICOALIAS_VIEW_REFRESH_INTERVAL:30s}'
 
   # Lists REPLACE rather than merge (G3): an overlay that names one nameserver
   # means one nameserver, not one added to these. Both default to nothing at
   # all — publishing no NS rows, and no CAA rows — so they are left out here
   # rather than written as an empty list, which is a different value.
   #
-  # ns_names:    [ns1.example.com., ns2.example.com.]   # ACME_NS_NAMES
-  # caa_issuers: [letsencrypt.org]                      # ACME_CAA_ISSUER
+  # ns_names:    [ns1.example.com., ns2.example.com.]   # PICOALIAS_NS_NAMES
+  # caa_issuers: [letsencrypt.org]                      # PICOALIAS_CAA_ISSUER
 
 listeners:
   # UDP and TCP. Production binds :53; a container without
   # CAP_NET_BIND_SERVICE has to use a high port.
-  dns: '${ACME_DNS_LISTEN::53}'
+  dns: '${PICOALIAS_DNS_LISTEN::53}'
 
   # One HTTP listener (design P16), serving the management API, the staff
   # tree, the challenge protocol, the console, and health and metrics,
   # separated by path prefix. What is exposed to the outside is the reverse
   # proxy's decision, not this one's.
-  http: '${ACME_LISTEN::8080}'
+  http: '${PICOALIAS_LISTEN::8080}'
 
   # How long in-flight work gets to finish on SIGTERM before a forced exit.
-  shutdown_grace: '${ACME_SHUTDOWN_GRACE:15s}'
+  shutdown_grace: '${PICOALIAS_SHUTDOWN_GRACE:15s}'
 
 database:
-  url: '${ACME_DATABASE_URL}'  # required, and a secret: the DSN carries the password
+  url: '${PICOALIAS_DATABASE_URL}'  # required, and a secret: the DSN carries the password
 
   # Read by the deployment's bootstrap (development/postgres-init), not by the
   # binary, which only ever sees the assembled url above. They are here so that
@@ -107,24 +107,24 @@ database:
   # The service connects as an ordinary role and never as a superuser: a
   # superuser is exempt from every row-level security policy, so tenant
   # isolation would be silently absent. The binary refuses to start as one.
-  role:     '${ACME_DB_ROLE:}'
-  password: '${ACME_DB_PASSWORD}'  # secret: no fallback
+  role:     '${PICOALIAS_DB_ROLE:}'
+  password: '${PICOALIAS_DB_PASSWORD}'  # secret: no fallback
 
   # Migrations run before anything binds. Setting this false makes startup
   # check the schema version instead; either way a database AHEAD of the
   # binary is refused.
-  migrate_on_start: '${ACME_MIGRATE_ON_START:true}'
+  migrate_on_start: '${PICOALIAS_MIGRATE_ON_START:true}'
 
 # The customer console's OIDC application, and what the identity provider is
 # used to decide (design D10).
 oidc:
-  issuer:        '${ACME_OIDC_ISSUER:}'         # required, absolute URL
-  client_id:     '${ACME_OIDC_CLIENT_ID:}'      # required
-  client_secret: '${ACME_OIDC_CLIENT_SECRET}'   # secret: no fallback
-  redirect_url:  '${ACME_OIDC_REDIRECT_URL:}'   # required, absolute URL
+  issuer:        '${PICOALIAS_OIDC_ISSUER:}'         # required, absolute URL
+  client_id:     '${PICOALIAS_OIDC_CLIENT_ID:}'      # required
+  client_secret: '${PICOALIAS_OIDC_CLIENT_SECRET}'   # secret: no fallback
+  redirect_url:  '${PICOALIAS_OIDC_REDIRECT_URL:}'   # required, absolute URL
 
-  groups_claim: '${ACME_OIDC_GROUPS_CLAIM:groups}'
-  group_prefix: '${ACME_OIDC_GROUP_PREFIX:}'    # stripped from each group value
+  groups_claim: '${PICOALIAS_OIDC_GROUPS_CLAIM:groups}'
+  group_prefix: '${PICOALIAS_OIDC_GROUP_PREFIX:}'    # stripped from each group value
 
   # There is no group-to-role mapping here any more. admin_group and its three
   # siblings named the group that granted each of four global roles; roles are
@@ -137,12 +137,12 @@ oidc:
   # the identity provider as well as here, and this is the URL the provider
   # returns the browser to — so the exact string below has to be registered on
   # the OIDC application as a post-logout redirect URI, or the provider refuses
-  # it. The console's own root by default. The marketing site is OFF unless
-  # ACME_POST_LOGOUT_REDIRECT_URL names it; then sign-out goes there instead.
-  post_logout_redirect_url: '${ACME_POST_LOGOUT_REDIRECT_URL:http://console.localhost/}'
+  # it. The console's own root by default; PICOALIAS_POST_LOGOUT_REDIRECT_URL names
+  # another address, and sign-out goes there instead.
+  post_logout_redirect_url: '${PICOALIAS_POST_LOGOUT_REDIRECT_URL:http://console.localhost/}'
 
-  session_idle_timeout: '${ACME_SESSION_IDLE_TIMEOUT:1h}'
-  session_max_lifetime: '${ACME_SESSION_MAX_LIFETIME:8h}'
+  session_idle_timeout: '${PICOALIAS_SESSION_IDLE_TIMEOUT:1h}'
+  session_max_lifetime: '${PICOALIAS_SESSION_MAX_LIFETIME:8h}'
 
 # The staff surface (public-edition U7): one deployment, two hostnames, two
 # applications at the identity provider, so a token minted for one is not a
@@ -153,61 +153,61 @@ oidc:
 # An empty host means this deployment has no staff surface at all, and
 # everything answers as the customer plane.
 staff:
-  host: '${ACME_STAFF_HOST:}'
+  host: '${PICOALIAS_STAFF_HOST:}'
   # Identity-provider groups whose members are staff (comma-separated). A session
   # is staff when the groups claim it signed in with names one of these; empty
   # means nobody is.
-  admin_groups: '${ACME_STAFF_ADMIN_GROUPS:acmealias-admins}'
+  admin_groups: '${PICOALIAS_STAFF_ADMIN_GROUPS:acmealias-admins}'
   # A staff session lives shorter than a console session: it reads every account.
-  session_max_lifetime: '${ACME_STAFF_SESSION_MAX_LIFETIME:2h}'
+  session_max_lifetime: '${PICOALIAS_STAFF_SESSION_MAX_LIFETIME:2h}'
   oidc:
-    # authentik gives each application its own issuer, so the staff client's is
-    # not the console's: …/application/o/acmeservice-admin/. Empty means the
-    # console's issuer, for a provider with one issuer per realm.
-    issuer:        '${ACME_STAFF_OIDC_ISSUER:}'
-    client_id:     '${ACME_STAFF_OIDC_CLIENT_ID:}'
-    client_secret: '${ACME_STAFF_OIDC_CLIENT_SECRET}'  # secret: no fallback
-    redirect_url:  '${ACME_STAFF_OIDC_REDIRECT_URL:}'
+    # picoidp has one issuer for both clients, so the staff client's is normally
+    # the console's: leave it empty. Set it only for a provider that gives each
+    # client its own issuer.
+    issuer:        '${PICOALIAS_STAFF_OIDC_ISSUER:}'
+    client_id:     '${PICOALIAS_STAFF_OIDC_CLIENT_ID:}'
+    client_secret: '${PICOALIAS_STAFF_OIDC_CLIENT_SECRET}'  # secret: no fallback
+    redirect_url:  '${PICOALIAS_STAFF_OIDC_REDIRECT_URL:}'
 
 challenge:
   # TTL on published TXT answers, and how long a published value is answered
   # before the sweep may remove it.
-  ttl:      '${ACME_CHALLENGE_TTL:30s}'
-  lifetime: '${ACME_CHALLENGE_LIFETIME:1h}'
+  ttl:      '${PICOALIAS_CHALLENGE_TTL:30s}'
+  lifetime: '${PICOALIAS_CHALLENGE_LIFETIME:1h}'
 
-  sweep_interval: '${ACME_SWEEP_INTERVAL:5m}'
+  sweep_interval: '${PICOALIAS_SWEEP_INTERVAL:5m}'
 
   # How often the activation worker re-checks a domain's delegation. A domain
   # whose CNAME has never been seen is offline, and is checked on the first
   # interval until it appears; one that has been seen is checked on the second,
   # only so we can say when it broke — a failed re-check never takes a domain
   # offline again.
-  activation_fresh_interval:   '${ACME_ACTIVATION_FRESH_INTERVAL:5m}'
-  activation_settled_interval: '${ACME_ACTIVATION_SETTLED_INTERVAL:24h}'
+  activation_fresh_interval:   '${PICOALIAS_ACTIVATION_FRESH_INTERVAL:5m}'
+  activation_settled_interval: '${PICOALIAS_ACTIVATION_SETTLED_INTERVAL:24h}'
 
   # How long a CLOSED interaction row is kept. Zero means keep forever, and
   # that is the default on purpose: the rows hold a customer load balancer's
   # client IP and nobody has signed off on a retention period for it. The
   # recommendation on record, pending that, is 4320h — two Let's Encrypt
   # renewal cycles.
-  interaction_retention: '${ACME_INTERACTION_RETENTION:0s}'
+  interaction_retention: '${PICOALIAS_INTERACTION_RETENTION:0s}'
 
   # Whose X-Forwarded-For is believed. A merged allowlist is an allowlist
   # somebody widened by accident, so an overlay replacing this replaces all of
   # it (G3). Empty by default: nothing is trusted until it is named.
   #
-  # trusted_proxy_cidrs: [10.0.0.0/8]   # ACME_TRUSTED_PROXY_CIDRS
+  # trusted_proxy_cidrs: [10.0.0.0/8]   # PICOALIAS_TRUSTED_PROXY_CIDRS
 
   # Resolver used to verify customer records, host:port. Empty means the
   # system resolver.
-  verify_resolver: '${ACME_VERIFY_RESOLVER:}'
+  verify_resolver: '${PICOALIAS_VERIFY_RESOLVER:}'
 
   # False derives nothing: alias labels are randomly generated. Setting it true
   # derives the label from the challenge name, which is readable in a log line
   # and equally computable by anyone, so it turns the served zone into a
   # membership oracle — for single-organisation deployments only. It governs
   # only aliases created afterwards; an existing one is never re-labelled.
-  alias_use_domain: '${ACME_ALIAS_USE_DOMAIN:false}'
+  alias_use_domain: '${PICOALIAS_ALIAS_USE_DOMAIN:false}'
 
 # Certificate observation (domain-diagnostics G13, G14, G17): a periodic TLS
 # handshake against each enabled domain's node addresses, so a certificate that
@@ -219,7 +219,7 @@ observation:
   # Whole-deployment off switch. Off costs a stale dialog and nothing else,
   # because nothing downstream acts on an observation (G14) — there is no
   # other path to change and no answer that depends on this ever having run.
-  enabled: '${ACME_OBSERVATION_ENABLED:true}'
+  enabled: '${PICOALIAS_OBSERVATION_ENABLED:true}'
 
   # How often a domain's addresses are checked, and also the age at which one
   # becomes due — one setting rather than two, so a deployment cannot configure
@@ -233,11 +233,11 @@ observation:
   # often we connect to their machine — so this floor is the only thing that
   # does, and a deployment that asks for less than an hour is told so rather
   # than silently given one.
-  interval: '${ACME_OBSERVATION_INTERVAL:6h}'
+  interval: '${PICOALIAS_OBSERVATION_INTERVAL:6h}'
 
   # Bounds ONE handshake attempt, dial and TLS together. A node that has
   # started blackholing must cost one bounded pass, not an unbounded one.
-  handshake_timeout: '${ACME_OBSERVATION_HANDSHAKE_TIMEOUT:5s}'
+  handshake_timeout: '${PICOALIAS_OBSERVATION_HANDSHAKE_TIMEOUT:5s}'
 
   # Retention, in two windows rather than one deletion age, because the value
   # of this history is a trend measured in weeks and truncating the period
@@ -254,8 +254,8 @@ observation:
   #
   # full_resolution_window: two weeks. retention: six months (four Let's
   # Encrypt renewal cycles), after which even the downsampled row is dropped.
-  full_resolution_window: '${ACME_OBSERVATION_FULL_RESOLUTION_WINDOW:336h}'
-  retention: '${ACME_OBSERVATION_RETENTION:4320h}'
+  full_resolution_window: '${PICOALIAS_OBSERVATION_FULL_RESOLUTION_WINDOW:336h}'
+  retention: '${PICOALIAS_OBSERVATION_RETENTION:4320h}'
 
 limits:
   # How often an account may invite people, and how often one person may be
@@ -284,25 +284,25 @@ limits:
   #
   # Zero or less turns one off. Do that to the per-address limit only with a
   # reason you would write down.
-  invitations_per_account_per_hour: '${ACME_INVITATIONS_PER_ACCOUNT_PER_HOUR:20}'
-  invitations_per_address_per_day: '${ACME_INVITATIONS_PER_ADDRESS_PER_DAY:3}'
-  invitation_resend_interval: '${ACME_INVITATION_RESEND_INTERVAL:1h}'
+  invitations_per_account_per_hour: '${PICOALIAS_INVITATIONS_PER_ACCOUNT_PER_HOUR:20}'
+  invitations_per_address_per_day: '${PICOALIAS_INVITATIONS_PER_ADDRESS_PER_DAY:3}'
+  invitation_resend_interval: '${PICOALIAS_INVITATION_RESEND_INTERVAL:1h}'
 
   # False, and that is the important half: creating an account creates a
   # tenant, and a deployment authenticating a whole organisation does not want
   # every member of it able to do that.
-  allow_account_creation: '${ACME_ALLOW_ACCOUNT_CREATION:false}'
+  allow_account_creation: '${PICOALIAS_ALLOW_ACCOUNT_CREATION:false}'
 
 # Who this deployment IS when it sends mail, and where it sends through.
 #
 # These settings look like presentation and are not. Two programs send mail to
 # the same person about the same account — the identity provider about signing
 # in, this service about the product — and they cannot share a line of code, so
-# what they share is these values. Point authentik at the same display name, the
+# what they share is these values. Point picoidp at the same display name, the
 # same footer and an address IN THE SAME DOMAIN. The address itself may differ,
-# and in production it does: this service sends as support@, authentik as
+# and in production it does: this service sends as support@, picoidp as
 # accounts@, so account mail is recognisable at a glance. Neither may be a
-# no-reply address — authentik sets no Reply-To, so its From is where an answer
+# no-reply address — picoidp sets no Reply-To, so its From is where an answer
 # goes.
 #
 # The half that fails SILENTLY is the sender. Mail clients show the display name,
@@ -315,8 +315,8 @@ limits:
 # sent, and by then the domain's reputation has already been spent.
 mail:
   # support@, not no-reply@: an address that is read, the same as reply_to below.
-  from: '${ACME_MAIL_FROM:support@acmealias.com}'
-  sender: '${ACME_MAIL_SENDER:AcmeAlias}'
+  from: '${PICOALIAS_MAIL_FROM:support@picoalias.com}'
+  sender: '${PICOALIAS_MAIL_SENDER:PicoAlias}'
 
   # NOT a no-reply address, deliberately.
   #
@@ -325,7 +325,7 @@ mail:
   # recipient may reasonably want to answer. An address that discards mail
   # teaches them that answering you does not work, and they remember that later,
   # when you need them to answer.
-  reply_to: '${ACME_MAIL_REPLY_TO:support@acmealias.com}'
+  reply_to: '${PICOALIAS_MAIL_REPLY_TO:support@picoalias.com}'
 
   # A transactional message says who sent it. Settled once, for both senders, so
   # the fifth template cannot quietly disagree with the first four.
@@ -350,7 +350,7 @@ mail:
   # through the environment variable, where no YAML quoting applies.
   #
   # EVERY PART OF THE VALUE BELOW IS A NAMED PLACEHOLDER, and that is the point.
-  # "AcmeAlias Inc" and "Example Street 1234, Exampletown" are obviously
+  # "PicoAlias Inc" and "Example Street 1234, Exampletown" are obviously
   # stand-ins: nobody reads them and believes a company was registered at an
   # address somebody could visit. A plausible-looking street and a made-up
   # register number would look finished and survive a review, which is the
@@ -360,20 +360,20 @@ mail:
   # This line is the §5 identification — the address somebody writes to about the
   # company — and reply_to is where an answer to THIS MESSAGE goes. They are
   # different questions and a customer replying about an invitation should not
-  # land in the legal inbox. It matches the imprint on the site's about page
+  # land in the legal inbox. It matches the company imprint (the legal notice)
   # exactly; two statements of who is sending, in two places, is a pair that
   # drifts, and the one a recipient checks is whichever they saw last.
   #
   # It supplies the NAME and the POSTAL ADDRESS. Still missing from §5 DDG: the
   # legal form, the register court and registration number, the person authorised
   # to represent the company, and the VAT identification number.
-  footer: '${ACME_MAIL_FOOTER:AcmeAlias Inc, Example Street 1234, Exampletown, Foobar Province — info@acmealias.com}'
+  footer: '${PICOALIAS_MAIL_FOOTER:PicoAlias Inc, Example Street 1234, Exampletown, Foobar Province — info@picoalias.com}'
 
   # host:port. In a container stack this is the mail service's own name — NOT
   # the hostname its web interface is served on, which does not speak SMTP.
-  smtp_addr: '${ACME_MAIL_SMTP_ADDR:}'
-  smtp_user: '${ACME_MAIL_SMTP_USER:}'
-  smtp_password: '${ACME_MAIL_SMTP_PASSWORD:}'
+  smtp_addr: '${PICOALIAS_MAIL_SMTP_ADDR:}'
+  smtp_user: '${PICOALIAS_MAIL_SMTP_USER:}'
+  smtp_password: '${PICOALIAS_MAIL_SMTP_PASSWORD:}'
 
 log:
-  level: '${ACME_LOG_LEVEL:info}'  # debug, info, warn or error
+  level: '${PICOALIAS_LOG_LEVEL:info}'  # debug, info, warn or error

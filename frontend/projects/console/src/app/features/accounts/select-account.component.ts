@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Account, accountLabel, apiErrorMessage, day, PageHeaderComponent, t, TranslatePipe } from '@acme/shared';
+import { Account, accountLabel, apiErrorMessage, day, PageHeaderComponent, t, TranslatePipe } from '@picoalias/shared';
 import { Icon } from '@pico/pico-uikit';
 import { AccountsService } from './accounts.service';
 import { accountIconName, filterAccounts } from './account-view';

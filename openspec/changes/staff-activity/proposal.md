@@ -26,10 +26,10 @@ different things here:
   the signed-in session's identity-provider groups, and a violet accent plus a "Staff" badge so it
   is never mistaken for the customer console (`redesign-ui-idp-kit` design D7).
 - **"The admin group"** in the owner's sentence is a group at the *identity provider* — the
-  separate service (authentik, in development) that people sign in through. When somebody signs
+  separate service (picoidp, in development) that people sign in through. When somebody signs
   in, the identity provider hands the service a signed *identity token* listing facts about the
   person; one of those facts, the **groups claim**, is the list of group names the person belongs
-  to, for example `["acme-admin", "authentik Admins"]`. The owner wants one configured list of group
+  to, for example `["acme-admin", "picoidp Admins"]`. The owner wants one configured list of group
   names, `admin-groups`, defaulting to `acmealias-admins`: anybody whose groups claim contains one
   of them is **staff**.
 
@@ -42,7 +42,7 @@ person they belong to, and how much they are used.
 Three things, each verified in the code rather than assumed:
 
 1. **Nothing decides who is staff.** `internal/authz` used to turn group names into four global
-   roles via settings such as `ACME_ADMIN_GROUP`. That mapping was removed (design C10 of the
+   roles via settings such as `PICOALIAS_ADMIN_GROUP`. That mapping was removed (design C10 of the
    accounts change, see the comment in `backend/internal/config/config.go` above
    `SessionIdleTimeout`): "nothing an identity provider says grants authority any more". The groups
    claim is still read (`backend/internal/oidcauth/groups.go`) and still stored on every session
@@ -50,8 +50,8 @@ Three things, each verified in the code rather than assumed:
    anything from it.
 2. **Nobody can actually sign in to the staff console.** The staff surface has its own OIDC
    *client* (the registration at the identity provider an application signs people in through):
-   `acmeservice-admin`, with `ACME_STAFF_OIDC_CLIENT_ID`, `ACME_STAFF_OIDC_CLIENT_SECRET` and
-   `ACME_STAFF_OIDC_REDIRECT_URL=http://admin.localhost/api/admin/auth/callback` configured in
+   `picoalias-admin`, with `PICOALIAS_STAFF_OIDC_CLIENT_ID`, `PICOALIAS_STAFF_OIDC_CLIENT_SECRET` and
+   `PICOALIAS_STAFF_OIDC_REDIRECT_URL=http://admin.localhost/api/admin/auth/callback` configured in
    `development/.env`, the example stacks and production. But no Go code reads those three values —
    `backend/internal/config/schema.go` says so itself ("The other three exist on staff.oidc and are
    read by nothing") — and `/api/admin/auth/callback` falls into the catch-all in
@@ -79,11 +79,11 @@ needs. Building them under a small, read-only feature is the cheapest place to g
 
 ### 1. One setting decides who is staff
 
-- New setting **`staff.admin_groups`** in the configuration file, **`ACME_STAFF_ADMIN_GROUPS`** as
+- New setting **`staff.admin_groups`** in the configuration file, **`PICOALIAS_STAFF_ADMIN_GROUPS`** as
   an environment variable (comma-separated), default **`acmealias-admins`**. The owner wrote
   `admin-groups`; every key in `config.yaml` is snake_case and lives in a block, so it is
   `admin_groups` in the existing `staff:` block, next to `staff.host` and `staff.oidc`.
-- A session is **staff** when its recorded groups claim (after `ACME_OIDC_GROUP_PREFIX` is stripped,
+- A session is **staff** when its recorded groups claim (after `PICOALIAS_OIDC_GROUP_PREFIX` is stripped,
   as for every group today) contains at least one listed name. Exact, case-sensitive comparison.
   An empty list means nobody is staff.
 - There is **one tier**: staff can see everything this change offers; there is no per-permission
@@ -95,7 +95,7 @@ needs. Building them under a small, read-only feature is the cheapest place to g
 ### 2. The staff console gets a working sign-in
 
 - `/api/admin/auth/login`, `/api/admin/auth/callback` and `/api/admin/auth/logout` are implemented
-  with the staff OIDC client, and answer only on the staff hostname (`ACME_STAFF_HOST`,
+  with the staff OIDC client, and answer only on the staff hostname (`PICOALIAS_STAFF_HOST`,
   `admin.localhost` in development).
 - A session records which surface minted it (new column `sessions.plane`, `console` or `staff`).
   A staff session is not accepted by `/api/v1/**`, and a customer session is not accepted by
@@ -153,7 +153,7 @@ new `users.last_signed_in_at`. Nothing in this slice reads `project_daily_stats`
 
 ### 7. Development identity provider
 
-- The development authentik blueprint gains the group `acmealias-admins`, with
+- The development picoidp blueprint gains the group `acmealias-admins`, with
   `admin@example.com` in it, and the staff application's access policy moves from `acme-admin` to
   `acmealias-admins`, so the identity provider's gate and the service's gate name the same group.
   The example stack's blueprint is changed the same way.
@@ -165,7 +165,7 @@ written when the product was meant to be a commercial hosted service. This slice
 takes some of its ground. When `staff-plane` is next worked on:
 
 1. **Authorization.** Its decision S1 keeps `internal/authz`'s group-to-role `Mapping` and repoints
-   the `ACME_*_GROUP` settings at seven named staff permissions. That mapping no longer exists
+   the `PICOALIAS_*_GROUP` settings at seven named staff permissions. That mapping no longer exists
    (removed by C10), and the owner has decided on one list, `staff.admin_groups`, with one tier.
    `staff-plane` must build on `staff.admin_groups` and the staff guard introduced here. If finer
    permissions are ever wanted, they become an *addition* on top of "is staff" (for example a
@@ -218,7 +218,7 @@ CLI. None of those is contradicted here; they are simply not built yet.
 
 ## Impact
 
-- **Configuration**: `staff.admin_groups` / `ACME_STAFF_ADMIN_GROUPS` in
+- **Configuration**: `staff.admin_groups` / `PICOALIAS_STAFF_ADMIN_GROUPS` in
   `backend/internal/config/schema.go`, `config.go`, `config.yaml`, the redacted effective
   configuration, and the example `env.example` files.
 - **Schema**: one migration (the next free number after `000011`, coordinating with
@@ -233,9 +233,9 @@ CLI. None of those is contradicted here; they are simply not built yet.
 - **Frontend**: `projects/shared` (API base for the session service, the table and pill pieces the
   staff screens use), `projects/console` (two menu items), `projects/admin` (routes, sidebar
   navigation, six screens, the refusal screen).
-- **Identity provider**: `development/authentik/blueprints/acmeservice.yaml` and
-  `examples/internal-idp/authentik/blueprints/acmeservice.yaml` (group and policy binding).
-  `production/authentik/blueprints/acmeservice.yaml` is listed as an open question.
+- **Identity provider**: `development/picoidp/blueprints/picoalias.yaml` and
+  `examples/internal-idp/picoidp/blueprints/picoalias.yaml` (group and policy binding).
+  `production/picoidp/blueprints/picoalias.yaml` is listed as an open question.
 - **Docs** (`docs/`, non-normative): installation (the setting), troubleshooting (the refusal
   screen), console guide (the staff console).
 - **Nothing on the DNS or challenge path** changes: `internal/dnsserver`, `internal/zoneview` and

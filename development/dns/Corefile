@@ -16,17 +16,17 @@ example.com:53 {
     errors
 }
 
-# 2. Our own zone, served by the acmeservice binary in the `api` container on
-#    :8053 (ACME_DNS_LISTEN — not :53, so the container needs no
+# 2. Our own zone, served by the picoalias binary in the `api` container on
+#    :8053 (PICOALIAS_DNS_LISTEN — not :53, so the container needs no
 #    CAP_NET_BIND_SERVICE; CoreDNS is what holds 53 here).
 #
 #    forward's target must be an IP:port. CoreDNS does not resolve names for
 #    it — that is the reason `api` has a static address in compose.yaml.
-dev.acmeservice.internal:53 {
+dev.picoalias.internal:53 {
     # The glue for our own NS names is overridden here, and it matters more
     # than it looks. lego's propagation check does not trust a recursive
-    # answer: it reads the zone's NS RRset (ns1/ns2.dev.acmeservice.internal,
-    # ACME_NS_NAMES) and then queries those servers DIRECTLY — on port 53,
+    # answer: it reads the zone's NS RRset (ns1/ns2.dev.picoalias.internal,
+    # PICOALIAS_NS_NAMES) and then queries those servers DIRECTLY — on port 53,
     # always, with no way to say otherwise. In development the service listens
     # on 8053, so pointing the glue at the service's own address would make
     # every propagation check time out with "could not determine authoritative

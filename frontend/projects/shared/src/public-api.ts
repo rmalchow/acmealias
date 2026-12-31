@@ -6,7 +6,7 @@
  * surfaces. Feature screens live in the application that owns them, which is what
  * keeps the staff plane's screens out of the bundle a customer downloads.
  *
- * Consumed through the `@acme/shared` path mapping in tsconfig.json, which points
+ * Consumed through the `@picoalias/shared` path mapping in tsconfig.json, which points
  * at this source rather than at a built package: one fewer build step, and a
  * change to a service is picked up by both applications' watchers immediately.
  */
@@ -64,8 +64,9 @@ export * from './lib/messages';
 // The chrome around every screen. Both applications render it as their root component's body;
 // what differs is what they put in it, not the frame itself.
 export * from './lib/ui/nav';
-export * from './lib/ui/acme-mark';
+export * from './lib/ui/pico-alias-mark';
 export * from './lib/ui/signed-out.component';
+export * from './lib/ui/app-footer.component';
 
 // The staff console's shared pieces (staff-activity D11): its row shapes, and the domains table the
 // Domains screen and the account and person screens all show.

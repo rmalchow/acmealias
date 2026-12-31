@@ -7,9 +7,9 @@ import (
 
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/authz"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/authz"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // AccountCreate makes a team account and its first unrestricted member.
@@ -70,7 +70,7 @@ func AccountCreate(ctx context.Context, db *gorm.DB, out io.Writer, slug, name, 
 	}
 	fmt.Fprintf(out, "created account %q (%s), owned by %q\n", acc.Slug, acc.ID, ownerSubject)
 	fmt.Fprintf(out, "seeded roles: ADMIN (unrestricted), CONFIG_ADMIN, KEY_ROTATION, READ_ONLY\n")
-	fmt.Fprintf(out, "use it with: acmeservice adminctl --account %s <noun> <verb>\n", acc.Slug)
+	fmt.Fprintf(out, "use it with: picoalias adminctl --account %s <noun> <verb>\n", acc.Slug)
 	return nil
 }
 

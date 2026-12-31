@@ -1,7 +1,7 @@
 package authz
 
 import (
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // Object is the thing a permission check is about: what it is, which one, and

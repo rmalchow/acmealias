@@ -1,10 +1,10 @@
 ## 1. Configuration and the staff predicate
 
-- [x] 1.1 `backend/internal/config/schema.go`: add `AdminGroups []string \`koanf:"admin_groups"\`` to `staffBlock`, default `["acmealias-admins"]`; add `{"ACME_STAFF_ADMIN_GROUPS", "staff.admin_groups", kindList}` to the env table; map it to a new `Config.StaffAdminGroups` in `toConfig` (design D1)
+- [x] 1.1 `backend/internal/config/schema.go`: add `AdminGroups []string \`koanf:"admin_groups"\`` to `staffBlock`, default `["acmealias-admins"]`; add `{"PICOALIAS_STAFF_ADMIN_GROUPS", "staff.admin_groups", kindList}` to the env table; map it to a new `Config.StaffAdminGroups` in `toConfig` (design D1)
 - [x] 1.2 `backend/internal/config/config.go`: document `StaffAdminGroups` beside `StaffHost`; replace the "There is deliberately no role-group mapping here" comment's last paragraph with one sentence pointing at `StaffAdminGroups` as the one thing groups decide
 - [x] 1.3 Config validation: when `StaffHost` is set, refuse a `StaffOIDCRedirectURL` whose host differs from it; log one warning when `StaffHost` is set and `StaffAdminGroups` is empty (D1, D4)
 - [x] 1.4 Render `staff_admin_groups` in the redacted effective configuration (`internal/config/redact.go`) and update `equivalence_test.go`
-- [x] 1.5 `config.yaml`: add `admin_groups: '${ACME_STAFF_ADMIN_GROUPS:acmealias-admins}'` under `staff:` with a two-line comment; add `STAFF_ADMIN_GROUPS` passthrough to `examples/internal-idp` and `examples/external-idp` compose and `env.example`
+- [x] 1.5 `config.yaml`: add `admin_groups: '${PICOALIAS_STAFF_ADMIN_GROUPS:acmealias-admins}'` under `staff:` with a two-line comment; add `STAFF_ADMIN_GROUPS` passthrough to `examples/internal-idp` and `examples/external-idp` compose and `env.example`
 - [x] 1.6 `internal/authz`: add `IsStaff(groups, adminGroups []string) bool` (exact, case-sensitive, blanks ignored) with table tests: listed group, none, empty list, duplicates, case mismatch
 
 ## 2. Schema
@@ -15,8 +15,8 @@
 
 ## 3. Staff sign-in and plane-aware sessions
 
-- [x] 3.1 `internal/oidcauth`: build a second `oauth2.Config` from `StaffOIDCClientID`/`Secret`/`RedirectURL` on the same issuer; verify staff identity tokens with the staff client id as audience (D3) — *as built: authentik issues per application, so the staff client may name its own issuer, `ACME_STAFF_OIDC_ISSUER` (empty = the console's); see design, Implementation notes*
-- [x] 3.2 Staff `Login`/`Callback`/`Logout`: flow cookie and session cookie named for the staff plane (`acme_staff_session`); the callback writes `plane = 'staff'`, records groups and the logout hint, creates no user row and no personal account, and redirects to `/`
+- [x] 3.1 `internal/oidcauth`: build a second `oauth2.Config` from `StaffOIDCClientID`/`Secret`/`RedirectURL` on the same issuer; verify staff identity tokens with the staff client id as audience (D3) — *as built: picoidp issues per application, so the staff client may name its own issuer, `PICOALIAS_STAFF_OIDC_ISSUER` (empty = the console's); see design, Implementation notes*
+- [x] 3.2 Staff `Login`/`Callback`/`Logout`: flow cookie and session cookie named for the staff plane (`picoalias_staff_session`); the callback writes `plane = 'staff'`, records groups and the logout hint, creates no user row and no personal account, and redirects to `/`
 - [x] 3.3 Customer `createSession`: write `plane = 'console'` and stamp `users.last_signed_in_at = now()` in the same transaction as the personal-account materialization — *as built: its own statement right after it; the sign-in path was never one transaction*
 - [x] 3.4 `Authenticate` takes the expected plane, reads that plane's cookie, and refuses a row of the other plane; `authz.Guard.Authenticated()` asks for `console`; new `Guard.StaffSession()` asks for `staff`
 - [x] 3.5 New `Guard.Staff(adminGroups func() []string)` middleware: 403 with a JSON error unless `IsStaff(session.Groups, adminGroups())`; it calls nothing from the tenant evaluator
@@ -24,7 +24,7 @@
 
 ## 4. The staff API tree
 
-- [x] 4.1 `internal/httpapi/staff.go`: mount `/api/admin` behind a host check against `ACME_STAFF_HOST` (404 otherwise, and everywhere when unset), CSRF, the auth routes, `StaffSession()` for `/me`, and `Staff()` for every data route, exactly as in design D6; keep a JSON 404 catch-all for unknown staff paths; remove the old unconditional `/api/admin/*` 404 from `admin.go`
+- [x] 4.1 `internal/httpapi/staff.go`: mount `/api/admin` behind a host check against `PICOALIAS_STAFF_HOST` (404 otherwise, and everywhere when unset), CSRF, the auth routes, `StaffSession()` for `/me`, and `Staff()` for every data route, exactly as in design D6; keep a JSON 404 catch-all for unknown staff paths; remove the old unconditional `/api/admin/*` 404 from `admin.go`
 - [x] 4.2 `GET /api/admin/me`: subject, display name, groups, `staff`, `adminGroups`, signed-in and expiry times (D10)
 - [x] 4.3 `GET /api/v1/me`: add `staff` and `staffConsoleUrl` (origin of the staff redirect URL, only when staff and a staff host is set); add both to `openapi.yaml` and its test (D4)
 - [x] 4.4 A route-table test: every `/api/admin/` route except `POST /api/admin/auth/logout` is GET, and every data route sits behind `Staff()`
@@ -67,8 +67,8 @@
 
 ## 9. Development identity provider
 
-- [x] 9.1 `development/authentik/blueprints/acmeservice.yaml`: add group `acmealias-admins` (`id: group-staff`), add it to `admin@example.com`, point the `app-admin` policy binding at it, and update the comments on `acme-admin` and the binding (design D12)
-- [x] 9.2 `examples/internal-idp/authentik/blueprints/acmeservice.yaml`: the same group and binding change
+- [x] 9.1 `development/picoidp/blueprints/picoalias.yaml`: add group `acmealias-admins` (`id: group-staff`), add it to `admin@example.com`, point the `app-admin` policy binding at it, and update the comments on `acme-admin` and the binding (design D12)
+- [x] 9.2 `examples/internal-idp/picoidp/blueprints/picoalias.yaml`: the same group and binding change
 - [x] 9.3 `development/scripts/reset.sh`, then confirm by hand — *done without a reset (blueprint re-applied with `ak apply_blueprint`); confirmed in the browser: a fresh admin@example.com console session has "Staff console" in both menus (→ `http://admin.localhost`, new tab), the staff console signs in through `/api/admin/auth/login` and shows the seed's `demo.example.com` row; user@example.com sees neither item. A console session from before the blueprint change keeps its old groups (`staff: false`) until signed in again*: admin@example.com sees "Staff console" in both menus, signs in at `admin.localhost`, sees the seed's `demo.example.com` row; user@example.com sees no item
 
 ## 10. Acceptance and cross-cutting tests
@@ -76,12 +76,12 @@
 - [x] 10.1 Seeded integration test across two accounts: the domains list returns both accounts' rows with correct names, owner, adder (console and CLI), challenge, unqueried and query counts for a 30-day period, and latest use outside it
 - [x] 10.2 Allowlist test: serialize every staff data response against a database with challenges, keys, nodes, client IPs and audit before/after, and fail on any of those values (design D9)
 - [x] 10.3 Paging tests per list: total header, stable tie-break across pages, limit over 200 refused, `q` parts ANDed and case-insensitive
-- [x] 10.4 Acceptance (`backend/acceptance`): admin@example.com completes the staff sign-in through authentik and reads `/api/admin/domains`; user@example.com is refused the staff application by authentik
+- [x] 10.4 Acceptance (`backend/acceptance`): admin@example.com completes the staff sign-in through picoidp and reads `/api/admin/domains`; user@example.com is refused the staff application by picoidp
 
 ## 11. Documentation
 
-- [x] 11.1 `docs/installation.md`: `ACME_STAFF_ADMIN_GROUPS`, its default, the prefix interplay, and that the identity provider's staff application should be restricted to the same group
-- [x] 11.2 `docs/troubleshooting.md`: the refusal screen — compare the groups it shows with the required ones; check the groups claim and `ACME_OIDC_GROUP_PREFIX`
+- [x] 11.1 `docs/installation.md`: `PICOALIAS_STAFF_ADMIN_GROUPS`, its default, the prefix interplay, and that the identity provider's staff application should be restricted to the same group
+- [x] 11.2 `docs/troubleshooting.md`: the refusal screen — compare the groups it shows with the required ones; check the groups claim and `PICOALIAS_OIDC_GROUP_PREFIX`
 - [x] 11.3 `docs/console-guide.md`: a short staff console section (where the link is, the four screens, that every look is in the staff log) — *section "Staff console": the link, the four screens and three drill-downs, the staff log and its five-minute merge, what it never shows*
 
 ## 12. After the console's first review

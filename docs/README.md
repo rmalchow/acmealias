@@ -21,7 +21,7 @@ needs correcting. You may update `docs/` when asked, but never cite it as a sour
 
 ---
 
-# acmeservice
+# picoalias
 
 One small service that lets every Traefik node we run obtain TLS certificates for
 customer domains — without anybody handing us the keys to their DNS.
@@ -59,7 +59,7 @@ _acme-challenge.shop.example.com.   CNAME   shop-example-com.acmeservice.cloudpo
 That record grants exactly one power: whoever controls
 `shop-example-com.acmeservice.cloudpowered.services` can answer ACME challenges for
 `shop.example.com`. It cannot touch mail, cannot repoint the site, cannot read
-anything. **acmeservice** is the thing that owns that zone and answers those
+anything. **picoalias** is the thing that owns that zone and answers those
 queries.
 
 ### What actually happens during a renewal
@@ -71,11 +71,11 @@ queries.
 1.  traefik's ACME client resolves that CNAME itself and posts the target:
       POST /present {"fqdn": "shop-example-com.acmeservice.cloudpowered.services.",
                      "value": "gfj9Xq..."}          authenticated with the project's API key
-2.  acmeservice  ── stores the value, starts answering DNS with it ──▶ 200 OK
+2.  picoalias  ── stores the value, starts answering DNS with it ──▶ 200 OK
 3.  Let's Encrypt asks public DNS for  _acme-challenge.shop.example.com  TXT
 4.  example.com's nameserver answers:  CNAME shop-example-com.acmeservice.cloudpowered.services.
 5.  Let's Encrypt follows the CNAME and asks us for that name's TXT
-6.  acmeservice  ── answers  TXT "gfj9Xq..."  ────────▶  Let's Encrypt
+6.  picoalias  ── answers  TXT "gfj9Xq..."  ────────▶  Let's Encrypt
 7.  certificate issued.  traefik ── POST /cleanup ──▶  value deleted
 ```
 
@@ -90,7 +90,7 @@ queries.
 >
 > Because both are normal, the form we receive says nothing about whether the customer's CNAME is
 > healthy. The authoritative check for that is
-> [the domain's own check](project-setup.md#step-4-onboard-a-domain), which resolves the record directly.
+> [the domain's own check](public/project-setup.md#step-4--onboard-a-domain), which resolves the record directly.
 
 Steps 1 and 6 are why the service needs two very different things from infrastructure: an
 ordinary HTTPS endpoint, *and* a genuinely public authoritative nameserver on port 53. What we
@@ -101,19 +101,19 @@ and its `design.md`, which are authoritative and are not restated here.
 
 ## Where to start
 
-1. **[DNS zone setup](dns-zone-setup.md)** — one-time delegation of
+1. **[DNS zone setup](public/dns-zone-setup.md)** — one-time delegation of
    `acmeservice.cloudpowered.services` from the parent zone, with the exact records and the
    verification commands. *For whoever owns the parent zone.*
-2. **[Per-project setup](project-setup.md)** — creating a project and its nodes, minting its API
+2. **[Per-project setup](public/project-setup.md)** — creating a project and its nodes, minting its API
    key, the Traefik static configuration, and onboarding a domain end to end. *For proxy
    operators.*
-3. **[Install & configure](installation.md)** — deploying the service itself: database, migrations,
+3. **[Install & configure](public/installation.md)** — deploying the service itself: database, migrations,
    the full environment variable reference, OIDC client, and the first administrator. *For whoever
    runs the service.*
-4. **[Admin console guide](console-guide.md)** — using the web UI: projects and nodes, domains
+4. **[Admin console guide](public/console-guide.md)** — using the web UI: projects and nodes, domains
    and wildcards, certificate observation, API keys, live challenges and the audit log. *For
    everyday users.*
-5. **[Troubleshooting](troubleshooting.md)** — "certificates stopped renewing" and every other
+5. **[Troubleshooting](public/troubleshooting.md)** — "certificates stopped renewing" and every other
    symptom, with the command that tells you which of the six moving parts broke. *For on-call.*
 
 ## Vocabulary
@@ -125,7 +125,7 @@ Five terms recur throughout these pages. They are worth getting straight now.
 | **Project** | One set of Traefik nodes and the domains they answer for — typically one environment of a customer engagement or of one of our own products. It holds node addresses, domains and API keys directly; it is the unit a certificate request is authorized against, and the unit that permissions are granted on. |
 | **Node** | One Traefik instance in a project, recorded by its public addresses. The customer's address records point at them. |
 | **Domain** | One name a project answers for: a host (`shop.example.com`), an apex (`example.com`), or a wildcard (`*.example.com`). |
-| **Alias** | The single label inside our zone that a customer's `_acme-challenge` CNAME points at — a label the service assigns, e.g. `k7m3q9x2r4tv8w1p`. Several domains can share one alias; see [wildcards](console-guide.md#wildcards). |
+| **Alias** | The single label inside our zone that a customer's `_acme-challenge` CNAME points at — a label the service assigns, e.g. `k7m3q9x2r4tv8w1p`. Several domains can share one alias; see [wildcards](public/console-guide.md#wildcards). |
 
 ## What this service is not
 

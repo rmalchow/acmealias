@@ -1,4 +1,4 @@
-import { CAAStatus, CertificateBand, DelegationStatus, Domain, DomainCheck, VerificationResult, t } from '@acme/shared';
+import { CAAStatus, CertificateBand, DelegationStatus, Domain, DomainCheck, VerificationResult, t } from '@picoalias/shared';
 
 /**
  * What a domain's row says about its records.

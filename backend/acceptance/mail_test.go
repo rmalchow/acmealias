@@ -14,7 +14,7 @@ import (
 // The agreement between the two senders, asserted rather than assumed
 // (transactional-email T2, task 5.1; split-sender-addresses D2).
 //
-// This deployment sends mail from two programs. authentik sends about signing
+// This deployment sends mail from two programs. picoidp sends about signing
 // in — address confirmation, password reset, enrolment: account mail; the
 // service sends about the product. They render templates in different
 // languages in different processes and there is nothing to factor out, so the
@@ -24,11 +24,11 @@ import (
 // test that reads what each actually put on the wire.
 //
 // The ADDRESSES may differ, and in production they do: the service sends as
-// support@acmealias.com and authentik as accounts@acmealias.com, so account
+// support@picoalias.com and picoidp as accounts@picoalias.com, so account
 // mail is recognisable at a glance and not threaded into the support
 // conversation. That became possible when production mail moved to a relay
 // (Stalwart) on which both are aliases of one monitored mailbox, DKIM-signed for
-// acmealias.com. It used to be one address for both, forced partly by a relay
+// picoalias.com. It used to be one address for both, forced partly by a relay
 // that would not send as anything but its login.
 //
 // Both are pointed at mailpit, whose API is readable, so that is what this does.
@@ -60,12 +60,12 @@ type mailpitAddress struct {
 // a deployment picks is its own business, and a deployment that uses one
 // address for both (examples/internal-idp with only MAIL_FROM set) satisfies it
 // just as well. The development stack mirrors production: the service sends as
-// the default mail.from, support@acmealias.com, and authentik as
-// accounts@acmealias.com (development/compose.yaml).
+// the default mail.from, support@picoalias.com, and picoidp as
+// accounts@picoalias.com (development/compose.yaml).
 //
 // It used to compare the two CONFIGURATIONS instead — the service's effective
-// config against AUTHENTIK_EMAIL__FROM in the compose file — because provoking
-// an authentik message meant driving an enrolment flow that did not exist yet.
+// config against PICOIDP_EMAIL__FROM in the compose file — because provoking
+// an picoidp message meant driving an enrolment flow that did not exist yet.
 // `self-service-signup` built it, so this is the form the task actually asked
 // for: what arrived, not what was configured. The difference is not pedantry.
 // A configuration comparison cannot see a template that renders no footer, a
@@ -76,11 +76,11 @@ type mailpitAddress struct {
 //
 // THE FOOTER IS THE HALF THAT WAS UNASSERTED FOR LONGER THAN ANYBODY THOUGHT.
 // The service carries it as configuration and appends it beneath a `-- `
-// separator. authentik carried none at all: it renders Django templates whose
+// separator. picoidp carried none at all: it renders Django templates whose
 // context is four values — url, user, expires, token — with no settings access,
-// so it signed off with "Powered by goauthentik.io." where the sender's
+// so it signed off with "Powered by gopicoidp.io." where the sender's
 // identification belongs. The fix is a mounted template directory
-// (development/authentik/templates/) whose footer is a literal, exactly as the
+// (development/picoidp/templates/) whose footer is a literal, exactly as the
 // sender address is a literal in compose.yaml, and this test is what keeps the
 // literal honest.
 func TestBothSendersPresentOneIdentity(t *testing.T) {
@@ -90,7 +90,7 @@ func TestBothSendersPresentOneIdentity(t *testing.T) {
 	svcDomain, idpDomain := domainOf(svc.From.Address), domainOf(idp.From.Address)
 	if svcDomain == "" || !strings.EqualFold(svcDomain, idpDomain) {
 		t.Errorf("the two senders sent from different domains:\n"+
-			"  service:   %s\n  authentik: %s\n"+
+			"  service:   %s\n  picoidp: %s\n"+
 			"The addresses may differ (support@ and accounts@), the domain may not. DMARC "+
 			"alignment is per domain: a second one is a second set of SPF, DKIM and DMARC "+
 			"records and a second reputation, and a message that fails alignment is filed as "+
@@ -98,18 +98,18 @@ func TestBothSendersPresentOneIdentity(t *testing.T) {
 	}
 	for _, s := range []struct{ who, addr string }{
 		{"service", svc.From.Address},
-		{"authentik", idp.From.Address},
+		{"picoidp", idp.From.Address},
 	} {
 		if isNoReply(s.addr) {
 			t.Errorf("the %s sends as %q, which reads as an address that discards mail. "+
-				"authentik sets no Reply-To, so its From IS where a reply goes, and every "+
+				"picoidp sets no Reply-To, so its From IS where a reply goes, and every "+
 				"message either sender produces is something a recipient may reasonably answer "+
 				"(transactional-email T3). Use an address that is read — in production both "+
 				"support@ and accounts@ are aliases of one monitored mailbox", s.who, s.addr)
 		}
 	}
 	if svc.From.Name != idp.From.Name {
-		t.Errorf("the two senders used different display names: service %q, authentik %q — "+
+		t.Errorf("the two senders used different display names: service %q, picoidp %q — "+
 			"the name is what a recipient actually sees, and two of them read as two senders",
 			svc.From.Name, idp.From.Name)
 	}
@@ -121,24 +121,24 @@ func TestBothSendersPresentOneIdentity(t *testing.T) {
 			"mail.footer is validated as non-empty at start-up, so this is the RENDERING "+
 			"having lost it:\n%s", svc.Text)
 	case idpFooter == "":
-		t.Errorf("authentik's message carries no footer beneath a `-- ` separator. Its email "+
-			"stage must name a template under development/authentik/templates/, and that "+
+		t.Errorf("picoidp's message carries no footer beneath a `-- ` separator. Its email "+
+			"stage must name a template under development/picoidp/templates/, and that "+
 			"directory must be mounted at /templates in the WORKER — the worker renders and "+
 			"sends; a template mounted only in the server validates and then fails at send "+
 			"time:\n%s", idp.Text)
 	case svcFooter != idpFooter:
-		t.Errorf("the two senders carry different footers:\n  service:   %q\n  authentik: %q\n"+
+		t.Errorf("the two senders carry different footers:\n  service:   %q\n  picoidp: %q\n"+
 			"This is the §5 identification — who is sending and where they can be written to — "+
 			"and two spellings of it means one of them is stale. The service reads it from "+
-			"config.yaml (mail.footer, ACME_MAIL_FOOTER); authentik cannot, because an email "+
+			"config.yaml (mail.footer, PICOALIAS_MAIL_FOOTER); picoidp cannot, because an email "+
 			"stage renders with a context of four values and no settings access, so its copy "+
-			"is a literal in development/authentik/templates/acmealias/_footer.txt and must be "+
+			"is a literal in development/picoidp/templates/picoalias/_footer.txt and must be "+
 			"edited alongside", svcFooter, idpFooter)
 	}
 }
 
 // provokeIdentityProviderMessage registers a stranger and returns the
-// confirmation message authentik actually sent.
+// confirmation message picoidp actually sent.
 //
 // It walks the real enrolment flow rather than calling an API, because the
 // message only exists as the side effect of a flow reaching an email stage —
@@ -148,7 +148,7 @@ func provokeIdentityProviderMessage(t *testing.T) mailpitFullMessage {
 	t.Helper()
 	username := fmt.Sprintf("mailagreement-%d", time.Now().UnixNano())
 	address := username + "@corp.example"
-	t.Cleanup(func() { deleteAuthentikUser(t, username) })
+	t.Cleanup(func() { deletePicoidpUser(t, username) })
 
 	client := &http.Client{Jar: newLaxJar(), Timeout: 30 * time.Second}
 	step, err := enrolStep(client, "", map[string]string{
@@ -184,7 +184,7 @@ func provokeServiceMessage(t *testing.T) mailpitFullMessage {
 		map[string]any{"slug": slug, "name": "Acceptance (mail)"},
 		http.StatusCreated, &account); err != nil {
 		t.Fatalf("creating a team account to invite from: %v — the dev stack sets "+
-			"ACME_ALLOW_ACCOUNT_CREATION=true, and without it there is no way to reach an "+
+			"PICOALIAS_ALLOW_ACCOUNT_CREATION=true, and without it there is no way to reach an "+
 			"account that may invite", err)
 	}
 	owner.account = account.ID
@@ -209,7 +209,7 @@ type mailpitFullMessage struct {
 
 // awaitMessage waits for the message sent to address and returns it whole.
 //
-// Polling rather than a fixed wait: both senders queue — authentik through its
+// Polling rather than a fixed wait: both senders queue — picoidp through its
 // worker, the service after its transaction commits — and a sleep long enough
 // to be reliable is long enough to be paid on every run.
 func awaitMessage(t *testing.T, address string) mailpitFullMessage {
@@ -254,7 +254,7 @@ func awaitMessage(t *testing.T, address string) mailpitFullMessage {
 // The separator is `-- ` alone on a line, trailing space included — RFC 3676
 // §4.3, and the thing mail clients look for when they decide what to hide behind
 // "show trimmed content". Both senders write it: the service in
-// internal/mail.(*SMTP).Render, authentik in the mounted .txt templates. The
+// internal/mail.(*SMTP).Render, picoidp in the mounted .txt templates. The
 // text part is read rather than the HTML because it is the one both produce
 // without markup in the way, and because a missing .txt — the failure mode of
 // adding a custom template and forgetting its plain-text half — shows up here as
@@ -355,7 +355,7 @@ func TestTheMailSinkIsTheSMTPNameNotTheWebOne(t *testing.T) {
 }
 
 // The two configuration readers that used to live here — one for the service's
-// effective config, one grepping AUTHENTIK_EMAIL__FROM out of compose.yaml — are
+// effective config, one grepping PICOIDP_EMAIL__FROM out of compose.yaml — are
 // gone. Comparing what ARRIVED subsumes them: a sender that is configured
 // correctly and rendered wrongly passed the old pair and fails this one.
 

@@ -14,8 +14,8 @@
 set -eu
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<-SQL
-	CREATE ROLE ${ACME_DB_ROLE:-acmeservice_app} LOGIN
-	  PASSWORD '${ACME_DB_PASSWORD:-acmeservice_app}'
+	CREATE ROLE ${PICOALIAS_DB_ROLE:-acmeservice_app} LOGIN
+	  PASSWORD '${PICOALIAS_DB_PASSWORD:-acmeservice_app}'
 	  NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
 SQL
 
@@ -26,13 +26,13 @@ SQL
 #
 # That mismatch is not a harmless leftover: with ON_ERROR_STOP the missing
 # database fails this script, and docker-entrypoint ABANDONS THE WHOLE
-# init sequence at the first failure — so 03-create-authentik-db.sh never ran,
-# authentik had no role to log in as, and the symptom was
+# init sequence at the first failure, and every later script is skipped.
+# The symptom was
 # "password authentication failed" for a role that did not exist.
 for db in "$POSTGRES_DB"; do
 	psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$db" <<-SQL
-		GRANT ALL ON DATABASE $db TO ${ACME_DB_ROLE:-acmeservice_app};
-		ALTER SCHEMA public OWNER TO ${ACME_DB_ROLE:-acmeservice_app};
-		GRANT ALL ON SCHEMA public TO ${ACME_DB_ROLE:-acmeservice_app};
+		GRANT ALL ON DATABASE $db TO ${PICOALIAS_DB_ROLE:-acmeservice_app};
+		ALTER SCHEMA public OWNER TO ${PICOALIAS_DB_ROLE:-acmeservice_app};
+		GRANT ALL ON SCHEMA public TO ${PICOALIAS_DB_ROLE:-acmeservice_app};
 	SQL
 done

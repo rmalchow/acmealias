@@ -65,7 +65,7 @@ func TestBothAuthorizationsAreCreditedForTheOneQuery(t *testing.T) {
 		}
 		// Query counts are not written on the query path — the DNS server must
 		// keep answering when the datastore does not — so they arrive with the
-		// next flush, one ACME_VIEW_REFRESH_INTERVAL (30s in development)
+		// next flush, one PICOALIAS_VIEW_REFRESH_INTERVAL (30s in development)
 		// later. Waiting for them here rather than asserting immediately is
 		// the difference between testing the rule and testing the timer.
 		for _, in := range rows {

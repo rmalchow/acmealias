@@ -7,7 +7,7 @@ import (
 	"github.com/miekg/dns"
 )
 
-// ResolverAddress turns the configured resolver setting (ACME_VERIFY_RESOLVER)
+// ResolverAddress turns the configured resolver setting (PICOALIAS_VERIFY_RESOLVER)
 // into the "host:port" a Checker queries, falling back to the first system
 // resolver when the setting is empty. It returns an error only when nothing at
 // all could be determined, which the caller reports in its own words: for the

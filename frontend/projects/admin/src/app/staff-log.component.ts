@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom, map } from 'rxjs';
 import { Router, RouterLink } from '@angular/router';
-import { ApiService, type ChipKind, EntityChip, PageHeaderComponent, SessionService, type StaffRead, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, t, TranslatePipe, type Crumb } from '@acme/shared';
+import { ApiService, type ChipKind, EntityChip, PageHeaderComponent, SessionService, type StaffRead, Tooltip, ago, apiErrorMessage, bindListToUrl, dots, exactTime, t, TranslatePipe, type Crumb } from '@picoalias/shared';
 import { DataCell, DataList, Icon, Paging, Pager as KitPager, Toggle } from '@pico/pico-uikit';
 import type { Fetch, IconName, KitColumn } from '@pico/pico-uikit';
 

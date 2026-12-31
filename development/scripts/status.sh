@@ -19,14 +19,13 @@ fi
 
 echo
 printf '\033[1murls\033[0m\n'
-printf '  console (customer)         %s\n' "http://console.localhost"
-printf '  console (staff)            %s\n' "http://admin.localhost"
-printf '  admin API (same origin)    %s\n' "http://console.localhost/api/v1"
-printf '  admin API (own hostname)   %s\n' "http://acme-api.localhost/api/v1   # curl/adminctl, not the browser session"
-printf '  challenge API              %s\n' "http://acme-challenge.localhost   # lego httpreq; API-key auth"
-printf '  identity provider          %s\n' "http://auth.localhost   # admin UI at /if/admin/"
-printf '  marketing site             %s\n' "http://www.localhost"
-printf '  mail (everything sent)     %s\n' "http://mail.localhost   # mailpit; senders use mailpit:1025 over SMTP"
+printf '  console (customer)         %s\n' "https://acme.test.acmealias.org"
+printf '  console (staff)            %s\n' "https://acme-admin.test.acmealias.org"
+printf '  admin API (same origin)    %s\n' "https://acme.test.acmealias.org/api/v1"
+printf '  admin API (own hostname)   %s\n' "https://acme-api.test.acmealias.org/api/v1   # curl/adminctl, not the browser session"
+printf '  challenge API              %s\n' "https://acme-challenge.test.acmealias.org   # lego httpreq; API-key auth"
+printf '  identity provider          %s\n' "https://auth.test.acmealias.org   # admin app at /admin/"
+printf '  mail (everything sent)     %s\n' "https://mail.test.acmealias.org   # mailpit; senders use mailpit:1025 over SMTP"
 printf '  postgres                   %s\n' "localhost:5432/${POSTGRES_DB}"
 printf '  (:80 and :443 are bound on ALL interfaces — a second machine on the\n'
 printf '   LAN can reach them, given the hostnames in its own /etc/hosts)\n'
@@ -41,9 +40,9 @@ printf '  %-22s %s\n' admin-user         "acme-admin"
 printf '  %-22s %s\n' config-admin-user  "acme-config-admin"
 printf '  %-22s %s\n' key-rotation-user  "acme-key-rotation"
 printf '  %-22s %s\n' read-only-user     "acme-read-only"
-printf '  all passwords: devpass       authentik admin: akadmin / %s\n' "$AUTHENTIK_BOOTSTRAP_PASSWORD"
+printf '  all passwords: devpass       picoidp administrator (its own admin app): admin / devpass\n'
 printf '  groups grant NO roles (design C10). What a person may do depends on which\n'
-printf '  accounts they are a member of; acme-admin only gates http://admin.localhost.\n'
+printf '  accounts they are a member of; acme-admin only gates https://acme-admin.test.acmealias.org.\n'
 
 echo
 printf '\033[1mdata\033[0m\n'
@@ -62,10 +61,10 @@ fi
 
 echo
 printf '\033[1mdns (fake internet)\033[0m\n'
-printf '  coredns is authoritative for example.com, forwards dev.acmeservice.internal\n'
+printf '  coredns is authoritative for example.com, forwards dev.picoalias.internal\n'
 printf '  to the api container and everything else upstream. From the host:\n'
 printf '    dig @127.0.0.1 -p 8053 _acme-challenge.demo.example.com CNAME +short\n'
-printf '    dig @127.0.0.1 -p 8153 dev.acmeservice.internal SOA +short   # api, directly\n'
+printf '    dig @127.0.0.1 -p 8153 dev.picoalias.internal SOA +short   # api, directly\n'
 
 echo
 printf '\033[1macme profile\033[0m\n'

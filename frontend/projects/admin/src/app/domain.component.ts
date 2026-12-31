@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { ApiService, type Crumb, EntityChip, OffsetPaging, PageHeaderComponent, Pager, STAFF_DOMAIN_STATES, Sparkline, type StaffDomain, type StaffPeriod, StaffPeriodSeg, type StaffPublication, type Tone, Tooltip, addedByLabel, ago, apiErrorMessage, bindListToUrl, day, dots, exactTime, listFields, currentLocale, t, TranslatePipe } from '@acme/shared';
+import { ApiService, type Crumb, EntityChip, OffsetPaging, PageHeaderComponent, Pager, STAFF_DOMAIN_STATES, Sparkline, type StaffDomain, type StaffPeriod, StaffPeriodSeg, type StaffPublication, type Tone, Tooltip, addedByLabel, ago, apiErrorMessage, bindListToUrl, day, dots, exactTime, listFields, currentLocale, t, TranslatePipe } from '@picoalias/shared';
 import { DataCell, DataList, Icon } from '@pico/pico-uikit';
 import type { KitColumn } from '@pico/pico-uikit';
 import { StaffChangesComponent } from './changes-table.component';

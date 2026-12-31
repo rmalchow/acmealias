@@ -125,7 +125,7 @@ say "and again with acme.sh — a different implementation, over the same /updat
 subdomain="$(sed -n 's/.*"subdomain": "\([^"]*\)".*/\1/p' "$DEV_DIR/$ACMEDNS_STORE" | head -n1)"
 [ -n "$subdomain" ] || die "no subdomain in $ACMEDNS_STORE"
 
-if docker run --rm --network acmeservice-dev --dns 172.28.0.53 \
+if docker run --rm --network picoalias-dev --dns 172.28.0.53 \
     -e ACMEDNS_BASE_URL="http://api:8080" \
     -e ACMEDNS_USERNAME="$HTTPREQ_USERNAME" \
     -e ACMEDNS_PASSWORD="$HTTPREQ_PASSWORD" \

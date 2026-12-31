@@ -20,7 +20,7 @@ const shippedFile = "../../../config.yaml"
 // configuration that loading nothing at all produces.
 //
 // It fails on any default written in one place and not the other, and on any
-// placeholder whose fallback was mistyped — `${ACME_LISTEN::8080}` losing a
+// placeholder whose fallback was mistyped — `${PICOALIAS_LISTEN::8080}` losing a
 // colon reads as an empty default and shows up here rather than in production.
 func TestShippedFileRestatesTheBuiltInDefaults(t *testing.T) {
 	empty := func(string) (string, bool) { return "", false }
@@ -59,9 +59,9 @@ func TestShippedFileCommitsNoSecret(t *testing.T) {
 	}
 
 	for _, s := range []struct{ name, value string }{
-		{"ACME_OIDC_CLIENT_SECRET", cfg.OIDCClientSecret},
-		{"ACME_STAFF_OIDC_CLIENT_SECRET", cfg.StaffOIDCClientSecret},
-		{"ACME_DATABASE_URL", cfg.DatabaseURL},
+		{"PICOALIAS_OIDC_CLIENT_SECRET", cfg.OIDCClientSecret},
+		{"PICOALIAS_STAFF_OIDC_CLIENT_SECRET", cfg.StaffOIDCClientSecret},
+		{"PICOALIAS_DATABASE_URL", cfg.DatabaseURL},
 	} {
 		if s.value != "" {
 			t.Errorf("%s has a fallback in %s: %q", s.name, shippedFile, s.value)

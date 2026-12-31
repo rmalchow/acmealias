@@ -1,6 +1,6 @@
-# acmeservice
+# picoalias
 
-`acmeservice` lets our Traefik nodes obtain Let's Encrypt certificates, via the DNS-01
+`picoalias` lets our Traefik nodes obtain Let's Encrypt certificates, via the DNS-01
 challenge, for domains whose DNS we do not administer — without ever collecting a customer's DNS
 credentials.
 
@@ -47,7 +47,7 @@ That matters because our nameservers are public: a label anyone can derive turns
 membership oracle, where querying `shop-example-com.acmeservice.cloudpowered.services` answers
 "is `shop.example.com` a customer?" for free.
 
-Setting `ACME_ALIAS_USE_DOMAIN=true` derives the label from the challenge name instead —
+Setting `PICOALIAS_ALIAS_USE_DOMAIN=true` derives the label from the challenge name instead —
 `_acme-challenge.demo.example.com` → `demo-example-com` — which is legible in a log line, a zone
 file and the interaction history, and is a reasonable trade for a deployment serving a single
 organisation. It is not one for a deployment serving mutually untrusting customers.
@@ -73,7 +73,7 @@ added to a customer's inventory unless somebody asked for it.
 
 ## One listener, five path groups
 
-There were three listeners, on three ports. They are now one (`ACME_LISTEN`, `:8080`), separated by
+There were three listeners, on three ports. They are now one (`PICOALIAS_LISTEN`, `:8080`), separated by
 path prefix with per-group middleware.
 
 | Path group | Serves | Exposure |
@@ -112,11 +112,9 @@ frontend/    the Angular workspace, three projects: `console` (the customer surf
              runtime. Every list filters and pages server-side,
              every screen opens with the same breadcrumb/headline/subheadline block, and
              every create or delete is a modal
-site/        the marketing site: hand-written HTML and CSS under src/, built to a
-             gitignored dist/ by a build that is a copy, served by busybox httpd
-material/    brand source — the wordmark and logo the consoles and the site share
+material/    brand source — the wordmark and logo the consoles share
 development/ everything needed to run the whole stack locally: compose file, dev-only
-             Traefik overlay, the authentik blueprint, seed/reset scripts
+             Traefik overlay, the picoidp seed (development/idp/seed.py), reset scripts
 ```
 
 ## Prerequisites
@@ -154,8 +152,7 @@ sides:
 | `http://console.localhost` | the console, and its admin API under `/api` |
 | `http://acme-api.localhost` | the same admin API on its own hostname — for `curl`, not the browser |
 | `http://acme-challenge.localhost` | the ACME challenge API (lego's `httpreq`), for poking at `/present` by hand |
-| `http://auth.localhost` | authentik, the identity provider; `admin-user` / `devpass` signs in with the ADMIN role |
-| `http://www.localhost` | the marketing site, and where signing out lands |
+| `http://auth.localhost` | picoidp, the identity provider; `admin-user` / `devpass` signs in with the ADMIN role |
 | `http://mail.localhost` | mailpit — every message the stack sends, delivered nowhere and readable here |
 | `https://demo.example.com` (`:443`, via `--acme`) | the customer-like Traefik (`traefik-lb`), on a real DNS-01 certificate |
 
@@ -187,7 +184,7 @@ possible without touching anything public:
 
 - **`example.com` is hijacked** — reserved by RFC 2606, so this is safe — and serves the customer
   side of the seeded inventory, including the one `_acme-challenge` CNAME into our zone.
-- **`dev.acmeservice.internal` is forwarded to the service itself**, so the CA resolves our
+- **`dev.picoalias.internal` is forwarded to the service itself**, so the CA resolves our
   aliases from the real code.
 - **Everything else goes to a real upstream**, so containers still reach the internet.
 
@@ -275,15 +272,15 @@ until the previous one verifies green.
 
 1. **Host prerequisites.** A static public IPv4 *and* IPv6 address, nothing else already bound to
    port 53 (usually `systemd-resolved` — needs `DNSStubListener=no` or moving off the address),
-   and `./data/postgres/` created before first start. See [`docs/installation.md`](docs/installation.md),
+   and `./data/postgres/` created before first start. See [`docs/public/installation.md`](docs/public/installation.md),
    "Before you start" and step 1.
 2. **Bring the stack up undelegated.** `docker compose up -d` with no delegation and no inventory
    yet, then verify the apex answers SOA authoritatively over UDP *and* forced TCP, *from each
-   address* the delegation's glue will name — see [`docs/installation.md`](docs/installation.md)
-   step 7 and [`docs/dns-zone-setup.md`](docs/dns-zone-setup.md) step 4 for the exact `dig`
+   address* the delegation's glue will name — see [`docs/public/installation.md`](docs/public/installation.md)
+   step 7 and [`docs/public/dns-zone-setup.md`](docs/public/dns-zone-setup.md) step 4 for the exact `dig`
    commands. Do this before the delegation exists: a mistake here affects nothing yet.
 3. **Publish the delegation.** Two NS names, both resolving to the single instance, with A and
-   AAAA glue for both — see [`docs/dns-zone-setup.md`](docs/dns-zone-setup.md) steps 1–2 for why
+   AAAA glue for both — see [`docs/public/dns-zone-setup.md`](docs/public/dns-zone-setup.md) steps 1–2 for why
    two names are worth publishing even though they buy no redundancy (one server, two names).
    Publish the `acme-api` and `acme-console` A/AAAA records in the **parent** zone at the same time
    (they sit outside the delegated zone; this service serves no A records at all). Then verify:
@@ -292,17 +289,17 @@ until the previous one verifies green.
    registrar workflows add a DS record automatically on a new delegation, which is exactly the
    failure this check catches: a DS pointing at an unsigned child makes every validating resolver
    SERVFAIL the whole subtree while a direct `dig` at our server still looks fine. Full checklist
-   in [`docs/dns-zone-setup.md`](docs/dns-zone-setup.md) step 4.
+   in [`docs/public/dns-zone-setup.md`](docs/public/dns-zone-setup.md) step 4.
 4. **Register the OIDC client at the identity provider** and create the first account. Groups grant nothing: a person's
    permissions come from their membership of an account, so after the client is registered run
-   `acmeservice adminctl account create --slug … --name … --owner <idp-subject>` once,
+   `picoalias adminctl account create --slug … --name … --owner <idp-subject>` once,
    then sign in. (Only for a shared account: signing in gives every user their own personal one.)
-   and select it. See [`docs/installation.md`](docs/installation.md) step 2 and step 6.
+   and select it. See [`docs/public/installation.md`](docs/public/installation.md) step 2 and step 6.
 5. **Enter the existing fleet into the inventory** — projects with their node addresses, and the
    domains each already answers for. Read-only reality capture; nothing changes for those
-   domains yet. See [`docs/project-setup.md`](docs/project-setup.md) step 1.
+   domains yet. See [`docs/public/project-setup.md`](docs/public/project-setup.md) step 1.
 6. **Onboard one test domain**, publish its DNS plan, and use the console's own verification until
-   every row is green before moving anything live. See [`docs/project-setup.md`](docs/project-setup.md)
+   every row is green before moving anything live. See [`docs/public/project-setup.md`](docs/public/project-setup.md)
    steps 2–4.
 7. **Move one Traefik router** to the new certificate resolver and watch a full cycle: `/present`
    logged, propagation check passes, certificate issued, `/cleanup` logged. Then **roll out per
@@ -332,16 +329,16 @@ domain — worth pushing for above two or three hostnames), the **Traefik 2.11-o
 requirement** (what matters is that the bundled lego follows CNAMEs by default, which every lego
 from 4.9 onwards does — and Traefik 2.11 ships a newer lego than Traefik 3.0 does), why `LEGO_DISABLE_CNAME_SUPPORT` must never be set, and how to ask a customer
 for the optional, defence-in-depth CAA records: see
-[`docs/project-setup.md`](docs/project-setup.md).
+[`docs/public/project-setup.md`](docs/public/project-setup.md).
 
 **Rollback.** Per-domain: move the router back to its previous certificate resolver — already-issued
 certificates are files in Traefik's own store and stay valid regardless. See
-[`docs/project-setup.md`](docs/project-setup.md), "Rolling back". Rolling the *service* back to an
+[`docs/public/project-setup.md`](docs/public/project-setup.md), "Rolling back". Rolling the *service* back to an
 earlier image is only a tag change when the release being reverted carried no migration: an older
 binary refuses to start against a schema a newer one has already migrated (on purpose — the
 alternative is silent data corruption), so rolling back across a migration is a
 restore-from-backup operation, not a redeploy. Take a database backup immediately before deploying
-any release that carries a migration. See [`docs/installation.md`](docs/installation.md),
+any release that carries a migration. See [`docs/public/installation.md`](docs/public/installation.md),
 "Migrations run automatically at startup" and "Backups".
 
 **Alerts to add** once live: readiness probe, DNS query failure rate, authentication failure rate,
@@ -423,7 +420,7 @@ about it:
   alert only after a full renewal cycle has been observed, so the threshold is chosen from real
   data rather than assumed. Alerting from day one produces noise, and a noisy alert on the only
   signal that catches a broken delegation is worse than no alert.
-- **The metric says how many; the API says which.** `acmeservice_challenge_interactions_total{outcome="unqueried"}`
+- **The metric says how many; the API says which.** `picoalias_challenge_interactions_total{outcome="unqueried"}`
   carries no domain, alias, project or key label, and deliberately so: one time series per domain
   is exactly the cardinality growth that makes a Prometheus server unusable, and the series would
   outlive the domains. When the alert fires, the drill-down is

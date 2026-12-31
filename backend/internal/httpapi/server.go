@@ -10,7 +10,7 @@ import (
 	"github.com/labstack/echo/v4/middleware"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/obs"
+	"git.rand0m.me/share/picoalias/backend/internal/obs"
 )
 
 // The three HTTP surfaces, each on its own Echo instance and its own listener
@@ -41,6 +41,10 @@ type ServerOptions struct {
 	// the longer static prefix, so RegisterAdmin's /api/* catch-all wins for
 	// anything under /api/ and this handler never sees it.
 	Console http.Handler
+
+	// Docs serves the documentation for people at /docs, the page that holds docs/public. Optional: a test that does
+	// not need it omits it. It is registered beside the OpenAPI page, not under /api, and before the console.
+	Docs http.Handler
 
 	// Liveness and Readiness are unauthenticated, and since design P16 they sit
 	// on the same listener as everything else.
@@ -108,6 +112,14 @@ func NewServers(ctx context.Context, o ServerOptions) (*Servers, error) {
 	}
 	if o.Metrics != nil {
 		e.GET("/metrics", echo.WrapHandler(promhttp.HandlerFor(o.Metrics.Registry, promhttp.HandlerOpts{})))
+	}
+
+	// The documentation answers its own 405 for other methods, so every method is routed to it. Static prefixes, so
+	// they win over the console's catch-all below and never reach /api/*.
+	if o.Docs != nil {
+		docs := echo.WrapHandler(o.Docs)
+		e.Any("/docs", docs)
+		e.Any("/docs/*", docs)
 	}
 
 	// Last, so the longer static prefixes above win: Echo prefers them, and the

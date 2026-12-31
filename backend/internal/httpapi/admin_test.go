@@ -22,14 +22,14 @@ import (
 	"github.com/labstack/echo/v4/middleware"
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/apikey"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/authz"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/config"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/dnsname"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/inventory"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/oidcauth"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/apikey"
+	"git.rand0m.me/share/picoalias/backend/internal/authz"
+	"git.rand0m.me/share/picoalias/backend/internal/config"
+	"git.rand0m.me/share/picoalias/backend/internal/dnsname"
+	"git.rand0m.me/share/picoalias/backend/internal/inventory"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/oidcauth"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // The role tests below call every route directly, without the console. That is
@@ -88,7 +88,7 @@ func (testConsoleAuth) CSRF() echo.MiddlewareFunc {
 // --- fixture ---------------------------------------------------------------
 
 // The four roles a new team account is seeded with (store.DefaultRoles). They
-// used to be reached through four ACME_*_GROUP variables and a group claim;
+// used to be reached through four PICOALIAS_*_GROUP variables and a group claim;
 // they are membership rows now, which is what adminEnv.session writes.
 const (
 	roleAdmin  = "ADMIN"
@@ -160,7 +160,7 @@ func newAdminEnv(t *testing.T) *adminEnv {
 	}
 
 	cfg := config.Config{
-		Zone:               "acmeservice.example.",
+		Zone:               "picoalias.example.",
 		CAAIssuers:         []string{"letsencrypt.org"},
 		SessionIdleTimeout: time.Hour,
 		SessionMaxLifetime: 8 * time.Hour,
@@ -377,7 +377,7 @@ func listAccountsFor(t *testing.T, v *adminEnv) ([]model.Account, error) {
 // and returns a client authenticated as it.
 //
 // This used to take identity-provider GROUPS, and the roles followed from the
-// four ACME_*_GROUP settings. Design C10 removed that derivation: a role is a
+// four PICOALIAS_*_GROUP settings. Design C10 removed that derivation: a role is a
 // membership row now, so the fixture writes one per role name. The tests below
 // are unchanged in what they assert — a caller holding CONFIG_ADMIN and a route
 // that CONFIG_ADMIN may not reach — and changed in how that authority arrives,
@@ -829,7 +829,7 @@ func TestUnauthenticatedManagementRequestIs401(t *testing.T) {
 //
 // This replaces TestAuthenticatedWithNoMappedGroupIsRefusedAndTold, which
 // asserted a 403 naming the groups the request had been seen in — the diagnostic
-// for a typo in ACME_ADMIN_GROUP, or for Keycloak's "Full group path" being left
+// for a typo in PICOALIAS_ADMIN_GROUP, or for Keycloak's "Full group path" being left
 // on. Neither the setting nor the failure mode exists any more (design C10).
 //
 // The distinction it is worth keeping is the one this asserts: /me answers,

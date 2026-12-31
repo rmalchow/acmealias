@@ -2,11 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { Account, type Me, SessionService } from '@acme/shared';
+import { Account, type Me, SessionService } from '@picoalias/shared';
 import { Theme } from '@pico/pico-uikit';
 import { AppComponent } from './app.component';
 import { AccountsService } from './features/accounts/accounts.service';
-import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@picoalias/shared';
 import { CONSOLE_MESSAGES } from './messages';
 
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);

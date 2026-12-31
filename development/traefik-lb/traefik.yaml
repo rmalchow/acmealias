@@ -37,7 +37,7 @@ certificatesResolvers:
   # "acme-dns works" but "BOTH dialects work, at once, from one key" — a
   # translation that quietly diverged would still pass a test of either alone.
   #
-  # ACME_DNS_STORAGE_PATH is the registration, placed by seed.sh. It is not an
+  # PICOALIAS_DNS_STORAGE_PATH is the registration, placed by seed.sh. It is not an
   # optimisation: lego calls POST /register for any domain it cannot find in
   # that file, and this service refuses registration deliberately (design N3) —
   # so an unseeded run fails with "failed to register account", which is the

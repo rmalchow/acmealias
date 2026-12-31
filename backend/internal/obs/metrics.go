@@ -130,39 +130,39 @@ func New() *Metrics {
 	m := &Metrics{
 		Registry: prometheus.NewRegistry(),
 		HTTPRequests: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "acmeservice_http_requests_total",
+			Name: "picoalias_http_requests_total",
 			Help: "HTTP requests by listener, route and status.",
 		}, []string{"listener", "route", "status"}),
 		DNSQueries: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "acmeservice_dns_queries_total",
+			Name: "picoalias_dns_queries_total",
 			Help: "DNS queries by query type and response code.",
 		}, []string{"qtype", "rcode"}),
 		ActiveChallenges: prometheus.NewGauge(prometheus.GaugeOpts{
-			Name: "acmeservice_active_challenges",
+			Name: "picoalias_active_challenges",
 			Help: "Current count of answerable challenge values.",
 		}),
 		SweepRemoved: prometheus.NewCounter(prometheus.CounterOpts{
-			Name: "acmeservice_sweep_removed_total",
+			Name: "picoalias_sweep_removed_total",
 			Help: "Expired challenge rows removed by the sweep.",
 		}),
 		DatabaseUp: prometheus.NewGauge(prometheus.GaugeOpts{
-			Name: "acmeservice_database_up",
+			Name: "picoalias_database_up",
 			Help: "1 if the database was reachable at the last check, 0 otherwise.",
 		}),
 		AuthOutcomes: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "acmeservice_auth_outcomes_total",
+			Name: "picoalias_auth_outcomes_total",
 			Help: "Authentication and authorization outcomes by reason.",
 		}, []string{"reason"}),
 		DNSQueryObservations: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "acmeservice_dns_query_observations_total",
+			Name: "picoalias_dns_query_observations_total",
 			Help: "DNS query observations folded into challenge_interactions, by attribution outcome.",
 		}, []string{"attributed"}),
 		ChallengeInteractions: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "acmeservice_challenge_interactions_total",
+			Name: "picoalias_challenge_interactions_total",
 			Help: "challenge_interactions rows by derived outcome.",
 		}, []string{"outcome"}),
 		AuditEntries: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "acmeservice_audit_entries_total",
+			Name: "picoalias_audit_entries_total",
 			Help: "audit_entries rows written, by action class.",
 		}, []string{"action_class"}),
 	}

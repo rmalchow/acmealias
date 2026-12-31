@@ -56,7 +56,7 @@ func writeFiles(t *testing.T, files map[string]string) string {
 }
 
 // noEnv is the empty environment: tests opt into variables explicitly, so the
-// developer's own ACME_* settings cannot reach a test.
+// developer's own PICOALIAS_* settings cannot reach a test.
 func noEnv(opts Options) Options {
 	if opts.Environ == nil {
 		opts.Environ = []string{}
@@ -79,7 +79,7 @@ func mustLoad(t *testing.T, opts Options) *loaderTestConfig {
 const loaderBaseYAML = `
 zone:
   name: base.example.com.
-  ns_names: [ns1.acmealias.com, ns2.acmealias.com]
+  ns_names: [ns1.picoalias.com, ns2.picoalias.com]
 listeners:
   dns: ":53"
   http: ":8080"
@@ -111,13 +111,13 @@ func TestFileBeatsDefault(t *testing.T) {
 }
 
 // 5.2, second direction and the whole point of G1: the environment beats the
-// file, so a deployment configured entirely by ACME_* keeps behaving as it did.
+// file, so a deployment configured entirely by PICOALIAS_* keeps behaving as it did.
 func TestEnvironmentBeatsFile(t *testing.T) {
 	base := writeFiles(t, map[string]string{DefaultFile: loaderBaseYAML})
 
 	cfg := mustLoad(t, Options{
 		File:    base,
-		Environ: []string{"ACME_LISTENERS_HTTP=:9999", "ACME_ZONE_NAME=env.example.com."},
+		Environ: []string{"PICOALIAS_LISTENERS_HTTP=:9999", "PICOALIAS_ZONE_NAME=env.example.com."},
 	})
 
 	if cfg.Listeners.HTTP != ":9999" {
@@ -142,7 +142,7 @@ func TestOverlayBeatsBaseAndEnvironmentBeatsOverlay(t *testing.T) {
 	cfg := mustLoad(t, Options{
 		File:     base,
 		Profiles: []string{"staging"},
-		Environ:  []string{"ACME_LOG_LEVEL=error"},
+		Environ:  []string{"PICOALIAS_LOG_LEVEL=error"},
 	})
 
 	if cfg.Listeners.HTTP != ":7000" {
@@ -158,12 +158,12 @@ func TestOverlayBeatsBaseAndEnvironmentBeatsOverlay(t *testing.T) {
 func TestOverlayListReplacesRatherThanMerges(t *testing.T) {
 	base := writeFiles(t, map[string]string{
 		DefaultFile:           loaderBaseYAML,
-		"config-staging.yaml": "zone:\n  ns_names: [ns1.staging.acmealias.com]\n",
+		"config-staging.yaml": "zone:\n  ns_names: [ns1.staging.picoalias.com]\n",
 	})
 
 	cfg := mustLoad(t, Options{File: base, Profiles: []string{"staging"}})
 
-	want := []string{"ns1.staging.acmealias.com"}
+	want := []string{"ns1.staging.picoalias.com"}
 	if !reflect.DeepEqual(cfg.Zone.NSNames, want) {
 		t.Fatalf("zone.ns_names = %v, want exactly %v", cfg.Zone.NSNames, want)
 	}
@@ -222,14 +222,14 @@ func TestAbsentConfiguredBaseIsAnError(t *testing.T) {
 	// operator rather than by a caller.
 	_, _, err := loadWithSources[loaderTestConfig](noEnv(Options{
 		Lookup: func(name string) (string, bool) {
-			if name == "ACME_CONFIG_FILE" {
+			if name == "PICOALIAS_CONFIG_FILE" {
 				return missing, true
 			}
 			return "", false
 		},
 	}))
 	if err == nil {
-		t.Fatal("load succeeded with ACME_CONFIG_FILE naming a file that does not exist")
+		t.Fatal("load succeeded with PICOALIAS_CONFIG_FILE naming a file that does not exist")
 	}
 }
 
@@ -239,7 +239,7 @@ func TestAbsentConventionalBaseIsNotAnError(t *testing.T) {
 	t.Chdir(dir) // so the conventional ./config.yaml is the one that is missing
 
 	cfg, _, err := loadWithSources[loaderTestConfig](noEnv(Options{
-		Environ: []string{"ACME_ZONE_NAME=envonly.example.com."},
+		Environ: []string{"PICOALIAS_ZONE_NAME=envonly.example.com."},
 	}))
 	if err != nil {
 		t.Fatalf("load: %v", err)
@@ -255,12 +255,12 @@ func TestAbsentConventionalBaseIsNotAnError(t *testing.T) {
 func TestPlaceholdersKeepTheirYAMLType(t *testing.T) {
 	base := writeFiles(t, map[string]string{DefaultFile: `
 listeners:
-  port: ${ACME_PORT:8080}
+  port: ${PICOALIAS_PORT:8080}
 challenge:
-  ttl: ${ACME_CHALLENGE_TTL:45s}
-  alias_use_domain: ${ACME_ALIAS_USE_DOMAIN:true}
+  ttl: ${PICOALIAS_CHALLENGE_TTL:45s}
+  alias_use_domain: ${PICOALIAS_ALIAS_USE_DOMAIN:true}
 zone:
-  ns_names: ${ACME_NS:[ns1.example.com, ns2.example.com]}
+  ns_names: ${PICOALIAS_NS:[ns1.example.com, ns2.example.com]}
 `})
 
 	cfg := mustLoad(t, Options{File: base})
@@ -328,8 +328,8 @@ func TestEnvironmentMappingIsBySchema(t *testing.T) {
 	cfg := mustLoad(t, Options{
 		File: base,
 		Environ: []string{
-			"ACME_CHALLENGE_ALIAS_USE_DOMAIN=true",
-			"ACME_NOT_A_CONFIG_KEY=noise",
+			"PICOALIAS_CHALLENGE_ALIAS_USE_DOMAIN=true",
+			"PICOALIAS_NOT_A_CONFIG_KEY=noise",
 			"UNRELATED_LISTENERS_HTTP=:1",
 			"PATH=/usr/bin",
 		},
@@ -345,24 +345,24 @@ func TestEnvironmentMappingIsBySchema(t *testing.T) {
 
 // A variable naming a whole block reaches nothing. The schema makes a block
 // addressable, because a file can set one, but an environment value is always
-// a scalar: mapping ACME_LOG onto `log` produces `'log' expected a map, got
+// a scalar: mapping PICOALIAS_LOG onto `log` produces `'log' expected a map, got
 // 'string'` and the service does not start — over a variable it does not even
 // have. Silently ignoring it is the least wrong of the three options, and the
-// alias table is where a variable that really does mean a block, as ACME_ZONE
+// alias table is where a variable that really does mean a block, as PICOALIAS_ZONE
 // means zone.name, says so.
 func TestVariableNamingAWholeBlockIsIgnored(t *testing.T) {
 	base := writeFiles(t, map[string]string{DefaultFile: loaderBaseYAML})
 
 	cfg := mustLoad(t, Options{
 		File:    base,
-		Environ: []string{"ACME_LOG=verbose", "ACME_ZONE=stray.example.com."},
+		Environ: []string{"PICOALIAS_LOG=verbose", "PICOALIAS_ZONE=stray.example.com."},
 	})
 
 	if cfg.Log.Level != "info" {
 		t.Errorf("log.level = %q, want the file's info", cfg.Log.Level)
 	}
 	if cfg.Zone.Name != "base.example.com." {
-		t.Errorf("zone.name = %q, want the file's value: an unaliased ACME_ZONE names the block, not a leaf", cfg.Zone.Name)
+		t.Errorf("zone.name = %q, want the file's value: an unaliased PICOALIAS_ZONE names the block, not a leaf", cfg.Zone.Name)
 	}
 }
 
@@ -373,8 +373,8 @@ func TestEnvAliasReachesAPathTheNameDoesNotDescribe(t *testing.T) {
 
 	cfg := mustLoad(t, Options{
 		File:       base,
-		EnvAliases: map[string]string{"ACME_DNS_LISTEN": "listeners.dns"},
-		Environ:    []string{"ACME_DNS_LISTEN=:5353"},
+		EnvAliases: map[string]string{"PICOALIAS_DNS_LISTEN": "listeners.dns"},
+		Environ:    []string{"PICOALIAS_DNS_LISTEN=:5353"},
 	})
 
 	if cfg.Listeners.DNS != ":5353" {
@@ -389,7 +389,7 @@ func TestEnvironmentListsSplitOnCommas(t *testing.T) {
 
 	cfg := mustLoad(t, Options{
 		File:    base,
-		Environ: []string{"ACME_ZONE_NS_NAMES=ns1.example.com, ns2.example.com"},
+		Environ: []string{"PICOALIAS_ZONE_NS_NAMES=ns1.example.com, ns2.example.com"},
 	})
 
 	want := []string{"ns1.example.com", "ns2.example.com"}
@@ -419,7 +419,7 @@ func TestSourcesReportEveryLayerInOrder(t *testing.T) {
 	if !reflect.DeepEqual(kinds, want) {
 		t.Fatalf("source kinds = %v, want %v", kinds, want)
 	}
-	if last := sources[len(sources)-1]; last.Ref != "ACME_*" {
+	if last := sources[len(sources)-1]; last.Ref != "PICOALIAS_*" {
 		t.Errorf("last source = %v, want the environment on top", last)
 	}
 }
@@ -433,7 +433,7 @@ func TestProfilesComeFromTheEnvironmentToo(t *testing.T) {
 	cfg := mustLoad(t, Options{
 		File: base,
 		Lookup: func(name string) (string, bool) {
-			if name == "ACME_PROFILES" {
+			if name == "PICOALIAS_PROFILES" {
 				return "dev", true
 			}
 			return "", false
@@ -491,8 +491,8 @@ func TestInjectingEnvironAloneAlsoInjectsTheLookup(t *testing.T) {
 	})
 
 	cfg, _, err := loadWithSources[loaderTestConfig](Options{Environ: []string{
-		"ACME_CONFIG_FILE=" + base,
-		"ACME_PROFILES=dev",
+		"PICOALIAS_CONFIG_FILE=" + base,
+		"PICOALIAS_PROFILES=dev",
 		"WHO=someone",
 	}})
 	if err != nil {
@@ -503,6 +503,6 @@ func TestInjectingEnvironAloneAlsoInjectsTheLookup(t *testing.T) {
 		t.Errorf("zone.name = %q, want the injected WHO: placeholders read the injected environment", cfg.Zone.Name)
 	}
 	if cfg.Log.Level != "debug" {
-		t.Errorf("log.level = %q, want the overlay named by the injected ACME_PROFILES", cfg.Log.Level)
+		t.Errorf("log.level = %q, want the overlay named by the injected PICOALIAS_PROFILES", cfg.Log.Level)
 	}
 }

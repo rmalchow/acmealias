@@ -1,4 +1,4 @@
-module gitlab-mcww-admin.versioncontrol.io/tools/acmeservice
+module git.rand0m.me/share/picoalias/backend
 
 go 1.26.3
 

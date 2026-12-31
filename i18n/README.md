@@ -1,7 +1,7 @@
-# Texts and languages (acmealias)
+# Texts and languages (picoalias)
 
 Every text a person reads in the admin and console apps lives in this folder, keyed by name. English is the source.
-The rule is picorules `ci-ux.md` section 5 (and `i18n.md` for the reasoning). This file records what acmealias
+The rule is picorules `ci-ux.md` section 5 (and `i18n.md` for the reasoning). This file records what picoalias
 does with it.
 
 ## Layout
@@ -72,14 +72,14 @@ inline `template:` strings of components. Strings in `.ts` code are not scanned 
 
 ## Licence page (D11)
 
-acmealias has no licence or attributions page in its frontend (searched: no `attribution` or `licence` text under
+picoalias has no licence or attributions page in its frontend (searched: no `attribution` or `licence` text under
 `frontend/projects`). Nothing is exempt. If one is added, it stays English, and the reason goes here.
 
 ## Open
 
 - D10, profile language: the owner has not decided. The order above is the provisional default of 5.6 (the saved locale
   before the browser, in signed-in apps). Step 2 is not wired, because no profile locale exists yet.
-- Mail: the authentik templates in `development/authentik/templates/acmealias/` (and the production and examples copies)
+- Mail: the picoidp templates in `development/picoidp/templates/picoalias/` (and the production and examples copies)
   are English only. They are not in this catalogue and were not touched (D10/D11, section 8.3 item 13).
 - Server text: the Go backend's own texts (`server.json` in 5.1) are not in this catalogue yet.
 - Phase 2: the template text of the admin, console and shared screens still holds English literals; the generator fails

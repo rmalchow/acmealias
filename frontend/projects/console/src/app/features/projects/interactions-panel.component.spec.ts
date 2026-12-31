@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { ApiService, Interaction } from '@acme/shared';
+import { ApiService, Interaction } from '@picoalias/shared';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { InteractionsPanelComponent } from './interactions-panel.component';
-import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@acme/shared';
+import { KIT_MESSAGES, SHARED_MESSAGES, provideLocale } from '@picoalias/shared';
 import { CONSOLE_MESSAGES } from '../../messages';
 
 provideLocale(KIT_MESSAGES, SHARED_MESSAGES, CONSOLE_MESSAGES);

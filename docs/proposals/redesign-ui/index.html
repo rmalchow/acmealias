@@ -37,7 +37,7 @@
   <tr><td><a href="staff-accent.html">Staff console: three ways to tell it apart</a></td><td>Amber accent, violet accent, or a dark top bar, each in both themes next to a warning. Violet chosen.</td></tr>
   <tr><td><a href="console.html">Customer console: a project</a></td><td>The busiest screen today, in the new frame: top bar, sidebar, page head, cards, tables, status pills, row actions.</td></tr>
   <tr><td><a href="site.html">Marketing site</a></td><td>Today's claims and sections in the same palette, following the visitor's theme. No glows.</td></tr>
-  <tr><td><a href="sign-in.html">Sign-in page</a></td><td>The target for authentik's <code>custom.css</code>: the console's card and button.</td></tr>
+  <tr><td><a href="sign-in.html">Sign-in page</a></td><td>The target for picoidp's <code>custom.css</code>: the console's card and button.</td></tr>
 </table>
 <p>Each sketch has a System / Light / Dark switch in the corner, and accepts <code>?theme=light</code> or
 <code>?theme=dark</code> in its address. They share <code>sketch.css</code>, which uses the idp's token values so
@@ -46,8 +46,8 @@ the sketches show the port rather than a third idea.</p>
 <h2>Affected services</h2>
 <ul>
   <li><strong>Components:</strong> <code>frontend/projects/{console,admin,shared}</code> (rewritten off ng-zorro);
-    <code>site/src/styles.css</code> and the site's pages (restyled); <code>development/authentik/branding/custom.css</code>
-    and its copy inlined in <code>development/authentik/blueprints/acmeservice.yaml</code> (restyled);
+    <code>site/src/styles.css</code> and the site's pages (restyled); <code>development/idp/seed.py</code>
+    and its copy inlined in <code>development/idp/seed.py</code> (restyled);
     <code>frontend/public/brand/</code> and <code>site/src/brand/</code> (a light-theme variant of the mark).</li>
   <li><strong>Outside this repo:</strong> none. Production and example stacks carry no <code>custom.css</code> today;
     whether they should get one is a question for the sign-in change.</li>
@@ -65,7 +65,7 @@ the sketches show the port rather than a third idea.</p>
 
 <h2>Integration tasks</h2>
 <ul>
-  <li>The marketing site, the consoles and authentik each keep a copy of the colour values today, with no mechanism
+  <li>The marketing site, the consoles and picoidp each keep a copy of the colour values today, with no mechanism
     keeping them in step (<code>brand.less</code> says so). After this proposal there are still three copies, but
     of one palette. A shared token file that all three read is possible and deliberately left for later.</li>
   <li><code>remove-payment-self-host</code> lands first, so the console port does not convert screens that are about to go.</li>
@@ -87,8 +87,8 @@ picture, drawn as a light or dark card like the console's. The copy does not cha
 <a href="site.html">the sketch</a>.</p>
 
 <h3>Sign-in page</h3>
-<p>authentik draws its own markup; <code>custom.css</code> restyles it. It moves to the console's surface, card,
-input and primary button, in both themes. authentik's flow pages honour the browser's colour scheme, so the page
+<p>picoidp draws its own markup; <code>custom.css</code> restyles it. It moves to the console's surface, card,
+input and primary button, in both themes. picoidp's flow pages honour the browser's colour scheme, so the page
 matches the console a person is about to land in. See <a href="sign-in.html">the sketch</a>.</p>
 
 <h3>The staff console</h3>

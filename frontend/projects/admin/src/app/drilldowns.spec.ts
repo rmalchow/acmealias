@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { API_ROOT, KIT_MESSAGES, SHARED_MESSAGES, type StaffChange, type StaffDomain, provideLocale } from '@acme/shared';
+import { API_ROOT, KIT_MESSAGES, SHARED_MESSAGES, type StaffChange, type StaffDomain, provideLocale } from '@picoalias/shared';
 import { StaffChangesComponent, verbOf } from './changes-table.component';
 import { DomainComponent } from './domain.component';
 import { StaffLogComponent } from './staff-log.component';

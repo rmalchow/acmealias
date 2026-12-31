@@ -25,7 +25,7 @@
 <h1>Current information architecture</h1>
 
 <p>
-  This page describes what acmealias does <strong>today</strong>, extracted from the code, before any mock of the
+  This page describes what picoalias does <strong>today</strong>, extracted from the code, before any mock of the
   replacement is drawn. It contains no proposal. There are two Angular applications: the <strong>tenant console</strong>
   (the customer's app, <code>frontend/projects/console</code>) and the <strong>staff console</strong> (the operator's app,
   <code>frontend/projects/admin</code>). Both are built on one shared shell and shared components in
@@ -118,7 +118,7 @@
 <h4>Top bar, left to right</h4>
 <ol>
   <li>Menu button (appears only when there is a side menu, and only useful below 48rem).</li>
-  <li>Mark and wordmark "AcmeAlias" (the light part of the word is "Acme"). It links to <code>/accounts</code>, <strong>the picker, not <code>/projects</code></strong>, per the code comment.</li>
+  <li>Mark and wordmark "PicoAlias" (the light part of the word is "Pico"). It links to <code>/accounts</code>, <strong>the picker, not <code>/projects</code></strong>, per the code comment.</li>
   <li>No badge on the customer console.</li>
   <li>Right-hand group: <strong>account switcher</strong>, then <strong>user menu</strong>.</li>
 </ol>
@@ -150,7 +150,7 @@
 
 <h4>Signed-out screen</h4>
 <p>
-  Shown with <strong>no chrome at all</strong> (no bar, no side menu) when nobody is signed in. It shows the mark, "AcmeAlias", the line "Certificates for domains whose DNS stays where it is.", one button <strong>Log in or sign up</strong>, and the line "You will continue at our sign-in page." The code comment explains why this is a page and not an automatic redirect: a silent redirect to a different host looks like phishing.
+  Shown with <strong>no chrome at all</strong> (no bar, no side menu) when nobody is signed in. It shows the mark, "PicoAlias", the line "Certificates for domains whose DNS stays where it is.", one button <strong>Log in or sign up</strong>, and the line "You will continue at our sign-in page." The code comment explains why this is a page and not an automatic redirect: a silent redirect to a different host looks like phishing.
 </p>
 
 <h4>Session-expired dialog</h4>
@@ -257,7 +257,7 @@
 <h3>2c · The shell</h3>
 <h4>Top bar</h4>
 <ol>
-  <li>The mark and "AcmeAlias", linking to <code>/</code> (which redirects to Domains).</li>
+  <li>The mark and "PicoAlias", linking to <code>/</code> (which redirects to Domains).</li>
   <li>Badge "Staff", in a violet accent that tells the two consoles apart.</li>
   <li>Right-hand group: the user menu only. <strong>There is no account switcher</strong> in the staff app.</li>
 </ol>

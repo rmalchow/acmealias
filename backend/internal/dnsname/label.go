@@ -56,7 +56,7 @@ func GenerateLabel() (string, error) {
 
 // SuggestLabel proposes an alias label for a challenge name:
 // `_acme-challenge.example.com` becomes `example-com`. It is used when
-// ACME_ALIAS_USE_DOMAIN is set; the inventory disambiguates a collision with a
+// PICOALIAS_ALIAS_USE_DOMAIN is set; the inventory disambiguates a collision with a
 // numeric suffix, so this only has to produce something valid and legible.
 func SuggestLabel(challengeName string) string {
 	base := strings.TrimPrefix(strings.ToLower(strings.TrimSuffix(challengeName, ".")), ChallengePrefix)

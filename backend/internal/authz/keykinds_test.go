@@ -3,7 +3,7 @@ package authz
 import (
 	"testing"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // Both kinds of key become grants here and nowhere else (design K1, task 2.2).

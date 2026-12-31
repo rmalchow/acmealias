@@ -18,7 +18,7 @@
      * so the leading "./" pins the library to the workspace root as baseUrl used to.
      */
     "paths": {
-      "@acme/shared": ["./projects/shared/src/public-api.ts"]
+      "@picoalias/shared": ["./projects/shared/src/public-api.ts"]
     },
     "strict": true,
     "noImplicitOverride": true,

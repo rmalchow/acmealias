@@ -6,8 +6,8 @@
 # block consults it, and this is where a name that must resolve to a container
 # and CANNOT be a Docker network alias would go.
 #
-# The dev hostnames — acme-console.localhost, acme-api.localhost,
-# acme-challenge.localhost, keycloak.localhost — are not here. They are
+# The dev hostnames — acme.test.acmealias.org, acme-api.test.acmealias.org,
+# acme-challenge.test.acmealias.org, keycloak.localhost — are not here. They are
 # network aliases on the traefik service in compose.yaml, which Docker's own
 # embedded resolver answers before anything reaches CoreDNS. keycloak.localhost
 # in particular is load-bearing rather than merely convenient: it is the OIDC

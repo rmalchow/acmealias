@@ -9,7 +9,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 func seedUser(t *testing.T, db *gorm.DB, subject string) model.ID {

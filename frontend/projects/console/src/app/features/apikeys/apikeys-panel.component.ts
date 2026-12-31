@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, OnChanges, signal, ChangeDetectionStrategy } from '@angular/core';
-import { apiErrorMessage, ApiKey, ApiKeyCreated, ApiService, CAN_WRITE_KEYS, Dialogs, HelpHintComponent, LBNode, may, NOT_PERMITTED, Project, Tooltip, TranslatePipe } from '@acme/shared';
+import { apiErrorMessage, ApiKey, ApiKeyCreated, ApiService, CAN_WRITE_KEYS, Dialogs, HelpHintComponent, LBNode, may, NOT_PERMITTED, Project, Tooltip, TranslatePipe } from '@picoalias/shared';
 import { Icon } from '@pico/pico-uikit';
 import { ApiKeyRowLike, ApiKeyTable } from './api-key-table';
 import { openApiKeyCreateModal } from './apikey-create.modal';

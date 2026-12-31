@@ -10,8 +10,8 @@ import (
 	"github.com/labstack/echo/v4"
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/authz"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/authz"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // The instance theme of the staff console (staff theming). The shape follows
@@ -24,9 +24,9 @@ import (
 // other writes of the staff tree.
 
 const (
-	themeFactoryWordmark = "AcmeAlias"
+	themeFactoryWordmark = "PicoAlias"
 	// themeFactoryAccent is the mint of the logo mark (redesign-ui palette, dark theme).
-	themeFactoryAccent = "#55ffdd"
+	themeFactoryAccent = "#0b5cad"
 	themeMaxWordmark   = 60
 	themeMaxLogoBytes  = 2 << 20
 	themeLogoURL       = "/api/admin/theme/logo"

@@ -12,11 +12,12 @@ package config
 //  2. the base file, config.yaml by convention;
 //  3. one overlay file per active profile (config-<profile>.yaml), in the
 //     order the profiles were activated;
-//  4. environment variables, ACME_*.
+//  4. environment variables, PICOALIAS_* (PICOALIAS_* still read, with a warning;
+//     see legacy_env.go).
 //
 // The environment sits on top, not underneath. That is what makes this a
-// migration rather than a cutover: a deployment configured entirely by ACME_*
-// keeps behaving exactly as it did, because its variables still win over
+// migration rather than a cutover: a deployment configured entirely by the old
+// PICOALIAS_* names keeps behaving exactly as it did, because its variables still win over
 // everything the files say — and it is also how a container platform expects to
 // work, where the `env:` block is the last word.
 //
@@ -27,7 +28,7 @@ package config
 // What the portal has and this does not: the shared APP_ prefix and the
 // per-service prefix layered beneath it. That machinery exists to let one
 // setting apply across fourteen services; this repository ships one binary, so
-// there is one prefix, ACME_ (G6).
+// there is one prefix, PICOALIAS_ (G6).
 
 import (
 	"fmt"
@@ -47,7 +48,7 @@ import (
 // EnvPrefix is the one environment prefix this service reads. The portal
 // derives its prefix per service and overlays a shared APP_ beneath it; here
 // there is nothing to layer (G6).
-const EnvPrefix = "ACME_"
+const EnvPrefix = "PICOALIAS_"
 
 // DefaultFile is the base config file looked up when none is configured.
 const DefaultFile = "config.yaml"
@@ -56,13 +57,13 @@ const DefaultFile = "config.yaml"
 type LookupFunc func(string) (string, bool)
 
 // Options controls a single load. The zero value is usable: it reads
-// ./config.yaml, or whatever ACME_CONFIG_FILE names, and overlays ACME_*.
+// ./config.yaml, or whatever PICOALIAS_CONFIG_FILE names, and overlays PICOALIAS_*.
 type Options struct {
-	// File is the base config file. When empty, ACME_CONFIG_FILE is
+	// File is the base config file. When empty, PICOALIAS_CONFIG_FILE is
 	// consulted, then CONFIG_FILE, then DefaultFile.
 	File string
 
-	// Profiles are activated ahead of any named by ACME_PROFILES.
+	// Profiles are activated ahead of any named by PICOALIAS_PROFILES.
 	Profiles []string
 
 	// Defaults are applied before every other source, after the defaults
@@ -71,7 +72,7 @@ type Options struct {
 
 	// EnvAliases maps a full environment variable name onto a dotted config
 	// path, for the variables whose names do not decompose into their own
-	// path. ACME_SOA_PRIMARY_NS predates the grouping of G7 and lives at
+	// path. PICOALIAS_SOA_PRIMARY_NS predates the grouping of G7 and lives at
 	// zone.soa_primary_ns; nothing in the name says so, and G5 forbids
 	// guessing. An alias is consulted before the schema, so renaming nothing
 	// (G5) costs one table entry rather than a new variable.
@@ -173,7 +174,7 @@ func loadWithSources[T any](opts Options) (*T, []Source, error) {
 			//
 			// The portal only fails for a path passed programmatically; a path
 			// named by CONFIG_FILE slipped through. "Explicitly configured"
-			// covers both here — an operator who set ACME_CONFIG_FILE has
+			// covers both here — an operator who set PICOALIAS_CONFIG_FILE has
 			// stated an intention just as plainly.
 			return nil, nil, fmt.Errorf("config: file %q not found", path)
 		}
@@ -223,8 +224,8 @@ func loadWithSources[T any](opts Options) (*T, []Source, error) {
 
 // normalize fills in the environment the load reads. Environ and Lookup are
 // two views of ONE environment, not two independent knobs: Environ is the
-// overlay of ACME_* variables, Lookup resolves file placeholders and decides
-// which files are read at all (ACME_CONFIG_FILE, ACME_PROFILES).
+// overlay of PICOALIAS_* variables, Lookup resolves file placeholders and decides
+// which files are read at all (PICOALIAS_CONFIG_FILE, PICOALIAS_PROFILES).
 //
 // Defaulting them independently is what this avoids. A caller that injected
 // only Environ used to get its placeholders, its base file and its profiles
@@ -246,6 +247,11 @@ func (o *Options) normalize() {
 	if o.Environ == nil {
 		o.Environ = os.Environ()
 	}
+	// The legacy ACME_ names are translated last, after the raw lookup has been
+	// built from the environment as given, so a placeholder naming ACME_ directly
+	// still resolves against the variable the operator set.
+	o.Lookup = withLegacyLookup(o.Lookup)
+	o.Environ = translateLegacyEnv(o.Environ)
 }
 
 // lookupFrom turns a "K=V" environment into a LookupFunc. Later entries win,
@@ -281,7 +287,7 @@ func (o *Options) baseFile() (path string, explicit bool) {
 }
 
 // activeProfiles merges explicitly passed profiles with those named by
-// ACME_PROFILES, keeping activation order and dropping duplicates. The order
+// PICOALIAS_PROFILES, keeping activation order and dropping duplicates. The order
 // matters: overlays apply in it, so the last profile named wins.
 func (o *Options) activeProfiles() []string {
 	raw := append([]string(nil), o.Profiles...)
@@ -308,8 +314,8 @@ func splitProfiles(v string) []string {
 	})
 }
 
-// profileFile turns /etc/acmeservice/config.yaml + "staging" into
-// /etc/acmeservice/config-staging.yaml.
+// profileFile turns /etc/picoalias/config.yaml + "staging" into
+// /etc/picoalias/config-staging.yaml.
 func profileFile(base, profile string) string {
 	ext := filepath.Ext(base)
 	return strings.TrimSuffix(base, ext) + "-" + profile + ext
@@ -356,7 +362,7 @@ func (m mapProvider) ReadBytes() ([]byte, error) {
 // from a parsed layer, so that they do not overwrite the layer beneath.
 //
 // This is what makes an unresolved placeholder fall through rather than erase.
-// `name: "${ACME_ZONE}"` with the variable unset expands to `name: ""`, and the
+// `name: "${PICOALIAS_ZONE}"` with the variable unset expands to `name: ""`, and the
 // quoting is not optional (G2, task 3.2), so it is an empty STRING and not a
 // null: merged as-is it replaces the base file's zone name with nothing, and
 // the operator sees a value they never set and cannot find in any file. The
@@ -367,7 +373,7 @@ func (m mapProvider) ReadBytes() ([]byte, error) {
 // reason (see envProvider): empty means unset. The cost is symmetric too — a
 // file cannot blank out a non-empty value from the layer beneath it, and has
 // to state the replacement instead. That was already true of every setting
-// with an ACME_* binding, since typeCheck resets an empty one to its default,
+// with an PICOALIAS_* binding, since typeCheck resets an empty one to its default,
 // so this makes the rule uniform rather than introducing it.
 //
 // Rejected: keeping the empty value and having typeCheck restore the default.
@@ -427,8 +433,8 @@ func (e *envProvider) Read() (map[string]any, error) {
 		// That is what the old loader did for every setting it read — it
 		// tested `!ok || v == ""` on every one — and it is what compose does
 		// to a variable it cannot interpolate, so the alternative silently
-		// flips ACME_MIGRATE_ON_START from true to false and
-		// ACME_OIDC_GROUPS_CLAIM from "groups" to nothing on a stack whose
+		// flips PICOALIAS_MIGRATE_ON_START from true to false and
+		// PICOALIAS_OIDC_GROUPS_CLAIM from "groups" to nothing on a stack whose
 		// .env has a blank line in it.
 		//
 		// The cost is a documented hole in "the environment is the last word"
@@ -449,7 +455,7 @@ func (e *envProvider) Read() (map[string]any, error) {
 }
 
 // splitList reads a comma-separated environment value as a list, because that
-// is what ACME_NS_NAMES and ACME_TRUSTED_PROXY_CIDRS have always meant and G5
+// is what PICOALIAS_NS_NAMES and PICOALIAS_TRUSTED_PROXY_CIDRS have always meant and G5
 // renames nothing. Leaving it to the unmarshaller would not do: mapstructure's
 // weak typing wraps a string in a one-element slice, so "a,b" would become the
 // single nameserver "a,b" and the deployment would answer with a name nobody
@@ -488,17 +494,17 @@ func (s *schema) envMapper(prefix string, aliases map[string]string) func(string
 		}
 
 		// Canonical form: the whole name, underscores and all, matched against
-		// the schema. It never guesses where to split — ACME_SOA_PRIMARY_NS
+		// the schema. It never guesses where to split — PICOALIAS_SOA_PRIMARY_NS
 		// could split four ways and only one is a path that exists (G5).
 		//
 		// A block is not a match, though it is in the schema: an environment
 		// value is always a scalar, so a variable landing on a whole block —
-		// ACME_STAFF, ACME_LOG, anything that happens to be named after one of
+		// PICOALIAS_STAFF, PICOALIAS_LOG, anything that happens to be named after one of
 		// G7's eight — can only produce `'staff' expected a map, got 'string'`
 		// and abort the load. Refusing to start over a variable this service
 		// does not have is the worst of the three available behaviours; the
 		// alias table is where a variable that really does mean a block, as
-		// ACME_ZONE means zone.name, says so.
+		// PICOALIAS_ZONE means zone.name, says so.
 		if key, ok := s.flat[rest]; ok && !s.blocks[key] {
 			return key
 		}
@@ -568,7 +574,7 @@ type schema struct {
 // buildSchema derives the key schema of T by reflection over `koanf` tags.
 // Deriving it from the struct — rather than from whatever a YAML file happens
 // to contain — is what lets environment variables map back onto keys whose own
-// names contain underscores (ACME_OIDC_GROUPS_CLAIM → oidc.groups_claim).
+// names contain underscores (PICOALIAS_OIDC_GROUPS_CLAIM → oidc.groups_claim).
 func buildSchema(t reflect.Type) *schema {
 	s := &schema{
 		flat:    map[string]string{},
