@@ -13,8 +13,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { 'aria-hidden': 'true', '[style.height]': 'size()' },
   styles: `
-    /* A square as high as the bar, or as the bar sets it (--pico-alias-mark-height, the top bar's smaller mark); the mark centred in it at 71% width. */
-    :host { display: flex; flex: none; align-items: center; justify-content: center; height: var(--pico-alias-mark-height, var(--topbar-height)); aspect-ratio: 1; color: var(--brand-ink, var(--color-primary)); }
+    /* The same footprint as PicoIDP's mark: a square the height of the bar, the mark centred in it at 71% width. */
+    :host { display: flex; flex: none; align-items: center; justify-content: center; height: var(--topbar-height); aspect-ratio: 1; color: var(--brand-ink, var(--color-primary)); }
     svg { display: block; width: 71%; height: auto; }
   `,
   template: `
