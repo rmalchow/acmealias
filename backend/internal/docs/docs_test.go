@@ -4,6 +4,8 @@ import (
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -97,5 +99,25 @@ func TestWithoutBuild(t *testing.T) {
 		if w := get(h, "GET", path); w.Code != 503 {
 			t.Errorf("%s: %d", path, w.Code)
 		}
+	}
+}
+
+func TestExport(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "out")
+	n, err := Export(built, dir)
+	if err != nil || n != len(built) {
+		t.Fatalf("Export = %d, %v; want %d files", n, err, len(built))
+	}
+	for name, f := range built {
+		got, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(name)))
+		if err != nil || string(got) != string(f.Data) {
+			t.Errorf("%s: %q, %v", name, got, err)
+		}
+	}
+	if _, err := Export(built, dir); err == nil {
+		t.Error("a non-empty folder was written to")
+	}
+	if _, err := Export(fstest.MapFS{".gitkeep": {}}, filepath.Join(t.TempDir(), "x")); err == nil {
+		t.Error("an empty build was exported")
 	}
 }

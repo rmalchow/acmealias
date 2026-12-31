@@ -6,8 +6,12 @@ package docs
 
 import (
 	"embed"
+	"errors"
+	"fmt"
 	"io/fs"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"git.rand0m.me/share/picoalias/backend/internal/embedded"
@@ -117,4 +121,35 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.fail(w, r, http.StatusNotFound)
+}
+
+// Export writes the website to dir as plain files, in the structure it is embedded in: the page
+// for /docs/runners/ becomes dir/runners/index.html, the same file the server answers with. dir is
+// created, and must be empty or absent; it returns how many files were written.
+func Export(build fs.FS, dir string) (int, error) {
+	if _, err := fs.Stat(build, "index.html"); err != nil {
+		return 0, errors.New("this binary has no documentation built into it")
+	}
+	if entries, err := os.ReadDir(dir); err == nil && len(entries) > 0 {
+		return 0, fmt.Errorf("%s is not empty", dir)
+	} else if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return 0, err
+	}
+	n := 0
+	err := fs.WalkDir(build, ".", func(name string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(dir, filepath.FromSlash(name))
+		if d.IsDir() {
+			return os.MkdirAll(target, 0o755)
+		}
+		b, err := fs.ReadFile(build, name)
+		if err != nil {
+			return err
+		}
+		n++
+		return os.WriteFile(target, b, 0o644)
+	})
+	return n, err
 }

@@ -10,6 +10,7 @@ import (
 
 	"git.rand0m.me/share/picoalias/backend/internal/adminctl"
 	"git.rand0m.me/share/picoalias/backend/internal/config"
+	"git.rand0m.me/share/picoalias/backend/internal/docs"
 	"git.rand0m.me/share/picoalias/backend/internal/model"
 	"git.rand0m.me/share/picoalias/backend/internal/store"
 	"git.rand0m.me/share/picoalias/backend/internal/version"
@@ -34,6 +35,8 @@ func run(args []string) int {
 		return cmdMigrate(args[1:])
 	case "adminctl":
 		return cmdAdminctl(args[1:])
+	case "docs":
+		return cmdDocs(args[1:])
 	case "-h", "-help", "--help", "help":
 		usage()
 		return 0
@@ -49,6 +52,7 @@ func usage() {
   picoalias [serve]
   picoalias version
   picoalias migrate up|down|version
+  picoalias docs export DIR
   picoalias adminctl account create --slug S --name N --owner SUBJECT
   picoalias adminctl --account SLUG <noun> <verb> ...
 
@@ -346,4 +350,20 @@ func (g *grantFlag) String() string {
 func (g *grantFlag) Set(v string) error {
 	*g = append(*g, adminctl.GrantSpec(v))
 	return nil
+}
+
+// cmdDocs writes the documentation built into this binary to a folder, as plain files. It needs no
+// configuration, no database and no network: it does not start the server.
+func cmdDocs(args []string) int {
+	if len(args) != 2 || args[0] != "export" {
+		fmt.Fprintln(os.Stderr, "usage: picoalias docs export DIR")
+		return 2
+	}
+	n, err := docs.Export(docs.Build(), args[1])
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "picoalias docs export:", err)
+		return 1
+	}
+	fmt.Printf("wrote %d files to %s\n", n, args[1])
+	return 0
 }
