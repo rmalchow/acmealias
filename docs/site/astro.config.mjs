@@ -1,31 +1,32 @@
 // @ts-check
-// The website of docs/public, served by picoalias at /docs/ (backend/internal/docs). It is written to where the server
-// embeds it. The pages hold no script and no style of their own, because the server forbids both there.
-import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+// The documentation site (openspec docs-site, docs-users-folder design). Static output under /docs, written into
+// backend/internal/docs/dist/site, which the idp binary embeds. Nothing inline: the idp serves /docs with a CSP that
+// allows no script and no inline style (docs-site design.md Decision 6). The pages are read from docs/public, where
+// every page is a file of its own; check.mjs holds what must hold for them.
+import { rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, passthroughImageService } from 'astro/config';
+import { finish, readSources } from './check.mjs';
+import { indexSite } from './search.mjs';
 
-// A link to another guide is written as its file name, `installation.md#upgrades`, and leads to /docs/installation/#upgrades.
-// The overview, README.md, is /docs/. Other links, and links within a page, are left as they are.
-async function relinkIn(folder) {
-  for (const entry of await readdir(folder, { withFileTypes: true })) {
-    const path = join(folder, entry.name);
-    if (entry.isDirectory()) await relinkIn(path);
-    else if (entry.name.endsWith('.html')) {
-      const html = await readFile(path, 'utf8');
-      const out = html.replace(/(<a\s[^>]*?href=")([A-Za-z0-9-]+)\.md(#[^"]*)?"/g, (_, before, id, place = '') =>
-        `${before}${id === 'README' ? '/docs/' : `/docs/${id}/`}${place}"`);
-      if (out !== html) await writeFile(path, out);
-    }
-  }
-}
+const users = fileURLToPath(new URL('../public/', import.meta.url));
+const shots = fileURLToPath(new URL('./shots.json', import.meta.url));
 
 /** @type {import('astro').AstroIntegration} */
-const relink = {
+const checked = {
   name: 'picoalias-docs',
   hooks: {
-    'astro:build:done': async ({ dir }) => relinkIn(fileURLToPath(dir)),
+    'astro:build:done': async ({ dir, logger }) => {
+      const { pages, bytes, mistakes } = await finish(fileURLToPath(dir), await readSources(users, shots));
+      if (mistakes.length) {
+        await rm(dir, { recursive: true }); // or the next server would have it inside
+        throw new Error(`the documentation has mistakes:\n  ${mistakes.join('\n  ')}`);
+      }
+      logger.info(`${pages} pages, ${Math.round(bytes / 1024)} KB`);
+      // After the checks: an index of a site that failed them would be an index of mistakes.
+      const indexed = await indexSite(fileURLToPath(dir));
+      logger.info(`search index: ${indexed} pages`);
+    },
   },
 };
 
@@ -35,10 +36,15 @@ export default defineConfig({
   build: { format: 'directory', inlineStylesheets: 'never' },
   // Colours in code would be styles of their own.
   markdown: { syntaxHighlight: false },
+  // Pictures are stored in their final size; no image service is needed, and the pages' own are not converted.
   image: { service: passthroughImageService() },
-  integrations: [relink],
+  integrations: [checked],
   devToolbar: { enabled: false },
   vite: {
+    // A small picture inlined as a data: address would be blocked by the policy (img-src 'self').
     build: { assetsInlineLimit: 0 },
+    // astro dev runs behind Traefik, which routes /docs (and Vite's own paths) to it: the HMR socket must live under
+    // /docs too. The pages and their pictures live outside the project (../public): dev serves them from there only.
+    server: { ws: { path: '/docs/__hmr' }, fs: { allow: ['.', '../public'] } },
   },
 });
