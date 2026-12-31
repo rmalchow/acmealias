@@ -1,4 +1,4 @@
-# AcmeAlias — five hostnames, three backends.
+# PicoAlias — four hostnames, two backends.
 #
 # The stack is /docker/acme. Everything below reaches it on 127.0.0.1, which is
 # where the compose file publishes it; the one port that is NOT here is 53, which
@@ -7,55 +7,50 @@
 # it.
 #
 # ONE CERTIFICATE FOR ALL OF THEM, requested as a wildcard the way auth.yml does
-# it. The resolver is DNS-01 against IONOS (see traefik.yml), so acmealias.com
+# it. The resolver is DNS-01 against IONOS (see traefik.yml), so picoalias.com
 # must be reachable with the IONOS_API_KEY this traefik already carries — if that
 # key is scoped to rand0m.me alone, every router below fails to get a
 # certificate, and the symptom is a TLS handshake error rather than a 404.
 http:
   routers:
-    # The marketing site, and where signing out lands.
-    acme-www:
-      rule: Host(`www.acmealias.com`) || Host(`acmealias.com`)
+    # The customer console, and where signing out lands. It carries the one
+    # certificate for all the names: the anchor is defined here now that the
+    # marketing site's router, which held it, is gone.
+    acme-console:
+      rule: Host(`console.picoalias.com`)
       entrypoints: https
       tls: &acme-tls
         certResolver: letsEncrypt
         domains:
-          - main: "acmealias.com"
+          - main: "picoalias.com"
             sans:
-              - "*.acmealias.com"
-      service: acme-site
-
-    # The customer console.
-    acme-console:
-      rule: Host(`console.acmealias.com`)
-      entrypoints: https
-      tls: *acme-tls
+              - "*.picoalias.com"
       service: acme-app
 
     # The challenge API. THIS IS THE NAME IN EVERY CUSTOMER'S ACME CLIENT
     # CONFIG — acme-dns `/update` and lego's httpreq both point at it — so it is
     # the most expensive hostname here to ever rename.
     acme-api:
-      rule: Host(`api.acmealias.com`)
+      rule: Host(`api.picoalias.com`)
       entrypoints: https
       tls: *acme-tls
       service: acme-app
 
     # The staff console. The service serves it under /api/admin, signs staff in
-    # through their own authentik application and admits only acmealias-admins; restricting
+    # through their own picoidp application and admits only acmealias-admins; restricting
     # it further at the ingress is `public-edition` U7 and is not done here yet.
     acme-admin:
-      rule: Host(`admin.acmealias.com`)
+      rule: Host(`admin.picoalias.com`)
       entrypoints: https
       tls: *acme-tls
       service: acme-app
 
     # The identity provider.
     acme-auth:
-      rule: Host(`auth.acmealias.com`)
+      rule: Host(`auth.picoalias.com`)
       entrypoints: https
       tls: *acme-tls
-      service: acme-authentik
+      service: acme-picoidp
 
   services:
     # One backend for three hostnames: the service serves the console, the
@@ -68,12 +63,7 @@ http:
         servers:
           - url: "http://127.0.0.1:18080"
 
-    acme-site:
-      loadBalancer:
-        servers:
-          - url: "http://127.0.0.1:18081"
-
-    acme-authentik:
+    acme-picoidp:
       loadBalancer:
         servers:
           - url: "http://127.0.0.1:18000"

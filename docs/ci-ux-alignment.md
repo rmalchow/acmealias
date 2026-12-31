@@ -1,4 +1,4 @@
-# CI/UX alignment: acmealias
+# CI/UX alignment: picoalias
 
 Branch `ci-ux-align` (from `37e549f`). Guideline: `picorules/ci-ux.md`. Nothing here touches picorules, picogit or picoidp.
 
@@ -40,7 +40,7 @@ Partly done. Builds, unit tests, lint, the i18n check and the Go tests pass. The
 
 ## Decision changed from the brief
 
-- Storage key kept as `acme.theme` (guideline 2.4.3 names it). The brief said `acmealias.theme`. One-line change in `theme.ts` and `theme.js` if the owner prefers the other name.
+- Storage key kept as `acme.theme` (guideline 2.4.3 names it). The brief said `picoalias.theme`. One-line change in `theme.ts` and `theme.js` if the owner prefers the other name.
 - Account accent: the customer console keeps the kit's default blue. The guideline's `#b5672e` accent gives white text on the fill 4.25:1, below 4.5:1. Owner call.
 
 ## Behaviour and copy changes to review
@@ -57,7 +57,7 @@ Partly done. Builds, unit tests, lint, the i18n check and the Go tests pass. The
 1. **Token check C4 (537 hits) and C5 (156 hits):** the names of app-only classes (`.who`, `.side`, `.identity`, ...) need an app prefix, and duplicate definitions across components need merging. Not done (about 700 edits, too much risk for a blind pass). The gate fails until this is done.
 2. **C1 drift check against picorules:** not implemented. It would need a shared file, which the owner ruled out.
 3. **Not implemented:** C7 contrast computed from the token file, C8 target sizes, C9 page check, C10 kit reference page, C11 stylelint (no new dependencies allowed).
-4. **Authentik mail templates** (`development/authentik/templates/acmealias/`): English only, not touched (D10/D11, section 8.3 item 13).
+4. **Picoidp mail templates** (`development/picoidp/templates/picoalias/`): English only, not touched (D10/D11, section 8.3 item 13).
 5. **Server text** (Go backend) is not catalogued.
 6. **Profile language (D10):** the saved-locale step of section 5.6 is not wired.
 7. **Outgoing `?theme=`** (passing the pick to another app) not implemented; no such link exists in this app.

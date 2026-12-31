@@ -19,7 +19,7 @@ Where D1–D5 below say "the default in source", read "the VERSION file".
 The release mechanics are picogit's (`/home/rm/Git/git.rand0m.me/share/picogit`, commit `f6098df`).
 That repository already runs the same shape: a `version` package with a `var Version` default, a
 `VERSION` build argument, a CI check that the image reports its own version, and tag-based
-retagging. This change applies that pattern to acmealias. Where the two differ, the difference is
+retagging. This change applies that pattern to picoalias. Where the two differ, the difference is
 listed under Decisions.
 
 Terms used below (explained in proposal.md): SemVer, build metadata, `-ldflags -X`, retagging.
@@ -28,12 +28,12 @@ Terms used below (explained in proposal.md): SemVer, build metadata, `-ldflags -
 
 **Goals**
 
-- The binary reports `acmeservice <version>` and the image's tags and its reported version agree.
+- The binary reports `picoalias <version>` and the image's tags and its reported version agree.
 - A tag cannot publish a version that the image does not report.
 
 **Non-Goals**
 
-- Versioning `acmesite`, the frontend bundle, or the API paths.
+- Versioning `picoalias`, the frontend bundle, or the API paths.
 - Automatic release notes.
 
 ## Decisions
@@ -46,7 +46,7 @@ declare `var version = "dev"`; that moves here.
 Why a package: `-ldflags -X` needs the full import path of the variable, and a package-level variable
 in `main` has an import path that changes if the command is moved. A leaf package with no imports
 gives the path a fixed home. The import path in the build flag is
-`gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/version.Version`, which is what
+`git.rand0m.me/share/picoalias/backend/internal/version.Version`, which is what
 `go.mod` says the module is called.
 
 Why `0.1.0` and not `dev`: a binary that reports `dev` cannot be told apart from a local build. The
@@ -62,7 +62,7 @@ When the argument is empty, the flag is omitted and the default is linked in. A 
 Why optional, not required: a required argument breaks every local build and every build by anyone
 who has not read the CI file. The check that matters is in CI (D4, D5), where the value is known.
 
-### D3. `acmeservice version` is a subcommand that needs no configuration
+### D3. `picoalias version` is a subcommand that needs no configuration
 
 `cli.go` dispatches `version` next to `serve`, `migrate` and `adminctl`. It prints one line and exits
 0 before `config.Load()` runs.
@@ -72,7 +72,7 @@ the binary, and CI runs `docker run --rm IMAGE version`. A flag would need a par
 dispatch. Why before config: `serve` refuses to start without a database and an identity provider,
 and `version` must work on a machine that has neither.
 
-Output is exactly `acmeservice <version>`, with one space and no trailing text. CI compares strings,
+Output is exactly `picoalias <version>`, with one space and no trailing text. CI compares strings,
 so the format is part of the contract.
 
 ### D4. Main builds stamp `<default>+<sha8>` and check it before pushing
@@ -80,19 +80,19 @@ so the format is part of the contract.
 The `image` job in `.forgejo/workflows/ci.yml` reads the default with
 `sed -n 's/^var Version = "\(.*\)"$/\1/p'`, so the file's line format is part of the contract too.
 It builds with `--build-arg VERSION=<default>+<sha8>`, runs the image with `version`, and pushes only
-when the output is `acmeservice <default>+<sha8>`.
+when the output is `picoalias <default>+<sha8>`.
 
 Worked example: the default is `0.1.0` and the commit is `b585e5b4…`. The build argument is
-`0.1.0+b585e5b4`. The image reports `acmeservice 0.1.0+b585e5b4`. A build that reports
-`acmeservice 0.1.0` (because the argument was dropped) fails before the push.
+`0.1.0+b585e5b4`. The image reports `picoalias 0.1.0+b585e5b4`. A build that reports
+`picoalias 0.1.0` (because the argument was dropped) fails before the push.
 
-`acmesite` stays in the matrix without a stamp; the `if` in the job skips the version steps for it.
+`picoalias` stays in the matrix without a stamp; the `if` in the job skips the version steps for it.
 
 ### D5. Release tags check the commit's image and retag it
 
 The `release` job requires the tag to match `v[0-9]+.[0-9]+.[0-9]+`. It then pulls
-`git.rand0m.me/share/acmealias:<sha8>` for the tagged commit, runs `version`, and requires
-`acmeservice <X.Y.Z>+<sha8>`. Only after that does it run the existing `imagetools create`, which
+`git.rand0m.me/share/picoalias:<sha8>` for the tagged commit, runs `version`, and requires
+`picoalias <X.Y.Z>+<sha8>`. Only after that does it run the existing `imagetools create`, which
 gives the same bytes the names `:X.Y.Z`, `:<sha8>` and `:latest` in Harbor.
 
 Why check on the tag and not trust main: main's build stamped whatever the default was at that

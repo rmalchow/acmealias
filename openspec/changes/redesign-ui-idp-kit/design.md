@@ -1,13 +1,13 @@
 ## Context
 
-The proposal explains why acmealias's two consoles leave ng-zorro and take on the look and build
+The proposal explains why picoalias's two consoles leave ng-zorro and take on the look and build
 approach of the owner's identity provider, `../idp`. This document explains how. It is written for
 someone who knows neither codebase, so every term is explained where it first appears, and each
 decision records what was turned down as well as what was chosen.
 
 ### The two codebases, side by side
 
-| | acmealias today | idp (the reference) |
+| | picoalias today | idp (the reference) |
 | --- | --- | --- |
 | Angular | 19.2, with zone.js | 22.3, zoneless |
 | Components | ng-zorro-antd 19.3 | own kit, `frontend/projects/kit/src`, ~1,300 lines |
@@ -26,7 +26,7 @@ Two terms recur below:
   browser API that can be asynchronous (timers, events, `fetch`) and re-rendering after each one.
   "Zoneless" drops the patching and re-renders only when a **signal** that a template reads changes.
   A signal is a value holder that tells its readers when it changes (`count = signal(0)`, read as
-  `count()`). acmealias's newer components already keep their state in signals. The older ones and
+  `count()`). picoalias's newer components already keep their state in signals. The older ones and
   several specs (`fakeAsync`/`tick`, which control zone.js's notion of time) still rely on zone.js.
 - **Server paging.** A list screen asks the API for one page (`GET /api/v1/projects?limit=25&offset=50&q=web`)
   and reads the total from the `X-Total-Count` header. The spec requires this ("Every list in the
@@ -66,14 +66,14 @@ From `openspec/specs/admin-console/spec.md`, none of which this change relaxes:
 - **Changing flows, wording or information architecture.** The routes, the screens, which modal
   opens from where and what each says all stay. Where the new frame forces a placement (navigation
   moving from a row under the bar into a sidebar), only the placement changes.
-- **The marketing site (`site/`) and the authentik sign-in page.** They go the same calm way, but
+- **The marketing site (`site/`) and the picoidp sign-in page.** They go the same calm way, but
   in their own change, `calm-outward-surfaces` (see `docs/proposals/redesign-ui/changes.html`). Both
   are hand-written CSS with no ng-zorro and nothing in common with this port's code. They only need
   this change's token values (D8), so they are reviewed and archived separately.
 - **Sharing code with the idp at build time.** See D1.
 - **Replacing template-driven forms with signal-bound native inputs**, as the idp does. See D6.
 - **Search in the top bar.** The idp's live search exists because its directory is one big object
-  space. acmealias's lists each have their own filter, and nothing asks for a global one.
+  space. picoalias's lists each have their own filter, and nothing asks for a global one.
 
 ## Decisions
 
@@ -81,11 +81,11 @@ From `openspec/specs/admin-console/spec.md`, none of which this change relaxes:
 
 The idp's kit is the starting point, file by file: the tokens, base and form stylesheets, and
 `Icon`, `Toggle`, `Theme`, `Dismiss`, `UserMenu` and `TopBar`. It is copied, renamed from the `idp`
-prefix to acmealias's `app` prefix, and then owned here. It sits under the existing `shared` project
-and is imported through the existing `@acme/shared` path alias, so a screen writes:
+prefix to picoalias's `app` prefix, and then owned here. It sits under the existing `shared` project
+and is imported through the existing `@picoalias/shared` path alias, so a screen writes:
 
 ```ts
-import { Icon, Dialogs, Pager, Field } from '@acme/shared';
+import { Icon, Dialogs, Pager, Field } from '@picoalias/shared';
 ```
 
 and an app's `styles.scss` writes:
@@ -99,24 +99,24 @@ the idp does.
 
 The idp's kit hard-codes idp specifics, and the copy fixes them on the way in:
 
-| idp kit | acmealias kit |
+| idp kit | picoalias kit |
 | --- | --- |
-| `Footer` says "PicoIDP" and links GitHub | no footer: acmealias has none today and the spec asks for none |
+| `Footer` says "PicoIDP" and links GitHub | no footer: picoalias has none today and the spec asks for none |
 | `UserMenu` items: Administration, My profile, theme, Sign out (link to `/logout`) | display name and the roles held in the selected account (as the current dropdown shows), the theme item, and Sign out calling `session.signOut()` |
-| `http.ts` sends a 401 to `/login?return=…` | dropped: acmealias's `auth.interceptor.ts` and the session-expired dialog already handle a 401 |
+| `http.ts` sends a 401 to `/login?return=…` | dropped: picoalias's `auth.interceptor.ts` and the session-expired dialog already handle a 401 |
 | `Theme` stores under `idp.theme` and passes `?theme=` between hosts | stores under `acme.theme` and does not pass the theme between hosts (the customer and staff consoles are separate products for separate people) |
-| `Brand` falls back to the PicoIDP mark | `BrandMark`: the acmealias mark from `public/brand/logo.svg`, inlined (see D9) |
+| `Brand` falls back to the PicoIDP mark | `BrandMark`: the picoalias mark from `public/brand/logo.svg`, inlined (see D9) |
 
 **Rejected: publish the idp's kit as an npm package, or pull it in as a git submodule.** That
 would keep the two in step for free. But the two products would then share a release cycle: a kit
-change made for the idp's directory screens would land on acmealias's next `npm update`, and a fix
+change made for the idp's directory screens would land on picoalias's next `npm update`, and a fix
 needed here would wait for an idp release. Two personal projects with one maintainer do not need
 that coupling. Copying 1,300 lines once is cheaper than versioning them forever. If the copies drift
 far enough to matter, extracting a package later is still possible, and by then the shared part will
 be known rather than guessed.
 
 **Rejected: import the idp's kit by relative path** (`../../idp/frontend/projects/kit`). It breaks
-the Docker build, which sees only this repository, and it makes acmealias unbuildable for anyone
+the Docker build, which sees only this repository, and it makes picoalias unbuildable for anyone
 without a second checkout next to it.
 
 ### D2. Upgrade Angular to 22 first, under ng-zorro. Then port. Go zoneless last.
@@ -251,7 +251,7 @@ only mouse users.
 
 ### D5. Lists stay tables. A `Pager` and an offset `Paging` replace `nz-table`'s paging.
 
-The idp draws its lists as `<ul class="rows">` that turn into a CSS grid on wide screens. acmealias's
+The idp draws its lists as `<ul class="rows">` that turn into a CSS grid on wide screens. picoalias's
 lists are tabular: an audit entry has a time, an actor, an action, a project and a detail. A DNS record
 has a type, a name, a value and a state, and the reader scans down a column to compare. A native
 `<table>` with `<th scope="col">` gives screen readers the column header for each cell for free. So
@@ -261,7 +261,7 @@ wraps every table in `.kit-table-scroll`, which scrolls sideways below 48rem (th
 narrow-screen requirement).
 
 Paging moves out of the table into a class, adapted from the idp's `Paging<T>` (`paging.ts`). The idp
-pages with a **cursor**, an opaque "continue after this item" token. acmealias's API pages with
+pages with a **cursor**, an opaque "continue after this item" token. picoalias's API pages with
 **offset**: "skip 50, take 25", which allows jumping to page 4 directly. So the kit's `OffsetPaging<T>`
 keeps signals `items`, `total`, `page`, `size`, `loading` and `error`, builds `limit`/`offset` and
 reads `X-Total-Count`. Like the idp's, it drops a response that arrives after a newer request was
@@ -279,7 +279,7 @@ and the DNS records. A table that scrolls within its section is the better trade
 
 ### D6. Forms keep `[(ngModel)]`. The kit styles native controls and adds a `Field` wrapper.
 
-acmealias's forms are **template-driven**: inputs bound with `[(ngModel)]` from `FormsModule`, 68
+picoalias's forms are **template-driven**: inputs bound with `[(ngModel)]` from `FormsModule`, 68
 bindings in 21 files, with validators such as `wildcard.validator.ts` written as `ngModel`
 directives. `ngModel` works on any native `<input>`, `<select>` or `<textarea>`, so removing
 `nz-input` from an input changes nothing about its binding.
@@ -329,7 +329,7 @@ the query is built from that format. The locale pinning (`provideNzI18n`) is del
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────┐
-│ ☰  ◆ AcmeAlias  [Staff]          [ ▣ acme-corp ▾ ]            (AL) Ada ▾  │  3.25rem
+│ ☰  ◆ PicoAlias  [Staff]          [ ▣ acme-corp ▾ ]            (AL) Ada ▾  │  3.25rem
 ├──────────────┬─────────────────────────────────────────────────────────────┤
 │ banner slot: "You are a member of acme-corp and have no role yet…"         │
 ├──────────────┼─────────────────────────────────────────────────────────────┤
@@ -374,18 +374,18 @@ exactly the screens staff spend their time on.
 
 **Rejected: a dark top bar with the blue accent kept.** It is the calmest in the light theme and adds
 no hue. But in the dark theme the bar is barely lighter than the page, so the signal falls back on
-the badge alone, and it would be the one place acmealias's frame differs from the idp's light bar.
+the badge alone, and it would be the one place picoalias's frame differs from the idp's light bar.
 
-**Rejected: keep the horizontal nav row under the bar.** It is what acmealias has, and the customer
+**Rejected: keep the horizontal nav row under the bar.** It is what picoalias has, and the customer
 nav has only three items. But the staff plane (`openspec/changes/staff-plane`) will add accounts,
 users, the served zone and audit to the staff console. A row of eight items wraps on a laptop, while
 a sidebar with group labels ("Tenants", "Platform") absorbs them. Both consoles share one shell, so
 they share its layout.
 
-### D8. Tokens: the idp's palette, plus three status tones acmealias needs
+### D8. Tokens: the idp's palette, plus three status tones picoalias needs
 
 `_tokens.scss` is the idp's (semantic `--color-*`, `--tone-*`, the spacing, radius and type scales,
-and the light and dark mixins), with additions for acmealias's **status vocabulary**. Today
+and the light and dark mixins), with additions for picoalias's **status vocabulary**. Today
 `domain-status.ts` and the templates colour state with ng-zorro's tag presets, and the distinction
 between them carries meaning (`brand.less` keeps preset blue apart from green for exactly this
 reason):
@@ -433,14 +433,14 @@ specific target colour, and the mark would come out a slightly different colour 
 
 The idp serves its fonts from the Go backend (`/static/fonts/fonts.css`, generated by
 `scripts/fonts.mjs`). It does that because its themes can switch the lead font and because it ships
-Hebrew and Chinese scripts. acmealias needs neither. It keeps today's mechanism: a `@fontsource`
+Hebrew and Chinese scripts. picoalias needs neither. It keeps today's mechanism: a `@fontsource`
 package imported from the global stylesheet, so Angular's build copies the `woff2` files into `dist/`
 with hashed names and the Go binary embeds them with everything else. The package changes from
 `@fontsource/barlow*` to `@fontsource-variable/roboto-condensed` (latin and latin-ext only). One
 variable file per subset replaces six static weights.
 
 **Rejected: the idp's backend-served fonts.** That approach would need a generator script, a
-committed font directory under `backend/`, and a route, all to solve problems acmealias does not
+committed font directory under `backend/`, and a route, all to solve problems picoalias does not
 have.
 
 ### D11. Icons: Lucide, through the idp's `Icon` component
@@ -525,7 +525,7 @@ click too many for the common, reversible case).
 - **[Specs lose some coverage while they are rewritten.]** → Each rewritten spec keeps its original
   assertions about behaviour (limit/offset sent, dialog stays open on error, confirm before delete),
   and only the way it finds elements changes. The tasks list them one by one.
-- **[Sign-in page and console do not match until `calm-outward-surfaces` lands]** (neon authentik
+- **[Sign-in page and console do not match until `calm-outward-surfaces` lands]** (neon picoidp
   page, calm console). → Accepted for the gap between the two changes. If the gap is long,
   `calm-outward-surfaces` can land first: it needs only the token values, not this port.
 - **[Bundle size goes down, but that is not proven yet.]** → The task list records the initial

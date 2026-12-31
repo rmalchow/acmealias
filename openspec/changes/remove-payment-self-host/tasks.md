@@ -1,7 +1,7 @@
 ## 1. Configuration
 
-- [x] 1.1 Remove `Monetized` from `internal/config/config.go`, `schema.go` (the field, `toConfig`, the `ACME_MONETIZED` env binding) and the `ChallengeOptions.Monetized` wiring in `cmd/acmeservice/main.go` — done: field, schema field, `toConfig` line and env binding gone; `ChallengeOptions.Monetized` removed from `httpapi` and `main.go`
-- [x] 1.2 Remove `ProjectsPerPersonalAccount` / `ACME_PROJECT_QUOTA` from `config.go`, `schema.go` (default 5, env binding), `config.yaml` (the `projects_per_personal_account` key and its pricing comment) and `config/equivalence_test.go` — done: also the `projects_per_personal_account` default in `limitsBlock.Defaults()`; equivalence-test allowance removed
+- [x] 1.1 Remove `Monetized` from `internal/config/config.go`, `schema.go` (the field, `toConfig`, the `PICOALIAS_MONETIZED` env binding) and the `ChallengeOptions.Monetized` wiring in `cmd/picoalias/main.go` — done: field, schema field, `toConfig` line and env binding gone; `ChallengeOptions.Monetized` removed from `httpapi` and `main.go`
+- [x] 1.2 Remove `ProjectsPerPersonalAccount` / `PICOALIAS_PROJECT_QUOTA` from `config.go`, `schema.go` (default 5, env binding), `config.yaml` (the `projects_per_personal_account` key and its pricing comment) and `config/equivalence_test.go` — done: also the `projects_per_personal_account` default in `limitsBlock.Defaults()`; equivalence-test allowance removed
 - [x] 1.3 Check whether the loader refuses an unknown key in a mounted config file; if it does, record in the installation upgrade note (task 8.2) that `limits.monetized` and `limits.projects_per_personal_account` must be deleted from such files — checked: `koanf` unmarshals without `ErrorUnused`, so unknown file keys are ignored, not refused; the upgrade note says so
 
 ## 2. Store and schema
@@ -18,7 +18,7 @@
 
 ## 3. Inventory quota and history gate
 
-- [x] 3.1 Delete `inventory.ErrNoRoom`, `Limits.ProjectsPerPersonalAccount` and `checkProjectQuota`; remove the `Limits` parameter wherever it then carries nothing (`httpapi/admin.go` `limits()`, `admin_inventory.go`, `cmd/acmeservice/cli.go` `limitsFrom`, `adminctl/inventory.go` `ProjectCreate`) — done; `CreateProject` and `adminctl.ProjectCreate` lose the `Limits` parameter
+- [x] 3.1 Delete `inventory.ErrNoRoom`, `Limits.ProjectsPerPersonalAccount` and `checkProjectQuota`; remove the `Limits` parameter wherever it then carries nothing (`httpapi/admin.go` `limits()`, `admin_inventory.go`, `cmd/picoalias/cli.go` `limitsFrom`, `adminctl/inventory.go` `ProjectCreate`) — done; `CreateProject` and `adminctl.ProjectCreate` lose the `Limits` parameter
 - [x] 3.2 Delete `errTeamAccountFeature` and `requireTeamAccountFeature` from `httpapi/admin_certificate.go`, and the 418 and `ErrNoRoom` arms of `httpapi/errors.go` — done
 - [x] 3.3 Delete or rewrite the tests for both: `httpapi/personal_account_test.go` (quota test, history-gate test), `admin_test.go:628`, `acceptance/personal_test.go` (418 assertion and the out-of-room test); in their place, assert that history is readable on a personal account — done: quota tests replaced by `TestIntegrationAPersonalAccountHasNoProjectLimit`; history tests now expect 200 (httpapi and acceptance)
 
@@ -37,7 +37,7 @@
 
 ## 5. CLI
 
-- [x] 5.1 Remove `--credits` from `account create` and delete the `account credit` verb in `cmd/acmeservice/cli.go`, including both usage lines — done
+- [x] 5.1 Remove `--credits` from `account create` and delete the `account credit` verb in `cmd/picoalias/cli.go`, including both usage lines — done
 - [x] 5.2 Change `adminctl.AccountCreate` to drop `credits` and `monetized`, the offered-amount check, the checkout audit entry and "with %d EUR of credit"; delete `AccountCredit`; rewrite `adminctl/doc.go`'s description of account creation and the repair verbs — done
 - [x] 5.3 Remove `--credits` from `development/scripts/seed.sh` — done
 
@@ -63,11 +63,11 @@
 ## 8. Documentation, site and deployment files
 
 - [x] 8.1 README: rewrite the goal section (design D8), delete the "path to strangers signing up" and "ready to deploy commercially" paragraphs and the `SEQUENCE.md` link, reword the account-kinds paragraph near line 228, and remove `--credits 25` — done
-- [x] 8.2 `docs/installation.md`: remove `--credits`, the funding/suspension/purchase paragraph, "nothing on an invoice" and the `ACME_PROJECT_QUOTA` row; add an upgrade note naming `ACME_MONETIZED` and `ACME_PROJECT_QUOTA` as removed (with task 1.3's finding) and migration `000013` as automatic — done; upgrade note names migration `000013`
+- [x] 8.2 `docs/installation.md`: remove `--credits`, the funding/suspension/purchase paragraph, "nothing on an invoice" and the `PICOALIAS_PROJECT_QUOTA` row; add an upgrade note naming `PICOALIAS_MONETIZED` and `PICOALIAS_PROJECT_QUOTA` as removed (with task 1.3's finding) and migration `000013` as automatic — done; upgrade note names migration `000013`
 - [x] 8.3 `docs/console-guide.md` (observation "costs nothing", "billing account"), `docs/troubleshooting.md` (402 row, credit warnings) — done
 - [x] 8.4 Site: delete `site/disabled/pricing.html` (and `site/disabled/` if empty) and the pricing comment and section in `site/src/index.html`; rewrite the about page's headline and its Payment / "if you were about to pay" / "takes money" passages around running it yourself; delete the `.pricing`, `.compare`, `.row-price` and `.table-scroll` styles after checking with grep that nothing else uses them — done; the section class became `.join`, and the unused `.sub`/`.signup-text` styles went too
-- [x] 8.5 Remove `ACME_MONETIZED` from `production/docker-compose.yml` and both `examples/*/compose.yaml`, and rewrite the `ACME_ALLOW_ACCOUNT_CREATION` comments without buying, customers or payment — done
-- [x] 8.6 Reword `development/authentik/blueprints/acmeservice.yaml` ("per-domain billing"), the `metering-and-credits` / credit-warning comments in `mail.go` and `main.go`, and `backend/cmd/acmesite/dist/index.html` if it is a tracked copy of the site — done; `development/.env` comment too. `acmesite/dist/index.html` is a placeholder whose only hit is "clean checkout" (git)
+- [x] 8.5 Remove `PICOALIAS_MONETIZED` from `production/docker-compose.yml` and both `examples/*/compose.yaml`, and rewrite the `PICOALIAS_ALLOW_ACCOUNT_CREATION` comments without buying, customers or payment — done
+- [x] 8.6 Reword `development/picoidp/blueprints/picoalias.yaml` ("per-domain billing"), the `metering-and-credits` / credit-warning comments in `mail.go` and `main.go`, and `backend/cmd/picoalias/dist/index.html` if it is a tracked copy of the site — done; `development/.env` comment too. `picoalias/dist/index.html` is a placeholder whose only hit is "clean checkout" (git)
 
 ## 9. OpenSpec housekeeping
 

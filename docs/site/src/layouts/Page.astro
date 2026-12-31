@@ -1,0 +1,42 @@
+---
+import { getEntry, render } from 'astro:content';
+import '../docs.css';
+
+const { title, current } = Astro.props;
+const home = current === 'README';
+// The guides in the order a reader meets them: the zone first, then the project, the installation, the console.
+const order = ['dns-zone-setup', 'project-setup', 'installation', 'console-guide', 'troubleshooting'];
+const pages = await Promise.all(
+  order.map(async (id) => {
+    const { headings } = await render((await getEntry('users', id))!);
+    return { id, title: headings[0]?.text ?? id };
+  }),
+);
+const here = (id: string) => (id === current ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{home ? 'PicoAlias documentation' : `${title} · PicoAlias documentation`}</title>
+  </head>
+  <body>
+    <a class="skip" href="#text">Skip to the text</a>
+    <header class="top">
+      <a class="brand" href="/docs/">PicoAlias <span>documentation</span></a>
+    </header>
+    <div class="shell">
+      <nav class="side" aria-label="Documentation">
+        <a href="/docs/" aria-current={here('README')}>Overview</a>
+        <ul>
+          {pages.map((page) => (
+            <li><a href={`/docs/${page.id}/`} aria-current={here(page.id)}>{page.title}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <main id="text" tabindex="-1"><slot /></main>
+    </div>
+  </body>
+</html>

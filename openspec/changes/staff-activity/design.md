@@ -32,7 +32,7 @@ Vocabulary used below, each explained once more where it first matters:
 ### A walkthrough of the finished slice
 
 `admin@example.com` is in the development identity provider's groups `acme-admin`,
-`authentik Admins` and — after this change — `acmealias-admins`. Nothing is configured beyond the
+`picoidp Admins` and — after this change — `acmealias-admins`. Nothing is configured beyond the
 defaults, so `staff.admin_groups` is `["acmealias-admins"]`.
 
 1. She opens `http://console.localhost`. The console asks `GET /api/v1/me` and gets, among the
@@ -40,7 +40,7 @@ defaults, so `staff.admin_groups` is `["acmealias-admins"]`.
 
    ```json
    { "subject": "4f1c…", "displayName": "Admin Example",
-     "groups": ["acme-admin", "acmealias-admins", "authentik Admins"],
+     "groups": ["acme-admin", "acmealias-admins", "picoidp Admins"],
      "staff": true, "staffConsoleUrl": "http://admin.localhost" }
    ```
 
@@ -52,10 +52,10 @@ defaults, so `staff.admin_groups` is `["acmealias-admins"]`.
 3. The staff console asks `GET /api/admin/me`. There is no cookie for `admin.localhost` yet
    (cookies are host-only), so it answers 401 and the console shows the shared signed-out screen.
    "Sign in" goes to `/api/admin/auth/login`, which starts the **staff** OIDC client's flow
-   (`acmeservice-admin`). authentik admits her because the staff application is bound to
-   `acmealias-admins`, and — since she is already signed in at authentik from step 1 — asks for no
+   (`picoalias-admin`). picoidp admits her because the staff application is bound to
+   `acmealias-admins`, and — since she is already signed in at picoidp from step 1 — asks for no
    password. The browser returns to `http://admin.localhost/api/admin/auth/callback`; the service
-   writes a `sessions` row with `plane = 'staff'` and her groups, sets the `acme_staff_session`
+   writes a `sessions` row with `plane = 'staff'` and her groups, sets the `picoalias_staff_session`
    cookie on `admin.localhost`, and redirects to `/`.
 4. `GET /api/admin/me` now answers `{"staff": true, …}` and the console opens the Domains screen,
    which asks:
@@ -77,9 +77,9 @@ defaults, so `staff.admin_groups` is `["acmealias-admins"]`.
 6. She clicks the account name; the account screen shows its owner, members and recent changes.
    Each tab's request writes its own `staff_reads` row with `target_account_id` set.
 
-Had `ACME_STAFF_ADMIN_GROUPS` been set to `ops`, steps 1–2 would show her no link, and if she typed
+Had `PICOALIAS_STAFF_ADMIN_GROUPS` been set to `ops`, steps 1–2 would show her no link, and if she typed
 `admin.localhost` anyway, step 4 would show the refusal screen: signed in as Admin Example, the
-identity provider sent `acme-admin`, `acmealias-admins`, `authentik Admins`; staff access needs
+identity provider sent `acme-admin`, `acmealias-admins`, `picoidp Admins`; staff access needs
 `ops`; one button, Sign out.
 
 ### Constraints
@@ -126,16 +126,16 @@ identity provider sent `acme-admin`, `acmealias-admins`, `authentik Admins`; sta
 ```yaml
 # config.yaml
 staff:
-  host: '${ACME_STAFF_HOST:}'
+  host: '${PICOALIAS_STAFF_HOST:}'
   # Identity-provider groups whose members are staff. A session is staff when the
   # groups claim it was signed in with names at least one of these.
-  admin_groups: '${ACME_STAFF_ADMIN_GROUPS:acmealias-admins}'
+  admin_groups: '${PICOALIAS_STAFF_ADMIN_GROUPS:acmealias-admins}'
   oidc: …
 ```
 
 In Go: `staffBlock` gains `AdminGroups []string \`koanf:"admin_groups"\``, default
 `["acmealias-admins"]`; the env table gains
-`{"ACME_STAFF_ADMIN_GROUPS", "staff.admin_groups", kindList}`; `Config` gains
+`{"PICOALIAS_STAFF_ADMIN_GROUPS", "staff.admin_groups", kindList}`; `Config` gains
 `StaffAdminGroups []string`, rendered by the redacted effective-configuration endpoint like every
 other non-secret setting.
 
@@ -147,7 +147,7 @@ func IsStaff(groups, adminGroups []string) bool
 ```
 
 Comparison is exact and case-sensitive, on the values as recorded — which are already stripped of
-`ACME_OIDC_GROUP_PREFIX` by `oidcauth.Groups`. So with a Keycloak full-path claim
+`PICOALIAS_OIDC_GROUP_PREFIX` by `oidcauth.Groups`. So with a Keycloak full-path claim
 `/acme/acmealias-admins` and the prefix `/acme/`, the recorded group is `acmealias-admins` and it
 matches. Duplicate and blank entries in the setting are ignored; an empty list makes `IsStaff`
 false for everybody, and the service logs one warning at start-up when a staff host is configured
@@ -184,7 +184,7 @@ The session row records the groups claim once, at sign-in. Every staff request c
 
 Consequences, which match how `identity-and-roles` already describes group changes:
 
-- Changing `ACME_STAFF_ADMIN_GROUPS` takes effect at restart, for every existing session.
+- Changing `PICOALIAS_STAFF_ADMIN_GROUPS` takes effect at restart, for every existing session.
 - Removing somebody from `acmealias-admins` at the identity provider takes effect at their next
   sign-in, bounded by `staff.session_max_lifetime` (2 hours by default; see open question 3). Ending their sessions is
   the immediate lever. Today only the person can do that from the console; for anybody else it is a
@@ -202,22 +202,22 @@ provider is slow is a worse trade than a two-hour bound.
 ### D3. Staff sign in through the staff client, and sessions know their plane
 
 ```
-admin.localhost/api/admin/auth/login     → staff client (acmeservice-admin) authorization request
-admin.localhost/api/admin/auth/callback  → verify, write sessions(plane='staff'), cookie acme_staff_session
+admin.localhost/api/admin/auth/login     → staff client (picoalias-admin) authorization request
+admin.localhost/api/admin/auth/callback  → verify, write sessions(plane='staff'), cookie picoalias_staff_session
 admin.localhost/api/admin/auth/logout    → end session; GET redirects like /api/v1/auth/logout
 ```
 
 `internal/oidcauth.Service` gains a second `oauth2.Config` built from
-`StaffOIDCClientID`/`Secret`/`RedirectURL` against the same groups claim, and the same issuer unless `ACME_STAFF_OIDC_ISSUER` names the staff application's own (see Implementation notes) (the shared
+`StaffOIDCClientID`/`Secret`/`RedirectURL` against the same groups claim, and the same issuer unless `PICOALIAS_STAFF_OIDC_ISSUER` names the staff application's own (see Implementation notes) (the shared
 `OIDCClient` type in `schema.go` was made for exactly this). The identity token is validated with
-the **staff client id as audience**, so a token minted for `acmeservice-console` is refused here,
+the **staff client id as audience**, so a token minted for `picoalias-console` is refused here,
 which is the separation `public-edition` U12 rests on.
 
 Three things differ from a customer sign-in:
 
 1. The session row carries **`plane = 'staff'`** (new column, `text not null default 'console'`,
-   check `plane in ('console','staff')`). The cookie is **`acme_staff_session`**, not
-   `acme_session`. `Authenticate` reads the cookie of the plane it is asked for and refuses a row of
+   check `plane in ('console','staff')`). The cookie is **`picoalias_staff_session`**, not
+   `picoalias_session`. `Authenticate` reads the cookie of the plane it is asked for and refuses a row of
    the other plane. So `/api/v1/**` refuses a staff session and `/api/admin/**` refuses a customer
    session, even if somebody copies a cookie value by hand, and even in a deployment where both
    surfaces end up on one host behind a proxy.
@@ -228,7 +228,7 @@ Three things differ from a customer sign-in:
 3. A non-staff person still gets a session, so the staff console can show *who* was refused (D11,
    the refusal screen). Every staff endpoint except `me` and `auth/*` refuses that session with 403.
 
-The whole `/api/admin/**` tree answers only when the request's host is `ACME_STAFF_HOST`; on any
+The whole `/api/admin/**` tree answers only when the request's host is `PICOALIAS_STAFF_HOST`; on any
 other host, or when no staff host is configured, it keeps today's 404. That is the same rule
 `webui.Handler` uses to choose the bundle, so the staff API and the staff UI are reachable on the
 same hostname and nowhere else.
@@ -259,19 +259,19 @@ StaffConsoleURL *string `json:"staffConsoleUrl"`
 
 `staff` is `IsStaff(session.Groups, cfg.StaffAdminGroups)`. `staffConsoleUrl` is set only when
 `staff` is true **and** a staff host is configured, and is the *origin* (scheme, host, port) of
-`ACME_STAFF_OIDC_REDIRECT_URL` — `http://admin.localhost` in development,
+`PICOALIAS_STAFF_OIDC_REDIRECT_URL` — `http://admin.localhost` in development,
 `https://admin.example.com` in the example stacks. Configuration validation refuses a staff host
 whose staff redirect URL is on a different host, so the two cannot disagree.
 
 **Rejected: a new `staff.console_url` setting.** One more value to keep equal to two that already
 exist.
 
-**Rejected: building it from `ACME_STAFF_HOST` and the request's scheme.** Behind a TLS-terminating
+**Rejected: building it from `PICOALIAS_STAFF_HOST` and the request's scheme.** Behind a TLS-terminating
 proxy the service sees `http` for an `https` site.
 
 **Rejected: returning the staff URL to everybody.** It tells every customer where the staff surface
 is. The development blueprint already removed the staff application's tile from customers'
-authentik dashboard for that reason (comment above the `app-admin` policy binding).
+picoidp dashboard for that reason (comment above the `app-admin` policy binding).
 
 ### D5. Two menu items, and nothing for anybody else
 
@@ -495,7 +495,7 @@ typing more never returns more.
 
 ```json
 { "subject": "4f1c…", "displayName": "Admin Example",
-  "groups": ["acme-admin", "acmealias-admins", "authentik Admins"],
+  "groups": ["acme-admin", "acmealias-admins", "picoidp Admins"],
   "staff": true, "adminGroups": ["acmealias-admins"],
   "signedInAt": "2026-12-09T09:12:00Z", "expiresAt": "2026-12-09T17:12:00Z" }
 ```
@@ -612,7 +612,7 @@ filter text), Rows. Filter by staff member.
 ```
             ⛨
      Not a staff account
-     Admin Example · signed in with  [acme-admin] [authentik Admins]
+     Admin Example · signed in with  [acme-admin] [picoidp Admins]
      Needs  [acmealias-admins]
                   [ Sign out ]
 ```
@@ -624,9 +624,9 @@ The existing Overview screen and its "No staff endpoints yet" info box are delet
 
 ### D12. The development identity provider
 
-In `development/authentik/blueprints/acmeservice.yaml`:
+In `development/picoidp/blueprints/picoalias.yaml`:
 
-- a new `authentik_core.group` entry `acmealias-admins` (id `group-staff`);
+- a new `picoidp_core.group` entry `acmealias-admins` (id `group-staff`);
 - `admin@example.com`'s `groups` gains `!KeyOf group-staff`;
 - the `app-admin` policy binding's group changes from `acme-admin` to `acmealias-admins`, and its
   comment says why: the identity provider's gate and `staff.admin_groups` name the same group.
@@ -635,11 +635,11 @@ In `development/authentik/blueprints/acmeservice.yaml`:
 loses the sentence "This is the ONE thing acme-admin still does". `user@example.com` stays outside
 the group, so the identity provider keeps refusing it the staff application. Demonstrating the
 service's own refusal screen in development therefore means setting
-`ACME_STAFF_ADMIN_GROUPS` to a group admin@example.com is not in; the Go tests cover it with a
+`PICOALIAS_STAFF_ADMIN_GROUPS` to a group admin@example.com is not in; the Go tests cover it with a
 fake session.
 
-`examples/internal-idp/authentik/blueprints/acmeservice.yaml` gets the group and the binding change
-(it seeds no users). The groups claim mapping (`acmeservice-groups`, bare group names) is already
+`examples/internal-idp/picoidp/blueprints/picoalias.yaml` gets the group and the binding change
+(it seeds no users). The groups claim mapping (`picoalias-groups`, bare group names) is already
 the right shape and does not change.
 
 **Rejected: renaming `acme-admin` to `acmealias-admins`.** A rename in a blueprint is a new
@@ -652,7 +652,7 @@ the old name.
   is for signing in at all; every read they make is in the staff log, visible to the other staff.
 - [A removed staff member keeps access until their session ends] → bounded by
   `staff.session_max_lifetime` (2 h by default, open question 3); the operator can delete that person's `sessions` rows, or restart
-  with a changed `ACME_STAFF_ADMIN_GROUPS`.
+  with a changed `PICOALIAS_STAFF_ADMIN_GROUPS`.
 - [`staff_reads` grows without bound] → a few hundred rows a month at self-hosted scale; no
   retention in this slice, like `audit_entries`. If it ever matters, a retention setting is the
   same shape as `challenge.interaction_retention`.
@@ -663,7 +663,7 @@ the old name.
   accounts; a trigram index is the upgrade, not a different interface (`staff-plane` S17).
 - [The staff log reveals what one staff member looked at to the others] → intended: mutual
   visibility is the control.
-- [The staff console's first visit needs a second sign-in] → usually invisible, because authentik's
+- [The staff console's first visit needs a second sign-in] → usually invisible, because picoidp's
   own session from the customer console sign-in answers without a password prompt.
 - [`plane` breaks an existing console session] → the column defaults to `console`, so every
   existing session stays valid.
@@ -696,7 +696,7 @@ here with their answers, because the reasoning a later reader needs is in the qu
    `staff-plane`'s "Support looked, with a reason" stays its own decision, for access *into* an
    account; it is not implied by this slice.
 2. **Production identity provider.** — **Switch it in this change.** The development, example and
-   production blueprints (`production/authentik/blueprints/acmeservice.yaml` does live in the
+   production blueprints (`production/picoidp/blueprints/picoalias.yaml` does live in the
    repository) all create `acmealias-admins` and bind the staff application to it. Because a policy
    binding's group is one of its *identifiers*, pointing the binding at a new group creates a second
    binding and leaves the old `acme-admin` one in place — which would go on admitting every
@@ -708,7 +708,7 @@ here with their answers, because the reasoning a later reader needs is in the qu
    `acme-admin`; an installation that has it keeps it, inert. The development blueprint keeps it as
    a label on the acceptance users (D12).
 3. **Should a staff session live shorter than a customer session?** — **Yes, 2 hours by default.**
-   New setting `staff.session_max_lifetime` / `ACME_STAFF_SESSION_MAX_LIFETIME`, default `2h`, sets
+   New setting `staff.session_max_lifetime` / `PICOALIAS_STAFF_SESSION_MAX_LIFETIME`, default `2h`, sets
    the staff session's absolute lifetime (the console's `oidc.session_max_lifetime` stays 8 h). The
    idle timeout is shared (`oidc.session_idle_timeout`, 1 h): a separate idle setting would be a
    second knob with no case for it yet. This also tightens D2's bound: a person removed from
@@ -720,19 +720,19 @@ here with their answers, because the reasoning a later reader needs is in the qu
 
 Where the backend as built differs from, or settles something left open by, the decisions above:
 
-- **The staff client has its own issuer (`ACME_STAFF_OIDC_ISSUER`).** D3 assumed "the same issuer".
-  authentik does not work that way: every application has its own issuer URL, ending in its slug —
-  the console's is `http://auth.localhost/application/o/acmeservice-console/`, the staff
-  application's `…/application/o/acmeservice-admin/`. A staff token therefore carries the staff
+- **The staff client has its own issuer (`PICOALIAS_STAFF_OIDC_ISSUER`).** D3 assumed "the same issuer".
+  picoidp does not work that way: every application has its own issuer URL, ending in its slug —
+  the console's is `http://auth.localhost/application/o/picoalias-console/`, the staff
+  application's `…/application/o/picoalias-admin/`. A staff token therefore carries the staff
   `iss`, and verifying it against the console's provider fails with "id token issued by a
   different provider" (the acceptance test found this; the unit tests' stub provider has one
   issuer and could not). So `staff.oidc.issuer`, which already existed in the schema and was read
-  by nothing, is now bound to `ACME_STAFF_OIDC_ISSUER`. Empty means the console's issuer, which is
-  right for providers with one issuer per realm (Keycloak); with authentik it must be set. The
+  by nothing, is now bound to `PICOALIAS_STAFF_OIDC_ISSUER`. Empty means the console's issuer, which is
+  right for providers with one issuer per realm (Keycloak); with picoidp it must be set. The
   development `.env` and the internal-idp example set it; the external-idp example passes
   `STAFF_OIDC_ISSUER` through. The staff provider is discovered separately and logout goes to the
   staff application's own end-session endpoint. Rejected: deriving the staff issuer from the
-  console's by swapping the slug — that is authentik's URL scheme, not OIDC, and would break the
+  console's by swapping the slug — that is picoidp's URL scheme, not OIDC, and would break the
   first provider that names things differently.
 - **Migration number.** `000012_staff_activity` — this change landed before
   `remove-payment-self-host`, which therefore took the next free number
@@ -964,14 +964,14 @@ opens the log filtered to them — *who looked at this one* — shown in the too
 - **The customer console's "Staff console" menu entries** should carry a small external-link icon
   (they open a new tab). That template belongs to the customer console (`app.component.html`,
   `account-switcher.component.ts`) and is left to its own change.
-- **authentik refuses a non-staff person before the refusal screen.** In development and in the
+- **picoidp refuses a non-staff person before the refusal screen.** In development and in the
   example stacks the identity provider's staff application is bound to `acmealias-admins` (D12), so
-  `user@example.com` is stopped by authentik's own "Permission denied" page at sign-in and never
+  `user@example.com` is stopped by picoidp's own "Permission denied" page at sign-in and never
   reaches `admin.localhost`'s refusal screen (D11). That is the intended layering — the identity
   provider is the first gate, the service's group check the second — and it means the refusal screen
   is seen only when the two disagree: an identity provider that admits more people than
   `staff.admin_groups` names, or a configuration where the binding was not changed. To see it in
-  development, set `ACME_STAFF_ADMIN_GROUPS` to a group admin@example.com is not in (D12).
+  development, set `PICOALIAS_STAFF_ADMIN_GROUPS` to a group admin@example.com is not in (D12).
 
 ## Implementation notes (console, after its second review)
 

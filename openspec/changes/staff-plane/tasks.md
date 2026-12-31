@@ -1,7 +1,7 @@
 ## 1. The staff plane
 
 - [ ] 1.1 Replace the `Action` constants and the `permissions` matrix in `internal/authz` with the staff vocabulary (`support.access.open`, `account.suspend`, `account.ownership.reassign`, `account.lifecycle`, `platform.admin`, `staff.audit.read`)
-- [ ] 1.2 Repoint the `ACME_*_GROUP` settings at staff permissions; keep the no-permission refusal reporting the observed groups
+- [ ] 1.2 Repoint the `PICOALIAS_*_GROUP` settings at staff permissions; keep the no-permission refusal reporting the observed groups
 - [ ] 1.3 Add a test asserting no staff permission takes an object, identifier or pattern (design S2)
 - [ ] 1.4 Add a test asserting the staff guard evaluates no tenant grant, and the tenant guard evaluates no staff permission
 

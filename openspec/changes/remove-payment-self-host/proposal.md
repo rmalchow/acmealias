@@ -1,6 +1,6 @@
 ## Why
 
-`acmeservice` was built to become a **commercial, hosted offering**: one company runs one big
+`picoalias` was built to become a **commercial, hosted offering**: one company runs one big
 deployment and sells access to it, often called "SaaS" (software as a service: you pay for an
 account on someone else's server rather than installing anything). Everything about payment in this
 repository follows from that plan. A team account had to be *bought*, it held a credit balance, it
@@ -12,7 +12,7 @@ service on its own infrastructure, for its own people and the domains they look 
 pays anybody through the service. Under that model the payment machinery does nothing useful and
 costs a lot:
 
-- **It is dead weight that still has to be correct.** The `ACME_MONETIZED` switch is off in every
+- **It is dead weight that still has to be correct.** The `PICOALIAS_MONETIZED` switch is off in every
   deployment and was never meant to be turned on in one we don't run. But the code behind it still
   ships. That means a checkout endpoint, a credit column with two database constraints, a
   suspended-for-non-payment state, two console screens and a modal, CLI flags, and around a hundred
@@ -33,8 +33,8 @@ reversed cheaply. This change removes it for good, because the decision has been
 
 ## What Changes
 
-- **BREAKING (configuration):** `ACME_MONETIZED` (`limits.monetized`) and `ACME_PROJECT_QUOTA`
-  (`limits.projects_per_personal_account`) are removed. An `ACME_*` variable the service does not
+- **BREAKING (configuration):** `PICOALIAS_MONETIZED` (`limits.monetized`) and `PICOALIAS_PROJECT_QUOTA`
+  (`limits.projects_per_personal_account`) are removed. An `PICOALIAS_*` variable the service does not
   know is ignored, so a deployment that still sets either one starts normally and simply gets the
   behaviour it would have chosen anyway.
 - **BREAKING (database):** a new migration drops `accounts.credits` and its two constraints
@@ -94,10 +94,10 @@ None.
   `Usable`, funding, a new migration and the `schema.sql` golden file), `internal/inventory`
   (the project quota), `internal/httpapi` (account routes, checkout, the history gate, errors,
   `openapi.yaml`), `internal/adminctl`, `internal/authz` (the
-  `account.checkout` audit action), `cmd/acmeservice`, and tests including `funding_test.go` in two packages and the
+  `account.checkout` audit action), `cmd/picoalias`, and tests including `funding_test.go` in two packages and the
   acceptance suite.
 - **Frontend:** `console` account features, routes, guards and Settings; `shared` models and session.
-- **Operators:** remove `ACME_MONETIZED` from their environment if they set it, and run the
+- **Operators:** remove `PICOALIAS_MONETIZED` from their environment if they set it, and run the
   migration, which is automatic on startup. Accounts that existed before the change behave exactly
   as they did with the switch off, and personal accounts gain the two capabilities they lacked.
 - **Documentation and site:** README, `docs/installation.md`, `docs/console-guide.md`,

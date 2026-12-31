@@ -9,7 +9,7 @@
   "admin.user_menu": "{name}, Benutzermenü",
   "admin.theme.light": "Heller Modus",
   "admin.theme.dark": "Dunkler Modus",
-  "admin.page_title": "acmeservice — Betrieb",
+  "admin.page_title": "picoalias — Betrieb",
   "admin.sign_out": "Abmelden",
   "admin.status.suspended": "gesperrt",
   "admin.status.abandoned": "aufgegeben",

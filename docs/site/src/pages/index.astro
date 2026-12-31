@@ -1,0 +1,7 @@
+---
+import { getEntry, render } from 'astro:content';
+import Page from '../layouts/Page.astro';
+
+const { Content, headings } = await render((await getEntry('users', 'README'))!);
+---
+<Page title={headings[0].text} current="README"><Content /></Page>

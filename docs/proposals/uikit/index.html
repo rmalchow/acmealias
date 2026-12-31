@@ -10,7 +10,7 @@
 <main>
 <p class="back"><a href="../index.html">← Proposals in shaping</a></p>
 <h1>UI on pico-uikit</h1>
-<p class="status">acmealias · both apps · started 2026-12-24 · shaping, no code changed</p>
+<p class="status">picoalias · both apps · started 2026-12-24 · shaping, no code changed</p>
 
 <div class="banner">
   Working material without authority. Nothing in this folder is a requirement. The behaviour that exists today is in
@@ -20,7 +20,7 @@
 
 <h2>Goal</h2>
 <ul>
-  <li><strong>Replace all UI in acmealias</strong> (the customer console, the staff console, and the shared shell under both)
+  <li><strong>Replace all UI in picoalias</strong> (the customer console, the staff console, and the shared shell under both)
     with <strong>@pico/pico-uikit</strong>, the shared UI kit the owner maintains in <code>../pico-uikit</code>. A "kit" is a
     package of Angular components and CSS classes that every app draws its screens with.</li>
   <li><strong>Take the route the sibling application picoidp already took.</strong> Its admin and profile apps depend on the
@@ -66,7 +66,7 @@
     <br><em>Example.</em> The kit's 0.11.0 entry says a single-choice combobox must now set its own text in its
     <code>(picked)</code> handler. An app on the package reads that entry and applies it. The copy never sees it.
     <br><em>Rejected:</em> keeping the copy as the long-term kit. The idp copy was the right step while the package did
-    not exist; now that it does, keeping the copy makes acmealias a second maintainer of the kit.
+    not exist; now that it does, keeping the copy makes picoalias a second maintainer of the kit.
   </li>
   <li>
     <strong>Replace the copy in one move, per app, not per screen.</strong> A half-kit is not offered: while the copy and the
@@ -93,7 +93,7 @@
     <strong>Languages through the kit's message tool.</strong> <code>pico-uikit-i18n</code> reads an app's <code>i18n/</code>
     folder and writes typed modules, one per area. A key a language lacks is a compile error. The kit's own words come from a
     catalogue the app supplies, and <code>KIT_LANGUAGE</code> is the one setting the kit's parts read for the language.
-    <br><em>Today:</em> acmealias ships English only (<code>frontend/projects/shared/src/kit/languages.generated.ts</code>), so
+    <br><em>Today:</em> picoalias ships English only (<code>frontend/projects/shared/src/kit/languages.generated.ts</code>), so
     the language menu in the mocks shows English, and two languages marked "planned, not shipped". The shell is built for
     several languages, but adding one is not part of this proposal.
     <br><em>Rejected:</em> keeping the repo's <code>frontend/scripts/i18n.mjs</code>. It generates the app's catalogue only, so
@@ -126,7 +126,7 @@
 <h2>Rejected, in one place</h2>
 <table>
   <tr><th>Option</th><th>Why it was rejected</th></tr>
-  <tr><td>Keep the idp copy in <code>shared/src/kit</code> as the long-term kit</td><td>Already drifted from its source. Misses the changelog and its "Apps must" steps. Makes acmealias a second maintainer.</td></tr>
+  <tr><td>Keep the idp copy in <code>shared/src/kit</code> as the long-term kit</td><td>Already drifted from its source. Misses the changelog and its "Apps must" steps. Makes picoalias a second maintainer.</td></tr>
   <tr><td>Move screen by screen, copy and package side by side</td><td>Two focus rings, two dialogs and two buttons on one page for as long as the move takes.</td></tr>
   <tr><td>Patch the idp copy to track the package by hand</td><td>Same as keeping the copy, with a manual sync that nobody will run.</td></tr>
   <tr><td>Restyle ng-zorro to look like the kit (the path before 12d0d20)</td><td>Overrides of library internals that broke on upgrade. Already removed; not reopened.</td></tr>

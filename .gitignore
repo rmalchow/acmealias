@@ -1,5 +1,5 @@
 # Go
-/backend/acmeservice
+/backend/picoalias
 /backend/tmp/
 *.test
 
@@ -27,17 +27,18 @@
 # challenge CNAME targets the random alias label the seed created.
 /development/dns/zones/example.com.zone
 
-# The marketing site is built from site/src by site/build.sh.
-/site/dist/
-
-# The marketing site is copied in here by docker/Dockerfile.site before the Go
-# build, exactly as the consoles are for internal/webui above. The placeholder
-# index.html is committed for the same reason that one is: `go:embed` needs the
-# directory to be non-empty at COMPILE time, so an ignored-but-absent dist makes
-# `go build ./...` fail on a fresh clone.
-/backend/cmd/acmesite/dist/*
-!/backend/cmd/acmesite/dist/index.html
 
 # A copied-and-filled example stack: its secrets and its state.
 /examples/*/.env
 /examples/*/data/
+
+# The DNS provider credentials of the dev certificate: copied from picoidp (see development/README or docs).
+/development/traefik.env
+
+# The documentation's build, embedded by the Go build in the same way (backend/internal/docs/dist/site)
+/backend/internal/docs/dist/*
+!/backend/internal/docs/dist/.gitkeep
+
+# docs/site: its packages and Astro's cache
+/docs/site/node_modules/
+/docs/site/.astro/

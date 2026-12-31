@@ -18,12 +18,12 @@
 - [x] 2.5 Convert all 20 spec files from Jasmine to Vitest syntax, still against ng-zorro, keeping zone.js and `fakeAsync`; all pass
 - [x] 2.6 `scripts/test.sh`: run `ng test --watch=false` for each project with Vitest and drop the ChromeHeadless check
 
-> Notes from section 2 (2026-12-09). The browser checks in 2.1–2.3 were not run: the acmealias dev
+> Notes from section 2 (2026-12-09). The browser checks in 2.1–2.3 were not run: the picoalias dev
 > stack shares Traefik with another stack that was up. Builds and tests stood in; the browser pass
 > happens in 5.10 against a mock API. Departures from the plan: (a) `@angular/animations` is now an
 > explicit dependency, because ng-zorro 21+ no longer pulls it in; it leaves with ng-zorro in 9.4.
 > (b) `nz-input-group` was removed in ng-zorro 22, so the three filter fields moved to
-> `nz-input-wrapper`. (c) TypeScript 6 deprecates `baseUrl`; the `@acme/shared` path is now
+> `nz-input-wrapper`. (c) TypeScript 6 deprecates `baseUrl`; the `@picoalias/shared` path is now
 > `./`-relative instead. (d) TestBed is zoneless from Angular 21 onwards and Vitest has no
 > ProxyZone, so `fakeAsync`/`tick` became Vitest fake timers here (task 10.1 is therefore done
 > early), and the project-detail spec answers the key and interaction panels, which now render on

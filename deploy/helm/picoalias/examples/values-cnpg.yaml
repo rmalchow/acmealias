@@ -1,0 +1,59 @@
+# An example for a cluster with the CloudNativePG operator and Traefik (or any ingress controller that
+# understands the Ingress class below). Placeholders only: real values, and every secret, belong in the
+# release's own values file or a Secret you create, never in this file.
+#
+#   helm upgrade --install picoalias deploy/helm/picoalias -f deploy/helm/picoalias/examples/values-cnpg.yaml
+#
+# The four secret keys below must exist in the Secret named by secret.existingSecret before the first install.
+
+hosts:
+  console: console.picoalias.example
+  staff: admin.picoalias.example
+
+zone:
+  name: edgedns.example.
+  primaryNS: ns1.picoalias.example.
+  hostmaster: hostmaster@picoalias.example
+  nsNames: [ns1.picoalias.example., ns2.picoalias.example.]
+
+oidc:
+  issuer: https://auth.picoalias.example
+  clientID: picoalias-console
+  staffIssuer: https://auth.picoalias.example
+  staffClientID: picoalias-admin
+  staffAdminGroups: [acmealias-admins]
+
+# The ingress controller's pod range. Required behind the ingress: X-Forwarded-For is believed only from here.
+trustedProxyCIDRs: [10.42.0.0/16]
+
+allowAccountCreation: true
+
+mail:
+  smtpAddr: smtp.example:587
+  from: support@picoalias.example
+  sender: PicoAlias
+  replyTo: support@picoalias.example
+
+# The four secret keys, supplied by secret.existingSecret (preferred) or by secret.values:
+#   PICOALIAS_OIDC_CLIENT_SECRET, PICOALIAS_STAFF_OIDC_CLIENT_SECRET, PICOALIAS_MAIL_SMTP_USER, PICOALIAS_MAIL_SMTP_PASSWORD
+secret:
+  existingSecret: picoalias-secrets
+
+database:
+  cnpg:
+    enabled: true
+    instances: 1
+    storage:
+      size: 5Gi
+
+dns:
+  service:
+    type: LoadBalancer
+    loadBalancerIP: 203.0.113.10
+
+ingress:
+  enabled: true
+  className: traefik
+  tls:
+    - secretName: picoalias-tls
+      hosts: [console.picoalias.example, admin.picoalias.example]
