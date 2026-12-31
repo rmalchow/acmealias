@@ -35,8 +35,10 @@ const (
 	pageCache = "max-age=900"
 	// assetCache is for names with a fingerprint of their content in them: they never change, so they are kept for good.
 	assetCache = "public, max-age=31536000, immutable"
-	// policy lets a browser load styles, pictures and the font from here, and nothing else.
-	policy = "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; " +
+	// policy lets a browser load this site's own scripts, styles, pictures, font and search index, and nothing else.
+	// The search runs WebAssembly, which is the one thing 'wasm-unsafe-eval' allows; no inline script is allowed.
+	policy = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; " +
+		"style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; " +
 		"form-action 'none'; frame-ancestors 'none'"
 )
 

@@ -66,7 +66,7 @@ func TestPages(t *testing.T) {
 			t.Errorf("%s: %d %v %.40s", tc.path, w.Code, head, w.Body)
 		}
 		policy := head.Get("Content-Security-Policy")
-		if !strings.HasPrefix(policy, "default-src 'none'; ") || strings.Contains(policy, "script-src") || strings.Contains(policy, "unsafe") || !strings.Contains(policy, "frame-ancestors 'none'") {
+		if !strings.HasPrefix(policy, "default-src 'none'; ") || !strings.Contains(policy, "script-src 'self' 'wasm-unsafe-eval'") || strings.Contains(policy, "unsafe-inline") || strings.Contains(policy, "'unsafe-eval'") || !strings.Contains(policy, "frame-ancestors 'none'") {
 			t.Errorf("%s: %s", tc.path, policy)
 		}
 	}

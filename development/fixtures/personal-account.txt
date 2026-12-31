@@ -1,0 +1,19 @@
+# Made-up inventory for a personal account on the development stack.
+# One record per line; lines starting with # are ignored. Fields are separated by "|".
+#
+#   project|<slug>|<name>
+#   node|<project slug>|<label>|<ipv4>
+#   domain|<project slug>|<name>|<wildcard yes|no>
+#
+# Applied by scripts/seed-personal.sh, which talks to the console API as the signed-in user.
+# Addresses are from the documentation ranges (RFC 5737); domains are under example.org.
+
+project|newsletter|Newsletter
+node|newsletter|edge-fra|198.51.100.10
+node|newsletter|edge-ams|198.51.100.11
+domain|newsletter|news.example.org|no
+domain|newsletter|updates.example.org|yes
+
+project|blog|Blog
+node|blog|edge-fra|198.51.100.20
+domain|blog|blog.example.org|no
