@@ -36,7 +36,7 @@ One `compose.yaml` brings up the service and its database; every operational tas
       `ss -lnup 'sport = :53'`; on a systemd host this is usually
       `systemd-resolved`, which must be moved off the address or configured with
       `DNSStubListener=no`
-- [ ] picoidp, with the two OIDC clients registered (see [picoidp](#picoidp))
+- [ ] PicoIDP, with the two OIDC clients registered (see [PicoIDP](#picoidp))
 - [ ] Two hostnames on our existing proxy, *not* inside the delegated zone
 - [ ] The zone name agreed — the [delegation itself](dns-zone-setup.md) can come after
       this, and should be verified before any customer is onboarded
@@ -96,7 +96,7 @@ account, which is data this service owns. The groups claim is still read and rec
 session, and beside the roles in every audit entry — because what the IdP said about a person is
 worth keeping, but no configuration turns a group into a permission.
 
-### picoidp
+### PicoIDP
 
 The development stack registers the two clients from `development/idp/seed.py`,
 which runs on every start. That script is the working reference for everything
@@ -109,10 +109,10 @@ the acceptance suite depends on them.
 > `picoalias-console` and `picoalias-admin`, the `authorization_code` grant
 > (and no other), the redirect URIs, `send_groups`, the post-logout redirect,
 > the `acmealias-admins` group, and the issuer shape `https://auth.<domain>`.
-> Not checked against picoidp's own documentation or a running picoidp: the
+> Not checked against PicoIDP's own documentation or a running PicoIDP: the
 > signing-key requirement (step 2), the `id_token_hint` rule (step 5) and the
 > logout flow (step 6). Those were written for the identity provider this page
-> replaced; confirm them against picoidp before relying on them.
+> replaced; confirm them against PicoIDP before relying on them.
 
 Register two clients, `picoalias-console` (customer console) and `picoalias-admin`
 (staff console, only if you run one). For each one:
@@ -141,7 +141,7 @@ Register two clients, `picoalias-console` (customer console) and `picoalias-admi
 7. **Groups claim.** The groups claim is what `oidc.groupsClaim` reads. Nothing
    is granted by it; see the note below.
 
-*picoidp is the identity provider this page assumes. The service reads a plain
+*PicoIDP is the identity provider this page assumes. The service reads a plain
 groups claim from the ID token, so another OIDC provider that can release one may
 work, but nothing here has been tested against one.*
 
@@ -562,7 +562,7 @@ read by nothing: setting one is accepted and has no effect.
 | Path | Variable | Default | Meaning |
 | --- | --- | --- | --- |
 | `staff.host` | `PICOALIAS_STAFF_HOST` | *empty* | The staff hostname. Empty means this deployment has no staff surface, and everything answers as the customer plane. |
-| `staff.oidc.issuer` | `PICOALIAS_STAFF_OIDC_ISSUER` | *empty* | The staff client's issuer. picoidp serves one issuer for both clients, so leave this empty; empty means `oidc.issuer`. Set it only for a provider that gives each client its own issuer. |
+| `staff.oidc.issuer` | `PICOALIAS_STAFF_OIDC_ISSUER` | *empty* | The staff client's issuer. PicoIDP serves one issuer for both clients, so leave this empty; empty means `oidc.issuer`. Set it only for a provider that gives each client its own issuer. |
 | `staff.oidc.client_id` | `PICOALIAS_STAFF_OIDC_CLIENT_ID` | *empty* | The staff application's client id. |
 | `staff.oidc.client_secret` | `PICOALIAS_STAFF_OIDC_CLIENT_SECRET` | *empty* | Its secret. |
 | `staff.oidc.redirect_url` | `PICOALIAS_STAFF_OIDC_REDIRECT_URL` | *empty* | Its callback, on the staff hostname — the session cookie is host-only, so a callback landing on the wrong hostname sets the cookie for the wrong surface. Must be on `staff.host`; the service refuses to start otherwise. Its origin is also the staff console address shown to staff. |
@@ -712,7 +712,7 @@ live in PostgreSQL precisely so that a redeploy at the wrong moment does not fai
 > now restricted to `acmealias-admins`, the same group `PICOALIAS_STAFF_ADMIN_GROUPS` names by default.
 > Re-running the development seed creates `acmealias-admins` and binds the staff client to it, and
 > removes the old `acme-admin` binding — but it does not move anybody. Until you add the people
-> who run the deployment to `acmealias-admins` in picoidp, nobody can sign in
+> who run the deployment to `acmealias-admins` in PicoIDP, nobody can sign in
 > to the staff console. `acme-admin` is left in place and no longer grants anything; delete it once
 > nobody needs it. Migration `000012` (staff sessions, the staff log, last sign-in times) applies
 > automatically.
