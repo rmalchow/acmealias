@@ -3,10 +3,10 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 import {
-  Icon as KitIcon, KIT_LANGUAGE, KitLangMenu, Theme, TopBar, type IconName, type LangOption, type ThemeBrand } from '@pico/pico-uikit';
+  Icon as KitIcon, KIT_LANGUAGE, KitLangMenu, Theme, TopBar, UserMenu, type IconName, type LangOption, type ThemeBrand } from '@pico/pico-uikit';
 import { AccountSwitcherComponent } from './features/accounts/account-switcher.component';
 import { AccountsService } from './features/accounts/accounts.service';
-import { AppFooterComponent, DialogRef, Dialogs, InstanceTheme, Menu, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, currentLocale, pickLanguage, t, TranslatePipe, type NavItem } from '@picoalias/shared';
+import { AppFooterComponent, DialogRef, Dialogs, InstanceTheme, LOGOUT_URL, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, currentLocale, pickLanguage, t, TranslatePipe, type NavItem } from '@picoalias/shared';
 import { Icon } from '@pico/pico-uikit';
 import { Avatar } from '@pico/pico-uikit';
 
@@ -75,7 +75,7 @@ const isPicker = (url: string) => /^\/accounts(?:[?#]|$)/.test(url);
     KitLangMenu,
     TopBar,
     Toasts,
-    Menu,
+    UserMenu,
     AccountSwitcherComponent,
     TranslatePipe,
   ],
@@ -87,6 +87,8 @@ export class AppComponent {
   readonly session = inject(SessionService);
   readonly accounts = inject(AccountsService);
   readonly theme = inject(Theme);
+  /** The sign-out link of the user menu: the same address SessionService signs out through. */
+  protected readonly signOutHref = LOGOUT_URL;
   private readonly router = inject(Router);
   private readonly dialogs = inject(Dialogs);
 
