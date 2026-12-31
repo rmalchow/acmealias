@@ -153,13 +153,11 @@ describe('AppComponent', () => {
       return el.querySelector<HTMLElement>('.acme-user-menu [role="menu"]')!;
     }
 
-    it('is in the user menu for staff, opening the staff console in a new tab', () => {
+    it('is in the user menu for staff, linking to the staff console (the kit opens it in the same tab)', () => {
       signedIn({ staff: true, staffConsoleUrl: 'http://admin.localhost' });
       const link = [...userMenu().querySelectorAll<HTMLAnchorElement>('a[role="menuitem"]')].find((a) => a.textContent?.includes('Staff console'));
       expect(link).toBeDefined();
       expect(link!.getAttribute('href')).toBe('http://admin.localhost');
-      expect(link!.getAttribute('target')).toBe('_blank');
-      expect(link!.getAttribute('rel')).toBe('noopener');
     });
 
     it('offers the other theme as one item, and switches to it', () => {

@@ -61,7 +61,7 @@ describe('Staff AppComponent', () => {
       ['Accounts', '/accounts'],
       ['People', '/people'],
       ['Staff log', '/log'],
-      ['Theme', '/theme'],
+      ['Appearance', '/theme'],
     ]);
   });
 

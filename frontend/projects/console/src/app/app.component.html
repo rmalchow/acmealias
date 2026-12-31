@@ -31,7 +31,7 @@
       <app-account-switcher />
       <kit-user-menu class="acme-user-menu" end [user]="{ display_name: me.displayName, avatar_url: null }"
         [accountLabel]="'console.user.menu_label' | t: { name: me.displayName }"
-        [adminHref]="me.staffConsoleUrl ? theme.link(me.staffConsoleUrl) : ''" [adminLabel]="'console.user.staff_console' | t"
+        [profileLabel]="''" [adminHref]="me.staffConsoleUrl ? theme.link(me.staffConsoleUrl) : ''" [adminLabel]="'console.user.staff_console' | t"
         [dark]="theme.mode() === 'dark'" [darkLabel]="'console.user.dark_mode' | t" [lightLabel]="'console.user.light_mode' | t"
         [signOutHref]="signOutHref" [signOutLabel]="'console.user.sign_out' | t" (themeSwitch)="theme.toggle()" />
     }
