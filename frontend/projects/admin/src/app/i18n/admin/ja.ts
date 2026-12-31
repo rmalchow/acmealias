@@ -145,6 +145,7 @@ export const messages: Catalog = {
   "admin.instance_theme.wordmark": "ワードマーク",
   "admin.instance_theme.accent": "アクセントカラー",
   "admin.instance_theme.accent_picker": "アクセントカラーを選ぶ",
+  "admin.instance_theme.accent_reset": "既定に戻す",
   "admin.instance_theme.accent_invalid": "#55ffdd のような色を使ってください",
   "admin.instance_theme.default_hint": "空欄の場合は工場出荷時の設定（{value}）になります。",
   "admin.instance_theme.logo": "ロゴ",

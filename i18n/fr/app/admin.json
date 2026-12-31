@@ -167,6 +167,7 @@
   "admin.instance_theme.wordmark": "Nom affiché",
   "admin.instance_theme.accent": "Couleur d'accent",
   "admin.instance_theme.accent_picker": "Choisir la couleur d'accent",
+  "admin.instance_theme.accent_reset": "Rétablir la valeur par défaut",
   "admin.instance_theme.accent_invalid": "Utilisez une couleur comme #55ffdd",
   "admin.instance_theme.default_hint": "Vide signifie la valeur d'usine : {value}.",
   "admin.instance_theme.logo": "Logo",

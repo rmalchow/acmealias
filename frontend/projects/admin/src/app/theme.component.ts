@@ -81,6 +81,9 @@ interface Refusal {
               <div class="acme-theme-value">
                 <kit-color-picker [value]="shown()?.accent ?? s.accent" (valueChange)="patch('accent', $event)" label=""
                   [pickerLabel]="'admin.instance_theme.accent_picker' | t" [invalidText]="'admin.instance_theme.accent_invalid' | t" [disabled]="!editing()" />
+                @if (accentCustomised() && !readOnly()) {
+                  <button type="button" class="kit-btn ghost acme-accent-reset" (click)="resetAccent()">{{ 'admin.instance_theme.accent_reset' | t }}</button>
+                }
                 @if (refused()['accent']; as e) { <p class="kit-field-error">{{ e }}</p> }
               </div>
             </div>
@@ -164,6 +167,12 @@ export class ThemePage implements OnInit {
     const s = this.look();
     return { wordmark: s?.wordmark ?? '', accent: s?.accent ?? '' };
   });
+  /** The accent in effect differs from the instance default the server reports (`default_accent`): Reset is offered. */
+  protected readonly accentCustomised = computed(() => {
+    const s = this.look();
+    const accent = this.shown()?.accent ?? '';
+    return !!s && accent.toLowerCase() !== s.default_accent.toLowerCase();
+  });
   /** The fields on screen: the draft in edit mode, the saved ones otherwise. */
   protected readonly fields = computed(() => (this.editing() ? this.draft() : this.saved()));
   /** The values in effect, for the preview: the default name stands in for an empty wordmark. */
@@ -245,6 +254,14 @@ export class ThemePage implements OnInit {
 
   protected patch(field: keyof Draft, v: string): void {
     this.draft.update((d) => ({ ...d, [field]: v }));
+  }
+
+  /** Puts the instance default back as the accent. It does not save: from view mode it opens the edit, and Save sends it. */
+  protected resetAccent(): void {
+    const s = this.look();
+    if (!s) return;
+    if (!this.editing()) this.startEdit();
+    this.patch('accent', s.default_accent);
   }
 
   protected startEdit(): void {

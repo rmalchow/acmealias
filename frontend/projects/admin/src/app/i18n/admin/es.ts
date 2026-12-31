@@ -145,6 +145,7 @@ export const messages: Catalog = {
   "admin.instance_theme.wordmark": "Nombre visible",
   "admin.instance_theme.accent": "Color de acento",
   "admin.instance_theme.accent_picker": "Elegir el color de acento",
+  "admin.instance_theme.accent_reset": "Restablecer al predeterminado",
   "admin.instance_theme.accent_invalid": "Use un color como #55ffdd",
   "admin.instance_theme.default_hint": "Vacío significa el valor de fábrica: {value}.",
   "admin.instance_theme.logo": "Logotipo",
