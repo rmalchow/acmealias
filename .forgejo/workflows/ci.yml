@@ -1,7 +1,7 @@
-# CI on git.rand0m.me (Forgejo Actions), in the shape of picoidp's: one workflow, two jobs, each in one container
+# CI on git.rand0m.me (Forgejo Actions), in the shape of picoidp's: one job in one container
 # (git.rand0m.me/share/ci-go) on one filesystem. Steps run in order and any failure fails the job.
 #
-#   ci (merge requests and main)    build, test, stage.
+#   runs on merge requests and on pushes to main (see `on:` below). Nothing else runs this workflow.
 #       Build     frontend dependencies, the Helm chart lint and render.
 #       Test      scripts/test.sh: the Go tests, the i18n catalogue check, the frontend tests. Database-backed tests skip
 #                 without TEST_DATABASE_URL (design D13).
@@ -9,24 +9,18 @@
 #                 and linux/arm64), pushes them to Harbor as <sha8>, builds the picoalias binary tarballs, and stages them
 #                 with manifest.json in the package registry under picoalias/<sha8>/. Staging is the last step: a build
 #                 that has not passed everything before it is never staged.
-#   promote (tags v*)               promotes the staged build of the tagged commit (scripts/release/promote.sh): the images
-#                                   get the version tag and latest, and the binaries and checksums are attached to the
-#                                   release. A tag never builds. Pre-release tags (v1.2.3-rc1) fail at the first check and
-#                                   publish nothing.
 #
-# The release version is the tag; the staged build is stamped with its commit's short hash by main-build.sh.
+# Releases are in release.yml: a v* tag promotes the build that main staged for that commit. A tag never builds.
 #
 # NO ACCEPTANCE STAGE, AND THAT IS A DECISION (design A10 of openspec/changes/add-acceptance-environment). The
 # acceptance script (scripts/test-acceptance.sh) drives the development stack through a real DNS-01 issuance and is a
 # LOCAL gate on purpose: minutes on every run, for a signal no merge waits on.
 #
 # Secrets and variables (org level on "share"): vars.REGISTRY_USER, secrets.REGISTRY_TOKEN (packages),
-# vars.HARBOR_USER, secrets.HARBOR_PASSWORD (Harbor), secrets.RELEASE_TOKEN (repo write, to create the release).
-name: ci
+# vars.HARBOR_USER, secrets.HARBOR_PASSWORD (Harbor).
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
 
 env:
@@ -35,8 +29,6 @@ env:
 
 jobs:
   ci:
-    name: ci
-    if: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
     runs-on: ondaire   # the runner that runs buildah (seccomp and apparmor unconfined), as picoidp's build does
     container: { image: "git.rand0m.me/share/ci-go:latest" }   # Go, node, buildah, crane, jq
     timeout-minutes: 120
@@ -76,21 +68,3 @@ jobs:
           HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
           NG_CLI_ANALYTICS: "false"
         run: sh scripts/release/main-build.sh
-
-  promote:
-    name: promote
-    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
-    runs-on: ondaire
-    container: { image: "git.rand0m.me/share/ci-go:latest" }   # crane, jq
-    steps:
-      - name: Check out the tag (full history)
-        uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - name: "Promote ${{ github.ref_name }}"
-        env:
-          REG_USER: ${{ vars.REGISTRY_USER }}
-          REG_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
-          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          HARBOR_USER: ${{ vars.HARBOR_USER }}
-          HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
-        run: sh scripts/release/promote.sh picoalias "$GITHUB_REF_NAME"

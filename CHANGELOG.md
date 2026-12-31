@@ -15,7 +15,7 @@ All notable changes to PicoAlias are recorded here. The format follows
   infrastructure domains keep their names. The identity provider is picoidp everywhere; Authentik is no longer
   supported (see the upgrade notes).
 - The default wordmark is `PicoAlias`, and the mark is a single-colour `53`, aligned with PicoIDP and PicoGit.
-- CI is one `ci` job (build, test, and stage the build on `main`) and one `promote` job that runs on `vX.Y.Z` tags.
+- CI is `.forgejo/workflows/ci.yml`: one `ci` job (build, test, and stage the build on `main`), run on merge requests and `main` only. Releases are `.forgejo/workflows/release.yml`: one `promote` job, run on `vX.Y.Z` tags only.
   Merge requests build and test only.
 
 ### Upgrade notes

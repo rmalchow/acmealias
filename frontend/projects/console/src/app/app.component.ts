@@ -8,7 +8,6 @@ import { AccountSwitcherComponent } from './features/accounts/account-switcher.c
 import { AccountsService } from './features/accounts/accounts.service';
 import { AppFooterComponent, DialogRef, Dialogs, InstanceTheme, LOGOUT_URL, OFFERED_LANGUAGES, SessionService, SignedOutComponent, Toasts, currentLocale, pickLanguage, t, TranslatePipe, type NavItem } from '@picoalias/shared';
 import { Icon } from '@pico/pico-uikit';
-import { Avatar } from '@pico/pico-uikit';
 
 /**
  * The navigation lists the places inside the selected account, the same for both kinds
@@ -68,7 +67,6 @@ const isPicker = (url: string) => /^\/accounts(?:[?#]|$)/.test(url);
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
-    Avatar,
     Icon,
     KitIcon,
     AppFooterComponent,
