@@ -10,15 +10,15 @@ import (
 	"github.com/labstack/echo/v4"
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/authz"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/config"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/inventory"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/mail"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/obs"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/resolvercheck"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/zoneview"
+	"git.rand0m.me/share/picoalias/backend/internal/authz"
+	"git.rand0m.me/share/picoalias/backend/internal/config"
+	"git.rand0m.me/share/picoalias/backend/internal/inventory"
+	"git.rand0m.me/share/picoalias/backend/internal/mail"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/obs"
+	"git.rand0m.me/share/picoalias/backend/internal/resolvercheck"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/zoneview"
 )
 
 // The management API: everything under /api/v1 on the admin listener (design
@@ -155,8 +155,8 @@ func RegisterAdmin(e *echo.Echo, o AdminOptions) error {
 	// Where the GET sends the browser is the identity provider's end-session
 	// endpoint, so that signing out of the console signs the person out of the
 	// provider too; the provider then returns them to the console's root, or to
-	// the marketing site when ACME_POST_LOGOUT_REDIRECT_URL names it. Ending only OUR session left the
-	// provider's cookie standing, which made "sign out" mean "signed out until
+	// the address PICOALIAS_POST_LOGOUT_REDIRECT_URL names. Ending only OUR session
+	// left the provider's cookie standing, which made "sign out" mean "signed out until
 	// you press sign in" — fine alone at a desk, wrong on a shared machine.
 	//
 	// "/" remains the fallback, and it is not a failure path: a provider that
@@ -197,7 +197,7 @@ func RegisterAdmin(e *echo.Echo, o AdminOptions) error {
 	// The account contract every app's shell reads (picorules/api-account.md),
 	// beside /api/v1/me rather than in place of it: /api/v1/me keeps its shape
 	// for its own clients. Outside /api/v1, so not in the published document.
-	// PATCH is refused because acmealias lets a user change none of the
+	// PATCH is refused because picoalias lets a user change none of the
 	// contract's fields through the API; see account.go.
 	e.GET("/api/me", a.accountMe, o.Guard.Authenticated())
 	e.PATCH("/api/me", a.accountMePatch)

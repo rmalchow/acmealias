@@ -13,10 +13,10 @@ import (
 	"sync"
 	"time"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/oidcauth"
+	"git.rand0m.me/share/picoalias/backend/internal/oidcauth"
 )
 
-// Browser-less sign-in against the stack's real authentik: discovery, PKCE, the
+// Browser-less sign-in against the stack's real picoidp: discovery, PKCE, the
 // authorization code exchange, ID-token verification against real JWKS, the
 // groups claim in the shape the blueprint's scope mapping produces, the session
 // cookie and CSRF. Nothing else in the suite touches any of it.
@@ -34,7 +34,7 @@ type session struct {
 	//
 	// It is read from /me rather than assembled from the username, because the
 	// provider is configured with sub_mode: hashed_user_id — the subject is a
-	// hash, and nothing outside authentik can compute it. Every fixture that has
+	// hash, and nothing outside picoidp can compute it. Every fixture that has
 	// to name a person (a membership, a transfer, an invitation) needs it, which
 	// is why signing in is the only way to get one.
 	subject string
@@ -132,7 +132,7 @@ func (j *laxJar) has(host, name string) bool {
 // comes back, and every flow-executor call below is addressed here.
 const authURL = "http://auth.localhost"
 
-// flowPathMarker is how a URL announces that authentik wants a flow walked. The
+// flowPathMarker is how a URL announces that picoidp wants a flow walked. The
 // browser application is served at /if/flow/<slug>/ and reads its query string;
 // the executor API answers for the same slug and query.
 const flowPathMarker = "/if/flow/"
@@ -148,7 +148,7 @@ type flowStep struct {
 	ResponseErrors map[string][]flowFieldError `json:"response_errors"`
 	// Token is the nonce a consent challenge hands out and demands back.
 	//
-	// authentik's consent stage generates a fresh uuid per rendered challenge,
+	// picoidp's consent stage generates a fresh uuid per rendered challenge,
 	// stores it in the flow plan, and REQUIRES the submission to echo it
 	// (`token = CharField(required=True)`, validated against the plan context).
 	// A browser does this without anybody thinking about it, because the value
@@ -181,7 +181,7 @@ func (s flowStep) errorText() string {
 // POSTing to it would submit an empty body to a stage that never asked for one.
 //
 // A stage that rejects what it was given re-renders ITSELF rather than returning
-// an error status, which is deliberate on authentik's part: the identification
+// an error status, which is deliberate on picoidp's part: the identification
 // stage must not reveal whether the account exists, so a wrong identifier and a
 // wrong password fail identically. Correct, and it means a failed sign-in here
 // looks like "the flow asked again" rather than like a 401.
@@ -255,11 +255,11 @@ func flowCall(client *http.Client, method, ex string, payload map[string]string)
 	return step, nil
 }
 
-// signIn completes a browser-less sign-in against authentik and returns a session
+// signIn completes a browser-less sign-in against picoidp and returns a session
 // the management API accepts.
 //
 // THE SHAPE OF THIS IS NOT A FORM POST, AND THAT IS THE WHOLE REASON IT IS LONG.
-// authentik serves no server-rendered login form: its sign-in is a browser
+// picoidp serves no server-rendered login form: its sign-in is a browser
 // application driven by a JSON flow executor, so the only way in without a
 // browser is to walk the flows the way that application does.
 //
@@ -276,7 +276,7 @@ func flowCall(client *http.Client, method, ex string, payload map[string]string)
 // The second flow is the part that is easy to miss: authorization hands off to a
 // consent flow, which auto-approves under the blueprint's implicit-consent
 // setting but must still be EXECUTED. A client that stops after the password is
-// accepted gets a session cookie for authentik and none for us, and the symptom
+// accepted gets a session cookie for picoidp and none for us, and the symptom
 // is a 401 from /api/v1/me immediately after a sign-in that plainly worked.
 func signIn(user, password string) (*session, error) {
 	jar := newLaxJar()
@@ -337,7 +337,7 @@ func signIn(user, password string) (*session, error) {
 	return s, nil
 }
 
-// walkSignIn starts a sign-in at login and walks authentik's flows as user
+// walkSignIn starts a sign-in at login and walks picoidp's flows as user
 // until the browser would have left them — at our callback, normally. It is the
 // part of signIn that is the same for the console and the staff surface; see
 // signIn for why it is a walk and not a form post.
@@ -353,7 +353,7 @@ func walkSignIn(client *http.Client, login, user, password string) (*url.URL, er
 	// the browser would be looking at.
 	landed := resp.Request.URL
 	if !strings.Contains(landed.Path, flowPathMarker) {
-		return nil, fmt.Errorf("expected to land on an authentik flow, got %s (status %d)", landed, resp.StatusCode)
+		return nil, fmt.Errorf("expected to land on an picoidp flow, got %s (status %d)", landed, resp.StatusCode)
 	}
 
 	// Only the FIRST flow is answered with credentials. Everything after it —

@@ -7,7 +7,7 @@ import (
 
 	"github.com/labstack/echo/v4"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // SessionContextKey is where Authenticated leaves the session it resolved.

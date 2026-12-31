@@ -19,7 +19,7 @@ import (
 	"fmt"
 	"time"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // ErrInvalid is what every failed verification returns. Callers MUST render the

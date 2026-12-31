@@ -13,7 +13,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib" // database/sql driver "pgx", used for schema setup only
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // testDatabaseURLEnv names the variable every database-backed test in this package

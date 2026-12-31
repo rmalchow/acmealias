@@ -7,7 +7,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // Scope confines a database read or write to exactly one account (design P1).

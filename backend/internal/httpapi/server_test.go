@@ -13,13 +13,13 @@ import (
 	"github.com/labstack/echo/v4"
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/authz"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/config"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/obs"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/webui"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/zoneview"
+	"git.rand0m.me/share/picoalias/backend/internal/authz"
+	"git.rand0m.me/share/picoalias/backend/internal/config"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/obs"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/webui"
+	"git.rand0m.me/share/picoalias/backend/internal/zoneview"
 )
 
 // newServers builds the real three-listener set against a migrated database,
@@ -30,7 +30,7 @@ func newServers(t *testing.T) (*Servers, *gorm.DB) {
 	t.Helper()
 	db := migratedDB(t)
 	cfg := config.Config{
-		Zone:               "acmeservice.example.",
+		Zone:               "picoalias.example.",
 		SessionIdleTimeout: time.Hour,
 		SessionMaxLifetime: 8 * time.Hour,
 	}

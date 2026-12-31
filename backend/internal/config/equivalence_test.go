@@ -13,7 +13,7 @@ import (
 )
 
 // The load-bearing test of the layered-configuration change (task 5.1, design
-// G1): with NO configuration file present, a deployment setting only ACME_*
+// G1): with NO configuration file present, a deployment setting only PICOALIAS_*
 // variables must produce exactly the configuration it produced before.
 //
 // "Before" is not a snapshot of a struct here, it is the previous loader
@@ -33,7 +33,7 @@ import (
 // behaviour this change promised not to alter.
 //
 // One edit has been made since it was frozen, and it is not a fix. The four
-// ACME_*_GROUP settings were REMOVED from Config by design C10, so the four
+// PICOALIAS_*_GROUP settings were REMOVED from Config by design C10, so the four
 // lines that read them no longer compile. A setting that does not exist cannot
 // be loaded equivalently, and leaving them here would mean keeping the field on
 // Config purely so a frozen copy could assign to it. Their fixture values are
@@ -101,57 +101,57 @@ func legacyLoad(lookup LookupFunc) (Config, error) {
 	}
 
 	cfg := Config{
-		Zone: str("ACME_ZONE", ""),
+		Zone: str("PICOALIAS_ZONE", ""),
 
-		SOAMName:   str("ACME_SOA_PRIMARY_NS", ""),
-		SOARName:   str("ACME_SOA_HOSTMASTER", ""),
-		SOASerial:  uint32Val("ACME_SOA_SERIAL", 1),
-		SOARefresh: dur("ACME_SOA_REFRESH", time.Hour),
-		SOARetry:   dur("ACME_SOA_RETRY", 15*time.Minute),
-		SOAExpire:  dur("ACME_SOA_EXPIRE", 7*24*time.Hour),
-		SOAMinimum: dur("ACME_SOA_MINIMUM", 30*time.Second),
+		SOAMName:   str("PICOALIAS_SOA_PRIMARY_NS", ""),
+		SOARName:   str("PICOALIAS_SOA_HOSTMASTER", ""),
+		SOASerial:  uint32Val("PICOALIAS_SOA_SERIAL", 1),
+		SOARefresh: dur("PICOALIAS_SOA_REFRESH", time.Hour),
+		SOARetry:   dur("PICOALIAS_SOA_RETRY", 15*time.Minute),
+		SOAExpire:  dur("PICOALIAS_SOA_EXPIRE", 7*24*time.Hour),
+		SOAMinimum: dur("PICOALIAS_SOA_MINIMUM", 30*time.Second),
 
-		NSNames: csv("ACME_NS_NAMES"),
+		NSNames: csv("PICOALIAS_NS_NAMES"),
 
-		DNSListenAddr: str("ACME_DNS_LISTEN", ":53"),
-		ListenAddr:    str("ACME_LISTEN", ":8080"),
+		DNSListenAddr: str("PICOALIAS_DNS_LISTEN", ":53"),
+		ListenAddr:    str("PICOALIAS_LISTEN", ":8080"),
 
-		DatabaseURL:          str("ACME_DATABASE_URL", ""),
-		AllowAccountCreation: boolean("ACME_ALLOW_ACCOUNT_CREATION", false),
-		MigrateOnStart:       boolean("ACME_MIGRATE_ON_START", true),
+		DatabaseURL:          str("PICOALIAS_DATABASE_URL", ""),
+		AllowAccountCreation: boolean("PICOALIAS_ALLOW_ACCOUNT_CREATION", false),
+		MigrateOnStart:       boolean("PICOALIAS_MIGRATE_ON_START", true),
 
-		AliasUseDomain: boolean("ACME_ALIAS_USE_DOMAIN", false),
+		AliasUseDomain: boolean("PICOALIAS_ALIAS_USE_DOMAIN", false),
 
-		ChallengeTTL:            dur("ACME_CHALLENGE_TTL", 30*time.Second),
-		ChallengeLifetime:       dur("ACME_CHALLENGE_LIFETIME", time.Hour),
-		ZoneViewRefreshInterval: dur("ACME_VIEW_REFRESH_INTERVAL", 30*time.Second),
-		SweepInterval:           dur("ACME_SWEEP_INTERVAL", 5*time.Minute),
-		InteractionRetention:    dur("ACME_INTERACTION_RETENTION", 0),
+		ChallengeTTL:            dur("PICOALIAS_CHALLENGE_TTL", 30*time.Second),
+		ChallengeLifetime:       dur("PICOALIAS_CHALLENGE_LIFETIME", time.Hour),
+		ZoneViewRefreshInterval: dur("PICOALIAS_VIEW_REFRESH_INTERVAL", 30*time.Second),
+		SweepInterval:           dur("PICOALIAS_SWEEP_INTERVAL", 5*time.Minute),
+		InteractionRetention:    dur("PICOALIAS_INTERACTION_RETENTION", 0),
 
-		TrustedProxyCIDRs: csv("ACME_TRUSTED_PROXY_CIDRS"),
+		TrustedProxyCIDRs: csv("PICOALIAS_TRUSTED_PROXY_CIDRS"),
 
-		VerificationResolver: str("ACME_VERIFY_RESOLVER", ""),
+		VerificationResolver: str("PICOALIAS_VERIFY_RESOLVER", ""),
 
-		OIDCIssuer:       str("ACME_OIDC_ISSUER", ""),
-		OIDCClientID:     str("ACME_OIDC_CLIENT_ID", ""),
-		OIDCClientSecret: str("ACME_OIDC_CLIENT_SECRET", ""),
-		OIDCRedirectURL:  str("ACME_OIDC_REDIRECT_URL", ""),
-		OIDCGroupClaim:   str("ACME_OIDC_GROUPS_CLAIM", "groups"),
-		OIDCGroupPrefix:  str("ACME_OIDC_GROUP_PREFIX", ""),
+		OIDCIssuer:       str("PICOALIAS_OIDC_ISSUER", ""),
+		OIDCClientID:     str("PICOALIAS_OIDC_CLIENT_ID", ""),
+		OIDCClientSecret: str("PICOALIAS_OIDC_CLIENT_SECRET", ""),
+		OIDCRedirectURL:  str("PICOALIAS_OIDC_REDIRECT_URL", ""),
+		OIDCGroupClaim:   str("PICOALIAS_OIDC_GROUPS_CLAIM", "groups"),
+		OIDCGroupPrefix:  str("PICOALIAS_OIDC_GROUP_PREFIX", ""),
 
-		StaffHost:             str("ACME_STAFF_HOST", ""),
-		StaffOIDCClientID:     str("ACME_STAFF_OIDC_CLIENT_ID", ""),
-		StaffOIDCClientSecret: str("ACME_STAFF_OIDC_CLIENT_SECRET", ""),
-		StaffOIDCRedirectURL:  str("ACME_STAFF_OIDC_REDIRECT_URL", ""),
+		StaffHost:             str("PICOALIAS_STAFF_HOST", ""),
+		StaffOIDCClientID:     str("PICOALIAS_STAFF_OIDC_CLIENT_ID", ""),
+		StaffOIDCClientSecret: str("PICOALIAS_STAFF_OIDC_CLIENT_SECRET", ""),
+		StaffOIDCRedirectURL:  str("PICOALIAS_STAFF_OIDC_REDIRECT_URL", ""),
 
-		SessionIdleTimeout: dur("ACME_SESSION_IDLE_TIMEOUT", time.Hour),
-		SessionMaxLifetime: dur("ACME_SESSION_MAX_LIFETIME", 8*time.Hour),
+		SessionIdleTimeout: dur("PICOALIAS_SESSION_IDLE_TIMEOUT", time.Hour),
+		SessionMaxLifetime: dur("PICOALIAS_SESSION_MAX_LIFETIME", 8*time.Hour),
 
-		CAAIssuers: csv("ACME_CAA_ISSUER"),
+		CAAIssuers: csv("PICOALIAS_CAA_ISSUER"),
 
-		LogLevel: str("ACME_LOG_LEVEL", "info"),
+		LogLevel: str("PICOALIAS_LOG_LEVEL", "info"),
 
-		ShutdownGracePeriod: dur("ACME_SHUTDOWN_GRACE", 15*time.Second),
+		ShutdownGracePeriod: dur("PICOALIAS_SHUTDOWN_GRACE", 15*time.Second),
 	}
 
 	return cfg, errs.errOrNil()
@@ -184,7 +184,7 @@ func envFromMap(env map[string]string) ([]string, LookupFunc) {
 // to.
 //
 // This is the mirror image of the note on legacyLoad about the four removed
-// ACME_*_GROUP settings, and it is deliberately a short, named list rather than
+// PICOALIAS_*_GROUP settings, and it is deliberately a short, named list rather than
 // a general "ignore new fields" rule: the promise this test makes is that the
 // settings that existed before the layered loader still load identically, and a
 // rule that quietly excused every new field would let a REGRESSION in an old
@@ -240,36 +240,36 @@ func diffConfig(want, got Config) []string {
 	return out
 }
 
-// developmentEnv is the ACME_* half of development/.env as it stood before
+// developmentEnv is the PICOALIAS_* half of development/.env as it stood before
 // this change — the one environment we know an actual deployment used, and the
 // reason this test exists rather than a table of invented strings. Note
-// ACME_OIDC_GROUP_PREFIX: it shipped present-and-empty, which is the case that
+// PICOALIAS_OIDC_GROUP_PREFIX: it shipped present-and-empty, which is the case that
 // distinguishes "unset" from "set to empty" and the one a naive environment
 // provider gets wrong.
 func developmentEnv() map[string]string {
 	return map[string]string{
-		"ACME_ZONE":                     "dev.acmeservice.internal.",
-		"ACME_SOA_PRIMARY_NS":           "ns1.dev.acmeservice.internal.",
-		"ACME_SOA_HOSTMASTER":           "hostmaster@dev.acmeservice.internal",
-		"ACME_NS_NAMES":                 "ns1.dev.acmeservice.internal.,ns2.dev.acmeservice.internal.",
-		"ACME_DNS_LISTEN":               ":8053",
-		"ACME_LISTEN":                   ":8080",
-		"ACME_DB_ROLE":                  "acmeservice_app",
-		"ACME_DB_PASSWORD":              "acmeservice_app",
-		"ACME_DATABASE_URL":             "postgres://acmeservice_app:acmeservice_app@postgres:5432/acmeservice?sslmode=disable",
-		"ACME_TRUSTED_PROXY_CIDRS":      "127.0.0.1/32,::1/128,172.28.0.0/24",
-		"ACME_VERIFY_RESOLVER":          "172.28.0.53:53",
-		"ACME_OIDC_ISSUER":              "http://auth.localhost/application/o/acmeservice-console/",
-		"ACME_OIDC_CLIENT_ID":           "acmeservice-console",
-		"ACME_OIDC_CLIENT_SECRET":       "dev-console-secret",
-		"ACME_OIDC_REDIRECT_URL":        "http://console.localhost/api/v1/auth/callback",
-		"ACME_OIDC_GROUPS_CLAIM":        "groups",
-		"ACME_OIDC_GROUP_PREFIX":        "",
-		"ACME_STAFF_HOST":               "admin.localhost",
-		"ACME_STAFF_OIDC_CLIENT_ID":     "acmeservice-admin",
-		"ACME_STAFF_OIDC_CLIENT_SECRET": "dev-admin-secret",
-		"ACME_STAFF_OIDC_REDIRECT_URL":  "http://admin.localhost/api/admin/auth/callback",
-		"ACME_LOG_LEVEL":                "debug",
+		"PICOALIAS_ZONE":                     "dev.picoalias.internal.",
+		"PICOALIAS_SOA_PRIMARY_NS":           "ns1.dev.picoalias.internal.",
+		"PICOALIAS_SOA_HOSTMASTER":           "hostmaster@dev.picoalias.internal",
+		"PICOALIAS_NS_NAMES":                 "ns1.dev.picoalias.internal.,ns2.dev.picoalias.internal.",
+		"PICOALIAS_DNS_LISTEN":               ":8053",
+		"PICOALIAS_LISTEN":                   ":8080",
+		"PICOALIAS_DB_ROLE":                  "acmeservice_app",
+		"PICOALIAS_DB_PASSWORD":              "acmeservice_app",
+		"PICOALIAS_DATABASE_URL":             "postgres://acmeservice_app:acmeservice_app@postgres:5432/picoalias?sslmode=disable",
+		"PICOALIAS_TRUSTED_PROXY_CIDRS":      "127.0.0.1/32,::1/128,172.28.0.0/24",
+		"PICOALIAS_VERIFY_RESOLVER":          "172.28.0.53:53",
+		"PICOALIAS_OIDC_ISSUER":              "http://auth.localhost",
+		"PICOALIAS_OIDC_CLIENT_ID":           "picoalias-console",
+		"PICOALIAS_OIDC_CLIENT_SECRET":       "dev-console-secret",
+		"PICOALIAS_OIDC_REDIRECT_URL":        "http://console.localhost/api/v1/auth/callback",
+		"PICOALIAS_OIDC_GROUPS_CLAIM":        "groups",
+		"PICOALIAS_OIDC_GROUP_PREFIX":        "",
+		"PICOALIAS_STAFF_HOST":               "admin.localhost",
+		"PICOALIAS_STAFF_OIDC_CLIENT_ID":     "picoalias-admin",
+		"PICOALIAS_STAFF_OIDC_CLIENT_SECRET": "dev-admin-secret",
+		"PICOALIAS_STAFF_OIDC_REDIRECT_URL":  "http://admin.localhost/api/admin/auth/callback",
+		"PICOALIAS_LOG_LEVEL":                "debug",
 	}
 }
 
@@ -279,45 +279,45 @@ func developmentEnv() map[string]string {
 // happened to agree.
 func everyVariableEnv() map[string]string {
 	return map[string]string{
-		"ACME_ZONE":                     "every.example.com.",
-		"ACME_SOA_PRIMARY_NS":           "ns-primary.example.com.",
-		"ACME_SOA_HOSTMASTER":           "hostmaster.example.com.",
-		"ACME_SOA_SERIAL":               "2026082701",
-		"ACME_SOA_REFRESH":              "91m",
-		"ACME_SOA_RETRY":                "92m",
-		"ACME_SOA_EXPIRE":               "93h",
-		"ACME_SOA_MINIMUM":              "94s",
-		"ACME_NS_NAMES":                 "ns1.example.com., ns2.example.com.",
-		"ACME_CAA_ISSUER":               "letsencrypt.org,sectigo.com",
-		"ACME_VIEW_REFRESH_INTERVAL":    "95s",
-		"ACME_DNS_LISTEN":               ":5353",
-		"ACME_LISTEN":                   ":9090",
-		"ACME_SHUTDOWN_GRACE":           "96s",
-		"ACME_DATABASE_URL":             "postgres://every:one@db:5432/acmeservice",
-		"ACME_DB_ROLE":                  "every_app",
-		"ACME_DB_PASSWORD":              "every_app_password",
-		"ACME_MIGRATE_ON_START":         "false",
-		"ACME_OIDC_ISSUER":              "https://idp.example.com/realms/every",
-		"ACME_OIDC_CLIENT_ID":           "console-client",
-		"ACME_OIDC_CLIENT_SECRET":       "console-secret",
-		"ACME_OIDC_REDIRECT_URL":        "https://console.example.com/api/v1/auth/callback",
-		"ACME_OIDC_GROUPS_CLAIM":        "roles",
-		"ACME_OIDC_GROUP_PREFIX":        "/acme/",
-		"ACME_SESSION_IDLE_TIMEOUT":     "97m",
-		"ACME_SESSION_MAX_LIFETIME":     "98h",
-		"ACME_STAFF_HOST":               "admin.example.com",
-		"ACME_STAFF_OIDC_CLIENT_ID":     "staff-client",
-		"ACME_STAFF_OIDC_CLIENT_SECRET": "staff-secret",
-		"ACME_STAFF_OIDC_REDIRECT_URL":  "https://admin.example.com/api/admin/auth/callback",
-		"ACME_CHALLENGE_TTL":            "99s",
-		"ACME_CHALLENGE_LIFETIME":       "100m",
-		"ACME_SWEEP_INTERVAL":           "101m",
-		"ACME_INTERACTION_RETENTION":    "4320h",
-		"ACME_TRUSTED_PROXY_CIDRS":      "10.0.0.0/8, 192.168.0.0/16",
-		"ACME_VERIFY_RESOLVER":          "9.9.9.9:53",
-		"ACME_ALIAS_USE_DOMAIN":         "true",
-		"ACME_ALLOW_ACCOUNT_CREATION":   "TRUE",
-		"ACME_LOG_LEVEL":                "warn",
+		"PICOALIAS_ZONE":                     "every.example.com.",
+		"PICOALIAS_SOA_PRIMARY_NS":           "ns-primary.example.com.",
+		"PICOALIAS_SOA_HOSTMASTER":           "hostmaster.example.com.",
+		"PICOALIAS_SOA_SERIAL":               "2026082701",
+		"PICOALIAS_SOA_REFRESH":              "91m",
+		"PICOALIAS_SOA_RETRY":                "92m",
+		"PICOALIAS_SOA_EXPIRE":               "93h",
+		"PICOALIAS_SOA_MINIMUM":              "94s",
+		"PICOALIAS_NS_NAMES":                 "ns1.example.com., ns2.example.com.",
+		"PICOALIAS_CAA_ISSUER":               "letsencrypt.org,sectigo.com",
+		"PICOALIAS_VIEW_REFRESH_INTERVAL":    "95s",
+		"PICOALIAS_DNS_LISTEN":               ":5353",
+		"PICOALIAS_LISTEN":                   ":9090",
+		"PICOALIAS_SHUTDOWN_GRACE":           "96s",
+		"PICOALIAS_DATABASE_URL":             "postgres://every:one@db:5432/picoalias",
+		"PICOALIAS_DB_ROLE":                  "every_app",
+		"PICOALIAS_DB_PASSWORD":              "every_app_password",
+		"PICOALIAS_MIGRATE_ON_START":         "false",
+		"PICOALIAS_OIDC_ISSUER":              "https://idp.example.com/realms/every",
+		"PICOALIAS_OIDC_CLIENT_ID":           "console-client",
+		"PICOALIAS_OIDC_CLIENT_SECRET":       "console-secret",
+		"PICOALIAS_OIDC_REDIRECT_URL":        "https://console.example.com/api/v1/auth/callback",
+		"PICOALIAS_OIDC_GROUPS_CLAIM":        "roles",
+		"PICOALIAS_OIDC_GROUP_PREFIX":        "/acme/",
+		"PICOALIAS_SESSION_IDLE_TIMEOUT":     "97m",
+		"PICOALIAS_SESSION_MAX_LIFETIME":     "98h",
+		"PICOALIAS_STAFF_HOST":               "admin.example.com",
+		"PICOALIAS_STAFF_OIDC_CLIENT_ID":     "staff-client",
+		"PICOALIAS_STAFF_OIDC_CLIENT_SECRET": "staff-secret",
+		"PICOALIAS_STAFF_OIDC_REDIRECT_URL":  "https://admin.example.com/api/admin/auth/callback",
+		"PICOALIAS_CHALLENGE_TTL":            "99s",
+		"PICOALIAS_CHALLENGE_LIFETIME":       "100m",
+		"PICOALIAS_SWEEP_INTERVAL":           "101m",
+		"PICOALIAS_INTERACTION_RETENTION":    "4320h",
+		"PICOALIAS_TRUSTED_PROXY_CIDRS":      "10.0.0.0/8, 192.168.0.0/16",
+		"PICOALIAS_VERIFY_RESOLVER":          "9.9.9.9:53",
+		"PICOALIAS_ALIAS_USE_DOMAIN":         "true",
+		"PICOALIAS_ALLOW_ACCOUNT_CREATION":   "TRUE",
+		"PICOALIAS_LOG_LEVEL":                "warn",
 	}
 }
 
@@ -344,32 +344,32 @@ func TestNoFileMeansNothingMoved(t *testing.T) {
 		// way strconv accepts rather than the way YAML does, and settings
 		// whose default is non-zero being driven to zero.
 		{"awkward but legal", map[string]string{
-			"ACME_NS_NAMES":              " , ,",
-			"ACME_CAA_ISSUER":            "",
-			"ACME_TRUSTED_PROXY_CIDRS":   "127.0.0.1/32,",
-			"ACME_MIGRATE_ON_START":      "0",
-			"ACME_ALIAS_USE_DOMAIN":      "1",
-			"ACME_SOA_SERIAL":            "0",
-			"ACME_CHALLENGE_TTL":         "0s",
-			"ACME_SWEEP_INTERVAL":        "0",
-			"ACME_INTERACTION_RETENTION": "4320h",
-			"ACME_LOG_LEVEL":             "",
+			"PICOALIAS_NS_NAMES":              " , ,",
+			"PICOALIAS_CAA_ISSUER":            "",
+			"PICOALIAS_TRUSTED_PROXY_CIDRS":   "127.0.0.1/32,",
+			"PICOALIAS_MIGRATE_ON_START":      "0",
+			"PICOALIAS_ALIAS_USE_DOMAIN":      "1",
+			"PICOALIAS_SOA_SERIAL":            "0",
+			"PICOALIAS_CHALLENGE_TTL":         "0s",
+			"PICOALIAS_SWEEP_INTERVAL":        "0",
+			"PICOALIAS_INTERACTION_RETENTION": "4320h",
+			"PICOALIAS_LOG_LEVEL":             "",
 		}},
 
 		// The environment carries more than this service's settings, and a
-		// name that merely starts with ACME_ must reach nothing rather than
+		// name that merely starts with PICOALIAS_ must reach nothing rather than
 		// something approximate.
 		{"unrelated variables", map[string]string{
-			"ACME_ZONE":            "unrelated.example.com.",
-			"ACME_CONFIG_FILE":     "",
-			"ACME_PROFILES":        "",
-			"ACME_NOT_A_SETTING":   "ignored",
-			"ACME_OIDC_CLIENT":     "ignored",
-			"ACME_STAFF":           "ignored",
-			"HTTPREQ_ENDPOINT":     "http://acmeservice/present",
-			"LEGO_DISABLE_CNAME":   "true",
-			"POSTGRES_PASSWORD":    "not ours",
-			"AUTHENTIK_SECRET_KEY": "not ours",
+			"PICOALIAS_ZONE":          "unrelated.example.com.",
+			"PICOALIAS_CONFIG_FILE":   "",
+			"PICOALIAS_PROFILES":      "",
+			"PICOALIAS_NOT_A_SETTING": "ignored",
+			"PICOALIAS_OIDC_CLIENT":   "ignored",
+			"PICOALIAS_STAFF":         "ignored",
+			"HTTPREQ_ENDPOINT":        "http://picoalias/present",
+			"LEGO_DISABLE_CNAME":      "true",
+			"POSTGRES_PASSWORD":       "not ours",
+			"PICOIDP_SECRET_KEY":      "not ours",
 		}},
 	}
 
@@ -400,10 +400,10 @@ func TestMalformedValueStillNamesTheVariable(t *testing.T) {
 	requireNoBaseFile(t)
 
 	env := map[string]string{
-		"ACME_CHALLENGE_TTL":        "5 minutes",
-		"ACME_MIGRATE_ON_START":     "yes please",
-		"ACME_SOA_SERIAL":           "not-a-number",
-		"ACME_SESSION_IDLE_TIMEOUT": "one hour",
+		"PICOALIAS_CHALLENGE_TTL":        "5 minutes",
+		"PICOALIAS_MIGRATE_ON_START":     "yes please",
+		"PICOALIAS_SOA_SERIAL":           "not-a-number",
+		"PICOALIAS_SESSION_IDLE_TIMEOUT": "one hour",
 	}
 	environ, lookup := envFromMap(env)
 
@@ -439,16 +439,16 @@ func errorLines(err error) []string {
 // TestDevelopmentEnvVariablesAreStillRead is the failure this change must not
 // have: a variable an operator sets that quietly reaches nothing. Equality
 // with the old loader cannot catch it on its own, because a variable the old
-// loader never read either — ACME_DB_ROLE, consumed by postgres-init — agrees
+// loader never read either — PICOALIAS_DB_ROLE, consumed by postgres-init — agrees
 // with it by producing nothing on both sides.
 //
-// So this reads development/.env itself, and requires every ACME_* name in it
+// So this reads development/.env itself, and requires every PICOALIAS_* name in it
 // to be a binding that resolves to a path the schema has — except the few that
 // are deliberately not service settings at all.
 func TestDevelopmentEnvVariablesAreStillRead(t *testing.T) {
 	names := acmeNamesIn(t, "../../../development/.env")
 	if len(names) == 0 {
-		t.Fatal("no ACME_* variables found in development/.env; the path is probably wrong")
+		t.Fatal("no PICOALIAS_* variables found in development/.env; the path is probably wrong")
 	}
 
 	bound := map[string]string{}
@@ -472,22 +472,22 @@ func TestDevelopmentEnvVariablesAreStillRead(t *testing.T) {
 	}
 }
 
-// notASetting is the short list of ACME_* names in development/.env that this
+// notASetting is the short list of PICOALIAS_* names in development/.env that this
 // process deliberately never reads, with the reason each one is there.
 //
 // It is a list rather than a prefix rule on purpose: the failure this test
 // exists to catch is a setting that quietly reaches nothing, and a rule that
 // exempted a whole shape of name would eventually exempt a real one.
 var notASetting = map[string]bool{
-	// Read by cmd/acmeservice's adminctl dispatch, not by config.Load: it names
+	// Read by cmd/picoalias's adminctl dispatch, not by config.Load: it names
 	// the account the CLI acts in (design C10), which is a per-invocation target
 	// rather than a property of the running service. Putting it in the schema
 	// would also put it on the effective-configuration screen, where it would
 	// describe nothing about the process serving that screen.
-	"ACME_ADMINCTL_ACCOUNT": true,
+	"PICOALIAS_ADMINCTL_ACCOUNT": true,
 }
 
-// acmeNamesIn returns the ACME_* variable names assigned in a .env file. It is
+// acmeNamesIn returns the PICOALIAS_* variable names assigned in a .env file. It is
 // deliberately dumber than a .env parser: names are all this needs, and the
 // values are quoted, interpolated and commented in ways that are not worth
 // modelling.

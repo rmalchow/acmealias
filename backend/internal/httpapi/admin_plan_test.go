@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/inventory"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/resolvercheck"
+	"git.rand0m.me/share/picoalias/backend/internal/inventory"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/resolvercheck"
 )
 
 // expectedDomains is the shape domainChecks joins against: three domains, two
@@ -125,7 +125,7 @@ func TestDomainChecksWithoutResolverReadNotChecked(t *testing.T) {
 }
 
 func TestDomainChecksOmitCAAWhenNoneIsPlanned(t *testing.T) {
-	// ACME_CAA_ISSUER unset: the plan emits no CAA row, so there is nothing to
+	// PICOALIAS_CAA_ISSUER unset: the plan emits no CAA row, so there is nothing to
 	// authorize and nothing to say. Absent, not a status — "not-published"
 	// would be a claim about the customer's zone we never made.
 	for _, d := range domainChecks(withoutCAA(expectedDomains()), nil) {

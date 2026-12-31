@@ -10,16 +10,16 @@ import (
 
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/dnsname"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/dnsname"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // The two values of CreateDomain's useDomainLabel parameter, i.e. of
-// ACME_ALIAS_USE_DOMAIN, named so a call site says which mode it exercises.
+// PICOALIAS_ALIAS_USE_DOMAIN, named so a call site says which mode it exercises.
 const (
-	derived   = true  // ACME_ALIAS_USE_DOMAIN=true: `demo-example-com`
+	derived   = true  // PICOALIAS_ALIAS_USE_DOMAIN=true: `demo-example-com`
 	generated = false // the default: 16 random base32 characters
 )
 

@@ -7,8 +7,8 @@ import (
 
 	"github.com/labstack/echo/v4"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/oidcauth"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/oidcauth"
 )
 
 func TestIsStaff(t *testing.T) {
@@ -19,13 +19,13 @@ func TestIsStaff(t *testing.T) {
 		want          bool
 	}{
 		{"a listed group", []string{"acme-admin", "acmealias-admins"}, def, true},
-		{"none listed", []string{"acme-admin", "authentik Admins"}, def, false},
+		{"none listed", []string{"acme-admin", "picoidp Admins"}, def, false},
 		{"no groups at all", nil, def, false},
 		{"an empty list admits nobody", []string{"acmealias-admins"}, nil, false},
 		{"a list of blanks admits nobody", []string{"acmealias-admins", ""}, []string{"", "  "}, false},
 		{"duplicates in the setting", []string{"ops"}, []string{"ops", "ops"}, true},
 		{"duplicates in the claim", []string{"ops", "ops"}, []string{"ops"}, true},
-		{"case is significant", []string{"AcmeAlias-Admins"}, def, false},
+		{"case is significant", []string{"PicoAlias-Admins"}, def, false},
 		{"exact, not a substring", []string{"acmealias-admins-old"}, def, false},
 		{"blanks around a setting are ignored", []string{"ops"}, []string{" ops "}, true},
 		{"any of several", []string{"sre"}, []string{"ops", "sre"}, true},

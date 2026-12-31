@@ -5,27 +5,27 @@ import (
 
 	"github.com/labstack/echo/v4"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/authz"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/authz"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // GET /api/me and PATCH /api/me: the account and brand contract every app's
 // shell reads (picorules/api-account.md). It sits BESIDE GET /api/v1/me, which
 // keeps its own shape for its own clients; nothing here renames it.
 //
-// Sections 1 and 2 of the contract are answered from what acmealias stores.
+// Sections 1 and 2 of the contract are answered from what picoalias stores.
 // Fields it has no value for take the contract's defaults, and the list is
 // written out on contractAccount below so the proposal can point at it.
 
 const (
-	// accountDefaultLanguage is i18n/config.json's defaultLanguage. acmealias has
+	// accountDefaultLanguage is i18n/config.json's defaultLanguage. picoalias has
 	// no per-user language choice yet, so every user is answered this.
 	accountDefaultLanguage = "en"
 
 	// accountWordmark is the name the shell shows in its top bar
 	// (frontend/projects/shared/src/lib/ui/shell.component.ts, the `product`
 	// input's default).
-	accountWordmark = "AcmeAlias"
+	accountWordmark = "PicoAlias"
 
 	// accountAccent is the accent of the shared token file
 	// (frontend/projects/shared/src/kit/styles/acme-tokens.css). The backend
@@ -81,18 +81,18 @@ func (a *admin) accountMe(c echo.Context) error {
 	}
 	v := contractAccount{
 		ID: user.ID.String(),
-		// REAL: the OIDC subject. acmealias does not store the provider's
+		// REAL: the OIDC subject. picoalias does not store the provider's
 		// preferred_username, so the stable sign-in identifier it holds stands in.
 		Username: user.Subject,
 		// REAL: users.email, written from the provider's email claim at sign-in.
 		Email: "",
-		// DEFAULT: the identity source (authentik) hardcodes email_verified to
+		// DEFAULT: the identity source (picoidp) hardcodes email_verified to
 		// false for every user; see oidcauth emailClaim. Reported as the source
-		// says, not as acmealias's enrolment argument would have it.
+		// says, not as picoalias's enrolment argument would have it.
 		EmailVerified: false,
 		// REAL: users.display_name.
 		DisplayName: user.DisplayName,
-		// DEFAULT: not stored anywhere in acmealias.
+		// DEFAULT: not stored anywhere in picoalias.
 		GivenName:  "",
 		FamilyName: "",
 		// DEFAULT: no avatar is stored.
@@ -114,7 +114,7 @@ func (a *admin) accountMe(c echo.Context) error {
 	return c.JSON(http.StatusOK, v)
 }
 
-// accountMePatch refuses every PATCH. acmealias lets a user change none of the
+// accountMePatch refuses every PATCH. picoalias lets a user change none of the
 // contract's accepted fields (display_name, given_name, family_name, language)
 // through the API, so the contract says the route is not offered: 405, with the
 // one method that is.

@@ -8,8 +8,8 @@ import (
 	"github.com/labstack/echo/v4"
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // IPExtractor builds the echo.IPExtractor used for RealIP resolution. It honours
@@ -30,7 +30,7 @@ func IPExtractor(trustedCIDRs []string) (echo.IPExtractor, error) {
 	for _, c := range trustedCIDRs {
 		_, n, err := net.ParseCIDR(c)
 		if err != nil {
-			return nil, fmt.Errorf("apikey: ACME_TRUSTED_PROXY_CIDRS: %q is not a CIDR block: %w", c, err)
+			return nil, fmt.Errorf("apikey: PICOALIAS_TRUSTED_PROXY_CIDRS: %q is not a CIDR block: %w", c, err)
 		}
 		opts = append(opts, echo.TrustIPRange(n))
 	}
@@ -74,8 +74,8 @@ func CheckTrustedProxies(ctx context.Context, db *gorm.DB, trustedCIDRs []string
 	}
 	if n > 0 {
 		return fmt.Errorf("apikey: %d active API key(s) restrict their source address but "+
-			"ACME_TRUSTED_PROXY_CIDRS is empty; the client address would be taken from a "+
-			"forgeable X-Forwarded-For header. Set ACME_TRUSTED_PROXY_CIDRS to the networks "+
+			"PICOALIAS_TRUSTED_PROXY_CIDRS is empty; the client address would be taken from a "+
+			"forgeable X-Forwarded-For header. Set PICOALIAS_TRUSTED_PROXY_CIDRS to the networks "+
 			"of the proxies in front of this service, or remove the restrictions", n)
 	}
 	return nil

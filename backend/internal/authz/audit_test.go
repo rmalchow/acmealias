@@ -20,10 +20,10 @@ import (
 	dto "github.com/prometheus/client_model/go"
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/obs"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/obs"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 func TestConsoleActorCarriesGroupsAndRoles(t *testing.T) {

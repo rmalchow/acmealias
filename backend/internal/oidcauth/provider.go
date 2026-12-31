@@ -21,8 +21,8 @@ import (
 	"golang.org/x/oauth2"
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/config"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/config"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // Service holds the configuration, the database handle and the lazily
@@ -34,8 +34,8 @@ type Service struct {
 
 	mu   sync.Mutex
 	prov *oidc.Provider
-	// staffProv is the staff application's provider when it has an issuer of
-	// its own (authentik issues per application). Nil until first used, and
+	// staffProv is the staff client's provider when it has an issuer of its
+	// own (a provider that issues one per client). Nil until first used, and
 	// never used when the staff issuer is empty or the console's.
 	staffProv *oidc.Provider
 }
@@ -143,7 +143,7 @@ func (s *Service) oauth2ConfigFor(p *oidc.Provider, pc planeClient) *oauth2.Conf
 		// "groups" is asked for explicitly: picoidp (and others) emit the groups
 		// claim only when that scope is requested, and without it the staff console
 		// sees no groups and admits nobody. Providers that send groups regardless
-		// (authentik's scope mapping) or not at all ignore an unknown scope.
+		// (picoidp's scope mapping) or not at all ignore an unknown scope.
 		Scopes: []string{oidc.ScopeOpenID, "profile", "email", "groups"},
 	}
 }
@@ -152,7 +152,7 @@ func (s *Service) oauth2ConfigFor(p *oidc.Provider, pc planeClient) *oauth2.Conf
 // OpenID configuration, or "" when the provider publishes none.
 //
 // Read from the discovery document rather than assembled from the issuer: the
-// path is provider-specific (authentik ends the session under
+// path is provider-specific (one provider ends the session under
 // /application/o/<slug>/end-session/, Keycloak under
 // /protocol/openid-connect/logout), and a hardcoded path is a sign-out that
 // silently 404s the day the identity provider changes.

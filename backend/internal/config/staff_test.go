@@ -9,7 +9,7 @@ import (
 
 // staff-activity D1 and the owner's decision on open question 3.
 func TestStaffSettingsDefaults(t *testing.T) {
-	withEnv(t, nil, "ACME_STAFF_ADMIN_GROUPS", "ACME_STAFF_SESSION_MAX_LIFETIME")
+	withEnv(t, nil, "PICOALIAS_STAFF_ADMIN_GROUPS", "PICOALIAS_STAFF_SESSION_MAX_LIFETIME")
 	cfg, err := Load()
 	if err != nil {
 		t.Fatal(err)
@@ -24,8 +24,8 @@ func TestStaffSettingsDefaults(t *testing.T) {
 
 func TestStaffAdminGroupsIsAList(t *testing.T) {
 	withEnv(t, map[string]string{
-		"ACME_STAFF_ADMIN_GROUPS":         "ops,sre",
-		"ACME_STAFF_SESSION_MAX_LIFETIME": "30m",
+		"PICOALIAS_STAFF_ADMIN_GROUPS":         "ops,sre",
+		"PICOALIAS_STAFF_SESSION_MAX_LIFETIME": "30m",
 	})
 	cfg, err := Load()
 	if err != nil {
@@ -43,17 +43,17 @@ func TestStaffAdminGroupsIsAList(t *testing.T) {
 // staff API answers only on the staff host: the two must agree (D4).
 func TestStaffRedirectMustBeOnTheStaffHost(t *testing.T) {
 	withEnv(t, map[string]string{
-		"ACME_STAFF_HOST":              "admin.example.com",
-		"ACME_STAFF_OIDC_REDIRECT_URL": "https://console.example.com/api/admin/auth/callback",
+		"PICOALIAS_STAFF_HOST":              "admin.example.com",
+		"PICOALIAS_STAFF_OIDC_REDIRECT_URL": "https://console.example.com/api/admin/auth/callback",
 	})
 	err := loadAndValidate(t)
-	if err == nil || !strings.Contains(err.Error(), "ACME_STAFF_OIDC_REDIRECT_URL") {
-		t.Fatalf("err = %v, want a refusal naming ACME_STAFF_OIDC_REDIRECT_URL", err)
+	if err == nil || !strings.Contains(err.Error(), "PICOALIAS_STAFF_OIDC_REDIRECT_URL") {
+		t.Fatalf("err = %v, want a refusal naming PICOALIAS_STAFF_OIDC_REDIRECT_URL", err)
 	}
 
 	withEnv(t, map[string]string{
-		"ACME_STAFF_HOST":              "admin.example.com",
-		"ACME_STAFF_OIDC_REDIRECT_URL": "https://admin.example.com/api/admin/auth/callback",
+		"PICOALIAS_STAFF_HOST":              "admin.example.com",
+		"PICOALIAS_STAFF_OIDC_REDIRECT_URL": "https://admin.example.com/api/admin/auth/callback",
 	})
 	if err := loadAndValidate(t); err != nil {
 		t.Fatalf("matching staff host and redirect refused: %v", err)
@@ -61,17 +61,17 @@ func TestStaffRedirectMustBeOnTheStaffHost(t *testing.T) {
 }
 
 func TestStaffSessionLifetimeMustBePositive(t *testing.T) {
-	withEnv(t, map[string]string{"ACME_STAFF_SESSION_MAX_LIFETIME": "0s"})
+	withEnv(t, map[string]string{"PICOALIAS_STAFF_SESSION_MAX_LIFETIME": "0s"})
 	err := loadAndValidate(t)
-	if err == nil || !strings.Contains(err.Error(), "ACME_STAFF_SESSION_MAX_LIFETIME") {
-		t.Fatalf("err = %v, want a refusal naming ACME_STAFF_SESSION_MAX_LIFETIME", err)
+	if err == nil || !strings.Contains(err.Error(), "PICOALIAS_STAFF_SESSION_MAX_LIFETIME") {
+		t.Fatalf("err = %v, want a refusal naming PICOALIAS_STAFF_SESSION_MAX_LIFETIME", err)
 	}
 }
 
 // The admin groups are shown in the effective configuration; the staff host
 // is not, because customers can read that rendering (D4).
 func TestStaffSettingsInTheEffectiveConfiguration(t *testing.T) {
-	withEnv(t, map[string]string{"ACME_STAFF_HOST": "admin.example.com", "ACME_STAFF_OIDC_CLIENT_SECRET": "staff-s3cret-x"})
+	withEnv(t, map[string]string{"PICOALIAS_STAFF_HOST": "admin.example.com", "PICOALIAS_STAFF_OIDC_CLIENT_SECRET": "staff-s3cret-x"})
 	cfg, err := Load()
 	if err != nil {
 		t.Fatal(err)

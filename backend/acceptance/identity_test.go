@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/oidcauth"
+	"git.rand0m.me/share/picoalias/backend/internal/oidcauth"
 )
 
 type meView struct {
@@ -103,7 +103,7 @@ func TestANewSessionHasChosenNothingAndIsOfferedSomewhere(t *testing.T) {
 //
 // WHAT THE OLD TEST ASSERTED, AND WHY IT COULD NOT BE REPAIRED. It walked a
 // table of {user, group, role} and checked that /me reported the role the group
-// was CONFIGURED to grant — ACME_ADMIN_GROUP and its three siblings, read at
+// was CONFIGURED to grant — PICOALIAS_ADMIN_GROUP and its three siblings, read at
 // startup into authz.Mapping. Design C10 deleted the mapping, the settings and
 // the global roles the mapping produced; there is nothing left for that
 // assertion to be about.

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // 12.8: every band edge in one table, not six tests. The edges are the thing

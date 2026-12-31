@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: AcmeAlias management API
+  title: PicoAlias management API
   version: "1"
   description: |
     The public management API. One contract with two kinds of caller: the console, and customer
@@ -52,7 +52,7 @@ components:
     session:
       type: apiKey
       in: cookie
-      name: acmeservice_session
+      name: picoalias_session
       description: |
         A server-side session established through the identity provider. State-changing requests
         additionally carry the cross-site request forgery token as an X-XSRF-TOKEN header.

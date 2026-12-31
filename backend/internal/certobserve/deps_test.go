@@ -7,7 +7,7 @@ import (
 )
 
 // selfPath is this package, as go list names it.
-const selfPath = "gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/certobserve"
+const selfPath = "git.rand0m.me/share/picoalias/backend/internal/certobserve"
 
 // 4.6: nothing in this change may be reachable from a request path.
 //
@@ -35,7 +35,7 @@ func TestObservationIsNotReachableFromTheAnswerPath(t *testing.T) {
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("skipping: no go toolchain on PATH to walk the dependency graph with")
 	}
-	const answerPath = "gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/dnsserver"
+	const answerPath = "git.rand0m.me/share/picoalias/backend/internal/dnsserver"
 
 	out, err := exec.Command("go", "list", "-deps", answerPath).Output()
 	if err != nil {

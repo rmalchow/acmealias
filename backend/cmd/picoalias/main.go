@@ -1,4 +1,4 @@
-// Command acmeservice is the acmeservice binary: DNS aliasing server, ACME
+// Command picoalias is the picoalias binary: DNS aliasing server, ACME
 // challenge API and admin console. This file is the process itself — config,
 // migrations, listeners, shutdown; see cli.go for the `serve`/`migrate`/
 // `adminctl` subcommand dispatch.
@@ -21,25 +21,26 @@ import (
 
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/activation"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/apikey"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/authz"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/certobserve"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/config"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/dnsserver"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/httpapi"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/mail"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/obs"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/oidcauth"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/queryobs"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/reporting"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/resolvercheck"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/sweeper"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/version"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/webui"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/zoneview"
+	"git.rand0m.me/share/picoalias/backend/internal/activation"
+	"git.rand0m.me/share/picoalias/backend/internal/apikey"
+	"git.rand0m.me/share/picoalias/backend/internal/authz"
+	"git.rand0m.me/share/picoalias/backend/internal/certobserve"
+	"git.rand0m.me/share/picoalias/backend/internal/config"
+	"git.rand0m.me/share/picoalias/backend/internal/dnsserver"
+	"git.rand0m.me/share/picoalias/backend/internal/docs"
+	"git.rand0m.me/share/picoalias/backend/internal/httpapi"
+	"git.rand0m.me/share/picoalias/backend/internal/mail"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/obs"
+	"git.rand0m.me/share/picoalias/backend/internal/oidcauth"
+	"git.rand0m.me/share/picoalias/backend/internal/queryobs"
+	"git.rand0m.me/share/picoalias/backend/internal/reporting"
+	"git.rand0m.me/share/picoalias/backend/internal/resolvercheck"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/sweeper"
+	"git.rand0m.me/share/picoalias/backend/internal/version"
+	"git.rand0m.me/share/picoalias/backend/internal/webui"
+	"git.rand0m.me/share/picoalias/backend/internal/zoneview"
 )
 
 func main() {
@@ -64,12 +65,12 @@ func serve() int {
 	slog.SetDefault(log)
 	// cfg renders through config.LogValue, which redacts the database
 	// password and the OIDC client secret.
-	log.Info("starting acmeservice", "version", version.Version, "config", cfg)
+	log.Info("starting picoalias", "version", version.Version, "config", cfg)
 	// Not an error: a deployment may run the staff surface for its sign-in alone
 	// while it decides who is staff. But a staff console that refuses everybody
 	// looks broken, so say why once (staff-activity D1).
 	if cfg.StaffHost != "" && !authz.AnyStaffGroup(cfg.StaffAdminGroups) {
-		log.Warn("a staff host is configured but ACME_STAFF_ADMIN_GROUPS is empty: nobody is staff, and the staff console refuses everybody",
+		log.Warn("a staff host is configured but PICOALIAS_STAFF_ADMIN_GROUPS is empty: nobody is staff, and the staff console refuses everybody",
 			"staff_host", cfg.StaffHost)
 	}
 
@@ -97,10 +98,10 @@ func runService(cfg config.Config, log *slog.Logger) error {
 	// arriving. Both branches refuse a database that is AHEAD of this binary.
 	if cfg.MigrateOnStart {
 		if err := store.MigrateUp(cfg.DatabaseURL); err != nil {
-			return fmt.Errorf("migrations (ACME_MIGRATE_ON_START=true): %w", err)
+			return fmt.Errorf("migrations (PICOALIAS_MIGRATE_ON_START=true): %w", err)
 		}
 	} else if err := store.CheckSchemaVersion(cfg.DatabaseURL); err != nil {
-		return fmt.Errorf("schema version (ACME_MIGRATE_ON_START=false): %w", err)
+		return fmt.Errorf("schema version (PICOALIAS_MIGRATE_ON_START=false): %w", err)
 	}
 
 	db, err := store.Open(store.Options{DatabaseURL: cfg.DatabaseURL, Logger: log})
@@ -127,7 +128,7 @@ func runService(cfg config.Config, log *slog.Logger) error {
 	// Nothing about roles is validated at startup any more, and there is nothing
 	// left to validate: roles are rows inside an account, created with it, and
 	// no configuration names one (design C10). What used to be checked here was
-	// whether the four ACME_*_GROUP variables pointed at roles that existed —
+	// whether the four PICOALIAS_*_GROUP variables pointed at roles that existed —
 	// a check that only made sense while a role could be named by an operator
 	// and resolved by the service.
 	metrics := obs.New()
@@ -148,6 +149,15 @@ func runService(cfg config.Config, log *slog.Logger) error {
 	// false again the moment a shutdown starts.
 	var up upFlag
 	ping := func(ctx context.Context) error { return db.WithContext(ctx).Exec("select 1").Error }
+
+	// The documentation for people, docs/public, built by docs/site into the binary. Answers by plain status text: it
+	// is served by the same listener as everything else, and a missing build is a 503 rather than a startup failure.
+	docsPages, err := docs.New(docs.Build(), func(w http.ResponseWriter, _ *http.Request, status int) {
+		http.Error(w, http.StatusText(status), status)
+	})
+	if err != nil {
+		return err
+	}
 
 	servers, err := httpapi.NewServers(ctx, httpapi.ServerOptions{
 		Challenge: httpapi.ChallengeOptions{
@@ -173,6 +183,7 @@ func runService(cfg config.Config, log *slog.Logger) error {
 			Log:     log,
 		},
 		Console:  webui.Handler(cfg.StaffHost),
+		Docs:     docsPages,
 		Liveness: obs.Liveness(),
 		// Readiness runs the same probe that sets the database_up gauge, so
 		// the endpoint and the metric cannot disagree during an incident.
@@ -194,7 +205,7 @@ func runService(cfg config.Config, log *slog.Logger) error {
 
 	dnsSrv := dnsserver.New(&cfg, view, metrics, queries, log)
 	if err := dnsSrv.Start(); err != nil {
-		return fmt.Errorf("ACME_DNS_LISTEN %q: %w", cfg.DNSListenAddr, err)
+		return fmt.Errorf("PICOALIAS_DNS_LISTEN %q: %w", cfg.DNSListenAddr, err)
 	}
 	log.Info("listening", "listener", "dns", "addr", cfg.DNSListenAddr)
 
@@ -203,7 +214,7 @@ func runService(cfg config.Config, log *slog.Logger) error {
 		name, setting, addr string
 		h                   http.Handler
 	}{
-		{"public", "ACME_LISTEN", cfg.ListenAddr, servers.Public},
+		{"public", "PICOALIAS_LISTEN", cfg.ListenAddr, servers.Public},
 	} {
 		ln, err := net.Listen("tcp", l.addr)
 		if err != nil {
@@ -276,7 +287,7 @@ func runService(cfg config.Config, log *slog.Logger) error {
 	// Not starting says so once, in a line naming the setting.
 	if resolver, err := resolvercheck.ResolverAddress(strings.TrimSpace(cfg.VerificationResolver)); err != nil {
 		log.Warn("domain activation checks are not running: no resolver to ask",
-			"setting", "ACME_VERIFY_RESOLVER", "error", err)
+			"setting", "PICOALIAS_VERIFY_RESOLVER", "error", err)
 	} else {
 		go activation.Run(ctx, db, &resolvercheck.Checker{Resolver: resolver}, activation.Options{
 			Zone:            cfg.Zone,
@@ -299,7 +310,7 @@ func runService(cfg config.Config, log *slog.Logger) error {
 	// somebody will spend an afternoon debugging.
 	if !cfg.ObservationEnabled {
 		log.Info("certificate observation is not running: disabled",
-			"setting", "ACME_OBSERVATION_ENABLED")
+			"setting", "PICOALIAS_OBSERVATION_ENABLED")
 	} else {
 		go certobserve.Run(ctx, db, certobserve.Options{
 			Interval:         cfg.ObservationInterval,
@@ -310,7 +321,7 @@ func runService(cfg config.Config, log *slog.Logger) error {
 	}
 
 	up.set(true)
-	log.Info("acmeservice ready", "zone", cfg.Zone)
+	log.Info("picoalias ready", "zone", cfg.Zone)
 
 	<-ctx.Done()
 	// Restore default signal handling: a second SIGTERM from an impatient
@@ -367,7 +378,7 @@ func shutdown(log *slog.Logger, grace time.Duration, ss ...stopper) {
 
 	if ctx.Err() != nil {
 		log.Warn("shutdown forced: work was still in flight after the grace period",
-			"grace", grace, "setting", "ACME_SHUTDOWN_GRACE")
+			"grace", grace, "setting", "PICOALIAS_SHUTDOWN_GRACE")
 		for _, s := range ss {
 			s.force()
 		}
@@ -414,11 +425,11 @@ func mailSender(cfg config.Config, log *slog.Logger) mail.Sender {
 	}
 	if err := id.Validate(); err != nil {
 		log.Warn("mail identity is incomplete; messages sent with it may be filed as spam",
-			"settings", "ACME_MAIL_FROM, ACME_MAIL_SENDER, ACME_MAIL_REPLY_TO, ACME_MAIL_FOOTER",
+			"settings", "PICOALIAS_MAIL_FROM, PICOALIAS_MAIL_SENDER, PICOALIAS_MAIL_REPLY_TO, PICOALIAS_MAIL_FOOTER",
 			"error", err)
 	}
 	if cfg.MailSMTPAddr == "" {
-		log.Info("no mail relay configured; messages will be discarded", "setting", "ACME_MAIL_SMTP_ADDR")
+		log.Info("no mail relay configured; messages will be discarded", "setting", "PICOALIAS_MAIL_SMTP_ADDR")
 		return mail.Discard{}
 	}
 
@@ -435,7 +446,7 @@ func mailSender(cfg config.Config, log *slog.Logger) mail.Sender {
 			// report this per message, and it is a mail outage rather than a
 			// DNS one.
 			log.Warn("mail relay address is not host:port; sending will fail",
-				"setting", "ACME_MAIL_SMTP_ADDR", "addr", cfg.MailSMTPAddr, "error", err)
+				"setting", "PICOALIAS_MAIL_SMTP_ADDR", "addr", cfg.MailSMTPAddr, "error", err)
 		} else {
 			s.Auth = smtp.PlainAuth("", cfg.MailSMTPUser, cfg.MailSMTPPass, host)
 		}

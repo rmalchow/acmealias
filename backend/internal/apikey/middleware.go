@@ -10,7 +10,7 @@ import (
 
 	"github.com/labstack/echo/v4"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // ContextKey is where the verified key lands in the Echo context.
@@ -63,7 +63,7 @@ func Middleware(opts Options) echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
 			deny := func(reason string, args ...any) error {
-				c.Response().Header().Set(echo.HeaderWWWAuthenticate, `Basic realm="acmeservice"`)
+				c.Response().Header().Set(echo.HeaderWWWAuthenticate, `Basic realm="picoalias"`)
 				log.WarnContext(c.Request().Context(), "api key rejected",
 					append([]any{slog.String("reason", reason), slog.String("client_ip", c.RealIP())}, args...)...)
 				return errUnauthorized

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/authz"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/authz"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // The two kinds, through the API that mints them.

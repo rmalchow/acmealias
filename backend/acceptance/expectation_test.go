@@ -134,7 +134,7 @@ func TestADomainCarriesWhatItNeedsPublished(t *testing.T) {
 	}
 
 	// 12.16, the CAA half. This deployment configures no issuer
-	// (ACME_CAA_ISSUER unset), so the honest assertion is not "there are entries"
+	// (PICOALIAS_CAA_ISSUER unset), so the honest assertion is not "there are entries"
 	// — it is that the domain read and the verification agree about whether
 	// there are, and about what they say. A console draws its CAA dot from the
 	// first and its status from the second, and one of them growing an issuer

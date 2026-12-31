@@ -14,9 +14,9 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib" // database/sql driver "pgx", used for schema setup only
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/obs"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/obs"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // testDatabaseURLEnv mirrors internal/store's convention (see
@@ -172,7 +172,7 @@ func TestIntegrationExpiredValueIsUnansweredThenSwept(t *testing.T) {
 	}
 	var swept float64
 	for _, fam := range families {
-		if fam.GetName() != "acmeservice_sweep_removed_total" {
+		if fam.GetName() != "picoalias_sweep_removed_total" {
 			continue
 		}
 		for _, metric := range fam.GetMetric() {

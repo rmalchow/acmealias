@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // Compiling a subject's grants into something a query can apply (design P13).

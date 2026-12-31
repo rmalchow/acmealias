@@ -13,10 +13,10 @@ import (
 
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/authz"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/inventory"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/authz"
+	"git.rand0m.me/share/picoalias/backend/internal/inventory"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // The staff API (change staff-activity). These run the real router against a
@@ -233,14 +233,14 @@ func TestStaffAndConsoleSessionsDoNotStandInForEachOther(t *testing.T) {
 func TestStaffMe(t *testing.T) {
 	v := newStaffEnv(t)
 
-	out := v.staffSession("outsider", "acme-admin", "authentik Admins")
+	out := v.staffSession("outsider", "acme-admin", "picoidp Admins")
 	rec := out.do(http.MethodGet, "/api/admin/me", "")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("/api/admin/me as non-staff: %d %s", rec.Code, rec.Body.String())
 	}
 	var me staffMeView
 	decode(t, rec, &me)
-	if me.Staff || strings.Join(me.Groups, ",") != "acme-admin,authentik Admins" ||
+	if me.Staff || strings.Join(me.Groups, ",") != "acme-admin,picoidp Admins" ||
 		strings.Join(me.AdminGroups, ",") != "acmealias-admins" || me.DisplayName == "" {
 		t.Errorf("/api/admin/me = %+v, want staff false with its groups and the admin groups", me)
 	}

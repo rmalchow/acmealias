@@ -19,11 +19,11 @@ import (
 	"github.com/labstack/echo/v4"
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/apikey"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/obs"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/zoneview"
+	"git.rand0m.me/share/picoalias/backend/internal/apikey"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/obs"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/zoneview"
 )
 
 // testDatabaseURLEnv mirrors internal/store's convention: the database-backed
@@ -39,7 +39,7 @@ const (
 	// refused.
 	testDomain = "shop.example.com"
 	testLabel  = "abc123def456"
-	testZone   = "dev.acmeservice.internal"
+	testZone   = "dev.picoalias.internal"
 	// testAliasName is what lego sends once it has followed the customer's
 	// CNAME: our own name, not theirs.
 	testAliasName = testLabel + "." + testZone
@@ -747,7 +747,7 @@ func (v *env) formCount(form string) float64 {
 		v.t.Fatalf("gather: %v", err)
 	}
 	for _, f := range families {
-		if f.GetName() != "acmeservice_challenge_name_forms_total" {
+		if f.GetName() != "picoalias_challenge_name_forms_total" {
 			continue
 		}
 		for _, m := range f.GetMetric() {

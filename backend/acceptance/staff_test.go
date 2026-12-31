@@ -10,16 +10,16 @@ import (
 	"testing"
 	"time"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/oidcauth"
+	"git.rand0m.me/share/picoalias/backend/internal/oidcauth"
 )
 
-// The staff console's sign-in, through the stack's real authentik and the
+// The staff console's sign-in, through the stack's real picoidp and the
 // staff OIDC client (change staff-activity, task 10.4). What only this can
 // prove: the blueprint puts admin@example.com in acmealias-admins and admits
 // that group — and only that group — to the staff application; the staff
 // client's tokens verify against the staff audience; the session lands on
 // admin.localhost and nowhere else; and the groups claim arrives in the shape
-// ACME_STAFF_ADMIN_GROUPS is compared against.
+// PICOALIAS_STAFF_ADMIN_GROUPS is compared against.
 
 const (
 	staffURL       = "http://admin.localhost"
@@ -117,8 +117,8 @@ func TestStaffSignInReadsDomains(t *testing.T) {
 	}
 }
 
-// authentik refuses user@example.com the staff application: the policy binding
-// admits acmealias-admins only. The refusal is authentik's own page at the
+// picoidp refuses user@example.com the staff application: the policy binding
+// admits acmealias-admins only. The refusal is picoidp's own page at the
 // authorize endpoint — the walk never reaches our callback — so no staff
 // session exists afterwards.
 func TestStaffApplicationRefusesANonStaffPerson(t *testing.T) {
@@ -127,7 +127,7 @@ func TestStaffApplicationRefusesANonStaffPerson(t *testing.T) {
 
 	landed, err := walkSignIn(client, staffURL+"/api/admin/auth/login", nonStaffPerson, devPassword)
 	if err == nil && landed.Host == "admin.localhost" {
-		t.Fatalf("%s was sent back to the staff callback (%s); authentik must refuse it the staff application", nonStaffPerson, landed)
+		t.Fatalf("%s was sent back to the staff callback (%s); picoidp must refuse it the staff application", nonStaffPerson, landed)
 	}
 	if jar.has("admin.localhost", oidcauth.StaffSessionCookieName) {
 		t.Fatalf("%s holds a staff session after being refused", nonStaffPerson)

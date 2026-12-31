@@ -18,7 +18,7 @@ import (
 //
 // A domain is OFFLINE until a check has seen its delegation: the customer's
 //
-//	_acme-challenge.their.domain.  CNAME  <alias>.dev.acmeservice.internal.
+//	_acme-challenge.their.domain.  CNAME  <alias>.dev.picoalias.internal.
 //
 // and /present answers 409 for a domain that has never been activated. So a
 // test that creates a domain and publishes for it is not testing what it thinks
@@ -151,7 +151,7 @@ func onboardDomain(t *testing.T, s *session, project string, d domainRef) {
 		if res.Resolver == "" {
 			// Nothing was asked, so nothing was recorded, and no amount of
 			// retrying will change that: the deployment configured no resolver
-			// (ACME_VERIFY_RESOLVER, development/.env).
+			// (PICOALIAS_VERIFY_RESOLVER, development/.env).
 			t.Fatalf("the service has no verification resolver configured, so a check-now "+
 				"records nothing and %s can never activate", d.Name)
 		}

@@ -77,7 +77,7 @@ type CAAResult struct {
 
 // CAACheck is one row: the registrable domain design D5 places CAA records
 // at (dnsname.RegistrableDomain), and the issuer identifiers configured via
-// ACME_CAA_ISSUER that must be authorized.
+// PICOALIAS_CAA_ISSUER that must be authorized.
 type CAACheck struct {
 	Domain  string   // e.g. "example.com"
 	Issuers []string // e.g. []string{"letsencrypt.org"}

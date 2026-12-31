@@ -7,7 +7,7 @@ import (
 
 	"github.com/labstack/echo/v4"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // Who is staff (staff-activity D1, D2).
@@ -17,7 +17,7 @@ import (
 // bug in tenant permissions can neither widen nor narrow what staff see
 // (design constraint 2). Nothing is stored on the session either; the answer
 // is recomputed per request from the groups recorded at sign-in and the
-// running configuration, so changing ACME_STAFF_ADMIN_GROUPS and restarting
+// running configuration, so changing PICOALIAS_STAFF_ADMIN_GROUPS and restarting
 // applies to every open session.
 
 // IsStaff reports whether a session's recorded groups name any configured

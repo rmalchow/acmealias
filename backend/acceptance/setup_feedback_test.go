@@ -128,7 +128,7 @@ func verification(t *testing.T, s *session, project string) map[string]acceptanc
 		// Every domain would read "not checked", and the test would be
 		// asserting the deployment's silence rather than the feature
 		// (domain-setup-feedback D4).
-		t.Fatalf("the service has no verification resolver configured (ACME_VERIFY_RESOLVER, " +
+		t.Fatalf("the service has no verification resolver configured (PICOALIAS_VERIFY_RESOLVER, " +
 			"development/.env), so nothing is checked and this test can prove nothing")
 	}
 	out := make(map[string]acceptanceDomainCheck, len(res.Domains))

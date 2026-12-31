@@ -12,14 +12,14 @@ import (
 // they're exercising.
 func validEnv() map[string]string {
 	return map[string]string{
-		"ACME_ZONE":               "acmeservice.example.com.",
-		"ACME_SOA_PRIMARY_NS":     "ns1.acmeservice.example.com.",
-		"ACME_SOA_HOSTMASTER":     "hostmaster.example.com.",
-		"ACME_DATABASE_URL":       "postgres://user:hunter2-db@localhost:5432/acmeservice",
-		"ACME_OIDC_ISSUER":        "https://idp.example.com/realms/acme",
-		"ACME_OIDC_CLIENT_ID":     "acmeservice",
-		"ACME_OIDC_CLIENT_SECRET": "s3cret",
-		"ACME_OIDC_REDIRECT_URL":  "https://acme-console.example.com/api/v1/auth/callback",
+		"PICOALIAS_ZONE":               "picoalias.example.com.",
+		"PICOALIAS_SOA_PRIMARY_NS":     "ns1.picoalias.example.com.",
+		"PICOALIAS_SOA_HOSTMASTER":     "hostmaster.example.com.",
+		"PICOALIAS_DATABASE_URL":       "postgres://user:hunter2-db@localhost:5432/picoalias",
+		"PICOALIAS_OIDC_ISSUER":        "https://idp.example.com/realms/acme",
+		"PICOALIAS_OIDC_CLIENT_ID":     "picoalias",
+		"PICOALIAS_OIDC_CLIENT_SECRET": "s3cret",
+		"PICOALIAS_OIDC_REDIRECT_URL":  "https://acme-console.example.com/api/v1/auth/callback",
 	}
 }
 
@@ -57,14 +57,14 @@ func TestMissingRequiredSettingNamesIt(t *testing.T) {
 		unset string
 		want  string
 	}{
-		{"ACME_ZONE", "ACME_ZONE"},
-		{"ACME_SOA_PRIMARY_NS", "ACME_SOA_PRIMARY_NS"},
-		{"ACME_SOA_HOSTMASTER", "ACME_SOA_HOSTMASTER"},
-		{"ACME_DATABASE_URL", "ACME_DATABASE_URL"},
-		{"ACME_OIDC_ISSUER", "ACME_OIDC_ISSUER"},
-		{"ACME_OIDC_CLIENT_ID", "ACME_OIDC_CLIENT_ID"},
-		{"ACME_OIDC_CLIENT_SECRET", "ACME_OIDC_CLIENT_SECRET"},
-		{"ACME_OIDC_REDIRECT_URL", "ACME_OIDC_REDIRECT_URL"},
+		{"PICOALIAS_ZONE", "PICOALIAS_ZONE"},
+		{"PICOALIAS_SOA_PRIMARY_NS", "PICOALIAS_SOA_PRIMARY_NS"},
+		{"PICOALIAS_SOA_HOSTMASTER", "PICOALIAS_SOA_HOSTMASTER"},
+		{"PICOALIAS_DATABASE_URL", "PICOALIAS_DATABASE_URL"},
+		{"PICOALIAS_OIDC_ISSUER", "PICOALIAS_OIDC_ISSUER"},
+		{"PICOALIAS_OIDC_CLIENT_ID", "PICOALIAS_OIDC_CLIENT_ID"},
+		{"PICOALIAS_OIDC_CLIENT_SECRET", "PICOALIAS_OIDC_CLIENT_SECRET"},
+		{"PICOALIAS_OIDC_REDIRECT_URL", "PICOALIAS_OIDC_REDIRECT_URL"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.unset, func(t *testing.T) {
@@ -81,26 +81,26 @@ func TestMissingRequiredSettingNamesIt(t *testing.T) {
 }
 
 func TestInvalidZoneNamesTheSetting(t *testing.T) {
-	withEnv(t, map[string]string{"ACME_ZONE": "not..a..valid..zone"})
+	withEnv(t, map[string]string{"PICOALIAS_ZONE": "not..a..valid..zone"})
 	err := loadAndValidate(t)
-	if err == nil || !strings.Contains(err.Error(), "ACME_ZONE") {
-		t.Fatalf("expected an ACME_ZONE error, got: %v", err)
+	if err == nil || !strings.Contains(err.Error(), "PICOALIAS_ZONE") {
+		t.Fatalf("expected an PICOALIAS_ZONE error, got: %v", err)
 	}
 }
 
 func TestMalformedDurationNamesTheSetting(t *testing.T) {
-	withEnv(t, map[string]string{"ACME_CHALLENGE_TTL": "not-a-duration"})
+	withEnv(t, map[string]string{"PICOALIAS_CHALLENGE_TTL": "not-a-duration"})
 	_, err := Load()
-	if err == nil || !strings.Contains(err.Error(), "ACME_CHALLENGE_TTL") {
-		t.Fatalf("expected an ACME_CHALLENGE_TTL error, got: %v", err)
+	if err == nil || !strings.Contains(err.Error(), "PICOALIAS_CHALLENGE_TTL") {
+		t.Fatalf("expected an PICOALIAS_CHALLENGE_TTL error, got: %v", err)
 	}
 }
 
 func TestNegativeDurationNamesTheSetting(t *testing.T) {
-	withEnv(t, map[string]string{"ACME_CHALLENGE_TTL": "-5s"})
+	withEnv(t, map[string]string{"PICOALIAS_CHALLENGE_TTL": "-5s"})
 	err := loadAndValidate(t)
-	if err == nil || !strings.Contains(err.Error(), "ACME_CHALLENGE_TTL") {
-		t.Fatalf("expected an ACME_CHALLENGE_TTL error, got: %v", err)
+	if err == nil || !strings.Contains(err.Error(), "PICOALIAS_CHALLENGE_TTL") {
+		t.Fatalf("expected an PICOALIAS_CHALLENGE_TTL error, got: %v", err)
 	}
 }
 
@@ -108,7 +108,7 @@ func TestNegativeDurationNamesTheSetting(t *testing.T) {
 // (design G17), so the hourly floor is the only thing bounding how often this
 // service dials a customer's machine, and it must be a refusal rather than a
 // silent clamp. 6h (the default) and 1h (the floor itself) are both accepted;
-// anything below 1h is refused and names ACME_OBSERVATION_INTERVAL.
+// anything below 1h is refused and names PICOALIAS_OBSERVATION_INTERVAL.
 func TestObservationIntervalFloor(t *testing.T) {
 	cases := []struct {
 		name    string
@@ -122,11 +122,11 @@ func TestObservationIntervalFloor(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			withEnv(t, map[string]string{"ACME_OBSERVATION_INTERVAL": tc.value})
+			withEnv(t, map[string]string{"PICOALIAS_OBSERVATION_INTERVAL": tc.value})
 			err := loadAndValidate(t)
 			if tc.wantErr {
-				if err == nil || !strings.Contains(err.Error(), "ACME_OBSERVATION_INTERVAL") {
-					t.Fatalf("expected an ACME_OBSERVATION_INTERVAL error for %s, got: %v", tc.value, err)
+				if err == nil || !strings.Contains(err.Error(), "PICOALIAS_OBSERVATION_INTERVAL") {
+					t.Fatalf("expected an PICOALIAS_OBSERVATION_INTERVAL error for %s, got: %v", tc.value, err)
 				}
 				return
 			}
@@ -138,26 +138,26 @@ func TestObservationIntervalFloor(t *testing.T) {
 }
 
 func TestInvalidCIDRNamesTheSetting(t *testing.T) {
-	withEnv(t, map[string]string{"ACME_TRUSTED_PROXY_CIDRS": "10.0.0.0/8,not-a-cidr"})
+	withEnv(t, map[string]string{"PICOALIAS_TRUSTED_PROXY_CIDRS": "10.0.0.0/8,not-a-cidr"})
 	err := loadAndValidate(t)
-	if err == nil || !strings.Contains(err.Error(), "ACME_TRUSTED_PROXY_CIDRS") {
-		t.Fatalf("expected an ACME_TRUSTED_PROXY_CIDRS error, got: %v", err)
+	if err == nil || !strings.Contains(err.Error(), "PICOALIAS_TRUSTED_PROXY_CIDRS") {
+		t.Fatalf("expected an PICOALIAS_TRUSTED_PROXY_CIDRS error, got: %v", err)
 	}
 }
 
 func TestInvalidResolverNamesTheSetting(t *testing.T) {
-	withEnv(t, map[string]string{"ACME_VERIFY_RESOLVER": "not-host-port"})
+	withEnv(t, map[string]string{"PICOALIAS_VERIFY_RESOLVER": "not-host-port"})
 	err := loadAndValidate(t)
-	if err == nil || !strings.Contains(err.Error(), "ACME_VERIFY_RESOLVER") {
-		t.Fatalf("expected an ACME_VERIFY_RESOLVER error, got: %v", err)
+	if err == nil || !strings.Contains(err.Error(), "PICOALIAS_VERIFY_RESOLVER") {
+		t.Fatalf("expected an PICOALIAS_VERIFY_RESOLVER error, got: %v", err)
 	}
 }
 
 func TestInvalidOIDCIssuerNamesTheSetting(t *testing.T) {
-	withEnv(t, map[string]string{"ACME_OIDC_ISSUER": "not a url"})
+	withEnv(t, map[string]string{"PICOALIAS_OIDC_ISSUER": "not a url"})
 	err := loadAndValidate(t)
-	if err == nil || !strings.Contains(err.Error(), "ACME_OIDC_ISSUER") {
-		t.Fatalf("expected an ACME_OIDC_ISSUER error, got: %v", err)
+	if err == nil || !strings.Contains(err.Error(), "PICOALIAS_OIDC_ISSUER") {
+		t.Fatalf("expected an PICOALIAS_OIDC_ISSUER error, got: %v", err)
 	}
 }
 
@@ -225,29 +225,29 @@ func logRecordAttrs(cfg Config) string {
 // enumeration oracle: unset means generated labels (design A1/A2). A
 // deployment that wants readable labels has to say so.
 func TestAliasUseDomainDefaultsToGenerated(t *testing.T) {
-	withEnv(t, nil, "ACME_ALIAS_USE_DOMAIN")
+	withEnv(t, nil, "PICOALIAS_ALIAS_USE_DOMAIN")
 	cfg, err := Load()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if cfg.AliasUseDomain {
-		t.Error("ACME_ALIAS_USE_DOMAIN unset should mean generated labels, got derived")
+		t.Error("PICOALIAS_ALIAS_USE_DOMAIN unset should mean generated labels, got derived")
 	}
 
-	withEnv(t, map[string]string{"ACME_ALIAS_USE_DOMAIN": "true"})
+	withEnv(t, map[string]string{"PICOALIAS_ALIAS_USE_DOMAIN": "true"})
 	cfg, err = Load()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if !cfg.AliasUseDomain {
-		t.Error("ACME_ALIAS_USE_DOMAIN=true should mean derived labels, got generated")
+		t.Error("PICOALIAS_ALIAS_USE_DOMAIN=true should mean derived labels, got generated")
 	}
 }
 
 // A malformed value is reported against the place the operator can go and fix
 // it. The variable when they set it — the contract the old loader had, and the
 // error strings the runbook quotes — and the PATH when the value came out of a
-// file, because naming ACME_CHALLENGE_TTL for a `ttl:` somebody typed into
+// file, because naming PICOALIAS_CHALLENGE_TTL for a `ttl:` somebody typed into
 // config.yaml sends them hunting for a variable nobody exported.
 func TestMalformedValueIsReportedAgainstItsOrigin(t *testing.T) {
 	dir := t.TempDir()
@@ -260,15 +260,15 @@ func TestMalformedValueIsReportedAgainstItsOrigin(t *testing.T) {
 	if err == nil {
 		t.Fatal("a malformed duration in a file was accepted")
 	}
-	if strings.Contains(err.Error(), "ACME_CHALLENGE_TTL") || !strings.Contains(err.Error(), "challenge.ttl") {
+	if strings.Contains(err.Error(), "PICOALIAS_CHALLENGE_TTL") || !strings.Contains(err.Error(), "challenge.ttl") {
 		t.Errorf("file-borne error = %v, want it to name the path challenge.ttl", err)
 	}
 
-	_, err = load(Options{File: file, Environ: []string{"ACME_CHALLENGE_TTL=5 minutes"}})
+	_, err = load(Options{File: file, Environ: []string{"PICOALIAS_CHALLENGE_TTL=5 minutes"}})
 	if err == nil {
 		t.Fatal("a malformed duration in the environment was accepted")
 	}
-	if !strings.Contains(err.Error(), "ACME_CHALLENGE_TTL") {
-		t.Errorf("environment error = %v, want it to name ACME_CHALLENGE_TTL", err)
+	if !strings.Contains(err.Error(), "PICOALIAS_CHALLENGE_TTL") {
+		t.Errorf("environment error = %v, want it to name PICOALIAS_CHALLENGE_TTL", err)
 	}
 }

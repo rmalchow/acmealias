@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // fakeStore stands in for the database: a map the test swaps out, plus a switch

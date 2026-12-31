@@ -2,7 +2,7 @@ package store
 
 import (
 	"context"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 	"testing"
 	"time"
 )

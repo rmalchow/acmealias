@@ -15,13 +15,13 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/apikey"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/authz"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/dnsname"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/obs"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/zoneview"
+	"git.rand0m.me/share/picoalias/backend/internal/apikey"
+	"git.rand0m.me/share/picoalias/backend/internal/authz"
+	"git.rand0m.me/share/picoalias/backend/internal/dnsname"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/obs"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/zoneview"
 )
 
 // The challenge API: two dialects of one operation.
@@ -103,7 +103,7 @@ type ChallengeOptions struct {
 	// DB is the datastore the alias lookup and the challenge writes go through.
 	DB *gorm.DB
 
-	// Zone is the zone this service is authoritative for (ACME_ZONE), e.g.
+	// Zone is the zone this service is authoritative for (PICOALIAS_ZONE), e.g.
 	// "acmeservice.cloudpowered.services." — with or without the trailing
 	// dot. A submitted name inside it is one of our alias names and resolves
 	// by label; anything else is a customer challenge name.
@@ -121,11 +121,11 @@ type ChallengeOptions struct {
 	LastUsed *apikey.LastUsed
 
 	// TrustedProxyCIDRs are the peers whose X-Forwarded-For is believed when
-	// deciding a request's source address (ACME_TRUSTED_PROXY_CIDRS).
+	// deciding a request's source address (PICOALIAS_TRUSTED_PROXY_CIDRS).
 	TrustedProxyCIDRs []string
 
 	// Lifetime is how long a published value stays answerable
-	// (ACME_CHALLENGE_LIFETIME).
+	// (PICOALIAS_CHALLENGE_LIFETIME).
 	Lifetime time.Duration
 
 	// Metrics, when set, receives a counter of submitted name forms
@@ -158,14 +158,14 @@ func RegisterChallenge(ctx context.Context, e *echo.Echo, o ChallengeOptions) er
 	case o.Lookup == nil:
 		return errors.New("httpapi: challenge routes need an API key lookup")
 	case o.Lifetime <= 0:
-		return fmt.Errorf("httpapi: ACME_CHALLENGE_LIFETIME must be positive, got %s", o.Lifetime)
+		return fmt.Errorf("httpapi: PICOALIAS_CHALLENGE_LIFETIME must be positive, got %s", o.Lifetime)
 	}
 	if o.Log == nil {
 		o.Log = slog.Default()
 	}
 	zone, err := dnsname.Normalize(o.Zone)
 	if err != nil {
-		return fmt.Errorf("httpapi: ACME_ZONE: %w", err)
+		return fmt.Errorf("httpapi: PICOALIAS_ZONE: %w", err)
 	}
 
 	if err := apikey.CheckTrustedProxies(ctx, o.DB, o.TrustedProxyCIDRs); err != nil {
@@ -258,7 +258,7 @@ type challenge struct {
 // cardinality risk.
 func registerFormCounter(m *obs.Metrics) (*prometheus.CounterVec, error) {
 	c := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Name: "acmeservice_challenge_name_forms_total",
+		Name: "picoalias_challenge_name_forms_total",
 		Help: "Challenge requests by the form of the submitted name: our alias name, or the customer's challenge name.",
 	}, []string{"fqdn_form"})
 	if err := m.Registry.Register(c); err != nil {

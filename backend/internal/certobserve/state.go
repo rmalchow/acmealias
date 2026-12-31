@@ -3,7 +3,7 @@ package certobserve
 import (
 	"time"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // Band is the state of one observation, or of a whole domain, in the vocabulary

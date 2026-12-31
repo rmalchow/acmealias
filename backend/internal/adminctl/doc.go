@@ -1,4 +1,4 @@
-// Package adminctl implements the acmeservice command-line administration
+// Package adminctl implements the picoalias command-line administration
 // verbs (design D-cli): projects, load balancers, nodes, domains and API keys,
 // operated directly against the datastore with no server process running.
 // It exists for bootstrap and emergencies — before anyone has console
@@ -13,7 +13,7 @@
 // # Accounts
 //
 // Every object belongs to an account, and the CLI operates inside exactly one,
-// named by --account SLUG (or ACME_ADMINCTL_ACCOUNT) and resolved by
+// named by --account SLUG (or PICOALIAS_ADMINCTL_ACCOUNT) and resolved by
 // store.ScopeForSlug.
 //
 // It used to be resolved without being asked for: the deployment had a single

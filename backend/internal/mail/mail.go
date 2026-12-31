@@ -10,7 +10,7 @@
 // that an account is about to stop working, notices that a delegation never
 // appeared.
 //
-// They cannot share a line of code. authentik renders Django templates in
+// They cannot share a line of code. picoidp renders Django templates in
 // Python; this renders Go templates in Go. So what they share is a
 // SPECIFICATION — the display name, the domain of the sender address, and the
 // footer, all of them configuration (config.Config.Mail*) that both are pointed
@@ -23,8 +23,8 @@
 //
 // The sender is not presentation.
 //
-// Mail clients show the display name, so two spellings of it — `acmealias` and
-// `AcmeAlias` — arrive as two correspondents, and a customer looking for "that
+// Mail clients show the display name, so two spellings of it — `picoalias` and
+// `PicoAlias` — arrive as two correspondents, and a customer looking for "that
 // invitation" finds a conversation that does not contain it. The ADDRESSES may
 // differ (split-sender-addresses): in production this service sends as support@
 // and the identity provider as accounts@, so account mail is recognisable at a
@@ -124,8 +124,8 @@ func (id Identity) Validate() error {
 // Subject follows the grammar of transactional-email T4: the thing the message
 // concerns comes FIRST, and there is no constant prefix identifying us.
 //
-//	Invitation to cloudpowered              not  [acmealias] You have been invited
-//	Delegation not published: shop.example  not  [acmealias] Action required
+//	Invitation to cloudpowered              not  [picoalias] You have been invited
+//	Delegation not published: shop.example  not  [picoalias] Action required
 //
 // A prefix spends the most valuable characters in an inbox — the ones visible in
 // a notification and in a narrow list — on what the sender column already shows.
@@ -212,7 +212,7 @@ func (s *SMTP) Render(m Message) []byte {
 }
 
 // addressOf strips a display name that may already be present in the configured
-// From, so that a deployment writing `AcmeAlias <no-reply@example.com>` there
+// From, so that a deployment writing `PicoAlias <no-reply@example.com>` there
 // gets one display name rather than two.
 func addressOf(s string) string {
 	if a, err := mail.ParseAddress(s); err == nil {

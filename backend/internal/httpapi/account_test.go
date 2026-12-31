@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"testing"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // The account contract (picorules/api-account.md, section 1) at GET /api/me,
@@ -89,7 +89,7 @@ func TestAccountMeAnswersTheContractShapeForASignedInUser(t *testing.T) {
 		t.Errorf("display_name %q, want the stored name", me.DisplayName)
 	}
 	if me.GivenName != "" || me.FamilyName != "" {
-		t.Errorf("given_name %q / family_name %q, want empty: acmealias stores neither", me.GivenName, me.FamilyName)
+		t.Errorf("given_name %q / family_name %q, want empty: picoalias stores neither", me.GivenName, me.FamilyName)
 	}
 	if me.AvatarURL != nil {
 		t.Errorf("avatar_url %v, want null without an avatar", *me.AvatarURL)
@@ -97,7 +97,7 @@ func TestAccountMeAnswersTheContractShapeForASignedInUser(t *testing.T) {
 	if me.Language != "en" {
 		t.Errorf("language %q, want the default en", me.Language)
 	}
-	if me.Brand.Wordmark != "AcmeAlias" {
+	if me.Brand.Wordmark != "PicoAlias" {
 		t.Errorf("brand.wordmark %q", me.Brand.Wordmark)
 	}
 	if !regexp.MustCompile(`^#[0-9a-f]{6}$`).MatchString(me.Brand.Accent) {
@@ -136,7 +136,7 @@ func TestAccountMeIs401WhenSignedOut(t *testing.T) {
 	}
 }
 
-// acmealias lets a user change none of the contract's fields through the API,
+// picoalias lets a user change none of the contract's fields through the API,
 // so PATCH /api/me is not offered: 405, naming GET as the method that is.
 func TestAccountMePatchIsNotOffered(t *testing.T) {
 	v := newAdminEnv(t)

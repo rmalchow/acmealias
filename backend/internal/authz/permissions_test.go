@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // The three properties that went missing when the global-role permission matrix

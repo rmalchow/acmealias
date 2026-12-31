@@ -666,7 +666,7 @@ type Session struct {
 	ExpiresAt         time.Time
 	RevokedAt         *time.Time
 	// LogoutHint is the ID token, held for one call and no other purpose:
-	// authentik 2026.8 refuses a logout carrying a post_logout_redirect_uri
+	// the identity provider refuses a logout carrying a post_logout_redirect_uri
 	// without an `id_token_hint`, and names OIDC certification as the reason.
 	// `client_id` is not accepted in its place, so a sign-out that lands the
 	// person anywhere we chose cannot be built without this.

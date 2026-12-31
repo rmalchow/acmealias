@@ -3,7 +3,7 @@ package adminctl
 import (
 	"testing"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // The grant form an operator types, over the shapes it has to survive.

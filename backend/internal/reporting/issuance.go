@@ -18,7 +18,7 @@ import (
 	"sort"
 	"time"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // Issuance is a group of challenge attempts treated as one certificate request.

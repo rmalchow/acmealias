@@ -4,10 +4,10 @@ import "strings"
 
 // Groups reads the group membership out of an ID token's claims.
 //
-// The claim name is configuration (ACME_OIDC_GROUP_CLAIM, default "groups")
+// The claim name is configuration (PICOALIAS_OIDC_GROUP_CLAIM, default "groups")
 // because providers disagree: Keycloak needs a Group Membership mapper on the
-// client, Authentik supplies the same list under the "groups" scope. The
-// optional prefix (ACME_OIDC_GROUP_PREFIX) is stripped from each value, so a
+// client, Picoidp supplies the same list under the "groups" scope. The
+// optional prefix (PICOALIAS_OIDC_GROUP_PREFIX) is stripped from each value, so a
 // Keycloak full group path like "/acme/admins" reduces to "admins" with the
 // prefix set to "/acme/".
 //

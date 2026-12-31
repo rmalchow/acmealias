@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // assertCookieAttrs checks the attributes design D10 requires of every cookie
@@ -169,7 +169,7 @@ func TestEndSessionURLIsEmptyWithoutALandingPage(t *testing.T) {
 	}
 }
 
-// TestEndSessionURLCarriesTheIDTokenHint pins the parameter authentik 2026.8
+// TestEndSessionURLCarriesTheIDTokenHint pins the parameter the identity provider
 // makes mandatory.
 //
 // It is worth a test of its own because its absence fails in a way that reads

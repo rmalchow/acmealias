@@ -8,9 +8,9 @@ import (
 
 	"github.com/miekg/dns"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/resolvercheck"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/resolvercheck"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // TestTargetMatchesThePlan is the smallest test in the package and the one
@@ -20,15 +20,15 @@ import (
 // assembles the same string to show the customer. If they ever differ, every
 // check in the deployment answers "incorrect" for a delegation that is in fact
 // correct, and nothing activates — for ever, silently. The trailing dot is the
-// way that happens in practice: ACME_ZONE is a zone name, and a zone name is
+// way that happens in practice: PICOALIAS_ZONE is a zone name, and a zone name is
 // commonly written with the root dot.
 func TestTargetMatchesThePlan(t *testing.T) {
 	for _, tc := range []struct {
 		zone, want string
 	}{
-		{"acmeservice.example.net", "shop-example-com.acmeservice.example.net"},
-		{"acmeservice.example.net.", "shop-example-com.acmeservice.example.net"},
-		{"ACMEservice.Example.NET.", "shop-example-com.acmeservice.example.net"},
+		{"picoalias.example.net", "shop-example-com.picoalias.example.net"},
+		{"picoalias.example.net.", "shop-example-com.picoalias.example.net"},
+		{"PICOalias.Example.NET.", "shop-example-com.picoalias.example.net"},
 	} {
 		if got := target("shop-example-com", tc.zone); got != tc.want {
 			t.Errorf("target(label, %q) = %q, want %q", tc.zone, got, tc.want)
@@ -45,7 +45,7 @@ func TestTargetMatchesThePlan(t *testing.T) {
 // arrive in the order they were asked.
 func TestLookupAnswersInTheOrderItWasAsked(t *testing.T) {
 	const batch = parallelism * 3
-	const zone = "acmeservice.example.net"
+	const zone = "picoalias.example.net"
 
 	// Only the even-numbered delegations are published, and each points at its
 	// own label — so a shifted mapping turns every answer wrong rather than

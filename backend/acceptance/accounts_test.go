@@ -30,13 +30,13 @@ import (
 //     issuance arc runs against — the `demo` project,
 //     the domains, the alias the fake internet delegates to, and the API key
 //     traefik-lb authenticates with. development/scripts/seed.sh creates it
-//     through adminctl with a STAND-IN owner, because authentik's provider uses
+//     through adminctl with a STAND-IN owner, because picoidp's provider uses
 //     sub_mode: hashed_user_id and a shell script cannot know a person's subject
 //     before they have signed in once. So a test user has to be put into it.
 
 const (
 	// The account development/scripts/seed.sh creates and every adminctl verb in
-	// it acts in; ACME_ADMINCTL_ACCOUNT in development/.env names it. Mirroring
+	// it acts in; PICOALIAS_ADMINCTL_ACCOUNT in development/.env names it. Mirroring
 	// the value here is the same deliberate coupling as the ports and the
 	// domains at the top of main_test.go (design A1).
 	seededAccountSlug = "internal"
@@ -44,20 +44,20 @@ const (
 	// POSTGRES_USER and POSTGRES_DB from development/.env. This is the
 	// superuser the container's entrypoint creates, NOT the role the service
 	// connects as — which is the point below.
-	postgresUser = "acmeservice"
-	postgresDB   = "acmeservice"
+	postgresUser = "picoalias"
+	postgresDB   = "picoalias"
 )
 
 // seededRoles is what replaces the group-to-role table this suite used to
 // assert (task 7.2).
 //
-// The old fixture was configuration: ACME_ADMIN_GROUP and its three siblings
-// named an authentik group per global role, and a user held a role because their
+// The old fixture was configuration: PICOALIAS_ADMIN_GROUP and its three siblings
+// named an picoidp group per global role, and a user held a role because their
 // token carried a claim. The four names survive — they are the default role set
 // every new team account is seeded with (design C10, task 2.5) — but they are now
 // rows in ONE account, and a user holds one because they are a member of that
 // account with that role. The users are still four and still distinguishable,
-// which is why development/authentik/blueprints/acmeservice.yaml kept them.
+// which is why development/picoidp/blueprints/picoalias.yaml kept them.
 var seededRoles = map[string]string{
 	adminUser:       "ADMIN",
 	configAdminUser: "CONFIG_ADMIN",

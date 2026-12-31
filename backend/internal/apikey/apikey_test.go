@@ -17,7 +17,7 @@ import (
 
 	"github.com/labstack/echo/v4"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 var errNotFound = errors.New("not found")
@@ -288,7 +288,7 @@ func TestMiddlewareSourceAddressRestriction(t *testing.T) {
 func TestIPExtractorRejectsMalformedTrustedCIDR(t *testing.T) {
 	if _, err := IPExtractor([]string{"192.0.2.0/24", "bogus"}); err == nil {
 		t.Fatal("want an error naming the bad block")
-	} else if !strings.Contains(err.Error(), "ACME_TRUSTED_PROXY_CIDRS") {
+	} else if !strings.Contains(err.Error(), "PICOALIAS_TRUSTED_PROXY_CIDRS") {
 		t.Fatalf("error %q does not name the setting", err)
 	}
 }

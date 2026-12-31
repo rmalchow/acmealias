@@ -10,20 +10,20 @@ import (
 	"net/url"
 	"time"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // SessionCookieName is the opaque session cookie. Its value is a session id
 // and nothing else: the row it names holds the state, so it can be revoked —
 // which is the whole reason sessions are not a self-contained signed cookie.
-const SessionCookieName = "acme_session"
+const SessionCookieName = "picoalias_session"
 
 // StaffSessionCookieName carries a staff-surface session (staff-activity D3).
 // Cookies are host-only, so it lives on the staff host alone; a distinct name
 // besides means that even a deployment serving both surfaces from one host
 // behind a proxy never confuses the two.
-const StaffSessionCookieName = "acme_staff_session"
+const StaffSessionCookieName = "picoalias_staff_session"
 
 // touchInterval is how stale last_seen_at may get before Authenticate writes
 // it back.
@@ -161,7 +161,7 @@ func (s *Service) logout(ctx context.Context, w http.ResponseWriter, r *http.Req
 // the ID token, which "turns the session table into a credential store, exactly
 // what design D10 refuses". Two things about that:
 //
-//   - It is not a choice any more. authentik 2026.8 refuses a logout carrying a
+//   - It is not a choice any more. the identity provider refuses a logout carrying a
 //     post_logout_redirect_uri without the hint — "OIDC Certification:
 //     id_token_hint required with post_logout_redirect_uri" — and does not
 //     accept client_id in its place. Without the hint the request is a 400, so
@@ -191,8 +191,8 @@ func (s *Service) EndSessionURL(ctx context.Context, idTokenHint string) string 
 }
 
 // endSessionURL builds the logout request at the plane's own provider, naming
-// the plane's client: with authentik each application has its own end-session
-// endpoint.
+// the plane's client, so the end-session request carries the client it was
+// issued to.
 func (s *Service) endSessionURL(ctx context.Context, idTokenHint string, pc planeClient) string {
 	if s.cfg.PostLogoutRedirectURL == "" {
 		return ""

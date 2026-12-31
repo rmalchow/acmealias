@@ -16,7 +16,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
 )
 
 // Loader reads the authoritative state: every alias label mapped to its

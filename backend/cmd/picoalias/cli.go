@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/adminctl"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/config"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/store"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/version"
+	"git.rand0m.me/share/picoalias/backend/internal/adminctl"
+	"git.rand0m.me/share/picoalias/backend/internal/config"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/store"
+	"git.rand0m.me/share/picoalias/backend/internal/version"
 	"gorm.io/gorm"
 )
 
@@ -28,7 +28,7 @@ func run(args []string) int {
 	case "serve":
 		return cmdServe()
 	case "version":
-		fmt.Println("acmeservice", version.Version)
+		fmt.Println("picoalias", version.Version)
 		return 0
 	case "migrate":
 		return cmdMigrate(args[1:])
@@ -38,7 +38,7 @@ func run(args []string) int {
 		usage()
 		return 0
 	default:
-		fmt.Fprintf(os.Stderr, "acmeservice: unknown command %q\n", args[0])
+		fmt.Fprintf(os.Stderr, "picoalias: unknown command %q\n", args[0])
 		usage()
 		return 2
 	}
@@ -46,33 +46,33 @@ func run(args []string) int {
 
 func usage() {
 	fmt.Fprintln(os.Stderr, `usage:
-  acmeservice [serve]
-  acmeservice version
-  acmeservice migrate up|down|version
-  acmeservice adminctl account create --slug S --name N --owner SUBJECT
-  acmeservice adminctl --account SLUG <noun> <verb> ...
+  picoalias [serve]
+  picoalias version
+  picoalias migrate up|down|version
+  picoalias adminctl account create --slug S --name N --owner SUBJECT
+  picoalias adminctl --account SLUG <noun> <verb> ...
 
-  acmeservice adminctl account   transfer --owner SUBJECT | member-add --subject S --role NAME
-  acmeservice adminctl project   create --slug S --name N | list | delete --slug S
-  acmeservice adminctl node      add --project REF --label L [--ipv4 A] [--ipv6 A] | delete --id ID
-  acmeservice adminctl domain    create --project REF --name N [--include-wildcard] | list --project REF | delete --id ID
-  acmeservice adminctl key       create [--project REF] [--grant T:O:A]... --name N [--expires DUR] | list --project REF | revoke --id ID
+  picoalias adminctl account   transfer --owner SUBJECT | member-add --subject S --role NAME
+  picoalias adminctl project   create --slug S --name N | list | delete --slug S
+  picoalias adminctl node      add --project REF --label L [--ipv4 A] [--ipv6 A] | delete --id ID
+  picoalias adminctl domain    create --project REF --name N [--include-wildcard] | list --project REF | delete --id ID
+  picoalias adminctl key       create [--project REF] [--grant T:O:A]... --name N [--expires DUR] | list --project REF | revoke --id ID
 
 REF is a project reference: its slug, or its identifier.
 
---account names the account every adminctl verb acts in. ACME_ADMINCTL_ACCOUNT
+--account names the account every adminctl verb acts in. PICOALIAS_ADMINCTL_ACCOUNT
 sets the default; the flag wins. There is no deployment-wide account to fall
 back on.`)
 }
 
 // takeAccount pulls a leading --account off the adminctl arguments, falling back
-// to ACME_ADMINCTL_ACCOUNT.
+// to PICOALIAS_ADMINCTL_ACCOUNT.
 //
 // It is parsed by hand, before the per-verb flag sets, because each verb builds
 // its own FlagSet from what follows the noun and the verb — threading a global
 // flag through twenty of them would mean twenty places to forget it.
 func takeAccount(args []string) (string, []string, error) {
-	account := os.Getenv("ACME_ADMINCTL_ACCOUNT")
+	account := os.Getenv("PICOALIAS_ADMINCTL_ACCOUNT")
 	for len(args) > 0 {
 		switch {
 		case args[0] == "--account" || args[0] == "-account":
@@ -97,7 +97,7 @@ func cmdServe() int {
 
 func cmdMigrate(args []string) int {
 	if len(args) != 1 {
-		fmt.Fprintln(os.Stderr, "usage: acmeservice migrate up|down|version")
+		fmt.Fprintln(os.Stderr, "usage: picoalias migrate up|down|version")
 		return 2
 	}
 	cfg, err := config.Load()
@@ -106,7 +106,7 @@ func cmdMigrate(args []string) int {
 		return 1
 	}
 	if cfg.DatabaseURL == "" {
-		fmt.Fprintln(os.Stderr, "ACME_DATABASE_URL is required")
+		fmt.Fprintln(os.Stderr, "PICOALIAS_DATABASE_URL is required")
 		return 1
 	}
 	switch args[0] {
@@ -130,7 +130,7 @@ func cmdMigrate(args []string) int {
 		}
 		fmt.Println("embedded schema version:", v)
 	default:
-		fmt.Fprintln(os.Stderr, "usage: acmeservice migrate up|down|version")
+		fmt.Fprintln(os.Stderr, "usage: picoalias migrate up|down|version")
 		return 2
 	}
 	return 0
@@ -154,8 +154,8 @@ func cmdAdminctl(args []string) int {
 	makesTheAccount := noun == "account" && verb == "create"
 	if account == "" && !makesTheAccount {
 		fmt.Fprintln(os.Stderr,
-			"adminctl needs an account: pass --account SLUG, or set ACME_ADMINCTL_ACCOUNT.\n"+
-				"Create the first one with: acmeservice adminctl account create --slug S --name N --owner SUBJECT")
+			"adminctl needs an account: pass --account SLUG, or set PICOALIAS_ADMINCTL_ACCOUNT.\n"+
+				"Create the first one with: picoalias adminctl account create --slug S --name N --owner SUBJECT")
 		return 2
 	}
 
@@ -165,7 +165,7 @@ func cmdAdminctl(args []string) int {
 		return 1
 	}
 	if cfg.DatabaseURL == "" {
-		fmt.Fprintln(os.Stderr, "ACME_DATABASE_URL is required")
+		fmt.Fprintln(os.Stderr, "PICOALIAS_DATABASE_URL is required")
 		return 1
 	}
 	db, err := store.Open(store.Options{DatabaseURL: cfg.DatabaseURL})

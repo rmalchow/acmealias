@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/dnsname"
-	"gitlab-mcww-admin.versioncontrol.io/tools/acmeservice/internal/model"
+	"git.rand0m.me/share/picoalias/backend/internal/dnsname"
+	"git.rand0m.me/share/picoalias/backend/internal/model"
 )
 
 // fixture: three domains, two challenge names (the wildcard and the apex
@@ -46,7 +46,7 @@ func TestExpectationsShareOneDelegation(t *testing.T) {
 	// deduplicated record set to read them off.
 	_, domains, aliases := fixture()
 	es := buildExpectations(domains, aliases, PlanOptions{
-		Zone: "acmeservice.example.net.", CAAIssuers: []string{"letsencrypt.org"},
+		Zone: "picoalias.example.net.", CAAIssuers: []string{"letsencrypt.org"},
 	})
 
 	if len(es) != len(domains) {
@@ -60,7 +60,7 @@ func TestExpectationsShareOneDelegation(t *testing.T) {
 	if apex.ChallengeName != "_acme-challenge.example.com" {
 		t.Errorf("challenge name = %q, want the alias's own spelling", apex.ChallengeName)
 	}
-	if apex.Target != "example-com.acmeservice.example.net" {
+	if apex.Target != "example-com.picoalias.example.net" {
 		t.Errorf("target = %q", apex.Target)
 	}
 	if shop := m["shop.example.com"]; shop.ChallengeName == apex.ChallengeName {
@@ -113,7 +113,7 @@ func TestExpectedCAAIsNilWithoutAnIssuer(t *testing.T) {
 	_, domains, aliases := fixture()
 	for _, e := range buildExpectations(domains, aliases, PlanOptions{Zone: "z.example.net"}) {
 		if e.ExpectedCAA != nil {
-			t.Errorf("%s: expected CAA = %q with no ACME_CAA_ISSUER, want nil", e.Name, e.ExpectedCAA)
+			t.Errorf("%s: expected CAA = %q with no PICOALIAS_CAA_ISSUER, want nil", e.Name, e.ExpectedCAA)
 		}
 	}
 }
