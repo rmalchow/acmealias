@@ -35,9 +35,10 @@ curl -fsS -u "$REG_USER:$REG_TOKEN" -o "$tmp/manifest.json" "$(pkg_url "$project
 info "manifest found: $(jq -r '.files | length' "$tmp/manifest.json") files, $(jq -r '.images | length' "$tmp/manifest.json") images"
 
 step "3/6 status: main's checks passed for this commit"
-# Only the CI contexts count: this job's own status (release / ...) is pending while it runs and
-# failed on an earlier attempt, so the combined state would never be success.
-statuses=$(curl -fsS -H "$auth_api" "$api/commits/$commit/status" | jq -c '[.statuses[] | select(.context | startswith("release /") | not)]')
+# Only the CI contexts count: this job's own status ("promote", named "release /" or "/ promote" depending on how the
+# workflow is named) is pending while it runs and failed on an earlier attempt, so the combined state would never be
+# success. The filter matches the job by its name, whatever the workflow is called.
+statuses=$(curl -fsS -H "$auth_api" "$api/commits/$commit/status" | jq -c '[.statuses[] | select(.context | test("(^|/ )promote \\(|^release /") | not)]')
 ci_total=$(printf '%s' "$statuses" | jq 'length')
 ci_bad=$(printf '%s' "$statuses" | jq '[.[] | select(.status != "success")] | length')
 [ "$ci_total" -gt 0 ] && [ "$ci_bad" -eq 0 ] || die "CI statuses for $commit: $ci_total checks, $ci_bad not success"
