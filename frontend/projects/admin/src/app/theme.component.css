@@ -6,9 +6,6 @@
 .acme-theme-value > input { max-width: 100%; }
 .acme-theme-picture { display: block; width: 100%; box-sizing: border-box; }
 .acme-theme-picture.is-editing { border: 1px solid var(--color-border-strong); border-radius: var(--radius-m); overflow: hidden; }
-.acme-theme-presets { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.acme-theme-swatch { width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 2px solid var(--color-surface); box-shadow: 0 0 0 1px var(--color-border-strong); cursor: pointer; padding: 0; }
-.acme-theme-swatch.is-active { box-shadow: 0 0 0 2px var(--color-text); }
 .acme-theme-inherit { font-style: italic; color: var(--color-text-muted, inherit); font-size: var(--font-size-s); }
 @media (max-width: 40rem) { .acme-theme-row { grid-template-columns: minmax(0, 1fr); } }
 .acme-theme-preview { position: relative; overflow: hidden; width: 100%; max-width: 36rem; margin-top: var(--space-2); border-radius: var(--radius-m); border: 1px solid var(--color-border); background: Canvas; color: CanvasText; }

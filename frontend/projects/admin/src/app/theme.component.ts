@@ -5,11 +5,6 @@ import { ColorPicker, Icon, ImageField, Notice, TopBar, type ThemeBrand } from '
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const ACCENT = /^#[0-9a-f]{6}$/i;
-/**
- * The accent presets. The first is the default every app uses: an empty value, which is the factory default (the same
- * colour as the shared token --accent-default). The rest are a few other colours a staff member may pick.
- */
-const ACCENT_PRESETS: readonly { value: string }[] = [{ value: '' }, { value: '#0f766e' }, { value: '#6b3fc4' }, { value: '#b5672e' }];
 /** The two text fields. An empty one means the factory default. */
 interface Draft {
   wordmark: string;
@@ -61,15 +56,6 @@ interface Draft {
               <div class="acme-theme-value">
                 <kit-color-picker [value]="shown()?.accent ?? s.accent" (valueChange)="patch('accent', $event)" label=""
                   [pickerLabel]="'admin.instance_theme.accent_picker' | t" [invalidText]="'admin.instance_theme.accent_invalid' | t" [disabled]="!editing()" />
-                @if (editing()) {
-                  <div class="acme-theme-presets" role="group" [attr.aria-label]="'admin.instance_theme.accent' | t">
-                    @for (p of presets; track p.value) {
-                      <button type="button" class="acme-theme-swatch" [class.is-active]="draft().accent === p.value"
-                        [style.background]="p.value || s.factory.accent" [attr.aria-label]="p.value || s.factory.accent" [attr.title]="p.value || s.factory.accent"
-                        (click)="patch('accent', p.value)"></button>
-                    }
-                  </div>
-                }
                 @if (!editing() && !s.own.accent) { <em class="acme-theme-inherit">{{ 'admin.instance_theme.default_hint' | t: { value: s.factory.accent } }}</em> }
               </div>
             </div>
@@ -124,7 +110,6 @@ export class ThemePage implements OnInit {
   /** Only a staff administrator may change the theme: the same check that lets them in the console. */
   protected readonly canEdit = computed(() => this.session.me()?.staff === true);
   protected readonly maxLogoBytes = MAX_LOGO_BYTES;
-  protected readonly presets = ACCENT_PRESETS;
   protected readonly crumbs = computed<Crumb[]>(() => [{ label: t('admin.nav.theme') }]);
   protected readonly rejectedText = (r: { name: string; reason: 'type' | 'size' }) =>
     t('admin.instance_theme.logo_rejected', {
