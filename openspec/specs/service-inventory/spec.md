@@ -576,6 +576,12 @@ The service SHALL NOT report address records for a domain.
 - **WHEN** `example.com` and `*.example.com` are read
 - **THEN** both carry the same challenge name and the same target
 
+#### Scenario: A specific host under a wildcard has its own delegation
+
+- **WHEN** `*.example.com` exists and `www.example.com` is added to the project as a domain
+- **THEN** `www.example.com` carries the challenge name `_acme-challenge.www.example.com` and a target of its own, distinct from the target the wildcard and apex share
+- **AND** the wildcard's delegation does not cover `www.example.com`: a challenge for it is refused until `www.example.com` is registered, and its challenge name's `CNAME` must be published separately
+
 #### Scenario: A domain with no alias says so
 
 - **WHEN** a domain has no alias

@@ -178,24 +178,27 @@ depends on a human at the customer — almost to nothing.
 
 The mechanism is a quirk of the ACME protocol: the challenge name for `*.example.com` is
 `_acme-challenge.example.com`. The `*.` is stripped, not included. So
-**one CNAME covers the wildcard, the apex, and every host under the domain**, instead of
-one CNAME per hostname.
+**one CNAME covers the wildcard and its apex**, and each specific host still needs its own
+CNAME, because its challenge name is its own (`_acme-challenge.www.example.com`).
 
 ```
-Without a wildcard                       With a wildcard
+Separate certificates                    One wildcard certificate
 ─────────────────────────────────────    ─────────────────────────────────────
 shop.example.com     → 1 CNAME           *.example.com  ┐
 www.example.com      → 1 CNAME           example.com    ┴→ 1 CNAME, total
-api.example.com      → 1 CNAME
-example.com          → 1 CNAME
-                    = 4 requests to
-                      the customer
+api.example.com      → 1 CNAME           (shop, www and api are all covered
+example.com          → 1 CNAME            by that one certificate)
+                    = 4 CNAMEs
 ```
 
-Two limits to mention when proposing this to a customer, because both routinely surprise people:
+Three limits to mention when proposing this to a customer, because they routinely surprise people:
 
-- `*.example.com` does **not** cover `example.com` itself — add
-  the apex as a second domain if it is served.
+- `*.example.com` does **not** cover `example.com` itself, so the apex must be a second domain if
+  it is served. It shares the wildcard's CNAME, so it costs no extra record.
+- A specific host such as `www.example.com` is **not** covered by the wildcard's CNAME. If it needs
+  its own certificate rather than the wildcard's, register it as a domain in the project and publish
+  its own `_acme-challenge.www` CNAME, pointing at the target the console shows for it. Until then,
+  challenges for it are refused.
 - `*.example.com` does **not** cover `a.b.example.com` — a
   wildcard matches exactly one label.
 
